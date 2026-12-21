@@ -1,0 +1,166 @@
+# Experiment suite: attention-based slice aggregation vs conventional pooling
+# All runs share the same dataset version, splits, preprocessing, optimizer and
+# evaluation protocol. Comparisons are only meaningful within this suite.
+suite:
+  id: attention_vs_pooling
+  title: "Attention-based slice aggregation vs conventional pooling for knee MRI classification"
+  research_question: >-
+    Does attention-based aggregation of MRI slices improve examination-level classification
+    performance compared with conventional pooling methods under identical experimental conditions?
+  description: >-
+    Controlled suite comparing the baseline slice-CNN, an MRNet-style multi-plane CNN, and a
+    residual CNN with mean, max or gated-attention slice aggregation. Includes three random
+    seeds for the primary pooling comparison, single-plane controls, plane-fusion and
+    augmentation controls, and a class-weighting control. Runs use the SYNTHETIC development
+    fixture; results test the software and protocol, not clinical performance.
+  base_config: configs/runs/attention_resnet.yaml
+  runs:
+    - name: "Baseline slice-CNN (mean pooling, 3 planes)"
+      config: configs/runs/baseline.yaml
+      tags: [baseline, architecture-comparison, multi-plane]
+      research_question: "Reference point: how well does a compact slice-CNN baseline with mean pooling classify examinations under this protocol?"
+
+    - name: "MRNet-style multi-plane CNN (per-plane encoders, max pooling, concat fusion)"
+      config: configs/runs/mrnet_style.yaml
+      tags: [mrnet-style, architecture-comparison, multi-plane]
+      research_question: "How does an MRNet-style multi-plane architecture compare with the shared baseline under identical splits and training settings?"
+
+    - name: "Attention-ResNet — mean pooling (seed 42)"
+      seed: 42
+      tags: [pooling-comparison, control, encoder-matched]
+      research_question: "Control for the primary question: residual encoder with masked mean pooling over slices."
+      research_note: "Encoder-matched control (A)"
+      overrides:
+        run:
+          research_question: "Does attention-based aggregation of MRI slices improve examination-level classification compared with conventional pooling under identical experimental conditions?"
+        model:
+          id: attn-resnet-mean
+          aggregation: mean
+          fusion: mean
+
+    - name: "Attention-ResNet — gated attention (seed 42)"
+      seed: 42
+      tags: [attention, pooling-comparison, experimental, primary]
+      research_question: "Does attention-based aggregation of MRI slices improve examination-level classification compared with conventional pooling under identical experimental conditions?"
+      overrides:
+        model:
+          id: attn-resnet-attention
+          aggregation: attention
+          fusion: mean
+
+    - name: "Attention-ResNet — gated attention (seed 123)"
+      seed: 123
+      tags: [attention, pooling-comparison, experimental, seed-replicate]
+      research_question: "Repeated-seed replicate of the gated-attention model."
+      overrides:
+        model:
+          id: attn-resnet-attention
+          aggregation: attention
+          fusion: mean
+
+    - name: "Attention-ResNet — gated attention (seed 2026)"
+      seed: 2026
+      tags: [attention, pooling-comparison, experimental, seed-replicate]
+      research_question: "Repeated-seed replicate of the gated-attention model."
+      overrides:
+        model:
+          id: attn-resnet-attention
+          aggregation: attention
+          fusion: mean
+
+    - name: "Attention-ResNet — mean pooling (seed 123)"
+      seed: 123
+      tags: [pooling-comparison, control, encoder-matched, seed-replicate]
+      research_question: "Repeated-seed replicate of the mean-pooling control."
+      overrides:
+        model:
+          id: attn-resnet-mean
+          aggregation: mean
+          fusion: mean
+
+    - name: "Attention-ResNet — mean pooling (seed 2026)"
+      seed: 2026
+      tags: [pooling-comparison, control, encoder-matched, seed-replicate]
+      research_question: "Repeated-seed replicate of the mean-pooling control."
+      overrides:
+        model:
+          id: attn-resnet-mean
+          aggregation: mean
+          fusion: mean
+
+    - name: "Attention-ResNet — max pooling (seed 42)"
+      seed: 42
+      tags: [pooling-comparison, control, encoder-matched]
+      research_question: "How does max pooling over slices compare with mean pooling and gated attention using the same residual encoder?"
+      overrides:
+        model:
+          id: attn-resnet-max
+          aggregation: max
+          fusion: mean
+
+    - name: "Attention-ResNet — gated attention, sagittal only (seed 42)"
+      seed: 42
+      tags: [single-plane, plane-comparison]
+      research_question: "How much classification signal is present in the sagittal plane alone compared with multi-plane fusion?"
+      overrides:
+        model:
+          id: attn-resnet-sagittal
+          aggregation: attention
+          fusion: mean
+          planes: [sagittal]
+
+    - name: "Attention-ResNet — gated attention, coronal only (seed 42)"
+      seed: 42
+      tags: [single-plane, plane-comparison]
+      research_question: "How much classification signal is present in the coronal plane alone compared with multi-plane fusion?"
+      overrides:
+        model:
+          id: attn-resnet-coronal
+          aggregation: attention
+          fusion: mean
+          planes: [coronal]
+
+    - name: "Attention-ResNet — gated attention, axial only (seed 42)"
+      seed: 42
+      tags: [single-plane, plane-comparison]
+      research_question: "How much classification signal is present in the axial plane alone compared with multi-plane fusion?"
+      overrides:
+        model:
+          id: attn-resnet-axial
+          aggregation: attention
+          fusion: mean
+          planes: [axial]
+
+    - name: "Attention-ResNet — gated attention, concat plane fusion (seed 42)"
+      seed: 42
+      tags: [plane-fusion, experimental]
+      research_question: "Does concatenating per-plane features change performance relative to masked mean plane fusion?"
+      overrides:
+        model:
+          id: attn-resnet-attention-concat
+          aggregation: attention
+          fusion: concat
+
+    - name: "Attention-ResNet — gated attention, no augmentation (seed 42)"
+      seed: 42
+      tags: [augmentation-ablation, experimental]
+      research_question: "Does training-only augmentation change validation/test performance on the synthetic fixture?"
+      overrides:
+        model:
+          id: attn-resnet-attention
+          aggregation: attention
+          fusion: mean
+        preprocessing:
+          augment:
+            enabled: false
+
+    - name: "Baseline slice-CNN — class weighting on (seed 42)"
+      config: configs/runs/baseline.yaml
+      seed: 42
+      tags: [class-imbalance, ablation, baseline]
+      research_question: "Does positive-class weighting in the training loss change per-label performance relative to the unweighted baseline?"
+      overrides:
+        run:
+          research_question: "Does positive-class weighting in the training loss change per-label performance relative to the unweighted baseline?"
+        training:
+          class_weighting: true

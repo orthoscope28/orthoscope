@@ -1,0 +1,68 @@
+# Model C — experimental residual CNN with gated-attention slice aggregation
+run:
+  name: "Attention-ResNet (residual encoder, gated attention aggregation, mean plane fusion)"
+  seed: 42
+  tags: [experimental, attention, architecture-comparison, multi-plane]
+  research_question: "Does attention-based aggregation of MRI slices improve examination-level classification compared with conventional pooling under identical experimental conditions?"
+  description: "Model C: residual 2D slice encoder, gated attention multiple-instance pooling over slices (Ilse et al., 2018), masked mean fusion over planes, MLP head."
+
+dataset:
+  config: configs/synthetic_mrnet.yaml
+  eval_splits: [val, test]
+
+training:
+  epochs: 14
+  batch_size: 10
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  class_weighting: false
+  early_stopping:
+    enabled: true
+    monitor: val_loss
+    patience: 4
+    min_delta: 0.001
+  scheduler:
+    name: cosine
+    eta_min: 0.00001
+
+model:
+  id: attn-resnet-attention
+  architecture: attention_resnet
+  planes: [axial, coronal, sagittal]
+  input_size: 80
+  width: 12
+  embed_dim: 64
+  dropout: 0.15
+  aggregation: attention
+  fusion: mean
+  attention_dim: 32
+
+preprocessing:
+  intensity: percentile
+  percentile: [0.5, 99.5]
+  max_slices: 9
+  augment:
+    enabled: true
+    rotation_deg: 8.0
+    translate_frac: 0.05
+    scale: [0.95, 1.05]
+    gamma: [0.8, 1.25]
+    noise_std: 0.02
+    hflip: false
+
+eval:
+  threshold: 0.5
+  tune_thresholds_on: val
+  bootstrap:
+    n: 400
+    seed: 42
+    level: 0.95
+  explain:
+    enabled: true
+    cases_per_label: 2
+  robustness:
+    enabled: true
+    noise_std: 0.12
+    slice_dropout: 0.3
+    drop_plane: sagittal

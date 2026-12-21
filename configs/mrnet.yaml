@@ -1,0 +1,72 @@
+dataset:
+  id: mrnet
+  name: Stanford MRNet Knee MRI
+  version: "1.0.0"
+  format: mrnet
+  root: data/mrnet
+  anatomy: knee
+  modality: MRI
+  planes: [axial, coronal, sagittal]
+  labels: [abnormal, acl, meniscus]
+  label_display:
+    abnormal: Abnormality
+    acl: ACL tear
+    meniscus: Meniscal tear
+  splits:
+    train: train
+    val: valid
+    test: test
+  # Optional combined file with columns exam_id|Case, abnormal, acl, meniscus.
+  # When it is absent, the official per-condition files (train-abnormal.csv, train-acl.csv,
+  # train-meniscus.csv, valid-abnormal.csv, ...) are loaded automatically.
+  label_file: "{split}-labels.csv"
+  strict_splits: true
+  require_complete_planes: false
+  synthetic: false
+  public_demo: false
+  description: >-
+    Stanford MRNet knee MRI dataset: 1,370 knee MRI examinations performed at
+    Stanford University Medical Center (2001-2012) with exam-level labels for
+    abnormality, ACL tear and meniscal tear, extracted from clinical reports.
+    Images are released as per-plane NumPy arrays (slices x 256 x 256) for the
+    axial, coronal and sagittal planes.
+  notes: >-
+    Access is restricted. Request the data through Stanford AIMI, accept the
+    research use agreement there, and place the extracted MRNet-v1.0 contents
+    (train/, valid/ and the six label CSV files) in data/mrnet (outside version
+    control). This repository never downloads the dataset or accepts agreements
+    on your behalf. The official release labels the 120-exam tuning split
+    "valid" and does not ship labels for the 120-exam hidden test split; without
+    those labels, report results on the tuning split only and label them as
+    tuning-set results.
+  license:
+    name: Stanford MRNet Research Use Agreement
+    url: https://stanfordmlgroup.github.io/competitions/mrnet/
+    redistribution: Not permitted. Do not commit images, labels or derived pixel data.
+    commercial_use: Not permitted without a separate Stanford license.
+  source:
+    name: Stanford Machine Learning Group / Stanford AIMI
+    page: https://aimi.stanford.edu/datasets/mrnet-knee-mris
+    project: https://stanfordmlgroup.github.io/competitions/mrnet/
+    doi: https://doi.org/10.71718/rcbp-8c35
+    paper: https://doi.org/10.1371/journal.pmed.1002699
+    citation: >-
+      Bien N, Rajpurkar P, Ball RL, et al. Deep-learning-assisted diagnosis for
+      knee magnetic resonance imaging: Development and retrospective validation
+      of MRNet. PLoS Med. 2018;15(11):e1002699. doi:10.1371/journal.pmed.1002699
+  reference_metrics:
+    source: >-
+      Bien et al., PLoS Medicine 2018. MRNet on the internal validation set
+      (120 exams; called the tuning set in the dataset release), reference
+      standard = majority vote of 3 musculoskeletal radiologists, three planes
+      combined with logistic regression.
+    note: >-
+      Published reference values for the original MRNet model on real data.
+      They are not directly comparable to results produced here, which use a
+      different backbone, smaller inputs and CPU-only training. Compare only
+      under identical splits and state that the splits differ if you do not use
+      the official hidden test labels.
+    labels:
+      abnormal: {auroc: 0.937, ci95: [0.895, 0.980]}
+      acl: {auroc: 0.965, ci95: [0.938, 0.993]}
+      meniscus: {auroc: 0.847, ci95: [0.780, 0.914]}

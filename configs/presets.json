@@ -1,0 +1,47 @@
+{
+  "presets": [
+    {
+      "id": "baseline",
+      "title": "Baseline slice-CNN (mean pooling, 3 planes)",
+      "config": "configs/runs/baseline.yaml",
+      "overrides": {},
+      "research_question": "How well does a compact slice-CNN baseline classify knee MRI examinations for abnormality, ACL tear and meniscal tear under this protocol?",
+      "description": "Model A: shared 2D slice CNN, masked mean pooling over slices within each plane, mean over available planes, linear multi-label head.",
+      "tags": ["baseline", "architecture-comparison"],
+      "estimated_minutes": 4
+    },
+    {
+      "id": "mrnet_style",
+      "title": "MRNet-style multi-plane CNN (per-plane encoders, max pooling, concat fusion)",
+      "config": "configs/runs/mrnet_style.yaml",
+      "overrides": {},
+      "research_question": "How does an MRNet-style multi-plane architecture compare with the shared baseline under identical splits and training settings?",
+      "description": "Model B: one small slice CNN per anatomical plane, masked max pooling across slices, concatenated plane features, shared MLP head.",
+      "tags": ["mrnet-style", "architecture-comparison"],
+      "estimated_minutes": 4
+    },
+    {
+      "id": "attention_resnet",
+      "title": "Attention-ResNet — gated attention slice aggregation (mean plane fusion)",
+      "config": "configs/runs/attention_resnet.yaml",
+      "overrides": {},
+      "research_question": "Does attention-based aggregation of MRI slices improve examination-level classification compared with conventional pooling under identical experimental conditions?",
+      "description": "Model C: residual slice encoder, gated attention multiple-instance pooling over slices, masked mean plane fusion.",
+      "tags": ["experimental", "attention"],
+      "estimated_minutes": 4
+    },
+    {
+      "id": "attention_resnet_mean",
+      "title": "Attention-ResNet — mean pooling control (identical residual encoder)",
+      "config": "configs/runs/attention_resnet.yaml",
+      "overrides": {
+        "model": {"id": "attn-resnet-mean", "aggregation": "mean", "fusion": "mean"}
+      },
+      "research_question": "Control for the primary question: identical residual encoder with masked mean pooling instead of gated attention.",
+      "description": "Encoder-matched control with masked mean pooling over slices.",
+      "tags": ["control", "pooling-comparison"],
+      "estimated_minutes": 4
+    }
+  ],
+  "notes": "POST /api/experiments accepts only these pre-approved presets. A queued experiment is executed in the research environment with: python -m research.experiments.queue"
+}

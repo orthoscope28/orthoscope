@@ -1,0 +1,66 @@
+# Model B — MRNet-style multi-plane CNN (separate per-plane encoders, slice max pooling, learned fusion)
+run:
+  name: "MRNet-style multi-plane CNN (per-plane encoders, max pooling, concat fusion)"
+  seed: 42
+  tags: [mrnet-style, architecture-comparison, multi-plane]
+  research_question: "How does an MRNet-style multi-plane architecture with separate per-plane encoders and max pooling over slices compare with the shared baseline under identical splits and training settings?"
+  description: "Model B: one small slice CNN per anatomical plane, masked max pooling across slices, concatenation of plane features, shared MLP head with independent sigmoid outputs."
+
+dataset:
+  config: configs/synthetic_mrnet.yaml
+  eval_splits: [val, test]
+
+training:
+  epochs: 14
+  batch_size: 10
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  class_weighting: false
+  early_stopping:
+    enabled: true
+    monitor: val_loss
+    patience: 4
+    min_delta: 0.001
+  scheduler:
+    name: cosine
+    eta_min: 0.00001
+
+model:
+  id: mrnet-style
+  architecture: mrnet_style
+  planes: [axial, coronal, sagittal]
+  input_size: 80
+  width: 12
+  embed_dim: 64
+  dropout: 0.15
+  fusion: concat
+
+preprocessing:
+  intensity: percentile
+  percentile: [0.5, 99.5]
+  max_slices: 9
+  augment:
+    enabled: true
+    rotation_deg: 8.0
+    translate_frac: 0.05
+    scale: [0.95, 1.05]
+    gamma: [0.8, 1.25]
+    noise_std: 0.02
+    hflip: false
+
+eval:
+  threshold: 0.5
+  tune_thresholds_on: val
+  bootstrap:
+    n: 400
+    seed: 42
+    level: 0.95
+  explain:
+    enabled: true
+    cases_per_label: 2
+  robustness:
+    enabled: true
+    noise_std: 0.12
+    slice_dropout: 0.3
+    drop_plane: sagittal

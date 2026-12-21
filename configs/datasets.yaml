@@ -1,0 +1,5 @@
+# Dataset descriptors known to the platform (research pipeline + backend API).
+# Add a new entry here after placing the data outside version control.
+datasets:
+  - config: configs/synthetic_mrnet.yaml
+  - config: configs/mrnet.yaml

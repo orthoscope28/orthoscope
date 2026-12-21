@@ -1,0 +1,43 @@
+# OrthoScope Research — local demonstration stack
+#   docker compose up --build
+# API: http://localhost:8000   Web interface: http://localhost:3000
+#
+# Default is demo mode: only synthetic cases are served, read-only.
+# For an authorized local research deployment, set ORTHOSCOPE_MODE=research and a
+# strong ORTHOSCOPE_RESEARCH_TOKEN in your shell or in a local .env file (never commit it).
+# The host directories data/, experiments/, models/ and configs/ are mounted so that
+# datasets and runs generated on the host are visible to the API container.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      ORTHOSCOPE_MODE: ${ORTHOSCOPE_MODE:-demo}
+      ORTHOSCOPE_RESEARCH_TOKEN: ${ORTHOSCOPE_RESEARCH_TOKEN:-}
+      ORTHOSCOPE_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      ORTHOSCOPE_DB_PATH: /app/data/orthoscope.db
+      ORTHOSCOPE_AUTO_SYNTHETIC: ${ORTHOSCOPE_AUTO_SYNTHETIC:-1}
+    volumes:
+      - ./data:/app/data
+      - ./experiments:/app/experiments
+      - ./models:/app/models
+      - ./configs:/app/configs
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        BACKEND_URL: http://api:8000
+    environment:
+      BACKEND_URL: http://api:8000
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    restart: unless-stopped

@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Restricted / private research artifacts (never commit raw data or weights)
+data/
+!data/README.md
+experiments/*
+!experiments/README.md
+!experiments/.gitkeep
+models/*
+!models/README.md
+
+# Local runtime state
+*.db
+*.sqlite3
+backend/.runtime/
+.env
+.env.local
+.DS_Store
+npm-debug.log*
+bun.lockb.tmp
+
+# Local runtime helpers (server logs, PIDs, screenshots)
+.run/

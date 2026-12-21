@@ -1,0 +1,67 @@
+# Model A — baseline slice-CNN (shared 2D encoder, mean pooling over slices/planes)
+run:
+  name: "Baseline slice-CNN (mean pooling, 3 planes)"
+  seed: 42
+  tags: [baseline, architecture-comparison, multi-plane]
+  research_question: "How well does a compact slice-CNN baseline classify knee MRI examinations for abnormality, ACL tear and meniscal tear under this protocol?"
+  description: "Model A: shared 2D slice CNN, masked mean pooling over slices within each plane, mean over available planes, linear multi-label head."
+
+dataset:
+  config: configs/synthetic_mrnet.yaml
+  eval_splits: [val, test]
+
+training:
+  epochs: 14
+  batch_size: 10
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  class_weighting: false
+  grad_clip_norm: 0.0
+  early_stopping:
+    enabled: true
+    monitor: val_loss
+    patience: 4
+    min_delta: 0.001
+  scheduler:
+    name: cosine
+    eta_min: 0.00001
+
+model:
+  id: baseline-slicecnn
+  architecture: baseline_cnn
+  planes: [axial, coronal, sagittal]
+  input_size: 80
+  width: 16
+  embed_dim: 64
+  dropout: 0.15
+  aggregation: mean
+
+preprocessing:
+  intensity: percentile
+  percentile: [0.5, 99.5]
+  max_slices: 9
+  augment:
+    enabled: true
+    rotation_deg: 8.0
+    translate_frac: 0.05
+    scale: [0.95, 1.05]
+    gamma: [0.8, 1.25]
+    noise_std: 0.02
+    hflip: false
+
+eval:
+  threshold: 0.5
+  tune_thresholds_on: val
+  bootstrap:
+    n: 400
+    seed: 42
+    level: 0.95
+  explain:
+    enabled: true
+    cases_per_label: 2
+  robustness:
+    enabled: true
+    noise_std: 0.12
+    slice_dropout: 0.3
+    drop_plane: sagittal

@@ -1,0 +1,17 @@
+# Default preprocessing shown in the Imaging Workspace "preprocessed" view
+# and recorded in dataset summaries. It mirrors the protocol used by the
+# experiment configs so that the preprocessed view has the same slice stack
+# and spatial size as the Grad-CAM inputs of registered models.
+preprocessing:
+  intensity: percentile
+  percentile: [0.5, 99.5]
+  input_size: 80
+  max_slices: 9
+  augment:
+    enabled: false
+    rotation_deg: 8.0
+    translate_frac: 0.05
+    scale: [0.95, 1.05]
+    gamma: [0.8, 1.25]
+    noise_std: 0.02
+    hflip: false

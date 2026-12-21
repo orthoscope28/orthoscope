@@ -1,0 +1,25 @@
+{
+  "announcements": [
+    {
+      "id": "ann-003",
+      "date": "2026-12-21",
+      "title": "Research question open for feedback",
+      "body": "Do you have methodological suggestions for the attention-vs-pooling comparison (slice-aggregation controls, calibration reporting, external validation design)? Share them through the feedback form on the About page.",
+      "tag": "feedback"
+    },
+    {
+      "id": "ann-002",
+      "date": "2026-12-21",
+      "title": "Real MRNet dataset access is still required",
+      "body": "The Stanford MRNet dataset requires registration and a research use agreement. No real patient images are stored in or served by the public demonstration. See Research Documentation, Dataset setup, for the steps to request access.",
+      "tag": "data-access"
+    },
+    {
+      "id": "ann-001",
+      "date": "2026-12-21",
+      "title": "Phase 2 pipeline validated on the synthetic development fixture",
+      "body": "A controlled suite comparing the baseline, MRNet-style, attention-residual and control models was trained, evaluated, explained and exported on the synthetic MRNet-format fixture. These runs validate the software and protocol; they are not evidence about real knee MRI or clinical performance.",
+      "tag": "milestone"
+    }
+  ]
+}

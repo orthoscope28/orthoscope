@@ -1,0 +1,17 @@
+# OrthoScope Research — Python dependencies (research pipeline + backend API)
+# CPU-only PyTorch install (recommended):
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch
+# then:
+#   pip install -r requirements.txt
+torch>=2.2
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+PyYAML>=6.0
+Pillow>=10.0
+matplotlib>=3.8
+reportlab>=4.0
+fastapi>=0.110
+uvicorn[standard]>=0.29
+httpx>=0.27
+pytest>=8.0

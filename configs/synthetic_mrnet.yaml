@@ -1,0 +1,44 @@
+dataset:
+  id: synthetic-mrnet
+  name: Synthetic MRNet-style Knee MRI Fixture
+  version: "1.0.0"
+  format: mrnet
+  root: data/synthetic/mrnet_synthetic_v1
+  anatomy: knee
+  modality: MRI
+  planes: [axial, coronal, sagittal]
+  labels: [abnormal, acl, meniscus]
+  label_display:
+    abnormal: Abnormality
+    acl: ACL tear
+    meniscus: Meniscal tear
+  splits:
+    train: train
+    val: valid
+    test: test
+  label_file: "{split}-labels.csv"
+  strict_splits: true
+  require_complete_planes: false
+  synthetic: true
+  public_demo: true
+  description: >-
+    Computer-generated knee-like phantom volumes in the official MRNet layout.
+    Built to test the software end to end without restricted patient data.
+    Planted signal: ACL tears, meniscal tears, and effusion/edema are drawn
+    into synthetic slices. Labels follow directly from the generator, not from
+    radiology reports. This is a software development fixture, not scientific
+    evidence about real knee MRI.
+  notes: >-
+    Regenerate with: python -m research.data.synthetic --force (defaults: 90 train / 30 val / 30 test;
+    the shipped fixture uses --train 90 --val 40 --test 40, 170 exams in total).
+    The fixture is intentionally small (128x128 images, 12 +/- 2 slices per plane) so that
+    CPU-only training runs finish in a few minutes each.
+  license:
+    name: Project-generated synthetic data (no patient data)
+    redistribution: allowed with the repository for demonstration purposes
+    terms: Not patient data. Never describe results on this fixture as clinical or real-data evidence.
+  source:
+    name: OrthoScope Research synthetic generator
+    generator: research.data.synthetic
+    version: "1.0.0"
+  reference_metrics: {}
