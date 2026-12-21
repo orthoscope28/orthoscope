@@ -33,7 +33,7 @@ def health(request: Request):
     return {
         "status": "ok",
         "service": "orthoscope-research-api",
-        "version": "1.0.0",
+        "version": "2.0.0",
         "mode": s.mode,
         "research_access": access,
         "research_access_configured": access or s.mode == "research" or bool(s.research_token),
@@ -62,6 +62,27 @@ def datasets(request: Request):
     return {"datasets": services(request).datasets.list_cards()}
 
 
+# ---------------------------------------------------------------------- registries
+@router.get("/anatomy")
+def anatomy(request: Request):
+    return services(request).registry.anatomy()
+
+
+@router.get("/anatomy/{structure_id}")
+def anatomy_structure(structure_id: str, request: Request):
+    return services(request).registry.anatomy_structure(structure_id)
+
+
+@router.get("/dataset-registry")
+def dataset_registry(request: Request):
+    return services(request).registry.dataset_registry()
+
+
+@router.get("/tasks")
+def tasks(request: Request):
+    return services(request).registry.tasks()
+
+
 @router.get("/datasets/{dataset_id}/summary")
 def dataset_summary(dataset_id: str, request: Request):
     return services(request).datasets.summary(dataset_id, research_access=is_research_access(request), include_exams=True)
@@ -75,6 +96,7 @@ def research_cases(
     split: str | None = None,
     label: str | None = None,
     plane: str | None = None,
+    q: str | None = None,
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
 ):
@@ -83,6 +105,7 @@ def research_cases(
         split=split,
         label=label,
         plane=plane,
+        q=q,
         limit=limit,
         offset=offset,
         research_access=is_research_access(request),
@@ -213,12 +236,12 @@ def comparison_export(request: Request, ids: str = Query(...), split: str | None
 # ---------------------------------------------------------------------- feedback & analytics
 @router.post("/feedback", status_code=201)
 def feedback(body: FeedbackCreate, request: Request):
-    return services(request).analytics.submit_feedback(body)
+    return services(request).analytics.submit_feedback(body, request=request)
 
 
 @router.post("/analytics/events", status_code=202)
 def analytics_event(body: AnalyticsEventCreate, request: Request):
-    return services(request).analytics.record_event(body)
+    return services(request).analytics.record_event(body, request=request)
 
 
 @router.get("/analytics/summary")

@@ -1,5 +1,8 @@
 # Dataset descriptors known to the platform (research pipeline + backend API).
 # Add a new entry here after placing the data outside version control.
+# Metadata for real research datasets (licenses, provenance, coverage) lives in
+# configs/dataset_registry.json.
 datasets:
   - config: configs/synthetic_mrnet.yaml
   - config: configs/mrnet.yaml
+  - config: configs/mura.yaml

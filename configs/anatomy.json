@@ -1,0 +1,1101 @@
+{
+  "schema_version": 2,
+  "disclaimer": "Anatomical entries are provided for research and education only. Coverage status is computed from the datasets and models installed in this deployment, not from clinical capability.",
+  "regions": [
+    {
+      "id": "axial_skeleton",
+      "name": "Axial skeleton",
+      "description": "Skull, vertebral column, ribs and sternum."
+    },
+    {
+      "id": "upper_extremity",
+      "name": "Upper extremity",
+      "description": "Shoulder girdle, arm, elbow, forearm, wrist and hand."
+    },
+    {
+      "id": "lower_extremity",
+      "name": "Lower extremity",
+      "description": "Pelvis, hip, thigh, knee, lower leg, ankle and foot."
+    },
+    {
+      "id": "soft_tissue",
+      "name": "Soft-tissue structures",
+      "description": "Tendons, ligaments, cartilage, menisci and intervertebral discs that are studied with the skeleton."
+    }
+  ],
+  "coverage_statuses": [
+    {
+      "id": "research_imaging",
+      "label": "Research imaging available",
+      "description": "At least one dataset with imaging for this structure is installed locally (a synthetic fixture is labelled as such)."
+    },
+    {
+      "id": "model_available",
+      "label": "Research model available",
+      "description": "No installed dataset covers this structure, but at least one registered research model targets it."
+    },
+    {
+      "id": "dataset_adapter_ready",
+      "label": "Dataset adapter implemented, data not installed",
+      "description": "A dataset adapter exists in the codebase for this structure, but the data is not present locally. Access must be requested from the data owners."
+    },
+    {
+      "id": "dataset_identified",
+      "label": "Dataset identified, integration pending",
+      "description": "A public research dataset that covers this structure is listed in the dataset registry. No adapter is implemented and no data is installed."
+    },
+    {
+      "id": "anatomy_reference_only",
+      "label": "Anatomy reference only",
+      "description": "The structure is described for orientation. No dataset or model in OrthoScope covers it."
+    }
+  ],
+  "structures": [
+    {
+      "id": "vertebral_column",
+      "name": "Vertebral column (spine)",
+      "latin_name": "Columna vertebralis",
+      "kind": "group",
+      "region": "axial_skeleton",
+      "parent": null,
+      "aliases": [
+        "spine"
+      ],
+      "laterality": "midline",
+      "datasets": [],
+      "models": [],
+      "description": "The spine from the cervical region to the coccyx, grouped here as a hierarchy rather than as 24 separate vertebrae.",
+      "background": "Spinal imaging datasets such as VerSe label vertebrae by level. The platform lists each region as one group entry with its levels.",
+      "limitations": ""
+    },
+    {
+      "id": "skull",
+      "name": "Skull",
+      "latin_name": "Cranium",
+      "kind": "bone",
+      "region": "axial_skeleton",
+      "parent": null,
+      "aliases": [
+        "cranium"
+      ],
+      "laterality": "midline",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The bones of the head that enclose the brain and form the face.",
+      "background": "TotalSegmentator provides anatomical segmentation of the skull on CT; it does not identify skull pathology.",
+      "limitations": ""
+    },
+    {
+      "id": "mandible",
+      "name": "Mandible",
+      "latin_name": "Mandibula",
+      "kind": "bone",
+      "region": "axial_skeleton",
+      "parent": "skull",
+      "aliases": [
+        "jaw",
+        "lower jaw"
+      ],
+      "laterality": "midline",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The lower jaw bone. It holds the lower teeth and moves at the temporomandibular joint.",
+      "background": "TotalSegmentator segments the mandible as an anatomical structure on CT.",
+      "limitations": ""
+    },
+    {
+      "id": "cervical_spine",
+      "name": "Cervical spine (C1–C7)",
+      "latin_name": "Columna vertebralis cervicalis",
+      "kind": "group",
+      "region": "axial_skeleton",
+      "parent": "vertebral_column",
+      "aliases": [
+        "cervical vertebrae",
+        "neck spine"
+      ],
+      "laterality": "midline",
+      "datasets": [
+        "verse",
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The seven cervical vertebrae between the skull and the thoracic spine. Levels are C1 to C7.",
+      "background": "VerSe annotates vertebral bodies and labels them by level (C1–C7) on spinal CT.",
+      "limitations": ""
+    },
+    {
+      "id": "thoracic_spine",
+      "name": "Thoracic spine (T1–T12)",
+      "latin_name": "Columna vertebralis thoracica",
+      "kind": "group",
+      "region": "axial_skeleton",
+      "parent": "vertebral_column",
+      "aliases": [
+        "thoracic vertebrae",
+        "mid-back"
+      ],
+      "laterality": "midline",
+      "datasets": [
+        "verse",
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The twelve thoracic vertebrae that articulate with the ribs. Levels are T1 to T12.",
+      "background": "VerSe annotates and labels each thoracic vertebral body on CT.",
+      "limitations": ""
+    },
+    {
+      "id": "lumbar_spine",
+      "name": "Lumbar spine (L1–L5)",
+      "latin_name": "Columna vertebralis lumbalis",
+      "kind": "group",
+      "region": "axial_skeleton",
+      "parent": "vertebral_column",
+      "aliases": [
+        "lumbar vertebrae",
+        "lower back"
+      ],
+      "laterality": "midline",
+      "datasets": [
+        "verse",
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The five lumbar vertebrae between the thoracic spine and the sacrum. Levels are L1 to L5.",
+      "background": "VerSe annotates and labels each lumbar vertebral body on CT.",
+      "limitations": ""
+    },
+    {
+      "id": "sacrum",
+      "name": "Sacrum",
+      "latin_name": "Os sacrum",
+      "kind": "bone",
+      "region": "axial_skeleton",
+      "parent": "vertebral_column",
+      "aliases": [
+        "sacral spine"
+      ],
+      "laterality": "midline",
+      "datasets": [
+        "verse",
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The triangular bone at the base of the spine, formed by fused sacral vertebrae, between the two ilia.",
+      "background": "Spinal CT datasets such as VerSe include the sacrum in the labelled vertebral column.",
+      "limitations": ""
+    },
+    {
+      "id": "coccyx",
+      "name": "Coccyx",
+      "latin_name": "Os coccygis",
+      "kind": "bone",
+      "region": "axial_skeleton",
+      "parent": "vertebral_column",
+      "aliases": [
+        "tailbone"
+      ],
+      "laterality": "midline",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The small bone at the lower end of the vertebral column, below the sacrum.",
+      "background": "TotalSegmentator lists the coccyx among its anatomical bone classes on CT.",
+      "limitations": ""
+    },
+    {
+      "id": "ribs",
+      "name": "Ribs",
+      "latin_name": "Costae",
+      "kind": "group",
+      "region": "axial_skeleton",
+      "parent": "thoracic_spine",
+      "aliases": [
+        "rib cage"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "ribfrac",
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "Twelve pairs of curved bones that form the rib cage around the thoracic organs.",
+      "background": "RibFrac provides rib fracture annotations (bounding boxes and masks) on chest CT for fracture research.",
+      "limitations": ""
+    },
+    {
+      "id": "sternum",
+      "name": "Sternum",
+      "latin_name": "Sternum",
+      "kind": "bone",
+      "region": "axial_skeleton",
+      "parent": null,
+      "aliases": [
+        "breastbone"
+      ],
+      "laterality": "midline",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The flat bone in the centre of the chest that joins the ribs by cartilage.",
+      "background": "TotalSegmentator segments the sternum on CT as an anatomical structure.",
+      "limitations": ""
+    },
+    {
+      "id": "clavicle",
+      "name": "Clavicle",
+      "latin_name": "Clavicula",
+      "kind": "bone",
+      "region": "upper_extremity",
+      "parent": "shoulder_joint",
+      "aliases": [
+        "collarbone"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The long bone between the sternum and the scapula that connects the arm to the trunk.",
+      "background": "TotalSegmentator includes the clavicle in its CT bone segmentation.",
+      "limitations": ""
+    },
+    {
+      "id": "scapula",
+      "name": "Scapula",
+      "latin_name": "Scapula",
+      "kind": "bone",
+      "region": "upper_extremity",
+      "parent": "shoulder_joint",
+      "aliases": [
+        "shoulder blade"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The flat triangular bone at the back of the shoulder that forms the shoulder socket with the humerus.",
+      "background": "TotalSegmentator includes the scapula in its CT bone segmentation.",
+      "limitations": ""
+    },
+    {
+      "id": "shoulder_joint",
+      "name": "Shoulder joint",
+      "latin_name": "Articulatio humeri",
+      "kind": "joint",
+      "region": "upper_extremity",
+      "parent": null,
+      "aliases": [
+        "shoulder",
+        "glenohumeral joint"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "mura",
+        "fracatlas"
+      ],
+      "models": [],
+      "description": "The ball-and-socket joint between the humeral head and the glenoid of the scapula.",
+      "background": "MURA provides shoulder radiographs with a study-level abnormal/normal label. The label is general, not a specific diagnosis.",
+      "limitations": ""
+    },
+    {
+      "id": "humerus",
+      "name": "Humerus",
+      "latin_name": "Humerus",
+      "kind": "bone",
+      "region": "upper_extremity",
+      "parent": "shoulder_joint",
+      "aliases": [
+        "upper arm bone"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "mura",
+        "fracatlas",
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The long bone of the upper arm, from the shoulder to the elbow.",
+      "background": "MURA groups humerus radiographs by region with a study-level abnormal label; FracAtlas adds fracture labels.",
+      "limitations": ""
+    },
+    {
+      "id": "elbow_joint",
+      "name": "Elbow joint",
+      "latin_name": "Articulatio cubiti",
+      "kind": "joint",
+      "region": "upper_extremity",
+      "parent": "humerus",
+      "aliases": [
+        "elbow"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "mura",
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The hinge joint between the humerus, radius and ulna.",
+      "background": "MURA covers the elbow region with study-level abnormal/normal labels on radiographs.",
+      "limitations": ""
+    },
+    {
+      "id": "radius",
+      "name": "Radius",
+      "latin_name": "Radius",
+      "kind": "bone",
+      "region": "upper_extremity",
+      "parent": "elbow_joint",
+      "aliases": [
+        "forearm bone (thumb side)"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "mura",
+        "fracatlas",
+        "grazpedwri_dx",
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The lateral bone of the forearm, on the thumb side, from the elbow to the wrist.",
+      "background": "MURA and FracAtlas cover the forearm region; GRAZPEDWRI-DX covers pediatric wrist radiographs.",
+      "limitations": ""
+    },
+    {
+      "id": "ulna",
+      "name": "Ulna",
+      "latin_name": "Ulna",
+      "kind": "bone",
+      "region": "upper_extremity",
+      "parent": "elbow_joint",
+      "aliases": [
+        "forearm bone (little-finger side)"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "mura",
+        "fracatlas",
+        "grazpedwri_dx",
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The medial bone of the forearm, on the little-finger side, from the elbow to the wrist.",
+      "background": "MURA and FracAtlas cover the forearm region; GRAZPEDWRI-DX covers pediatric wrist radiographs.",
+      "limitations": ""
+    },
+    {
+      "id": "wrist",
+      "name": "Wrist (carpus)",
+      "latin_name": "Carpus",
+      "kind": "group",
+      "region": "upper_extremity",
+      "parent": "radius",
+      "aliases": [
+        "carpals",
+        "carpal bones",
+        "wrist joint"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "mura",
+        "fracatlas",
+        "grazpedwri_dx"
+      ],
+      "models": [],
+      "description": "The wrist region between the forearm and the hand. It contains the eight carpal bones, listed separately under this group.",
+      "background": "MURA includes wrist radiographs; GRAZPEDWRI-DX is a pediatric wrist trauma radiograph dataset. Neither provides per-carpal-bone labels.",
+      "limitations": ""
+    },
+    {
+      "id": "scaphoid",
+      "name": "Scaphoid",
+      "latin_name": "Os scaphoideum",
+      "kind": "bone",
+      "region": "upper_extremity",
+      "parent": "wrist",
+      "aliases": [
+        "navicular bone of the hand"
+      ],
+      "laterality": "paired",
+      "datasets": [],
+      "models": [],
+      "description": "Scaphoid is one of the eight carpal bones of the wrist.",
+      "background": "The wrist is covered as a region by radiograph datasets, but no dataset in this registry provides labels for individual carpal bones.",
+      "limitations": "Anatomy reference only as an individual bone. Explore the Wrist group for available imaging."
+    },
+    {
+      "id": "lunate",
+      "name": "Lunate",
+      "latin_name": "Os lunatum",
+      "kind": "bone",
+      "region": "upper_extremity",
+      "parent": "wrist",
+      "aliases": [],
+      "laterality": "paired",
+      "datasets": [],
+      "models": [],
+      "description": "Lunate is one of the eight carpal bones of the wrist.",
+      "background": "The wrist is covered as a region by radiograph datasets, but no dataset in this registry provides labels for individual carpal bones.",
+      "limitations": "Anatomy reference only as an individual bone. Explore the Wrist group for available imaging."
+    },
+    {
+      "id": "triquetrum",
+      "name": "Triquetrum",
+      "latin_name": "Os triquetrum",
+      "kind": "bone",
+      "region": "upper_extremity",
+      "parent": "wrist",
+      "aliases": [
+        "triquetral bone"
+      ],
+      "laterality": "paired",
+      "datasets": [],
+      "models": [],
+      "description": "Triquetrum is one of the eight carpal bones of the wrist.",
+      "background": "The wrist is covered as a region by radiograph datasets, but no dataset in this registry provides labels for individual carpal bones.",
+      "limitations": "Anatomy reference only as an individual bone. Explore the Wrist group for available imaging."
+    },
+    {
+      "id": "pisiform",
+      "name": "Pisiform",
+      "latin_name": "Os pisiforme",
+      "kind": "bone",
+      "region": "upper_extremity",
+      "parent": "wrist",
+      "aliases": [],
+      "laterality": "paired",
+      "datasets": [],
+      "models": [],
+      "description": "Pisiform is one of the eight carpal bones of the wrist.",
+      "background": "The wrist is covered as a region by radiograph datasets, but no dataset in this registry provides labels for individual carpal bones.",
+      "limitations": "Anatomy reference only as an individual bone. Explore the Wrist group for available imaging."
+    },
+    {
+      "id": "trapezium",
+      "name": "Trapezium",
+      "latin_name": "Os trapezium",
+      "kind": "bone",
+      "region": "upper_extremity",
+      "parent": "wrist",
+      "aliases": [
+        "greater multangular"
+      ],
+      "laterality": "paired",
+      "datasets": [],
+      "models": [],
+      "description": "Trapezium is one of the eight carpal bones of the wrist.",
+      "background": "The wrist is covered as a region by radiograph datasets, but no dataset in this registry provides labels for individual carpal bones.",
+      "limitations": "Anatomy reference only as an individual bone. Explore the Wrist group for available imaging."
+    },
+    {
+      "id": "trapezoid",
+      "name": "Trapezoid",
+      "latin_name": "Os trapezoideum",
+      "kind": "bone",
+      "region": "upper_extremity",
+      "parent": "wrist",
+      "aliases": [
+        "lesser multangular"
+      ],
+      "laterality": "paired",
+      "datasets": [],
+      "models": [],
+      "description": "Trapezoid is one of the eight carpal bones of the wrist.",
+      "background": "The wrist is covered as a region by radiograph datasets, but no dataset in this registry provides labels for individual carpal bones.",
+      "limitations": "Anatomy reference only as an individual bone. Explore the Wrist group for available imaging."
+    },
+    {
+      "id": "capitate",
+      "name": "Capitate",
+      "latin_name": "Os capitatum",
+      "kind": "bone",
+      "region": "upper_extremity",
+      "parent": "wrist",
+      "aliases": [],
+      "laterality": "paired",
+      "datasets": [],
+      "models": [],
+      "description": "Capitate is one of the eight carpal bones of the wrist.",
+      "background": "The wrist is covered as a region by radiograph datasets, but no dataset in this registry provides labels for individual carpal bones.",
+      "limitations": "Anatomy reference only as an individual bone. Explore the Wrist group for available imaging."
+    },
+    {
+      "id": "hamate",
+      "name": "Hamate",
+      "latin_name": "Os hamatum",
+      "kind": "bone",
+      "region": "upper_extremity",
+      "parent": "wrist",
+      "aliases": [
+        "unciform bone"
+      ],
+      "laterality": "paired",
+      "datasets": [],
+      "models": [],
+      "description": "Hamate is one of the eight carpal bones of the wrist.",
+      "background": "The wrist is covered as a region by radiograph datasets, but no dataset in this registry provides labels for individual carpal bones.",
+      "limitations": "Anatomy reference only as an individual bone. Explore the Wrist group for available imaging."
+    },
+    {
+      "id": "hand",
+      "name": "Hand",
+      "latin_name": "Manus",
+      "kind": "group",
+      "region": "upper_extremity",
+      "parent": "wrist",
+      "aliases": [
+        "hand bones"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "mura",
+        "fracatlas"
+      ],
+      "models": [],
+      "description": "The hand, from the wrist to the finger tips: metacarpals and phalanges.",
+      "background": "MURA provides hand radiographs with study-level abnormal labels; FracAtlas provides hand fracture annotations.",
+      "limitations": ""
+    },
+    {
+      "id": "thumb",
+      "name": "Thumb (first digit)",
+      "latin_name": "Pollex",
+      "kind": "group",
+      "region": "upper_extremity",
+      "parent": "hand",
+      "aliases": [
+        "first digit",
+        "pollex"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "mura"
+      ],
+      "models": [],
+      "description": "The first digit of the hand: two phalanges and a metacarpal that moves at a saddle joint.",
+      "background": "MURA labels radiographs at study level (abnormal/normal), not at the level of individual digits.",
+      "limitations": ""
+    },
+    {
+      "id": "metacarpals",
+      "name": "Metacarpals",
+      "latin_name": "Ossa metacarpi",
+      "kind": "group",
+      "region": "upper_extremity",
+      "parent": "hand",
+      "aliases": [
+        "metacarpal bones"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "mura",
+        "fracatlas"
+      ],
+      "models": [],
+      "description": "The five long bones of the hand between the carpals and the finger phalanges.",
+      "background": "MURA hand radiographs and FracAtlas hand fracture annotations cover this region at study or image level.",
+      "limitations": ""
+    },
+    {
+      "id": "hand_phalanges",
+      "name": "Finger phalanges",
+      "latin_name": "Phalanges digitorum manus",
+      "kind": "group",
+      "region": "upper_extremity",
+      "parent": "hand",
+      "aliases": [
+        "finger bones",
+        "phalanges of the hand"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "mura",
+        "fracatlas"
+      ],
+      "models": [],
+      "description": "The proximal, middle and distal phalanges of the fingers (digits two to five).",
+      "background": "MURA and FracAtlas cover the hand region; labels are not split by individual phalanx.",
+      "limitations": ""
+    },
+    {
+      "id": "pelvis",
+      "name": "Pelvis",
+      "latin_name": "Pelvis",
+      "kind": "group",
+      "region": "lower_extremity",
+      "parent": null,
+      "aliases": [
+        "pelvic girdle",
+        "pelvic ring"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The ring of bones between the spine and the lower limbs: the two hip bones (ilium, ischium and pubis each) and the sacrum.",
+      "background": "TotalSegmentator segments the individual hip bones on CT as anatomical structures.",
+      "limitations": ""
+    },
+    {
+      "id": "ilium",
+      "name": "Ilium",
+      "latin_name": "Os ilium",
+      "kind": "bone",
+      "region": "lower_extremity",
+      "parent": "pelvis",
+      "aliases": [
+        "iliac bone"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The largest and upper part of the hip bone, forming the side of the pelvis.",
+      "background": "TotalSegmentator includes the ilium in its CT bone classes.",
+      "limitations": ""
+    },
+    {
+      "id": "ischium",
+      "name": "Ischium",
+      "latin_name": "Os ischii",
+      "kind": "bone",
+      "region": "lower_extremity",
+      "parent": "pelvis",
+      "aliases": [
+        "ischial bone"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The lower and back part of the hip bone.",
+      "background": "TotalSegmentator includes the ischium in its CT bone classes.",
+      "limitations": ""
+    },
+    {
+      "id": "pubis",
+      "name": "Pubis",
+      "latin_name": "Os pubis",
+      "kind": "bone",
+      "region": "lower_extremity",
+      "parent": "pelvis",
+      "aliases": [
+        "pubic bone"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The front part of the hip bone that meets the other pubis at the pubic symphysis.",
+      "background": "TotalSegmentator includes the pubis in its CT bone classes.",
+      "limitations": ""
+    },
+    {
+      "id": "hip_joint",
+      "name": "Hip joint",
+      "latin_name": "Articulatio coxae",
+      "kind": "joint",
+      "region": "lower_extremity",
+      "parent": "pelvis",
+      "aliases": [
+        "hip",
+        "acetabulofemoral joint"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "fracatlas",
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The ball-and-socket joint between the femoral head and the acetabulum of the pelvis.",
+      "background": "FracAtlas covers the hip region with fracture labels; TotalSegmentator covers the bones that form the joint.",
+      "limitations": ""
+    },
+    {
+      "id": "femur",
+      "name": "Femur",
+      "latin_name": "Femur",
+      "kind": "bone",
+      "region": "lower_extremity",
+      "parent": "hip_joint",
+      "aliases": [
+        "thigh bone"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "fracatlas",
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The long bone of the thigh, from the hip to the knee.",
+      "background": "FracAtlas includes leg and hip fracture radiographs; TotalSegmentator segments the femur on CT.",
+      "limitations": ""
+    },
+    {
+      "id": "knee_joint",
+      "name": "Knee joint",
+      "latin_name": "Articulatio genus",
+      "kind": "joint",
+      "region": "lower_extremity",
+      "parent": "femur",
+      "aliases": [
+        "knee"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "mrnet",
+        "synthetic_mrnet",
+        "fracatlas"
+      ],
+      "models": [
+        "knee"
+      ],
+      "description": "The joint between the femur, tibia and patella. It contains the cruciate and collateral ligaments and the menisci.",
+      "background": "Stanford MRNet provides knee MRI with examination-level labels for abnormality, ACL tear and meniscal tear. The bundled synthetic fixture copies the MRNet layout.",
+      "limitations": "Knee MRI results in this platform come from a synthetic fixture unless real MRNet data is installed locally. No clinical claim is made."
+    },
+    {
+      "id": "patella",
+      "name": "Patella",
+      "latin_name": "Patella",
+      "kind": "bone",
+      "region": "lower_extremity",
+      "parent": "knee_joint",
+      "aliases": [
+        "kneecap"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The small bone in front of the knee joint, embedded in the quadriceps tendon.",
+      "background": "TotalSegmentator includes the patella in its CT bone classes. MRNet does not provide patella-specific labels.",
+      "limitations": ""
+    },
+    {
+      "id": "tibia",
+      "name": "Tibia",
+      "latin_name": "Tibia",
+      "kind": "bone",
+      "region": "lower_extremity",
+      "parent": "knee_joint",
+      "aliases": [
+        "shin bone"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "fracatlas",
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The larger, medial bone of the lower leg, from the knee to the ankle.",
+      "background": "FracAtlas includes leg fracture radiographs; TotalSegmentator segments the tibia on CT.",
+      "limitations": ""
+    },
+    {
+      "id": "fibula",
+      "name": "Fibula",
+      "latin_name": "Fibula",
+      "kind": "bone",
+      "region": "lower_extremity",
+      "parent": "tibia",
+      "aliases": [
+        "calf bone"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "fracatlas",
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The slender lateral bone of the lower leg, from below the knee to the ankle.",
+      "background": "FracAtlas includes leg fracture radiographs; TotalSegmentator segments the fibula on CT.",
+      "limitations": ""
+    },
+    {
+      "id": "ankle_joint",
+      "name": "Ankle joint",
+      "latin_name": "Articulatio talocruralis",
+      "kind": "joint",
+      "region": "lower_extremity",
+      "parent": "tibia",
+      "aliases": [
+        "ankle",
+        "talocrural joint"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The joint between the tibia, fibula and talus.",
+      "background": "TotalSegmentator provides anatomical bone segmentation of the ankle region on CT; it does not classify ankle injury.",
+      "limitations": ""
+    },
+    {
+      "id": "foot",
+      "name": "Foot",
+      "latin_name": "Pes",
+      "kind": "group",
+      "region": "lower_extremity",
+      "parent": "ankle_joint",
+      "aliases": [
+        "foot bones"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The bones of the foot distal to the ankle: tarsals, metatarsals and toe phalanges.",
+      "background": "TotalSegmentator lists the foot bones among its anatomical classes on CT.",
+      "limitations": ""
+    },
+    {
+      "id": "talus",
+      "name": "Talus",
+      "latin_name": "Talus",
+      "kind": "bone",
+      "region": "lower_extremity",
+      "parent": "ankle_joint",
+      "aliases": [
+        "astragalus"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The bone between the tibia and fibula above and the calcaneus below that forms the ankle joint.",
+      "background": "TotalSegmentator includes the talus in its CT bone classes.",
+      "limitations": ""
+    },
+    {
+      "id": "calcaneus",
+      "name": "Calcaneus",
+      "latin_name": "Calcaneus",
+      "kind": "bone",
+      "region": "lower_extremity",
+      "parent": "foot",
+      "aliases": [
+        "heel bone"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The largest tarsal bone, which forms the heel.",
+      "background": "TotalSegmentator includes the calcaneus in its CT bone classes.",
+      "limitations": ""
+    },
+    {
+      "id": "navicular",
+      "name": "Navicular",
+      "latin_name": "Os naviculare",
+      "kind": "bone",
+      "region": "lower_extremity",
+      "parent": "foot",
+      "aliases": [
+        "navicular bone of the foot"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "A tarsal bone between the talus and the cuneiforms on the medial side of the foot.",
+      "background": "TotalSegmentator includes the navicular in its CT bone classes.",
+      "limitations": ""
+    },
+    {
+      "id": "cuboid",
+      "name": "Cuboid",
+      "latin_name": "Os cuboideum",
+      "kind": "bone",
+      "region": "lower_extremity",
+      "parent": "foot",
+      "aliases": [
+        "cuboid bone"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "A tarsal bone on the lateral side of the foot, between the calcaneus and the metatarsals.",
+      "background": "TotalSegmentator includes the cuboid in its CT bone classes.",
+      "limitations": ""
+    },
+    {
+      "id": "cuneiforms",
+      "name": "Cuneiform bones",
+      "latin_name": "Ossa cuneiformia",
+      "kind": "group",
+      "region": "lower_extremity",
+      "parent": "foot",
+      "aliases": [
+        "cuneiforms"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "Three wedge-shaped tarsal bones (medial, intermediate and lateral) between the navicular and the metatarsals.",
+      "background": "TotalSegmentator includes the cuneiform bones in its CT bone classes.",
+      "limitations": ""
+    },
+    {
+      "id": "metatarsals",
+      "name": "Metatarsals",
+      "latin_name": "Ossa metatarsi",
+      "kind": "group",
+      "region": "lower_extremity",
+      "parent": "foot",
+      "aliases": [
+        "metatarsal bones"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The five long bones of the foot between the tarsals and the toe phalanges.",
+      "background": "TotalSegmentator includes the metatarsals in its CT bone classes.",
+      "limitations": ""
+    },
+    {
+      "id": "toe_phalanges",
+      "name": "Toe phalanges",
+      "latin_name": "Phalanges digitorum pedis",
+      "kind": "group",
+      "region": "lower_extremity",
+      "parent": "foot",
+      "aliases": [
+        "toe bones"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The phalanges of the toes.",
+      "background": "TotalSegmentator includes the toe phalanges in its CT bone classes.",
+      "limitations": ""
+    },
+    {
+      "id": "tendons",
+      "name": "Tendons",
+      "latin_name": "Tendines",
+      "kind": "soft_tissue",
+      "region": "soft_tissue",
+      "parent": null,
+      "aliases": [
+        "tendon"
+      ],
+      "laterality": "paired",
+      "datasets": [],
+      "models": [],
+      "description": "Dense connective tissue that attaches muscle to bone.",
+      "background": "Tendon injury is assessed with ultrasound or MRI. No dataset in this registry provides tendon labels, so the structure is shown for orientation only.",
+      "limitations": ""
+    },
+    {
+      "id": "ligaments",
+      "name": "Ligaments",
+      "latin_name": "Ligamenta",
+      "kind": "soft_tissue",
+      "region": "soft_tissue",
+      "parent": null,
+      "aliases": [
+        "ligament"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "mrnet",
+        "synthetic_mrnet"
+      ],
+      "models": [
+        "knee"
+      ],
+      "description": "Dense connective tissue that connects bone to bone and stabilises joints.",
+      "background": "The only ligament label in this registry is the anterior cruciate ligament (ACL) tear label of the knee in Stanford MRNet. Other ligaments and other joints have no coverage.",
+      "limitations": "Coverage refers only to the ACL in the knee. No other ligament is labelled."
+    },
+    {
+      "id": "cartilage",
+      "name": "Cartilage",
+      "latin_name": "Cartilago",
+      "kind": "soft_tissue",
+      "region": "soft_tissue",
+      "parent": null,
+      "aliases": [
+        "articular cartilage"
+      ],
+      "laterality": "paired",
+      "datasets": [],
+      "models": [],
+      "description": "Smooth tissue covering the ends of bones in joints.",
+      "background": "Cartilage is studied with specialised MRI sequences. No dataset in this registry provides cartilage labels, so the structure is shown for orientation only.",
+      "limitations": ""
+    },
+    {
+      "id": "menisci",
+      "name": "Menisci",
+      "latin_name": "Menisci articulares",
+      "kind": "soft_tissue",
+      "region": "soft_tissue",
+      "parent": "knee_joint",
+      "aliases": [
+        "meniscus",
+        "knee menisci"
+      ],
+      "laterality": "paired",
+      "datasets": [
+        "mrnet",
+        "synthetic_mrnet"
+      ],
+      "models": [
+        "knee"
+      ],
+      "description": "Two crescent-shaped pieces of cartilage in the knee (medial and lateral meniscus) that spread load across the joint.",
+      "background": "Stanford MRNet provides an examination-level meniscal tear label for knee MRI.",
+      "limitations": "Coverage refers to the knee menisci only."
+    },
+    {
+      "id": "intervertebral_discs",
+      "name": "Intervertebral discs",
+      "latin_name": "Disci intervertebrales",
+      "kind": "soft_tissue",
+      "region": "soft_tissue",
+      "parent": "vertebral_column",
+      "aliases": [
+        "intervertebral disc",
+        "discs"
+      ],
+      "laterality": "midline",
+      "datasets": [
+        "totalsegmentator"
+      ],
+      "models": [],
+      "description": "The cushions between adjacent vertebral bodies that absorb load and allow movement of the spine.",
+      "background": "TotalSegmentator provides an anatomical segmentation task for the intervertebral discs on CT. It identifies discs, not disc pathology.",
+      "limitations": ""
+    }
+  ]
+}

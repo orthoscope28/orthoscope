@@ -12,6 +12,7 @@ from backend.errors import APIError
 from research.config import LABELS, PLANES
 from research.explainability.gradcam import EXPLAIN_DISCLAIMER, load_explanation_arrays
 from research.model_card import build_model_card
+from research.tasks import model_compatibility
 from research.utils import read_json
 
 PLANE_ORDER = {p: i for i, p in enumerate(PLANES)}
@@ -78,7 +79,9 @@ class ModelService:
 
     # ------------------------------------------------------------------ listing
     def _info(self, entry: dict) -> dict:
+        compat = model_compatibility(entry.get("architecture"))
         return {
+            **compat,
             "model_id": entry.get("model_id"),
             "version": entry.get("version"),
             "run_id": entry.get("run_id"),

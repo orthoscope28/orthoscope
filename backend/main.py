@@ -10,6 +10,7 @@ import time
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.api.owner_routes import router as owner_router
 from backend.api.routes import router
 from backend.config import Settings
 from backend.db import Database
@@ -21,6 +22,7 @@ from backend.services.docs import DocsService
 from backend.services.experiments import ExperimentService
 from backend.services.models import ModelService
 from backend.services.overview import OverviewService
+from backend.services.registry import RegistryService
 
 
 class Services:
@@ -36,15 +38,16 @@ class Services:
         self.analytics = AnalyticsService(self.db, settings)
         self.docs = DocsService(settings)
         self.overview = OverviewService(settings, self.datasets, self.models, self.experiments)
+        self.registry = RegistryService(settings, self.datasets, self.models)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     app = FastAPI(
         title="OrthoScope Research API",
-        version="1.0.0",
+        version="2.0.0",
         description=(
-            "Open-source research platform for attention-based slice aggregation in knee MRI classification. "
+            "Open-source research platform for musculoskeletal imaging and computational orthopedics. "
             "For research and educational purposes only. Not intended for medical diagnosis, clinical decision-making, or treatment recommendations."
         ),
         docs_url="/api/docs-ui",
@@ -60,11 +63,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type", "X-Research-Token"],
+        allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+        allow_headers=["Content-Type", "X-Research-Token", "X-Owner-Token"],
     )
     install_error_handlers(app)
     app.include_router(router)
+    app.include_router(owner_router)
 
     @app.get("/", include_in_schema=False)
     def root():

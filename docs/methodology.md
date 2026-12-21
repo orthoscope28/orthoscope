@@ -1,5 +1,11 @@
 # Methodology
 
+## Current scope
+
+The working pipeline trains and evaluates **multi-label examination-level classification of knee MRI** with three labels (`abnormal`, `acl`, `meniscus`) and up to three planes (axial, coronal, sagittal). Every registered model belongs to the `knee_mri_multilabel` family and is trained on MRNet-format data (the synthetic fixture, or authorized MRNet).
+
+The platform describes a wider musculoskeletal scope (anatomy, dataset registry, task registry) so that other regions and tasks can be added. It does **not** yet train models for them. See [tasks.md](tasks.md).
+
 ## Task
 
 Multi-label examination-level classification of knee MRI. Each examination has three binary labels derived from the MRNet annotation scheme: `abnormal` (any abnormality), `acl` (anterior cruciate ligament tear) and `meniscus` (meniscal tear). Three anatomical planes are available per examination: axial, coronal and sagittal.
@@ -25,7 +31,7 @@ The same preprocessing function (`research/preprocessing/transforms.preprocess_p
 | Single-plane and fusion controls (suite runs) | Same encoder family with restricted planes or alternate fusion | Sagittal-only, coronal-only, axial-only, concatenation fusion | Show how much each plane and fusion choice contributes under the same protocol. |
 | `baseline-slicecnn` class-weighted | Mean pooling | Mean | Tests sensitivity to class imbalance weighting. |
 
-All models output three logits (one per label). Parameters, receptive-field-relevant settings and aggregation type are stored per run in `run.json` and model cards.
+All models output three logits (one per label). Parameters, receptive-field-relevant settings and aggregation type are stored per run in `run.json` and model cards. Each architecture is mapped to the `knee_mri_multilabel` family in `research/tasks.py`, which declares its task, modality, anatomy and label schema.
 
 ## Training protocol
 

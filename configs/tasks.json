@@ -1,0 +1,69 @@
+{
+  "schema_version": 2,
+  "note": "Task types known to the platform. 'supported' means the research pipeline can train and evaluate this task today. 'adapter_only' means a dataset adapter exists but the training pipeline is not generalized for it yet. 'planned' means the task is described in the architecture and dataset registry but has no working pipeline.",
+  "tasks": [
+    {
+      "id": "multilabel_classification",
+      "name": "Multilabel classification",
+      "description": "Assign one probability per label to a whole examination or image. Labels are independent and can coexist (for example abnormality, ACL tear and meniscal tear in one knee MRI).",
+      "output_type": "probability_vector",
+      "metrics": ["auroc", "auprc", "brier", "ece", "sensitivity", "specificity", "precision", "recall", "f1", "balanced_accuracy", "confusion_matrix", "auroc_ci"],
+      "example_datasets": ["synthetic_mrnet", "mrnet"],
+      "status": "supported"
+    },
+    {
+      "id": "binary_classification",
+      "name": "Binary classification",
+      "description": "Assign one probability to a single abnormal/normal question for a study or image.",
+      "output_type": "probability",
+      "metrics": ["auroc", "auprc", "brier", "ece", "sensitivity", "specificity", "precision", "recall", "f1", "balanced_accuracy", "confusion_matrix", "auroc_ci"],
+      "example_datasets": ["mura", "grazpedwri_dx"],
+      "status": "adapter_only"
+    },
+    {
+      "id": "multiclass_classification",
+      "name": "Multiclass classification",
+      "description": "Assign one class out of several mutually exclusive classes to an examination.",
+      "output_type": "class_probabilities",
+      "metrics": ["auroc_ovr", "f1_macro", "balanced_accuracy", "confusion_matrix"],
+      "example_datasets": [],
+      "status": "planned"
+    },
+    {
+      "id": "object_detection",
+      "name": "Object detection",
+      "description": "Localize findings with bounding boxes, for example fracture regions on radiographs.",
+      "output_type": "bounding_boxes",
+      "metrics": ["precision", "recall", "f1", "map"],
+      "example_datasets": ["fracatlas", "ribfrac", "grazpedwri_dx"],
+      "status": "planned"
+    },
+    {
+      "id": "anatomical_segmentation",
+      "name": "Anatomical segmentation",
+      "description": "Label anatomical structures pixel by pixel, for example bones, vertebrae or discs on CT. This identifies anatomy, not pathology.",
+      "output_type": "segmentation_mask",
+      "metrics": ["dice", "iou"],
+      "example_datasets": ["totalsegmentator", "verse"],
+      "status": "planned"
+    },
+    {
+      "id": "pathology_segmentation",
+      "name": "Pathology segmentation",
+      "description": "Label pathological regions pixel by pixel, for example a fracture region on a radiograph or rib fracture masks on CT.",
+      "output_type": "segmentation_mask",
+      "metrics": ["dice", "iou"],
+      "example_datasets": ["fracatlas", "ribfrac"],
+      "status": "planned"
+    },
+    {
+      "id": "landmark_localization",
+      "name": "Landmark localization",
+      "description": "Predict the location of anatomical landmarks, such as vertebral level centres.",
+      "output_type": "keypoints",
+      "metrics": ["mean_distance_error"],
+      "example_datasets": ["verse"],
+      "status": "planned"
+    }
+  ]
+}

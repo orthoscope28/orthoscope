@@ -9,6 +9,7 @@ from backend.config import Settings
 from backend.errors import APIError
 from research.config import load_dataset_config, load_yaml, resolve_path
 from research.data.mrnet import DatasetError, exam_rows, load_dataset_index, summarize_index
+from research.data.mura import load_mura_index, mura_exam_rows, summarize_mura_index
 
 ACCESS_NOTES = {
     "public_demo": "Synthetic development fixture; no patient data. Publicly viewable in the demonstration.",
@@ -86,8 +87,12 @@ class DatasetService:
             entry["error"] = "missing_root"
         else:
             try:
-                index = load_dataset_index(cfg, full_integrity=False)
-                summary = summarize_index(index)
+                if str(cfg.get("format", "mrnet")).lower() == "mura":
+                    index = load_mura_index(cfg)
+                    summary = summarize_mura_index(index)
+                else:
+                    index = load_dataset_index(cfg, full_integrity=False)
+                    summary = summarize_index(index)
                 if not summary.get("preprocessing_preview"):
                     summary["preprocessing_preview"] = self._preprocessing_defaults()
                 entry["index"] = index
@@ -239,7 +244,11 @@ class DatasetService:
                 "status": "available",
                 "access": "public_demo" if public_demo else "restricted_local",
                 "restricted": not public_demo,
-                "exams": exam_rows(index) if (include_exams and index is not None) else [],
+                "exams": (
+                    (mura_exam_rows(index) if str(cfg.get("format", "mrnet")).lower() == "mura" else exam_rows(index))
+                    if (include_exams and index is not None)
+                    else []
+                ),
                 "exams_note": "Per-exam table for authorized research use; no pixel data or patient identifiers are included."
                 if include_exams
                 else None,

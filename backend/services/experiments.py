@@ -10,7 +10,8 @@ import numpy as np
 from backend.config import Settings
 from backend.errors import APIError
 from backend.schemas import ExperimentCreate
-from research.config import LABELS, deep_merge, load_yaml, normalize_run_config
+from research.config import LABELS, deep_merge, load_dataset_config, load_yaml, normalize_run_config
+from research.tasks import check_model_dataset_compatibility
 from research.evaluation.compare import build_comparison, comparison_csv_rows
 from research.export.report import export_from_dir
 from research.registry import create_experiment
@@ -501,6 +502,15 @@ class ExperimentService:
         tags = list(dict.fromkeys(list(preset.get("tags") or []) + list(run.get("tags") or []) + ["api-queued"]))
         run["tags"] = tags
         cfg = normalize_run_config(cfg)
+        # Model-dataset compatibility: refuse pairings that mix modality, anatomy or label schema.
+        ds_cfg = None
+        try:
+            ds_cfg = load_dataset_config(cfg.get("dataset", {}).get("config", ""))
+        except Exception:
+            ds_cfg = None
+        ok, reason, compat_details = check_model_dataset_compatibility((cfg.get("model") or {}).get("architecture"), ds_cfg)
+        if not ok:
+            raise APIError(422, "incompatible_model_dataset", reason or "The selected model is not compatible with the selected dataset.", compat_details)
         # Single writer for experiment records (research.registry.create_experiment), scoped to this service's directory.
         record = create_experiment(
             cfg,

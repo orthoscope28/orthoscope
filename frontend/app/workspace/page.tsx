@@ -12,6 +12,7 @@ import { Panel } from "@/components/ui/Panel";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { EmptyState, ErrorPanel, LoadingBlock } from "@/components/ui/States";
 import { SliceViewer } from "@/components/viewer/SliceViewer";
+import { GuidedTour } from "@/components/workspace/GuidedTour";
 import type { OverlayLayer } from "@/components/viewer/MriCanvas";
 import { useApi, usePageView } from "@/lib/hooks";
 import { track, createThrottledTracker } from "@/lib/analytics";
@@ -292,8 +293,10 @@ function WorkspaceInner() {
       <PageHeader
         eyebrow="Interactive MRI viewer"
         title="Imaging Workspace"
-        subtitle="Inspect authorized research MRI series slice by slice, compare planes side by side and overlay Grad-CAM explanations. Research visualization only — not for diagnosis or clinical decision-making."
+        subtitle="Inspect research MRI series slice by slice, compare planes side by side and overlay Grad-CAM explanations. Research visualization only — not for diagnosis or clinical decision-making."
       />
+
+      <GuidedTour />
 
       {datasetsLoading && <LoadingBlock rows={4} label="Loading datasets" />}
       {!datasetsLoading && datasetsRes.error && <ErrorPanel error={datasetsRes.error} onRetry={datasetsRes.reload} title="Datasets could not be loaded" />}

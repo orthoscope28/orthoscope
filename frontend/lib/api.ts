@@ -602,6 +602,13 @@ export interface ModelInfo {
   version_history?: Array<{ version: string; run_id: string; trained_at: string | null; seed: number | null }>;
   has_explanations: boolean;
   restricted: boolean;
+  /* Task compatibility declared by the model family (v2 backend; optional for older servers). */
+  task_type?: string;
+  modality?: string;
+  anatomy_region?: string;
+  compatible_dataset_id?: string;
+  compatible_dataset_formats?: string[];
+  compatibility_note?: string;
 }
 
 export interface ModelsResponse {
@@ -1060,4 +1067,301 @@ export interface FeedbackResponse {
   ok: boolean;
   id: number;
   message: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* v2: anatomy, dataset registry, tasks                                */
+/* ------------------------------------------------------------------ */
+
+export interface CoverageStatus {
+  id: string;
+  label: string;
+  description: string;
+}
+
+export interface AnatomyRegion {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export interface AnatomyDatasetRef {
+  dataset_id: string;
+  name: string;
+  modality: string;
+  task_types: string[];
+  integration_status: string;
+  installed: boolean;
+  synthetic_fixture: boolean;
+}
+
+export interface AnatomyModelRef {
+  model_id: string;
+  version: string;
+  run_id: string;
+  name: string;
+  architecture: string;
+  task_type: string;
+  modality?: string;
+  anatomy_region?: string;
+  synthetic: boolean;
+}
+
+export interface AnatomyExampleCase {
+  dataset_id: string;
+  case_id: string;
+  exam_id?: string;
+  split?: string;
+  label: string | null;
+  synthetic?: boolean;
+}
+
+export interface AnatomyStructure {
+  id: string;
+  name: string;
+  latin_name?: string | null;
+  kind: string;
+  region: string;
+  parent?: string | null;
+  aliases: string[];
+  laterality?: string | null;
+  description: string;
+  coverage: { status: string; label: string; summary: string };
+  datasets: AnatomyDatasetRef[];
+  models: AnatomyModelRef[];
+  example_cases: AnatomyExampleCase[];
+  related: string[];
+  scientific_background: string;
+  limitations: string;
+}
+
+export interface AnatomyResponse {
+  disclaimer: string;
+  note?: string;
+  generated_at?: string;
+  schema_version?: number;
+  coverage_statuses: CoverageStatus[];
+  regions: AnatomyRegion[];
+  structures: AnatomyStructure[];
+  stats: {
+    structures: number;
+    regions: number;
+    with_research_imaging: number;
+    with_models: number;
+    with_adapter: number;
+  };
+}
+
+export interface AnatomyStructureDetail extends AnatomyStructure {
+  children?: string[];
+  ancestors?: string[];
+}
+
+export interface DatasetRegistryEntry {
+  id: string;
+  name: string;
+  version: string;
+  authors: string[];
+  url: string | null;
+  publication?: string | null;
+  doi?: string | null;
+  modality: string;
+  task_types: string[];
+  anatomy_regions: string[];
+  anatomy_structures?: string[];
+  anatomy_labels: string[];
+  annotation_definition: string;
+  provenance: string;
+  license: { name?: string; url?: string | null; access?: string; redistribution?: string; commercial_use?: string };
+  redistribution_restrictions: string;
+  public_demo_eligible: boolean;
+  known_limitations: string[];
+  adapter?: string | null;
+  config?: string | null;
+  reported_scale?: { examinations?: number | null; images?: number | null } | null;
+  splits_available?: string[];
+  installed: boolean;
+  examinations: number | null;
+  images: number | null;
+  count_unit?: string;
+  source: string;
+  synthetic_fixture: boolean;
+  integration_status: string;
+  installed_dataset_config_id?: string | null;
+  access_note?: string;
+}
+
+export interface DatasetRegistryResponse {
+  schema_version?: number;
+  note?: string;
+  datasets: DatasetRegistryEntry[];
+}
+
+export interface TaskInfo {
+  id: string;
+  name: string;
+  description: string;
+  output_type?: string;
+  metrics: string[];
+  example_datasets: string[];
+  status?: string;
+  adapter_implemented?: boolean;
+}
+
+export interface TasksResponse {
+  schema_version?: number;
+  note?: string;
+  tasks: TaskInfo[];
+}
+
+/* ------------------------------------------------------------------ */
+/* v2: owner-only analytics and feedback                               */
+/* ------------------------------------------------------------------ */
+
+export const OWNER_TOKEN_KEY = "orthoscope-owner-token";
+
+export function getOwnerToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage.getItem(OWNER_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setOwnerToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (token && token.trim()) window.sessionStorage.setItem(OWNER_TOKEN_KEY, token.trim());
+    else window.sessionStorage.removeItem(OWNER_TOKEN_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export interface OwnerAnalyticsTotals {
+  page_views: number;
+  distinct_sessions: number;
+  active_sessions_5m: number;
+  engaged_sessions: number;
+  demo_sessions_completed: number;
+  downloads: number;
+  feedback_count: number;
+  events_total: number;
+}
+
+export interface OwnerDailyPoint {
+  date: string;
+  page_views: number;
+  sessions: number;
+}
+
+export interface OwnerAnalyticsResponse {
+  range: { from: string; to: string };
+  generated_at: string;
+  totals: OwnerAnalyticsTotals;
+  daily: OwnerDailyPoint[];
+  weekly: Array<{ week_start: string; page_views: number; sessions: number }>;
+  monthly: Array<{ month: string; page_views: number; sessions: number }>;
+  top_pages: Array<{ path: string; views: number }>;
+  top_regions: Array<{ region: string; events: number }>;
+  top_datasets: Array<{ dataset_id: string; events: number }>;
+  campaigns?: Array<{ campaign: string; events: number }>;
+  by_event: Record<string, number>;
+  by_surface: Record<string, number>;
+  feedback_by_category: Record<string, number>;
+  note: string;
+}
+
+export type FeedbackStatus = "received" | "under_review" | "implemented" | "declined";
+
+export interface OwnerFeedbackItem {
+  id: number;
+  category: string;
+  message: string;
+  role?: string | null;
+  background?: string | null;
+  contact?: string | null;
+  status: FeedbackStatus | string;
+  created_at: string;
+  updated_at?: string | null;
+}
+
+export interface OwnerFeedbackResponse {
+  items: OwnerFeedbackItem[];
+  total: number;
+}
+
+/** JSON request with the owner token header. Throws ApiError with server codes (owner_token_not_configured, owner_access_required). */
+export async function ownerFetch<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      ...init,
+      headers: {
+        Accept: "application/json",
+        "X-Owner-Token": token,
+        ...(init.headers ?? {}),
+      },
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(0, "network_error", "Could not reach the OrthoScope Research API. Check that the backend is running, then retry.");
+  }
+  const text = await res.text();
+  let body: unknown = null;
+  if (text) {
+    try {
+      body = JSON.parse(text);
+    } catch {
+      body = null;
+    }
+  }
+  if (!res.ok) {
+    if (body && typeof body === "object" && "error" in body) {
+      const err = (body as ApiErrorBody).error;
+      throw new ApiError(res.status, err?.code ?? "error", err?.message ?? `Request failed (${res.status}).`, err?.details ?? null);
+    }
+    if (body && typeof body === "object" && "detail" in body) {
+      throw new ApiError(res.status, "error", formatDetail((body as { detail: unknown }).detail), (body as { detail: unknown }).detail);
+    }
+    throw new ApiError(res.status, "error", `Request failed with status ${res.status}.`);
+  }
+  return body as T;
+}
+
+/** Download an owner export (CSV/JSON) and trigger a browser save. Returns the filename. */
+export async function downloadOwnerExport(path: string, token: string, fallbackName: string): Promise<string> {
+  let res: Response;
+  try {
+    res = await fetch(path, { headers: { "X-Owner-Token": token }, cache: "no-store" });
+  } catch {
+    throw new ApiError(0, "network_error", "Could not reach the OrthoScope Research API.");
+  }
+  if (!res.ok) {
+    let body: unknown = null;
+    try {
+      body = await res.json();
+    } catch {
+      body = null;
+    }
+    if (body && typeof body === "object" && "error" in body) {
+      const err = (body as ApiErrorBody).error;
+      throw new ApiError(res.status, err?.code ?? "error", err?.message ?? `Export failed (${res.status}).`);
+    }
+    throw new ApiError(res.status, "error", `Export failed with status ${res.status}.`);
+  }
+  const blob = await res.blob();
+  const disposition = res.headers.get("Content-Disposition") || "";
+  const match = /filename="?([^";]+)"?/i.exec(disposition);
+  const filename = match?.[1] || fallbackName;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  return filename;
 }

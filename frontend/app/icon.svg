@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="OrthoScope Research">
-  <rect width="64" height="64" rx="14" fill="#0b1f33"/>
-  <circle cx="32" cy="32" r="20" fill="none" stroke="#2dd4bf" stroke-width="3"/>
-  <circle cx="32" cy="32" r="11" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
-  <circle cx="32" cy="32" r="3.2" fill="#e2e8f0"/>
-  <path d="M32 6v10M32 48v10M6 32h10M48 32h10" stroke="#93c5fd" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M22 32c4-7 12-9 20-9" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 5"/>
+  <rect width="64" height="64" rx="6" fill="#141817"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#6cc4b6" stroke-width="2.4"/>
+  <circle cx="32" cy="32" r="6.5" fill="none" stroke="#e7ece9" stroke-width="1.8"/>
+  <path d="M32 5v12M32 47v12" stroke="#e7ece9" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M27 17h10M27 47h10" stroke="#e7ece9" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M9 32h7M48 32h7" stroke="#6cc4b6" stroke-width="2" stroke-linecap="round"/>
 </svg>

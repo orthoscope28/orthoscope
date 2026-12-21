@@ -1,0 +1,53 @@
+dataset:
+  id: mura
+  name: Stanford MURA (Upper-Extremity Radiographs)
+  version: "1.0.0"
+  format: mura
+  root: data/mura
+  anatomy: upper_extremity
+  modality: X-ray
+  planes: [frontal]
+  labels: [abnormal]
+  label_display:
+    abnormal: Abnormal
+  splits:
+    train: train
+    val: valid
+  strict_splits: true
+  require_complete_planes: false
+  synthetic: false
+  public_demo: false
+  description: >-
+    Stanford MURA (Musculoskeletal Radiographs) is a large public dataset of
+    upper-extremity radiographs grouped into seven radiographic regions:
+    shoulder, humerus, elbow, forearm, wrist, hand and finger. Each study has a
+    study-level binary label (normal or abnormal) from radiologist consensus.
+    The label is a general abnormality flag, not a specific fracture or tear.
+  notes: >-
+    Access is restricted. Request the data from Stanford AIMI, accept the MURA
+    data use agreement there, and place the extracted MURA-v1.1 contents under
+    data/mura so that the layout is::
+
+      data/mura/train/study00001_shoulder/image00001.png  (one folder per study)
+      data/mura/valid/study00002_wrist/image00003.png
+      data/mura/train_labeled_studies.csv   (study,label)
+      data/mura/valid_labeled_studies.csv   (study,label)
+
+    The loader accepts the official header variants (study / ImageID / Image Path).
+    This repository never downloads MURA or accepts its agreement on your behalf.
+    The format is study-level radiographs: the adapter (research/data/mura.py)
+    loads and summarizes the data, and the training pipeline is not yet generalized
+    for binary radiograph classification.
+  license:
+    name: Stanford MURA research use terms (non-commercial research; registration required). Verify current terms with the dataset owners before use.
+    url: https://stanfordmlgroup.github.io/competitions/mura/
+    redistribution: Not permitted. Do not commit images, labels or derived pixel data.
+    commercial_use: Not permitted without permission from Stanford.
+  source:
+    name: Stanford Machine Learning Group / Stanford AIMI
+    page: https://stanfordmlgroup.github.io/competitions/mura/
+    paper: https://arxiv.org/abs/1712.06957
+    citation: >-
+      Rajpurkar P, Irvin J, Bagul A, et al. MURA: Large Dataset for Abnormality
+      Detection in Musculoskeletal Radiographs. arXiv:1712.06957 (2017).
+  reference_metrics: {}

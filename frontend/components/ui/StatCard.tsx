@@ -1,23 +1,35 @@
 import { clsx } from "clsx";
 import type { ReactNode } from "react";
 
-const TONE_ICON: Record<string, string> = {
-  blue: "bg-accent-soft text-accent",
-  teal: "bg-teal-soft text-teal",
-  amber: "bg-warn-soft text-warn",
-  violet: "bg-violet-soft text-violet",
-  neutral: "bg-surface3 text-muted",
+const TONE_RULE: Record<string, string> = {
+  blue: "border-ink/70",
+  teal: "border-teal",
+  amber: "border-warn",
+  violet: "border-violet",
+  neutral: "border-line-strong",
 };
 
-export function StatCard({ label, value, hint, icon, tone = "blue", className }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; tone?: "blue" | "teal" | "amber" | "violet" | "neutral"; className?: string }) {
+const TONE_TEXT: Record<string, string> = {
+  blue: "text-ink",
+  teal: "text-teal",
+  amber: "text-warn",
+  violet: "text-violet",
+  neutral: "text-muted",
+};
+
+/**
+ * Ledger-style figure: a top rule, a small mono label, a large serif value.
+ * No card chrome, so figures read as one continuous data strip.
+ */
+export function StatCard({ label, value, hint, icon, tone = "teal", className }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; tone?: "blue" | "teal" | "amber" | "violet" | "neutral"; className?: string }) {
   return (
-    <div className={clsx("flex items-start gap-3 rounded-xl border border-line bg-surface px-4 py-4 card-shadow", className)}>
-      {icon && <div className={clsx("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", TONE_ICON[tone])}>{icon}</div>}
-      <div className="min-w-0">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">{label}</div>
-        <div className="tnum mt-1 text-[26px] font-semibold leading-none tracking-tight text-ink">{value}</div>
-        {hint && <div className="mt-1.5 text-xs leading-snug text-muted">{hint}</div>}
+    <div className={clsx("border-t-2 pt-2.5", TONE_RULE[tone], className)}>
+      <div className="flex items-center gap-1.5 text-faint">
+        {icon && <span className={clsx("shrink-0", TONE_TEXT[tone])}>{icon}</span>}
+        <span className="rule-label truncate">{label}</span>
       </div>
+      <div className="tnum mt-1.5 font-display text-[30px] font-semibold leading-none tracking-tight text-ink">{value}</div>
+      {hint && <div className="mt-1.5 text-[11.5px] leading-snug text-muted">{hint}</div>}
     </div>
   );
 }

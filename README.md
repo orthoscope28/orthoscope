@@ -1,14 +1,16 @@
 # OrthoScope Research
 
-Open-source research platform for studying **attention-based slice aggregation in knee MRI classification**.
+**An open research platform for musculoskeletal imaging and computational orthopedics.**
 
 > **For research and educational purposes only. This experimental platform is not intended for medical diagnosis, clinical decision-making, or treatment recommendations.**
 
-OrthoScope Research combines three independent parts:
+OrthoScope Research is research and education software for orthopedic researchers, medical students, biomedical engineering students, sports medicine researchers, musculoskeletal imaging researchers, computational biomechanics researchers, and anyone learning about medical imaging and artificial intelligence.
 
-- **`research/`** — a reproducible ML pipeline: data preparation, training, evaluation, robustness checks, Grad-CAM / slice-influence explanations, exports and model cards.
-- **`backend/`** — a FastAPI service that exposes datasets, cases, models, experiments, comparisons, exports, documentation and anonymous usage counters from stored artifacts.
-- **`frontend/`** — a Next.js web interface with an overview, imaging workspace, experiments, model comparison, dataset explorer, validation summary, research documentation and about page.
+It combines three independent parts:
+
+- **`research/`** — a reproducible ML pipeline: data preparation, training, evaluation, robustness checks, Grad-CAM / slice-influence explanations, exports and model cards; plus the anatomy, dataset and task registries.
+- **`backend/`** — a FastAPI service that exposes datasets, anatomy, cases, models, experiments, comparisons, exports, documentation, analytics and feedback from stored artifacts.
+- **`frontend/`** — a Next.js web interface built like a research workstation: Overview, Anatomy Explorer, Imaging Workspace, Dataset Library, Experiments, Model Registry, Model Comparison, Validation, Research Documentation, About, Glossary, Feedback and the owner console.
 
 ## Research question
 
@@ -25,7 +27,36 @@ The controlled suite (`configs/suites/attention_vs_pooling.yaml`) trains an atte
 
 Every result in the platform is computed from stored runs; no metric is typed in by hand. Synthetic runs are labelled `synthetic` in API payloads, figures, exports and model cards.
 
-No external validation and no demographic fairness analysis have been performed. See [docs/validation.md](docs/validation.md).
+No external validation and no demographic fairness analysis have been performed. No model in this repository is trained on real patient data, and every registered model is a knee MRI classifier. See [docs/validation.md](docs/validation.md).
+
+## Feature overview
+
+- **Anatomy Explorer** (`/anatomy`): 54 musculoskeletal structures across the axial skeleton, upper extremity, lower extremity and soft tissues, with hierarchy, aliases and laterality. Coverage per structure is computed from installed state: research imaging, model available, adapter implemented, dataset identified, or anatomy reference only. The map is an original schematic navigation aid, not an anatomical atlas.
+- **Imaging Workspace** (`/workspace`): dark workstation viewer with zoom, pan, window and level, invert, slice navigation, raw versus preprocessed views, Grad-CAM overlays, slice-influence weights, case search and a guided demonstration.
+- **Dataset Library** (`/datasets`): the dataset registry plus available datasets, integrity counts and coverage status.
+- **Experiments and Model Comparison**: stored metrics, calibration, robustness, paired differences and exports.
+- **Model Registry** (`/registry`): every registered model version with architecture, task, modality, dataset and compatibility note.
+- **Validation** (`/validation`): TRIPOD+AI-oriented transparency checklist computed from stored runs.
+- **Owner console** (`/admin`): private analytics and feedback review, protected by `ORTHOSCOPE_OWNER_TOKEN`. See [docs/analytics.md](docs/analytics.md).
+- **Feedback** (`/feedback`): anonymous review form with private owner-only handling. See [docs/feedback.md](docs/feedback.md).
+- **Glossary** (`/glossary`) and **Research Documentation** (`/docs`).
+
+## Data licensing and integration status
+
+The registry (`configs/dataset_registry.json`, served at `GET /api/dataset-registry`) describes eight datasets. Only the synthetic fixture is present by default. Nothing downloads data or accepts an agreement for you. Verify current terms with each dataset owner before use.
+
+| Dataset | Anatomy | Modality | State in this repository |
+| --- | --- | --- | --- |
+| Synthetic MRNet-format fixture | Knee | MRI-like arrays | Generated locally (gitignored). Public demo. Synthetic. |
+| Stanford MRNet | Knee | MRI | Adapter implemented; data not included (research use agreement). |
+| Stanford MURA | Upper extremity (7 regions) | X-ray | Adapter implemented; data not installed; adapter not yet run on real files. |
+| FracAtlas | Hand, leg, hip, shoulder | X-ray | Identified; integration pending (Figshare, CC BY 4.0 per record). |
+| VerSe | Spine vertebrae | CT | Identified; integration pending. |
+| RibFrac | Ribs | CT | Identified; integration pending. |
+| GRAZPEDWRI-DX | Pediatric wrist | X-ray | Identified; integration pending. Pediatric only. |
+| TotalSegmentator | Many structures incl. bones | CT and MRI | Identified; integration pending. Segmentation, not pathology. |
+
+Details, limitations and labels are in [docs/datasets.md](docs/datasets.md). The pipeline trains classification only; see [docs/tasks.md](docs/tasks.md).
 
 ## Quick start
 
@@ -50,20 +81,22 @@ uvicorn backend.main:app --host 0.0.0.0 --port 8000
 cd frontend && bun install && bun run build && bun run start   # http://localhost:3000
 ```
 
-Research access for restricted data and queuing: run the API with `ORTHOSCOPE_MODE=research` on a local machine, or send the header `X-Research-Token: $ORTHOSCOPE_RESEARCH_TOKEN`.
+Research access for restricted data and queuing: run the API with `ORTHOSCOPE_MODE=research` on a local machine, or send the header `X-Research-Token: $ORTHOSCOPE_RESEARCH_TOKEN`. Requests that arrive through a reverse proxy need the token.
 
-Docker: `docker compose up --build` (API on :8000, web on :3000).
+Owner console: set `ORTHOSCOPE_OWNER_TOKEN` on the server, open `/admin` and enter the same value. When it is unset the console is closed.
+
+Docker: `docker compose up --build` (API on :8000, web on :3000). Public deployment notes: [docs/deployment.md](docs/deployment.md).
 
 ## Repository layout
 
 ```
-research/     ML pipeline and CLI entry points (train, prepare_data, compare, experiments.suite, experiments.queue, explainability.cli)
+research/     ML pipeline and CLI (train, prepare_data, compare, experiments.suite, experiments.queue, explainability.cli); anatomy, dataset and task registries
 backend/      FastAPI API (see backend/README.md and docs/API.md)
-frontend/     Next.js 15 web interface (see frontend/README.md)
-configs/      datasets, preprocessing, run, suite, preset and announcement configuration
+frontend/     Next.js 15 web interface (see frontend/README.md and docs/design.md)
+configs/      datasets, anatomy, tasks, preprocessing, run, suite, preset and announcement configuration
 docs/         documentation pages served at /docs, the API contract and this project's guides
 tests/        pytest suite
-data/         local datasets and SQLite state (gitignored)
+data/         local datasets and SQLite state (gitignored; synthetic data can be regenerated)
 experiments/  experiment records and artifacts (gitignored)
 models/       registered checkpoints, model cards and model registry (gitignored)
 ```
@@ -84,30 +117,33 @@ models/       registered checkpoints, model cards and model registry (gitignored
 ## API and web pages
 
 - API contract: [docs/API.md](docs/API.md). Interactive schema at `/api/docs-ui` when the server runs.
-- Pages: Overview `/`, Imaging Workspace `/workspace`, Experiments `/experiments`, Model Comparison `/compare`, Dataset Explorer `/datasets`, Validation `/validation`, Research Documentation `/docs`, About `/about`.
-- Exports per completed experiment: metrics CSV, results JSON, PDF summary, resolved YAML config, figure archive (PNG + SVG), prediction archive (CSV + NPZ); comparison export as CSV or JSON.
+- Pages: Overview `/`, Anatomy Explorer `/anatomy`, Imaging Workspace `/workspace`, Dataset Library `/datasets`, Experiments `/experiments`, Model Registry `/registry`, Model Comparison `/compare`, Validation `/validation`, Research Documentation `/docs`, About `/about`, Glossary `/glossary`, Feedback `/feedback`, owner console `/admin`.
+- Exports per completed experiment: metrics CSV, results JSON, PDF summary, resolved YAML config, figure archive (PNG + SVG), prediction archive (CSV + NPZ); comparison export as CSV or JSON; owner analytics and feedback export as CSV or JSON.
 
 ## Configuration
 
 - `configs/preprocessing.yaml`: per-slice percentile normalization (0.5–99.5), `input_size: 80`, `max_slices: 9`. Shared by training, Grad-CAM and the workspace preprocessed view.
 - `configs/runs/{baseline,mrnet_style,attention_resnet}.yaml`: model and training settings (AdamW, lr 1e-3, cosine schedule, batch 10, ≤14 epochs, early stopping patience 4 on validation loss).
 - `configs/suites/attention_vs_pooling.yaml`: the 15-run controlled suite.
-- `configs/datasets.yaml`, `configs/{synthetic_mrnet,mrnet}.yaml`: dataset registry and cards.
+- `configs/datasets.yaml`, `configs/{synthetic_mrnet,mrnet,mura}.yaml`: dataset registry and cards.
+- `configs/anatomy.json`: musculoskeletal anatomy registry.
+- `configs/dataset_registry.json`: machine-readable dataset registry.
+- `configs/tasks.json`: task registry.
 - `configs/presets.json`, `configs/announcements.json`: API presets and overview announcements.
-- Environment variables: `ORTHOSCOPE_MODE`, `ORTHOSCOPE_RESEARCH_TOKEN`, `ORTHOSCOPE_CORS_ORIGINS`, `ORTHOSCOPE_DATA_DIR`, `ORTHOSCOPE_DB_PATH`, `ORTHOSCOPE_EXPERIMENTS_DIR`, `ORTHOSCOPE_GITHUB_URL` (repository link on the About page; the page shows a placeholder until it is set) and `BACKEND_URL` for the frontend. See [docs/installation.md](docs/installation.md).
+- Environment variables: `ORTHOSCOPE_MODE`, `ORTHOSCOPE_RESEARCH_TOKEN`, `ORTHOSCOPE_OWNER_TOKEN`, `ORTHOSCOPE_CORS_ORIGINS`, `ORTHOSCOPE_DATA_DIR`, `ORTHOSCOPE_DB_PATH`, `ORTHOSCOPE_EXPERIMENTS_DIR`, `ORTHOSCOPE_GITHUB_URL`, `ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN`, `ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR`, and `BACKEND_URL` for the frontend. See [docs/installation.md](docs/installation.md).
 
 ## Privacy and safety
 
 - No uploads of medical images; no diagnosis or treatment output.
 - The public demo exposes only the synthetic fixture (`public_demo: true`). Restricted datasets stay behind research access; prediction exports of restricted data require research access.
-- No accounts, cookies, IP logging or tracking. SQLite stores only voluntary feedback and anonymous aggregate event counters (event name, surface, small metadata, time).
-- `.gitignore` excludes `data/`, `experiments/` and `models/` so restricted data, derived images and checkpoints are never committed.
+- No accounts, cookies, IP logging or third-party tracking. SQLite stores voluntary feedback and anonymous events (event name, surface, small metadata, random anonymous session id, optional context, time). Owner analytics and feedback review need `ORTHOSCOPE_OWNER_TOKEN`.
+- `.gitignore` anchors `/data/`, `/experiments/*` and `/models/*` to the repository root so restricted data, derived images and checkpoints are never committed, while the `research/data/` Python package stays tracked.
 
-Details: [docs/privacy.md](docs/privacy.md).
+Details: [docs/privacy.md](docs/privacy.md), [docs/security.md](docs/security.md), [docs/analytics.md](docs/analytics.md).
 
 ## Documentation
 
-Documentation pages (served at `/docs`): overview, methodology, dataset setup, installation, training, evaluation, reproduction, validation and TRIPOD+AI, model cards, architecture, privacy, citations, AI assistance disclosure, contributing, roadmap. Source files are in `docs/`.
+Documentation pages (served at `/docs`): overview, methodology, anatomy, dataset setup, dataset registry, tasks, installation, deployment, training, evaluation, reproduction, validation and TRIPOD+AI, model cards, architecture, analytics, feedback, security, privacy, design, glossary, demo script, citations, AI assistance disclosure, contributing, roadmap. Source files are in `docs/`. Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## Testing and continuous integration
 
@@ -122,14 +158,14 @@ cd frontend && bun run build # type-check and production build
 
 - Synthetic results do not estimate clinical performance.
 - MRNet is not redistributed; the public release of MRNet has no labels for its 120-examination test split, so authorized local runs usually report tuning-split (`valid`) estimates with an explicit note.
+- MURA is not installed and its adapter has not been run on real MURA files. The MURA label is a general abnormality flag, not a fracture diagnosis. GRAZPEDWRI-DX is pediatric only.
 - No external validation; no subgroup fairness analysis (labels lack demographic attributes).
 - Explanation maps indicate model sensitivity, not anatomical injury location.
 - Bootstrap p-values in paired comparisons are exploratory and not corrected for multiple comparisons.
+- Analytics sessions are anonymous browser-tab estimates, not verified people.
 
-## Citing and AI disclosure
+## Contributing, AI disclosure and license
 
-See [docs/citations.md](docs/citations.md) and [docs/ai-disclosure.md](docs/ai-disclosure.md). In short: AI coding assistance was used to write code and documentation; no AI model generated the data or the reported metrics, and human reviewers remain responsible for any deployment.
-
-## License
+See [docs/contributing.md](docs/contributing.md), [docs/citations.md](docs/citations.md) and [docs/ai-disclosure.md](docs/ai-disclosure.md). In short: AI coding assistants were used to help build the platform; the research pipeline computes every metric, AI tools do not write results, and the people who deploy an instance remain responsible for it.
 
 MIT License (see [LICENSE](LICENSE)). Dataset access and use are governed by the respective data owners' agreements, which are not changed by this license.

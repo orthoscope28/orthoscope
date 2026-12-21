@@ -12,6 +12,10 @@ from research.config import CONFIGS_DIR, DATA_DIR, DOCS_DIR, EXPERIMENTS_DIR, MO
 class Settings:
     mode: str = "demo"
     research_token: str | None = None
+    # Owner-only analytics and feedback review. Never open by default; requires ORTHOSCOPE_OWNER_TOKEN.
+    owner_token: str | None = None
+    rate_limit_events_per_min: int = 300
+    rate_limit_feedback_per_hour: int = 20
     cors_origins: list[str] = field(default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"])
     db_path: Path = DATA_DIR / "orthoscope.db"
     experiments_dir: Path = EXPERIMENTS_DIR
@@ -33,6 +37,17 @@ class Settings:
         if s.mode not in ("demo", "research"):
             s.mode = "demo"
         s.research_token = os.environ.get("ORTHOSCOPE_RESEARCH_TOKEN") or None
+        s.owner_token = os.environ.get("ORTHOSCOPE_OWNER_TOKEN") or None
+        if os.environ.get("ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN"):
+            try:
+                s.rate_limit_events_per_min = max(1, int(os.environ["ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN"]))
+            except ValueError:
+                pass
+        if os.environ.get("ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR"):
+            try:
+                s.rate_limit_feedback_per_hour = max(1, int(os.environ["ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR"]))
+            except ValueError:
+                pass
         origins = os.environ.get("ORTHOSCOPE_CORS_ORIGINS")
         if origins:
             s.cors_origins = [o.strip() for o in origins.split(",") if o.strip()]

@@ -2,72 +2,79 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * OrthoScope Research — visual system v2
+ * Paper and charcoal neutrals, slate secondary text, one restrained teal accent.
+ * The imaging canvas is always dark, in both themes.
+ */
 :root {
-  --bg: #f1f4f8;
-  --surface: #ffffff;
-  --surface-2: #f8fafc;
-  --surface-3: #eef2f7;
-  --border: #dde5ee;
-  --border-strong: #c6d3e2;
-  --text: #0f1b2d;
-  --text-muted: #4b5c72;
-  --text-faint: #74869e;
-  --accent: #2563eb;
-  --accent-soft: #e8efff;
-  --teal: #0d9488;
-  --teal-soft: #e0f4f0;
-  --warn: #b45309;
-  --warn-soft: #fff3dd;
-  --danger: #b91c1c;
-  --danger-soft: #fdecec;
-  --success: #15803d;
-  --success-soft: #e5f5e9;
-  --violet: #6d28d9;
-  --violet-soft: #efe9fd;
-  --sidebar: #0b1f33;
-  --sidebar-2: #10283f;
-  --sidebar-text: #cbd8e7;
-  --sidebar-muted: #8299b3;
-  --sidebar-active: #153a5b;
-  --chart-grid: #e3e9f1;
-  --chart-axis: #94a3b8;
-  --chart-text: #56677d;
-  --shadow-card: 0 1px 2px rgba(15, 27, 45, 0.05), 0 6px 18px -12px rgba(15, 27, 45, 0.18);
-  --radius: 12px;
+  --bg: #f2f0ea;
+  --surface: #fbfaf7;
+  --surface-2: #f5f3ee;
+  --surface-3: #eae7df;
+  --border: #d9d5cb;
+  --border-strong: #b9b4a8;
+  --text: #1b1e1d;
+  --text-muted: #4c5350;
+  --text-faint: #757b76;
+  --accent: #0f5f58;
+  --accent-soft: #e2eeeb;
+  --teal: #0d6b62;
+  --teal-soft: #e1efec;
+  --warn: #8a5a12;
+  --warn-soft: #f6ecd8;
+  --danger: #9b2c2c;
+  --danger-soft: #f7e5e3;
+  --success: #2d6a3f;
+  --success-soft: #e3efe5;
+  --violet: #5b4b8a;
+  --violet-soft: #ebe7f4;
+  --canvas: #0b0f0e;
+  --canvas-ink: #d9e3df;
+  --sidebar: #161918;
+  --sidebar-2: #1e2321;
+  --sidebar-text: #c8d0cc;
+  --sidebar-muted: #7e8984;
+  --sidebar-active: #26302c;
+  --chart-grid: #e2ded4;
+  --chart-axis: #9a958a;
+  --chart-text: #5b615d;
+  --shadow-card: none;
+  --radius: 6px;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #070d17;
-  --surface: #0f1828;
-  --surface-2: #131f33;
-  --surface-3: #1a2941;
-  --border: #22324c;
-  --border-strong: #33476a;
-  --text: #e7eef8;
-  --text-muted: #a3b3c9;
-  --text-faint: #7d90aa;
-  --accent: #60a5fa;
-  --accent-soft: #14284a;
-  --teal: #2dd4bf;
-  --teal-soft: #0d2f2c;
-  --warn: #fbbf24;
-  --warn-soft: #33260c;
-  --danger: #f87171;
-  --danger-soft: #3a1717;
-  --success: #4ade80;
-  --success-soft: #12301f;
-  --violet: #a78bfa;
-  --violet-soft: #241c44;
-  --sidebar: #060b13;
-  --sidebar-2: #0c1626;
-  --sidebar-text: #c3d2e4;
-  --sidebar-muted: #768ca6;
-  --sidebar-active: #12304d;
-  --chart-grid: #1f2d44;
-  --chart-axis: #54698a;
-  --chart-text: #9fb0c7;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --bg: #0f1211;
+  --surface: #161a18;
+  --surface-2: #1c211f;
+  --surface-3: #242a27;
+  --border: #2c3330;
+  --border-strong: #3e4743;
+  --text: #e7e9e6;
+  --text-muted: #a8b0ab;
+  --text-faint: #7f8983;
+  --accent: #63bdb0;
+  --accent-soft: #17322e;
+  --teal: #63bdb0;
+  --teal-soft: #16302c;
+  --warn: #d7a04a;
+  --warn-soft: #2f2511;
+  --danger: #e07b73;
+  --danger-soft: #331a18;
+  --success: #7fbd8f;
+  --success-soft: #172b1d;
+  --violet: #a99bd6;
+  --violet-soft: #221d33;
+  --sidebar: #0b0e0d;
+  --sidebar-2: #131715;
+  --sidebar-text: #c2cbc6;
+  --sidebar-muted: #75807a;
+  --sidebar-active: #1f2724;
+  --chart-grid: #242c29;
+  --chart-axis: #56605b;
+  --chart-text: #9ca6a0;
+  --shadow-card: none;
   color-scheme: dark;
 }
 
@@ -93,13 +100,16 @@
   --color-success-soft: var(--success-soft);
   --color-violet: var(--violet);
   --color-violet-soft: var(--violet-soft);
+  --color-canvas: var(--canvas);
+  --color-canvas-ink: var(--canvas-ink);
   --color-sidebar: var(--sidebar);
   --color-sidebar2: var(--sidebar-2);
   --color-sidebar-text: var(--sidebar-text);
   --color-sidebar-muted: var(--sidebar-muted);
   --color-sidebar-active: var(--sidebar-active);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --font-sans: "Inter", "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 @layer base {
@@ -110,6 +120,7 @@
     background-color: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
+    font-size: 14px;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -118,12 +129,12 @@
     outline-offset: 2px;
   }
   ::selection {
-    background: color-mix(in srgb, var(--accent) 25%, transparent);
+    background: color-mix(in srgb, var(--teal) 28%, transparent);
   }
   h1,
   h2,
   h3 {
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
   }
   button,
   [role="button"] {
@@ -139,10 +150,26 @@
 
 @layer components {
   .card-shadow {
-    box-shadow: var(--shadow-card);
+    box-shadow: none;
   }
   .tnum {
     font-variant-numeric: tabular-nums;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+  .rule-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
   }
   .skip-link {
     position: fixed;
@@ -150,7 +177,7 @@
     top: 12px;
     z-index: 100;
     transform: translateY(-200%);
-    border-radius: 8px;
+    border-radius: 4px;
     background: var(--accent);
     color: #fff;
     padding: 8px 14px;

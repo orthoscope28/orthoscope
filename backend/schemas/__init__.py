@@ -1,19 +1,44 @@
 """Pydantic request models for the OrthoScope Research API."""
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
 FeedbackCategory = Literal["feature", "scientific", "usability", "evaluation", "application", "other"]
-EventType = Literal["page_view", "docs_view", "workspace_interaction", "demo_interaction", "download"]
-EventSurface = Literal["overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download"]
+FeedbackStatus = Literal["received", "under_review", "implemented", "declined"]
+
+EVENT_TYPES = [
+    "page_view", "docs_view", "workspace_interaction", "demo_interaction", "download",
+    "anatomy_view", "dataset_view", "model_view", "feedback_submit", "demo_step", "demo_completed",
+    "experiment_view", "glossary_view",
+]
+SURFACES = [
+    "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
+    "anatomy", "registry", "feedback", "glossary", "admin",
+]
+FEEDBACK_CATEGORIES = ["feature", "scientific", "usability", "evaluation", "application", "other"]
+FEEDBACK_STATUSES = ["received", "under_review", "implemented", "declined"]
+
+EventType = Literal[
+    "page_view", "docs_view", "workspace_interaction", "demo_interaction", "download",
+    "anatomy_view", "dataset_view", "model_view", "feedback_submit", "demo_step", "demo_completed",
+    "experiment_view", "glossary_view",
+]
+EventSurface = Literal[
+    "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
+    "anatomy", "registry", "feedback", "glossary", "admin",
+]
+
+_SAFE_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
 
 
 class FeedbackCreate(BaseModel):
     category: FeedbackCategory
     message: str = Field(min_length=10, max_length=4000)
     role: str | None = Field(default=None, max_length=60)
+    background: str | None = Field(default=None, max_length=120)
     contact: str | None = Field(default=None, max_length=120)
 
     @field_validator("message")
@@ -24,7 +49,7 @@ class FeedbackCreate(BaseModel):
             raise ValueError("message must contain at least 10 non-whitespace characters")
         return v
 
-    @field_validator("role", "contact")
+    @field_validator("role", "contact", "background")
     @classmethod
     def _clean_optional(cls, v: str | None) -> str | None:
         if v is None:
@@ -33,10 +58,22 @@ class FeedbackCreate(BaseModel):
         return v or None
 
 
+class FeedbackStatusUpdate(BaseModel):
+    status: FeedbackStatus
+
+
 class AnalyticsEventCreate(BaseModel):
     event: EventType
     surface: EventSurface
     meta: dict[str, str | int | float | bool] | None = None
+    session_id: str | None = Field(default=None, max_length=64)
+    event_id: str | None = Field(default=None, max_length=64)
+    path: str | None = Field(default=None, max_length=200)
+    region: str | None = Field(default=None, max_length=64)
+    dataset_id: str | None = Field(default=None, max_length=64)
+    campaign: str | None = Field(default=None, max_length=64)
+    engaged: bool | None = None
+    duration_ms: int | None = Field(default=None, ge=0, le=86_400_000)
 
     @field_validator("meta")
     @classmethod
@@ -56,6 +93,28 @@ class AnalyticsEventCreate(BaseModel):
                 out[key] = str(val)[:200]
         return out or None
 
+    @field_validator("session_id", "event_id")
+    @classmethod
+    def _safe_id(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip()
+        if not v:
+            return None
+        if not _SAFE_ID.match(v):
+            raise ValueError("must contain only letters, digits and _ . : - (max 64 characters)")
+        return v
+
+    @field_validator("path", "region", "dataset_id", "campaign")
+    @classmethod
+    def _clean_text(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = " ".join(v.split())
+        # Strip query strings and fragments so links with tokens are never stored.
+        v = v.split("#", 1)[0].split("?", 1)[0]
+        return v[:200] or None
+
 
 class ExperimentCreate(BaseModel):
     preset_id: str = Field(min_length=1, max_length=64)
@@ -72,4 +131,13 @@ class ExperimentCreate(BaseModel):
         return v or None
 
 
-__all__ = ["FeedbackCreate", "AnalyticsEventCreate", "ExperimentCreate", "EVENT_TYPES", "SURFACES", "FEEDBACK_CATEGORIES"]
+__all__ = [
+    "FeedbackCreate",
+    "FeedbackStatusUpdate",
+    "AnalyticsEventCreate",
+    "ExperimentCreate",
+    "EVENT_TYPES",
+    "SURFACES",
+    "FEEDBACK_CATEGORIES",
+    "FEEDBACK_STATUSES",
+]

@@ -37,6 +37,8 @@ class CaseService:
         index, cfg = self.datasets.get_index(dataset_id)
         if index is None:
             raise APIError(409, "conflict", f"Dataset '{dataset_id}' is not available in this environment.")
+        if not hasattr(index, "find"):
+            raise APIError(409, "not_supported", f"Slice viewing is not implemented for dataset format '{cfg.get('format', 'mrnet')}' yet.")
         split = SPLIT_ALIASES.get(str(split_raw).lower(), str(split_raw).lower())
         exam = index.find(split, exam_id)
         if exam is None:
@@ -76,6 +78,7 @@ class CaseService:
         split: str | None,
         label: str | None,
         plane: str | None,
+        q: str | None = None,
         limit: int,
         offset: int,
         research_access: bool,
@@ -94,6 +97,8 @@ class CaseService:
         index, cfg = self.datasets.get_index(dataset_id)
         if index is None:
             raise APIError(409, "conflict", f"Dataset '{dataset_id}' is not available in this environment.")
+        if not hasattr(index, "find"):
+            raise APIError(409, "not_supported", f"Case browsing is not implemented for dataset format '{cfg.get('format', 'mrnet')}' yet.")
 
         if split:
             split = SPLIT_ALIASES.get(str(split).lower(), str(split).lower())
@@ -104,6 +109,7 @@ class CaseService:
         if plane and plane.lower() not in index.planes:
             raise APIError(400, "validation_error", f"Plane '{plane}' is not defined for dataset '{dataset_id}'.", {"allowed": list(index.planes)})
         plane = plane.lower() if plane else None
+        query = (q or "").strip().lower() or None
 
         order = [split] if split else [s for s in DEFAULT_SPLIT_ORDER if s in index.splits] + [s for s in index.splits if s not in DEFAULT_SPLIT_ORDER]
         cases: list[dict] = []
@@ -113,7 +119,10 @@ class CaseService:
                     continue
                 if plane and plane not in exam.available_planes:
                     continue
-                cases.append(self._case_dict(cfg, index, s, exam))
+                case = self._case_dict(cfg, index, s, exam)
+                if query and query not in str(exam.exam_id).lower() and query not in case["case_id"].lower():
+                    continue
+                cases.append(case)
         total = len(cases)
         return {
             "dataset_id": dataset_id,

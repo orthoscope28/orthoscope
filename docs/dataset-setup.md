@@ -1,5 +1,7 @@
 # Dataset setup
 
+This page gives the steps to place datasets locally. For the full registry (licenses, modality, task types, limitations and honest integration status of all eight datasets) see [datasets.md](datasets.md) and the Dataset Library at `/datasets`.
+
 ## Synthetic development fixture (public demo)
 
 The repository ships a generator for a synthetic MRNet-format fixture. It creates phantom knee-like images with planted signals and distractor streaks, splits, labels and a realistic rate of missing planes. No patient data is involved.
@@ -75,5 +77,28 @@ When no labeled test split exists, the platform reports validation-split metrics
 
 ### What is not allowed
 
-- Do not commit MRNet files, derived images, checkpoints trained on MRNet, or per-exam predictions from MRNet to a public repository. The `.gitignore` excludes `data/`, `experiments/` and `models/` for this reason.
+- Do not commit MRNet files, derived images, checkpoints trained on MRNet, or per-exam predictions from MRNet to a public repository. The `.gitignore` excludes `/data/`, `/experiments/` and `/models/` for this reason.
 - Do not serve restricted cases to unauthenticated users. Dataset cases, slices, explanations, error lists and prediction exports from restricted datasets require research access (see Architecture).
+
+## Stanford MURA (restricted, adapter only)
+
+MURA contains upper-extremity radiographs (shoulder, humerus, elbow, forearm, wrist, hand, finger) with a study-level `abnormal` label. The label is a general abnormality flag, **not** a specific fracture or tear diagnosis.
+
+- **Access**: request the data from Stanford AIMI and accept the MURA data use agreement; verify current terms with the owners.
+- **Adapter**: `research/data/mura.py`, config `configs/mura.yaml` (root `data/mura`). It reads the official study folders and the `train_labeled_studies.csv` / `valid_labeled_studies.csv` label files.
+- **Expected layout** (after you obtain the data under MURA's terms):
+
+```
+data/mura/
+  train_labeled_studies.csv
+  valid_labeled_studies.csv
+  train/study00001_shoulder/image00001.png   # one folder per study
+  valid/study00002_wrist/image00003.png
+```
+
+- **Status**: the adapter is implemented and covered by fixture-based tests. It has **not** been run on real MURA files in this project, MURA is not installed, and binary-classification training is not yet wired into the pipeline. The Dataset Library reports `adapter_implemented_data_not_installed`.
+- Do not commit MURA images or derived pixel data. MURA has no pediatric patients; do not generalize to children.
+
+## Other registry datasets
+
+FracAtlas, VerSe, RibFrac, GRAZPEDWRI-DX and TotalSegmentator are identified in the registry with integration pending and no adapter. Their license posture and task types are listed in [datasets.md](datasets.md). Nothing downloads them.

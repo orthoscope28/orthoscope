@@ -1,666 +1,815 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CheckCircle2, Database, ExternalLink, FileCheck2, FlaskConical, Info, Lock, Search, ShieldAlert, TriangleAlert } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
-import { Callout } from "@/components/ui/Callout";
-import { LabelChip, PlaneChip, SeverityBadge, StatusBadge, SyntheticBadge } from "@/components/ui/DomainBadges";
-import { SelectInput, TextInput } from "@/components/ui/Field";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { clsx } from "clsx";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Panel } from "@/components/ui/Panel";
-import { StatCard } from "@/components/ui/StatCard";
-import { TableEmpty, TableWrap, Td, Th, Thead, Tr } from "@/components/ui/Table";
+import { Callout } from "@/components/ui/Callout";
+import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
+import { SelectInput, TextInput } from "@/components/ui/Field";
 import { EmptyState, ErrorPanel, LoadingBlock } from "@/components/ui/States";
-import { ChartTooltip, LegendChips } from "@/components/charts/ChartKit";
+import { integrationLabel, integrationTextClass } from "@/components/anatomy/coverage";
 import { useApi, usePageView } from "@/lib/hooks";
-import type { DatasetCard, DatasetSummaryAvailable, DatasetSummaryResponse, DatasetsResponse } from "@/lib/api";
-import { fmtCi, fmtDateTime, fmtInt, fmtNum, fmtPct, safeJson } from "@/lib/format";
-import { LABELS, LABEL_COLORS, labelName, planeName } from "@/lib/labels";
+import type {
+  DatasetCard,
+  DatasetRegistryEntry,
+  DatasetRegistryResponse,
+  DatasetSummaryAvailable,
+  DatasetSummaryResponse,
+  DatasetsResponse,
+  ExamRow,
+} from "@/lib/api";
+import { fmtDateTime, fmtInt, fmtPct } from "@/lib/format";
+
+/* ------------------------------------------------------------------ */
+/* Installed datasets view                                             */
+/* ------------------------------------------------------------------ */
+
+function statusText(card: DatasetCard): { label: string; className: string } {
+  if (card.status === "available") {
+    if (card.synthetic) return { label: "Installed — synthetic fixture", className: "text-warn" };
+    return { label: "Installed locally", className: "text-teal" };
+  }
+  if (card.status === "error") return { label: "Installed with errors", className: "text-danger" };
+  if (card.access === "registration_required") return { label: "Not installed — access request required", className: "text-muted" };
+  return { label: "Not installed", className: "text-muted" };
+}
 
 function isAvailable(s: DatasetSummaryResponse | null): s is DatasetSummaryAvailable {
   return Boolean(s && s.available === true);
 }
 
-function SplitDistributionChart({ summary }: { summary: DatasetSummaryAvailable }) {
+function SplitLabelTable({ summary }: { summary: DatasetSummaryAvailable }) {
+  const labels = summary.labels ?? [];
   const splits = Object.entries(summary.splits ?? {}).filter(([, info]) => info.n_exams > 0);
-  const data = splits.map(([split, info]) => {
-    const row: Record<string, string | number> = { split: `${split} (n=${info.n_exams})` };
-    for (const label of LABELS) {
-      const c = info.label_counts?.[label];
-      row[`${label}_pos`] = c?.positive ?? 0;
-      row[`${label}_neg`] = c ? c.n - c.positive : 0;
-    }
-    return row;
-  });
-  const legend = LABELS.flatMap((label) => [
-    { label: `${labelName(label)} positive`, color: LABEL_COLORS[label] },
-    { label: `${labelName(label)} negative`, color: LABEL_COLORS[label], muted: true },
-  ]);
+  if (splits.length === 0) return <p className="text-[13px] text-muted">No split directories were found in the installed dataset.</p>;
   return (
-    <div>
-      <div style={{ height: 260 }} role="img" aria-label="Examination label distribution per split: positive and negative counts per label">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 6, right: 8, left: -12, bottom: 0 }} barGap={2}>
-            <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="split" tick={{ fill: "var(--chart-text)", fontSize: 11 }} stroke="var(--chart-axis)" tickLine={false} />
-            <YAxis allowDecimals={false} tick={{ fill: "var(--chart-text)", fontSize: 11 }} stroke="var(--chart-axis)" tickLine={false} />
-            <Tooltip cursor={{ fill: "var(--surface-3)", opacity: 0.5 }} content={<ChartTooltip digits={0} />} />
-            {LABELS.map((label, i) => (
-              <Bar key={`${label}-pos`} dataKey={`${label}_pos`} name={`${labelName(label)} positive`} stackId={`l${i}`} fill={LABEL_COLORS[label]} maxBarSize={18} />
+    <div className="scroll-thin overflow-x-auto">
+      <table className="w-full min-w-[520px] border-collapse text-left text-[13px]">
+        <thead className="bg-surface2 text-[11px] uppercase tracking-wide text-faint">
+          <tr>
+            <th scope="col" className="px-3 py-2 font-semibold">Split</th>
+            <th scope="col" className="px-3 py-2 text-right font-semibold">Examinations</th>
+            <th scope="col" className="px-3 py-2 text-right font-semibold">Labeled</th>
+            {labels.map((l) => (
+              <th key={l} scope="col" className="px-3 py-2 text-right font-semibold">
+                {summary.label_display?.[l] ?? l} positive
+              </th>
             ))}
-            {LABELS.map((label, i) => (
-              <Bar key={`${label}-neg`} dataKey={`${label}_neg`} name={`${labelName(label)} negative`} stackId={`l${i}`} fill={LABEL_COLORS[label]} fillOpacity={0.22} radius={[4, 4, 0, 0]} maxBarSize={18} />
-            ))}
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-      <LegendChips className="mt-2" items={legend} />
-      <p className="mt-1.5 text-[11px] text-muted">Solid = positive examinations, faded = negative examinations. Each label is an independent binary flag; one examination can be positive for several labels. Unlabeled splits are omitted.</p>
+          </tr>
+        </thead>
+        <tbody>
+          {splits.map(([split, info]) => (
+            <tr key={split} className="border-t border-line">
+              <td className="px-3 py-2">
+                <span className="font-mono text-xs text-ink">{split}</span>
+                {!info.labels_available && <span className="ml-2 text-[11px] text-muted">no labels</span>}
+              </td>
+              <td className="tnum px-3 py-2 text-right font-mono text-xs text-ink">{fmtInt(info.n_exams)}</td>
+              <td className="tnum px-3 py-2 text-right font-mono text-xs text-ink">{fmtInt(info.n_labeled)}</td>
+              {labels.map((l) => {
+                const c = info.label_counts?.[l];
+                if (!c) {
+                  return (
+                    <td key={l} className="px-3 py-2 text-right font-mono text-xs text-faint">
+                      —
+                    </td>
+                  );
+                }
+                return (
+                  <td key={l} className="tnum px-3 py-2 text-right font-mono text-xs text-ink" title={`${c.positive} positive of ${c.n} labeled (${fmtPct(c.prevalence)})`}>
+                    {fmtInt(c.positive)} <span className="text-muted">/ {fmtInt(c.n)}</span>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
-function DatasetSummaryView({ summary, card }: { summary: DatasetSummaryAvailable; card: DatasetCard | null }) {
-  const [splitFilter, setSplitFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [labelFilter, setLabelFilter] = useState("all");
+function ExamExplorer({ summary }: { summary: DatasetSummaryAvailable }) {
   const [search, setSearch] = useState("");
+  const [split, setSplit] = useState("all");
+  const [rowStatus, setRowStatus] = useState("all");
+  const [visible, setVisible] = useState(40);
 
   const exams = summary.exams ?? [];
+  const labels = summary.labels ?? [];
+  const splitNames = useMemo(() => Object.keys(summary.splits ?? {}), [summary]);
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return exams.filter((e) => {
-      if (splitFilter !== "all" && e.split !== splitFilter) return false;
-      if (statusFilter === "complete" && e.status !== "complete") return false;
-      if (statusFilter === "missing" && e.status === "complete") return false;
-      if (labelFilter !== "all" && !(e.labels && e.labels[labelFilter] === 1)) return false;
+      if (split !== "all" && e.split !== split) return false;
+      if (rowStatus === "complete" && e.status !== "complete") return false;
+      if (rowStatus === "incomplete" && e.status === "complete") return false;
       if (q && !e.exam_id.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [exams, splitFilter, statusFilter, labelFilter, search]);
+  }, [exams, search, split, rowStatus]);
 
-  const splitNames = Object.keys(summary.splits ?? {});
-  const issues = summary.issues ?? [];
-  const issueCounts = summary.issue_counts ?? {};
-  const lic = summary.license ?? {};
-  const src = summary.source ?? {};
-  const ref = summary.reference_metrics ?? {};
-  const refLabels = (ref as { labels?: Record<string, { auroc?: number; ci95?: [number, number] }> }).labels ?? {};
-  const refSource = (ref as { source?: string; note?: string }).source ?? "";
-  const refNote = (ref as { note?: string }).note ?? "";
-  const prov = summary.provenance;
+  if (exams.length === 0) {
+    return <p className="text-[13px] text-muted">No per-examination rows are attached to this summary.</p>;
+  }
 
   return (
-    <div className="space-y-5">
-      {summary.synthetic ? (
-        <Callout tone="warn" title="Synthetic development fixture — not patient data" icon={<FlaskConical size={16} aria-hidden />}>
-          <p>{String((prov as { notice?: string } | null)?.notice ?? "These volumes are computer-generated phantoms. They are built to test the software end to end and must never be presented as real scientific evidence about knee MRI.")}</p>
-          {Boolean((prov as { signal_model?: string } | null)?.signal_model) && <p className="mt-1.5"><span className="font-medium text-ink">Planted signal:</span> {String((prov as { signal_model?: string }).signal_model)}</p>}
-          <p className="mt-1.5">Regenerate with <code className="rounded bg-surface px-1 font-mono text-[12px]">python -m research.data.synthetic --force</code>. The fixture is intentionally small so CPU-only runs finish quickly.</p>
-        </Callout>
-      ) : (
-        <Callout tone="info" title="Restricted real research dataset" icon={<Lock size={16} aria-hidden />}>
-          <p>
-            {lic.name ?? "Restricted dataset"}{lic.redistribution ? ` — ${lic.redistribution}` : ""} Pixel data is only accessible in the authorized local research environment; the public demonstration never exposes restricted images or per-exam tables.
-          </p>
-        </Callout>
-      )}
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Usable examinations" value={fmtInt(summary.total_exams)} icon={<Database size={17} aria-hidden />} tone="blue" hint={`${summary.exams_with_all_planes} with all ${summary.planes.length} planes · ${summary.exams_missing_plane} missing ≥ 1 plane`} />
-        <StatCard label="Labels stored" value={fmtInt(summary.labels.length)} icon={<FileCheck2 size={17} aria-hidden />} tone="teal" hint={summary.labels.map(labelName).join(" · ")} />
-        <StatCard label="Planes per exam" value={String(summary.planes.length)} icon={<Database size={17} aria-hidden />} tone="violet" hint={summary.planes.map(planeName).join(" · ")} />
-        <StatCard
-          label="Split disjointness"
-          value={summary.disjointness?.disjoint ? "Pass" : "Fail"}
-          icon={summary.disjointness?.disjoint ? <CheckCircle2 size={17} aria-hidden /> : <ShieldAlert size={17} aria-hidden />}
-          tone={summary.disjointness?.disjoint ? "teal" : "amber"}
-          hint={`exam overlaps: ${summary.disjointness?.exam_id_overlaps?.length ?? 0} · patient overlaps: ${summary.disjointness?.patient_id_overlaps?.length ?? 0}`}
-        />
-      </div>
-
-      <div className="grid gap-5 xl:grid-cols-3">
-        <Panel className="xl:col-span-2" title="Label distribution by split" subtitle="Counts computed from the stored labels CSV files. Independent binary labels; co-occurrence is possible.">
-          <SplitDistributionChart summary={summary} />
-        </Panel>
-
-        <Panel title="Integrity checks" subtitle="File existence, headers and (when enabled) full content validation.">
-          <dl className="space-y-2 text-[13px]">
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted">Usable plane files</dt>
-              <dd className="tnum font-mono font-semibold text-ink">{fmtInt(summary.integrity.files_ok)}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted">Missing plane files</dt>
-              <dd className="tnum font-mono text-ink">{fmtInt(summary.integrity.files_missing)}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted">Malformed / unreadable files</dt>
-              <dd className={`tnum font-mono ${summary.integrity.files_malformed > 0 ? "text-danger" : "text-ink"}`}>{fmtInt(summary.integrity.files_malformed)}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted">Full content check (finite values)</dt>
-              <dd>{summary.integrity.full_content_check ? <Badge tone="green">Performed</Badge> : <Badge tone="neutral">Header only</Badge>}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted">SHA-256 recorded</dt>
-              <dd>{summary.integrity.sha256_recorded ? <Badge tone="green">Yes</Badge> : <Badge tone="neutral">No</Badge>}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted">Missing planes handled by</dt>
-              <dd className="text-right text-xs text-muted">plane masks in every model (never imputed)</dd>
-            </div>
-          </dl>
-          <div className="mt-3 border-t border-line pt-3">
-            <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-faint">Split disjointness</div>
-            {summary.disjointness?.disjoint ? (
-              <p className="flex items-start gap-2 text-xs leading-relaxed text-muted">
-                <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-success" aria-hidden /> No exam ID or patient ID appears in more than one split. Checked: {(summary.disjointness.checked ?? []).join(", ")}.
-              </p>
-            ) : (
-              <p className="flex items-start gap-2 text-xs leading-relaxed text-danger">
-                <ShieldAlert size={14} className="mt-0.5 shrink-0" aria-hidden /> Overlap detected between splits. Training refuses to run while strict split checking is enabled.
-              </p>
-            )}
-          </div>
-        </Panel>
-      </div>
-
-      <Panel title="Split summary" subtitle="Per-split examination counts, label prevalence, plane availability and slice statistics." padded={false}>
-        <TableWrap className="rounded-none border-0">
-          <Thead>
-            <tr>
-              <Th sticky>Split</Th>
-              <Th>Dir</Th>
-              <Th align="right">Exams</Th>
-              <Th align="right">Labeled</Th>
-              {LABELS.map((l) => (
-                <Th key={l} align="right">
-                  {labelName(l)} positive
-                </Th>
-              ))}
-              <Th align="right">ACL + meniscus</Th>
-              <Th align="right">Exams missing a plane</Th>
-              {summary.planes.map((p) => (
-                <Th key={p} align="right">
-                  {planeName(p)} files
-                </Th>
-              ))}
-              <Th align="right">Slices / plane (min / median / max)</Th>
-            </tr>
-          </Thead>
-          <tbody>
-            {splitNames.length === 0 && <TableEmpty colSpan={8 + summary.planes.length}>No splits are present.</TableEmpty>}
-            {splitNames.map((split) => {
-              const s = summary.splits[split];
-              return (
-                <Tr key={split}>
-                  <Td sticky className="bg-surface font-medium">
-                    {split}
-                    {!s.labels_available && (
-                      <div className="mt-0.5">
-                        <Badge tone="amber">no labels</Badge>
-                      </div>
-                    )}
-                  </Td>
-                  <Td className="font-mono text-xs text-muted">{s.dir}</Td>
-                  <Td align="right">{fmtInt(s.n_exams)}</Td>
-                  <Td align="right">{fmtInt(s.n_labeled)}</Td>
-                  {LABELS.map((l) => {
-                    const c = s.label_counts?.[l];
-                    return (
-                      <Td key={l} align="right">
-                        {c && c.n > 0 ? (
-                          <>
-                            <span className="font-semibold text-ink">{c.positive}</span>
-                            <span className="text-[11px] text-muted"> ({fmtPct(c.prevalence, 0)})</span>
-                          </>
-                        ) : (
-                          "—"
-                        )}
-                      </Td>
-                    );
-                  })}
-                  <Td align="right">{s.co_occurrence ? (s.co_occurrence.acl_and_meniscus ?? "—") : "—"}</Td>
-                  <Td align="right">{fmtInt(s.exams_missing_any_plane)}</Td>
-                  {summary.planes.map((p) => (
-                    <Td key={p} align="right">
-                      {fmtInt(s.planes_available?.[p] ?? 0)}
-                      {(s.missing_plane_counts?.[p] ?? 0) > 0 && <span className="text-[11px] text-warn"> −{s.missing_plane_counts[p]}</span>}
-                    </Td>
-                  ))}
-                  <Td align="right" className="font-mono text-xs">
-                    {s.slice_stats ? `${s.slice_stats.min} / ${s.slice_stats.median} / ${s.slice_stats.max}` : "—"}
-                  </Td>
-                </Tr>
-              );
-            })}
-          </tbody>
-        </TableWrap>
-        <p className="px-4 py-2.5 text-[11px] leading-relaxed text-muted sm:px-5">
-          Plane file counts are usable .npy series per plane; “−n” marks missing planes. Slice counts are total slices per usable plane file. Co-occurrence counts examinations positive for both ACL tear and meniscal tear.
-        </p>
-      </Panel>
-
-      <Panel
-        title="Examination explorer"
-        subtitle={summary.exams_note ?? "Per-exam metadata for authorized research use; no pixel data or patient identifiers are included."}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <label htmlFor="ds-split" className="sr-only">
-              Filter by split
-            </label>
-            <SelectInput id="ds-split" value={splitFilter} onChange={(e) => setSplitFilter(e.target.value)} className="h-8 w-auto text-xs">
-              <option value="all">All splits</option>
-              {splitNames.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </SelectInput>
-            <label htmlFor="ds-label" className="sr-only">
-              Filter by label
-            </label>
-            <SelectInput id="ds-label" value={labelFilter} onChange={(e) => setLabelFilter(e.target.value)} className="h-8 w-auto text-xs">
-              <option value="all">Any label</option>
-              {LABELS.map((l) => (
-                <option key={l} value={l}>
-                  {labelName(l)} positive
-                </option>
-              ))}
-            </SelectInput>
-            <label htmlFor="ds-status" className="sr-only">
-              Filter by status
-            </label>
-            <SelectInput id="ds-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-8 w-auto text-xs">
-              <option value="all">All statuses</option>
-              <option value="complete">Complete (all planes)</option>
-              <option value="missing">Missing a plane</option>
-            </SelectInput>
-            <div className="relative">
-              <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-faint" aria-hidden />
-              <label htmlFor="ds-search" className="sr-only">
-                Search exam ID
-              </label>
-              <TextInput id="ds-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Exam ID…" className="h-8 w-36 pl-7 text-xs" />
-            </div>
-          </div>
-        }
-        padded={false}
-      >
-        <TableWrap className="max-h-[560px] rounded-none border-0">
-          <Thead>
-            <tr>
-              <Th sticky>Exam</Th>
-              <Th>Split</Th>
-              <Th>Labels (positive highlighted)</Th>
-              <Th>Planes (usable slice counts)</Th>
-              <Th align="right">Total slices</Th>
-              <Th>Status</Th>
-            </tr>
-          </Thead>
-          <tbody>
-            {filtered.length === 0 && <TableEmpty colSpan={6}>No examinations match the current filters.</TableEmpty>}
-            {filtered.map((e) => (
-              <Tr key={`${e.split}-${e.exam_id}`}>
-                <Td sticky className="bg-surface font-mono text-xs font-semibold">
-                  {e.exam_id}
-                </Td>
-                <Td className="font-mono text-xs text-muted">{e.split}</Td>
-                <Td>
-                  {e.labels ? (
-                    <div className="flex flex-wrap gap-1">
-                      {LABELS.map((l) => (
-                        <LabelChip key={l} label={l} positive={e.labels?.[l] === 1} />
-                      ))}
-                    </div>
-                  ) : (
-                    <span className="text-[11px] text-muted">unlabeled</span>
-                  )}
-                </Td>
-                <Td>
-                  <div className="flex flex-wrap gap-1">
-                    {summary.planes.map((p) => {
-                      const info = e.planes?.[p];
-                      const missing = !info || !info.usable;
-                      return <PlaneChip key={p} plane={p} sliceCount={info?.usable ? info.slices : null} missing={missing} />;
-                    })}
-                  </div>
-                </Td>
-                <Td align="right">{fmtInt(e.n_slices_total)}</Td>
-                <Td>
-                  <StatusBadge status={e.status} />
-                </Td>
-              </Tr>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="w-full sm:w-60">
+          <label htmlFor="exam-search" className="sr-only">
+            Search examination identifiers
+          </label>
+          <TextInput
+            id="exam-search"
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setVisible(40);
+            }}
+            placeholder="Search examination id"
+            autoComplete="off"
+          />
+        </div>
+        <div>
+          <label htmlFor="exam-split" className="sr-only">
+            Split
+          </label>
+          <SelectInput
+            id="exam-split"
+            value={split}
+            onChange={(e) => {
+              setSplit(e.target.value);
+              setVisible(40);
+            }}
+            className="w-[140px]"
+          >
+            <option value="all">All splits</option>
+            {splitNames.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
             ))}
-          </tbody>
-        </TableWrap>
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[11px] text-muted sm:px-5">
-          <span>
-            Showing {filtered.length} of {exams.length} examinations.
-          </span>
-          <span>Raw pixel data is not listed here. Open individual cases in the Imaging Workspace.</span>
+          </SelectInput>
         </div>
-      </Panel>
-
-      <div className="grid gap-5 xl:grid-cols-2">
-        <Panel title="Provenance and licensing" subtitle="Where this dataset comes from and what may be done with it.">
-          <dl className="space-y-2.5 text-[13px]">
-            <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-faint">Description</dt>
-              <dd className="mt-0.5 leading-relaxed text-muted">{summary.description || "—"}</dd>
-            </div>
-            {summary.notes && (
-              <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-faint">Notes</dt>
-                <dd className="mt-0.5 whitespace-pre-line leading-relaxed text-muted">{summary.notes}</dd>
-              </div>
-            )}
-            <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-faint">License</dt>
-              <dd className="mt-0.5 text-muted">
-                <span className="font-medium text-ink">{lic.name ?? "—"}</span>
-                {lic.redistribution && <div>Redistribution: {String(lic.redistribution)}</div>}
-                {lic.commercial_use && <div>Commercial use: {String(lic.commercial_use)}</div>}
-                {lic.terms && <div>{String(lic.terms)}</div>}
-                {typeof lic.url === "string" && lic.url && (
-                  <a href={lic.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 font-medium text-accent hover:underline">
-                    License / terms <ExternalLink size={12} aria-hidden />
-                  </a>
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-faint">Source</dt>
-              <dd className="mt-0.5 space-y-0.5 text-muted">
-                {src.name && <div className="font-medium text-ink">{String(src.name)}</div>}
-                {src.generator && (
-                  <div>
-                    Generator: <span className="font-mono text-xs">{String(src.generator)}</span> {src.version ? `v${String(src.version)}` : ""}
-                  </div>
-                )}
-                <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
-                  {typeof src.page === "string" && src.page && (
-                    <a href={src.page} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
-                      Dataset page <ExternalLink size={12} aria-hidden />
-                    </a>
-                  )}
-                  {typeof src.project === "string" && src.project && (
-                    <a href={src.project} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
-                      Project page <ExternalLink size={12} aria-hidden />
-                    </a>
-                  )}
-                  {typeof src.doi === "string" && src.doi && (
-                    <a href={src.doi} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
-                      DOI <ExternalLink size={12} aria-hidden />
-                    </a>
-                  )}
-                  {typeof src.paper === "string" && src.paper && (
-                    <a href={src.paper} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
-                      Paper <ExternalLink size={12} aria-hidden />
-                    </a>
-                  )}
-                </div>
-                {typeof src.citation === "string" && src.citation && <p className="mt-2 rounded-lg border border-line bg-surface2 px-3 py-2 text-xs leading-relaxed">{src.citation}</p>}
-              </dd>
-            </div>
-          </dl>
-          {prov && (
-            <details className="mt-3 rounded-lg border border-line bg-surface2">
-              <summary className="cursor-pointer px-3.5 py-2.5 text-xs font-semibold text-ink">Provenance record (PROVENANCE.json)</summary>
-              <pre className="scroll-thin max-h-[300px] overflow-auto border-t border-line p-3.5 font-mono text-[11px] leading-relaxed text-muted">{safeJson(prov)}</pre>
-            </details>
-          )}
-        </Panel>
-
-        <div className="space-y-5">
-          <Panel title="Reference benchmarks" subtitle="Published values for comparison, stored with the dataset descriptor.">
-            {Object.keys(refLabels).length > 0 ? (
-              <div>
-                <TableWrap>
-                  <Thead>
-                    <tr>
-                      <Th>Label</Th>
-                      <Th align="right">Published AUROC</Th>
-                      <Th align="right">95% CI</Th>
-                    </tr>
-                  </Thead>
-                  <tbody>
-                    {Object.entries(refLabels).map(([label, v]) => (
-                      <Tr key={label}>
-                        <Td className="font-medium">{labelName(label)}</Td>
-                        <Td align="right" className="font-semibold">{fmtNum(v.auroc)}</Td>
-                        <Td align="right">{fmtCi(v.ci95)}</Td>
-                      </Tr>
-                    ))}
-                  </tbody>
-                </TableWrap>
-                {refSource && <p className="mt-2 text-[12px] leading-relaxed text-muted"><span className="font-medium text-ink">Source:</span> {refSource}</p>}
-                {refNote && <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{refNote}</p>}
-                {summary.synthetic && <Callout tone="warn" className="mt-3">These published values describe the original MRNet model on real patient data. They cannot be compared with results on this synthetic fixture.</Callout>}
-              </div>
-            ) : (
-              <p className="text-[13px] leading-relaxed text-muted">No published reference benchmarks are stored for this dataset. {summary.synthetic ? "The synthetic fixture has no external benchmark because it is not real patient data." : ""}</p>
-            )}
-          </Panel>
-
-          <Panel title="Preprocessing preview" subtitle="Default preprocessing parameters shown in the Imaging Workspace “Preprocessed” view. Each experiment logs the values it actually used.">
-            {summary.preprocessing_preview ? (
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
-                {Object.entries(summary.preprocessing_preview).map(([k, v]) => (
-                  <div key={k} className={typeof v === "object" && v !== null ? "col-span-2" : ""}>
-                    <dt className="text-faint">{k.replace(/_/g, " ")}</dt>
-                    <dd className="font-mono text-[11px] text-ink">{typeof v === "object" && v !== null ? safeJson(v).replace(/\s+/g, " ") : String(v)}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <p className="text-[13px] text-muted">No preprocessing preview is stored. Run <code className="font-mono text-xs">python -m research.prepare_data</code> to store it.</p>
-            )}
-          </Panel>
-
-          <Panel title="Integrity issues" subtitle={`${issueCounts.error ?? 0} error(s) · ${issueCounts.warning ?? 0} warning(s) · ${issueCounts.info ?? 0} info message(s)`}>
-            {issues.length === 0 ? (
-              <p className="flex items-center gap-2 text-[13px] text-muted">
-                <CheckCircle2 size={15} className="text-success" aria-hidden /> No integrity issues were recorded.
-              </p>
-            ) : (
-              <ul className="scroll-thin max-h-[260px] space-y-1.5 overflow-y-auto pr-1">
-                {issues.slice(0, 60).map((it, i) => (
-                  <li key={i} className="flex items-start gap-2 text-xs leading-relaxed">
-                    <SeverityBadge severity={it.severity} />
-                    <span className="min-w-0 flex-1 text-muted">
-                      <span className="font-mono text-[10.5px] text-faint">{it.code}</span> {it.message}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {issues.length > 60 && <p className="mt-2 text-[11px] text-muted">Showing the first 60 of {issues.length} issues. Missing planes are expected for a few examinations and are handled with masks.</p>}
-            {summary.generated_at && <p className="mt-2 text-[11px] text-faint">Summary generated {fmtDateTime(summary.generated_at)}.</p>}
-          </Panel>
+        <div>
+          <label htmlFor="exam-status" className="sr-only">
+            Plane status
+          </label>
+          <SelectInput
+            id="exam-status"
+            value={rowStatus}
+            onChange={(e) => {
+              setRowStatus(e.target.value);
+              setVisible(40);
+            }}
+            className="w-[170px]"
+          >
+            <option value="all">All plane states</option>
+            <option value="complete">All planes present</option>
+            <option value="incomplete">Missing a plane</option>
+          </SelectInput>
         </div>
+        <span className="ml-auto pb-1 font-mono text-[11px] text-faint">
+          {filtered.length} of {exams.length} examinations
+        </span>
       </div>
+
+      {filtered.length === 0 ? (
+        <p className="text-[13px] text-muted">No examination matches these filters.</p>
+      ) : (
+        <>
+          <div className="scroll-thin max-h-[420px] overflow-auto rounded border border-line">
+            <table className="w-full min-w-[760px] border-collapse text-left text-[12px]">
+              <thead className="sticky top-0 bg-surface2 text-[11px] uppercase tracking-wide text-faint">
+                <tr>
+                  <th scope="col" className="px-3 py-2 font-semibold">Examination</th>
+                  <th scope="col" className="px-3 py-2 font-semibold">Split</th>
+                  <th scope="col" className="px-3 py-2 font-semibold">Planes (slices)</th>
+                  <th scope="col" className="px-3 py-2 font-semibold">Labels</th>
+                  <th scope="col" className="px-3 py-2 font-semibold">State</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.slice(0, visible).map((e: ExamRow) => (
+                  <tr key={`${e.split}-${e.exam_id}`} className="border-t border-line align-top">
+                    <td className="px-3 py-1.5 font-mono text-[11px] text-ink">{e.exam_id}</td>
+                    <td className="px-3 py-1.5 font-mono text-[11px] text-muted">{e.split}</td>
+                    <td className="px-3 py-1.5 font-mono text-[11px] text-ink">
+                      {Object.entries(e.planes ?? {})
+                        .map(([p, info]) => `${p} ${info.exists ? (info.slices ?? "?") : "—"}`)
+                        .join(" · ")}
+                    </td>
+                    <td className="px-3 py-1.5">
+                      {e.labels
+                        ? labels.map((l) => (
+                            <span
+                              key={l}
+                              className={clsx(
+                                "mr-1 inline-block rounded border px-1 py-0.5 font-mono text-[10px]",
+                                e.labels?.[l] === 1 ? "border-teal/50 bg-teal-soft text-ink" : "border-line text-faint",
+                              )}
+                            >
+                              {l}
+                            </span>
+                          ))
+                        : <span className="text-faint">no labels</span>}
+                    </td>
+                    <td className="px-3 py-1.5">
+                      <span className={clsx("text-[11px]", e.status === "complete" ? "text-muted" : "text-warn")}>{e.status.replace(/_/g, " ")}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {visible < filtered.length && (
+            <button type="button" onClick={() => setVisible((v) => v + 60)} className="rounded border border-line px-2.5 py-1 text-xs text-ink hover:border-teal hover:bg-teal-soft">
+              Show more ({Math.min(60, filtered.length - visible)} of {filtered.length - visible} remaining)
+            </button>
+          )}
+          <p className="text-[11px] leading-relaxed text-muted">
+            Labels: solid tag = positive, outlined tag = negative. Examination tables are only returned to authorized research access. Synthetic rows contain no patient data.
+          </p>
+        </>
+      )}
     </div>
   );
 }
 
-function UnavailableDatasetPanel({ summary, card }: { summary: DatasetSummaryResponse; card: DatasetCard | null }) {
-  const s = summary as Extract<DatasetSummaryResponse, { available: false }>;
-  const src = s.source ?? card?.source ?? {};
-  const lic = s.license ?? card?.license ?? {};
+function InstalledSummary({ summary, card }: { summary: DatasetSummaryAvailable; card: DatasetCard | null }) {
+  const issues = summary.issues ?? [];
+  const license = summary.license ?? {};
+  const source = summary.source ?? {};
+  const integrity = summary.integrity;
+  const disjoint = summary.disjointness;
   return (
     <div className="space-y-4">
-      <Callout tone="warn" title="Access required — dataset files are not present in this environment" icon={<Lock size={16} aria-hidden />}>
-        <p>{s.message ?? card?.status_message ?? "Dataset files were not found. The platform never downloads restricted datasets or accepts data-use agreements on your behalf."}</p>
-      </Callout>
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Panel title="How to add this dataset to a research environment" subtitle="Manual, agreement-respecting steps. Nothing is downloaded automatically.">
-          <ol className="list-decimal space-y-2.5 pl-5 text-[13px] leading-relaxed text-muted marker:font-semibold marker:text-ink">
-            <li>
-              Request access at the official source and accept the data-use agreement there
-              {typeof src.page === "string" && src.page ? (
-                <>
-                  {" "}
-                  (
-                  <a href={src.page} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-accent hover:underline">
-                    {src.name ?? "dataset page"} <ExternalLink size={11} aria-hidden />
-                  </a>
-                  )
-                </>
-              ) : null}
-              . Access decisions are made by the data owners, not by this platform.
-            </li>
-            <li>
-              Place the extracted files <span className="font-medium text-ink">outside version control</span> at <code className="rounded bg-surface3 px-1 font-mono text-[12px] text-ink">data/raw/MRNet-v1.0</code> with the official layout: <code className="font-mono text-[12px] text-ink">train/</code>, <code className="font-mono text-[12px] text-ink">valid/</code> (and optionally <code className="font-mono text-[12px] text-ink">test/</code>) each containing <code className="font-mono text-[12px] text-ink">axial/</code>, <code className="font-mono text-[12px] text-ink">coronal/</code>, <code className="font-mono text-[12px] text-ink">sagittal/</code> NumPy arrays and the matching <code className="font-mono text-[12px] text-ink">-labels.csv</code> files.
-            </li>
-            <li>
-              Validate files, labels and split disjointness: <code className="rounded bg-surface3 px-1 font-mono text-[12px] text-ink">python -m research.prepare_data --config configs/mrnet.yaml --full</code>
-            </li>
-            <li>
-              Start the backend in the authorized local research environment (<code className="rounded bg-surface3 px-1 font-mono text-[12px] text-ink">ORTHOSCOPE_MODE=research</code> on localhost) and train with <code className="rounded bg-surface3 px-1 font-mono text-[12px] text-ink">python -m research.train --config configs/runs/baseline.yaml</code>.
-            </li>
-            <li>Never commit images, labels, derived pixel data or trained checkpoints to Git. The repository’s .gitignore excludes data/, experiments/ and model weights.</li>
-          </ol>
-          <p className="mt-3 flex items-start gap-2 rounded-lg border border-line bg-surface2 px-3 py-2.5 text-xs leading-relaxed text-muted">
-            <Info size={14} className="mt-0.5 shrink-0 text-accent" aria-hidden /> The public demonstration shows only public-demo datasets such as the synthetic fixture. Restricted datasets and patient images are never served to public requests.
+      {summary.synthetic ? (
+        <Callout tone="warn" title="Synthetic development fixture — not patient data">
+          <p>
+            These volumes are computer-generated phantoms. They test the software end to end and must never be presented as evidence about real MRI. Regenerate them with{" "}
+            <code className="rounded bg-surface px-1 font-mono text-[12px]">python -m research.data.synthetic --force</code>.
           </p>
-        </Panel>
-        <Panel title="Dataset details" subtitle="Provenance stored in the dataset descriptor.">
-          <dl className="space-y-2.5 text-[13px]">
-            <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-faint">Description</dt>
-              <dd className="mt-0.5 leading-relaxed text-muted">{s.description ?? card?.description ?? "—"}</dd>
-            </div>
-            {(s.notes ?? card?.notes) && (
-              <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-faint">Notes</dt>
-                <dd className="mt-0.5 whitespace-pre-line leading-relaxed text-muted">{s.notes ?? card?.notes}</dd>
-              </div>
-            )}
-            <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-faint">Access</dt>
-              <dd className="mt-0.5">
-                <Badge tone="amber">{String(s.access ?? card?.access ?? "registration_required").replace(/_/g, " ")}</Badge>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-faint">License</dt>
-              <dd className="mt-0.5 text-muted">
-                <span className="font-medium text-ink">{lic.name ?? "—"}</span>
-                {lic.redistribution && <div>Redistribution: {String(lic.redistribution)}</div>}
-                {lic.commercial_use && <div>Commercial use: {String(lic.commercial_use)}</div>}
-              </dd>
-            </div>
-            <div className="flex flex-wrap gap-x-4 gap-y-1">
-              {typeof src.page === "string" && src.page && (
-                <a href={src.page} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
-                  Stanford AIMI dataset page <ExternalLink size={12} aria-hidden />
-                </a>
-              )}
-              {typeof src.project === "string" && src.project && (
-                <a href={src.project} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
-                  Project page <ExternalLink size={12} aria-hidden />
-                </a>
-              )}
-              {typeof src.doi === "string" && src.doi && (
-                <a href={src.doi} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
-                  Dataset DOI <ExternalLink size={12} aria-hidden />
-                </a>
-              )}
-              {typeof src.paper === "string" && src.paper && (
-                <a href={src.paper} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
-                  Original paper <ExternalLink size={12} aria-hidden />
-                </a>
-              )}
-            </div>
-          </dl>
-        </Panel>
+        </Callout>
+      ) : (
+        <Callout tone="info" title="Restricted research dataset">
+          <p>
+            {license.name ?? "Restricted dataset"}
+            {license.redistribution ? ` — ${String(license.redistribution)}` : ""} Images are available only in the authorized research environment.
+          </p>
+        </Callout>
+      )}
+
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-4">
+        <div className="bg-surface px-4 py-3">
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Usable examinations</dt>
+          <dd className="tnum mt-1 font-mono text-xl font-semibold leading-none text-ink">{fmtInt(summary.total_exams)}</dd>
+          <dd className="mt-1.5 text-[11px] text-muted">{summary.total_exams - summary.exams_missing_plane} with all {summary.planes.length} planes</dd>
+        </div>
+        <div className="bg-surface px-4 py-3">
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Files ok</dt>
+          <dd className="tnum mt-1 font-mono text-xl font-semibold leading-none text-ink">{fmtInt(integrity.files_ok)}</dd>
+          <dd className="mt-1.5 text-[11px] text-muted">
+            {fmtInt(integrity.files_missing)} missing · {fmtInt(integrity.files_malformed)} malformed
+          </dd>
+        </div>
+        <div className="bg-surface px-4 py-3">
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Labels per examination</dt>
+          <dd className="tnum mt-1 font-mono text-xl font-semibold leading-none text-ink">{fmtInt(summary.labels.length)}</dd>
+          <dd className="mt-1.5 text-[11px] text-muted">{summary.labels.map((l) => summary.label_display?.[l] ?? l).join(" · ")}</dd>
+        </div>
+        <div className="bg-surface px-4 py-3">
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Split disjointness</dt>
+          <dd className={clsx("mt-1 font-mono text-xl font-semibold leading-none", disjoint?.disjoint ? "text-teal" : "text-warn")}>
+            {disjoint ? (disjoint.disjoint ? "Pass" : "Fail") : "Not checked"}
+          </dd>
+          <dd className="mt-1.5 text-[11px] text-muted">
+            {disjoint ? `${disjoint.exam_id_overlaps?.length ?? 0} exam overlaps · ${disjoint.patient_id_overlaps?.length ?? 0} patient overlaps` : "No disjointness record"}
+          </dd>
+        </div>
+      </dl>
+
+      <div>
+        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">Label distribution by split</h3>
+        <div className="rounded border border-line">
+          <SplitLabelTable summary={summary} />
+        </div>
+      </div>
+
+      <div>
+        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">Examinations</h3>
+        <ExamExplorer summary={summary} />
+      </div>
+
+      {issues.length > 0 && (
+        <div>
+          <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">Integrity notes ({issues.length})</h3>
+          <ul className="divide-y divide-line rounded border border-line text-[12px]">
+            {issues.slice(0, 12).map((issue, i) => (
+              <li key={i} className="flex gap-2 px-3 py-2">
+                <span
+                  className={clsx(
+                    "w-16 shrink-0 font-mono text-[10px] uppercase",
+                    issue.severity === "error" ? "text-danger" : issue.severity === "warning" ? "text-warn" : "text-muted",
+                  )}
+                >
+                  {issue.severity}
+                </span>
+                <span className="text-ink">
+                  <span className="font-mono text-[11px] text-faint">{issue.code}</span> {issue.message}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {issues.length > 12 && <p className="mt-1 text-[11px] text-muted">Showing the first 12 of {issues.length} notes.</p>}
+        </div>
+      )}
+
+      <div className="grid gap-x-6 gap-y-1.5 border-t border-line pt-3 text-[12px] sm:grid-cols-2">
+        <div className="text-muted">
+          <span className="font-semibold text-ink">Source:</span> {source.name ?? "—"} {source.doi ? `· DOI ${String(source.doi)}` : ""}
+          {source.page ? (
+            <>
+              {" · "}
+              <a href={String(source.page)} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                dataset page
+              </a>
+            </>
+          ) : null}
+        </div>
+        <div className="text-muted">
+          <span className="font-semibold text-ink">Generated:</span> {summary.generated_at ? fmtDateTime(summary.generated_at) : "—"}
+          {card?.public_demo ? " · public demonstration eligible" : " · restricted to research access"}
+        </div>
       </div>
     </div>
   );
 }
 
-export default function DatasetsPage() {
-  usePageView("datasets");
-  const datasetsRes = useApi<DatasetsResponse>("/api/datasets");
-  const datasets = useMemo(() => datasetsRes.data?.datasets ?? [], [datasetsRes.data]);
-  const [selectedId, setSelectedId] = useState("");
+function InstalledDatasetsTab() {
+  const cardsRes = useApi<DatasetsResponse>("/api/datasets");
+  const cards = useMemo(() => cardsRes.data?.datasets ?? [], [cardsRes.data]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const viewed = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    if (datasets.length === 0) return;
-    if (selectedId && datasets.some((d) => d.id === selectedId)) return;
-    const firstAvailable = datasets.find((d) => d.status === "available");
-    setSelectedId((firstAvailable ?? datasets[0]).id);
-  }, [datasets, selectedId]);
+    if (cards.length === 0) return;
+    setSelectedId((prev) => {
+      if (prev && cards.some((c) => c.id === prev)) return prev;
+      const available = cards.find((c) => c.status === "available");
+      return (available ?? cards[0]).id;
+    });
+  }, [cards]);
 
-  const selectedCard = datasets.find((d) => d.id === selectedId) ?? null;
+  useEffect(() => {
+    if (!selectedId || viewed.current.has(selectedId)) return;
+    viewed.current.add(selectedId);
+    void import("@/lib/analytics").then((m) => m.track("dataset_view", "datasets", { dataset_id: selectedId }, { dataset_id: selectedId }));
+  }, [selectedId]);
+
+  const selectedCard = cards.find((c) => c.id === selectedId) ?? null;
   const summaryRes = useApi<DatasetSummaryResponse>(selectedId ? `/api/datasets/${encodeURIComponent(selectedId)}/summary` : null);
-  const summary = summaryRes.data;
+
+  if (cardsRes.loading && cards.length === 0) {
+    return (
+      <div className="h-48 rounded border border-line bg-surface px-4 py-3">
+        <LoadingBlock rows={5} />
+      </div>
+    );
+  }
+  if (cardsRes.error) return <ErrorPanel error={cardsRes.error} onRetry={cardsRes.reload} title="Configured datasets could not be loaded" />;
+  if (cards.length === 0) {
+    return (
+      <EmptyState
+        title="No datasets are configured"
+        description="Add a dataset descriptor to configs/datasets.yaml, then place authorized data at its path or generate the synthetic fixture with python -m research.data.synthetic."
+      />
+    );
+  }
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-12">
+      <div className="space-y-2 lg:col-span-4 xl:col-span-3">
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">Configured in this deployment</h2>
+        <ul className="divide-y divide-line rounded border border-line">
+          {cards.map((c) => {
+            const st = statusText(c);
+            const active = c.id === selectedId;
+            return (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(c.id)}
+                  aria-pressed={active}
+                  className={clsx("w-full border-l-2 px-3 py-2.5 text-left transition-colors", active ? "border-teal bg-teal-soft" : "border-transparent hover:bg-surface2")}
+                >
+                  <span className="block text-[13px] font-medium leading-snug text-ink">{c.name}</span>
+                  <span className="mt-0.5 block font-mono text-[11px] text-faint">
+                    {c.id} · v{c.version} · {c.modality} · {c.anatomy}
+                  </span>
+                  <span className={clsx("mt-1 block text-[11px] font-medium", st.className)}>{st.label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="text-[11px] leading-relaxed text-muted">
+          Configured datasets from <code className="font-mono">configs/datasets.yaml</code>. Only datasets actually present locally return exams and images. Nothing is downloaded automatically.
+        </p>
+      </div>
+
+      <div className="lg:col-span-8 xl:col-span-9">
+        {selectedCard && (
+          <Panel
+            title={selectedCard.name}
+            subtitle={selectedCard.description || selectedCard.access_note}
+            actions={
+              selectedCard.source?.page ? (
+                <a href={String(selectedCard.source.page)} target="_blank" rel="noreferrer" className="text-xs text-accent hover:underline">
+                  Dataset page
+                </a>
+              ) : undefined
+            }
+          >
+            {summaryRes.loading && (
+              <div className="py-2">
+                <LoadingBlock rows={6} />
+              </div>
+            )}
+            {summaryRes.error && <ErrorPanel error={summaryRes.error} onRetry={summaryRes.reload} title="Dataset summary could not be loaded" />}
+            {!summaryRes.loading && !summaryRes.error && summaryRes.data && !isAvailable(summaryRes.data) && (
+              <div className="space-y-3">
+                <div className="rounded border border-line bg-surface2 px-3.5 py-3">
+                  <div className="text-[13px] font-semibold text-ink">Data not installed in this deployment</div>
+                  <p className="mt-1 text-[13px] leading-relaxed text-muted">{summaryRes.data.message}</p>
+                </div>
+                {summaryRes.data.notes && <p className="text-[13px] leading-relaxed text-ink">{summaryRes.data.notes}</p>}
+                <dl className="grid gap-x-6 gap-y-2 border-t border-line pt-3 text-[12px] sm:grid-cols-2">
+                  <div>
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">License and access</dt>
+                    <dd className="mt-0.5 leading-relaxed text-ink">
+                      {summaryRes.data.license?.name ?? selectedCard.license?.name ?? "See dataset page"}
+                      {summaryRes.data.license?.redistribution ? <span className="block text-muted">{String(summaryRes.data.license.redistribution)}</span> : null}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">How to install</dt>
+                    <dd className="mt-0.5 leading-relaxed text-muted">
+                      Request access from the dataset owners, place the extracted files at the configured path outside version control, then run{" "}
+                      <code className="font-mono text-[11px]">python -m research.prepare_data --config &lt;dataset.yaml&gt; --full</code>.
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            )}
+            {!summaryRes.loading && !summaryRes.error && summaryRes.data && isAvailable(summaryRes.data) && (
+              <InstalledSummary summary={summaryRes.data} card={selectedCard} />
+            )}
+          </Panel>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Research dataset registry view                                      */
+/* ------------------------------------------------------------------ */
+
+type RegistryEntry = DatasetRegistryEntry;
+
+function RegistryDetail({ entry }: { entry: RegistryEntry }) {
+  return (
+    <div className="grid gap-5 border-t border-line px-4 py-4 lg:grid-cols-2">
+      <dl className="space-y-3 text-[13px] leading-relaxed">
+        <div>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Authors</dt>
+          <dd className="mt-0.5 text-ink">{(entry.authors ?? []).join(", ") || "—"}</dd>
+        </div>
+        <div>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Publication</dt>
+          <dd className="mt-0.5 text-ink">{entry.publication ?? "—"}</dd>
+        </div>
+        <div>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Official links</dt>
+          <dd className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1">
+            {entry.url && (
+              <a href={entry.url} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                Dataset page
+              </a>
+            )}
+            {entry.doi && (
+              <a href={entry.doi.startsWith("http") ? entry.doi : `https://doi.org/${entry.doi}`} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                DOI: {entry.doi}
+              </a>
+            )}
+            {!entry.url && !entry.doi && <span className="text-muted">No link recorded</span>}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Annotation definition</dt>
+          <dd className="mt-0.5 text-ink">{entry.annotation_definition}</dd>
+        </div>
+        <div>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Provenance</dt>
+          <dd className="mt-0.5 text-ink">{entry.provenance}</dd>
+        </div>
+        <div>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Task types and labels</dt>
+          <dd className="mt-0.5 font-mono text-[12px] text-ink">
+            {(entry.task_types ?? []).join(", ").replace(/_/g, " ")}
+            <span className="block font-sans text-muted">label schema: {(entry.anatomy_labels ?? []).join(", ") || "—"}</span>
+          </dd>
+        </div>
+      </dl>
+
+      <dl className="space-y-3 text-[13px] leading-relaxed">
+        <div>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">License and access</dt>
+          <dd className="mt-0.5 text-ink">
+            {entry.license?.name ?? "Not recorded"}
+            {entry.license?.access && <span className="mt-0.5 block text-muted">Access: {entry.license.access}</span>}
+            {entry.license?.redistribution && <span className="mt-0.5 block text-muted">Redistribution: {entry.license.redistribution}</span>}
+            {entry.license?.commercial_use && <span className="mt-0.5 block text-muted">Commercial use: {entry.license.commercial_use}</span>}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Redistribution restrictions</dt>
+          <dd className="mt-0.5 text-ink">{entry.redistribution_restrictions}</dd>
+        </div>
+        <div>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Access notes</dt>
+          <dd className="mt-0.5 text-ink">{entry.access_note ?? "—"}</dd>
+        </div>
+        <div>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Public demonstration</dt>
+          <dd className="mt-0.5 text-ink">
+            {entry.public_demo_eligible ? "Eligible for the public demonstration when installed with open terms." : "Not eligible. Restricted images never appear in the public demonstration."}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Adapter and splits</dt>
+          <dd className="mt-0.5 font-mono text-[12px] text-ink">
+            {entry.adapter ? entry.adapter : "No adapter implemented"}
+            {entry.config ? <span className="block text-muted">config: {entry.config}</span> : null}
+            {entry.splits_available?.length ? <span className="block font-sans text-muted">splits: {entry.splits_available.join(" · ")}</span> : null}
+          </dd>
+        </div>
+        {entry.reported_scale && (entry.reported_scale.examinations || entry.reported_scale.images) ? (
+          <div>
+            <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Reported scale (from publication, not installed)</dt>
+            <dd className="mt-0.5 text-ink">
+              {entry.reported_scale.examinations ? `${fmtInt(entry.reported_scale.examinations)} examinations/studies` : ""}
+              {entry.reported_scale.examinations && entry.reported_scale.images ? " · " : ""}
+              {entry.reported_scale.images ? `${fmtInt(entry.reported_scale.images)} images` : ""}
+            </dd>
+          </div>
+        ) : null}
+        {(entry.known_limitations ?? []).length > 0 && (
+          <div>
+            <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Known limitations</dt>
+            <dd className="mt-1">
+              <ul className="list-disc space-y-1 pl-4 text-ink">
+                {(entry.known_limitations ?? []).map((l, i) => (
+                  <li key={i}>{l}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )}
+        {(entry.anatomy_structures ?? []).length > 0 && (
+          <div>
+            <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Anatomy entries</dt>
+            <dd className="mt-1 flex flex-wrap gap-1.5">
+              {(entry.anatomy_structures ?? []).slice(0, 10).map((sid) => (
+                <Link key={sid} href={`/anatomy?structure=${encodeURIComponent(sid)}`} className="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-ink hover:border-teal hover:bg-teal-soft">
+                  {sid}
+                </Link>
+              ))}
+              {(entry.anatomy_structures ?? []).length > 10 && (
+                <span className="px-1 font-mono text-[11px] text-faint">+{(entry.anatomy_structures ?? []).length - 10} more</span>
+              )}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  );
+}
+
+function ResearchRegistryTab() {
+  const registryRes = useApi<DatasetRegistryResponse>("/api/dataset-registry");
+  const entries = useMemo(() => registryRes.data?.datasets ?? [], [registryRes.data]);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [modality, setModality] = useState("all");
+  const [status, setStatus] = useState("all");
+  const viewed = useRef<Set<string>>(new Set());
+
+  const modalities = useMemo(() => Array.from(new Set(entries.map((e) => e.modality))).sort(), [entries]);
+
+  const filtered = useMemo(() => {
+    return entries.filter((e) => {
+      if (modality !== "all" && e.modality !== modality) return false;
+      if (status === "installed" && !e.installed) return false;
+      if (status === "adapter" && e.integration_status !== "adapter_implemented_data_not_installed") return false;
+      if (status === "identified" && e.integration_status !== "identified_integration_pending") return false;
+      return true;
+    });
+  }, [entries, modality, status]);
+
+  const counts = useMemo(() => {
+    let installed = 0;
+    let adapter = 0;
+    let identified = 0;
+    for (const e of entries) {
+      if (e.installed) installed += 1;
+      else if (e.integration_status === "adapter_implemented_data_not_installed") adapter += 1;
+      else identified += 1;
+    }
+    return { total: entries.length, installed, adapter, identified };
+  }, [entries]);
+
+  const toggle = (entry: RegistryEntry) => {
+    const next = expanded === entry.id ? null : entry.id;
+    setExpanded(next);
+    if (next && !viewed.current.has(entry.id)) {
+      viewed.current.add(entry.id);
+      void import("@/lib/analytics").then((m) => m.track("dataset_view", "datasets", { dataset_id: entry.id, integration_status: entry.integration_status }, { dataset_id: entry.id }));
+    }
+  };
+
+  if (registryRes.loading && entries.length === 0) {
+    return (
+      <div className="h-48 rounded border border-line bg-surface px-4 py-3">
+        <LoadingBlock rows={5} />
+      </div>
+    );
+  }
+  if (registryRes.error) return <ErrorPanel error={registryRes.error} onRetry={registryRes.reload} title="The dataset registry could not be loaded" />;
+  if (entries.length === 0) {
+    return <EmptyState title="The dataset registry is empty" description="Registry entries live in configs/dataset_registry.json." />;
+  }
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        eyebrow="Datasets and provenance"
-        title="Dataset Explorer"
-        subtitle="Inspect authorized orthopedic imaging datasets: label distributions, file integrity, split disjointness, provenance, licensing and per-exam metadata. Restricted datasets are never exposed to public requests."
-      />
+      <Callout tone="neutral" title="Real research resources, only partly installed">
+        <p>
+          This registry lists the real public research datasets that OrthoScope can describe or integrate. A registry entry is not installed data. Counts marked “installed” come from local files; publication numbers
+          are labelled as reported. Restricted datasets need a request to the dataset owners, and the platform never downloads them or accepts their agreements for you.
+        </p>
+      </Callout>
 
-      {datasetsRes.loading && <LoadingBlock rows={4} label="Loading datasets" />}
-      {!datasetsRes.loading && datasetsRes.error && <ErrorPanel error={datasetsRes.error} onRetry={datasetsRes.reload} title="Datasets could not be loaded" />}
-      {!datasetsRes.loading && !datasetsRes.error && datasets.length === 0 && (
-        <EmptyState icon={<Database size={22} aria-hidden />} title="No datasets are configured" description="Add a dataset descriptor under configs/ and run python -m research.prepare_data." />
-      )}
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-4">
+        <div className="bg-surface px-4 py-3">
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Registry entries</dt>
+          <dd className="tnum mt-1 font-mono text-xl font-semibold leading-none text-ink">{fmtInt(counts.total)}</dd>
+        </div>
+        <div className="bg-surface px-4 py-3">
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Installed locally</dt>
+          <dd className="tnum mt-1 font-mono text-xl font-semibold leading-none text-ink">{fmtInt(counts.installed)}</dd>
+          <dd className="mt-1.5 text-[11px] text-muted">Includes the synthetic fixture</dd>
+        </div>
+        <div className="bg-surface px-4 py-3">
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Adapter implemented, no data</dt>
+          <dd className="tnum mt-1 font-mono text-xl font-semibold leading-none text-ink">{fmtInt(counts.adapter)}</dd>
+        </div>
+        <div className="bg-surface px-4 py-3">
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Identified, integration pending</dt>
+          <dd className="tnum mt-1 font-mono text-xl font-semibold leading-none text-ink">{fmtInt(counts.identified)}</dd>
+        </div>
+      </dl>
 
-      {datasets.length > 0 && (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" role="group" aria-label="Dataset selection">
-          {datasets.map((d) => {
-            const active = d.id === selectedId;
+      <div className="flex flex-wrap items-end gap-3">
+        <div>
+          <label htmlFor="registry-modality" className="block text-[11px] font-semibold text-muted">
+            Modality
+          </label>
+          <SelectInput id="registry-modality" value={modality} onChange={(e) => setModality(e.target.value)} className="mt-1 w-[170px]">
+            <option value="all">All modalities</option>
+            {modalities.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </SelectInput>
+        </div>
+        <div>
+          <label htmlFor="registry-status" className="block text-[11px] font-semibold text-muted">
+            Installation status
+          </label>
+          <SelectInput id="registry-status" value={status} onChange={(e) => setStatus(e.target.value)} className="mt-1 w-[280px]">
+            <option value="all">All statuses</option>
+            <option value="installed">Installed</option>
+            <option value="adapter">Adapter implemented — data not installed</option>
+            <option value="identified">Identified — integration pending</option>
+          </SelectInput>
+        </div>
+        <span className="ml-auto pb-1.5 font-mono text-[11px] text-faint">
+          {filtered.length} of {entries.length} shown
+        </span>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState title="No registry entry matches" description="Change the modality or installation status filter." />
+      ) : (
+        <div className="divide-y divide-line rounded border border-line bg-surface">
+          {filtered.map((entry) => {
+            const open = expanded === entry.id;
+            const isInstalled = entry.installed;
             return (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => setSelectedId(d.id)}
-                aria-pressed={active}
-                className={`rounded-xl border px-4 py-3.5 text-left transition-colors ${active ? "border-accent bg-accent-soft card-shadow" : "border-line bg-surface hover:border-line-strong card-shadow"}`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-[13.5px] font-semibold leading-snug text-ink">{d.name}</div>
-                    <div className="mt-0.5 font-mono text-[11px] text-muted">
-                      {d.id} · v{d.version} · {d.modality} / {d.anatomy}
+              <div key={entry.id}>
+                <button
+                  type="button"
+                  onClick={() => toggle(entry)}
+                  aria-expanded={open}
+                  aria-controls={`registry-detail-${entry.id}`}
+                  className="flex w-full flex-wrap items-start justify-between gap-x-4 gap-y-2 px-4 py-3 text-left hover:bg-surface2"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <span className="font-display text-[17px] leading-snug text-ink">{entry.name}</span>
+                      <span className="font-mono text-[11px] text-faint">
+                        v{entry.version} · {entry.id}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-[12px] text-muted">
+                      <span className="font-medium text-ink">{entry.modality}</span> · {(entry.anatomy_regions ?? []).join(", ")} · {(entry.task_types ?? []).join(", ").replace(/_/g, " ")}
+                    </div>
+                    <div className="mt-0.5 text-[12px] text-muted">
+                      {isInstalled ? (
+                        <span className="font-mono text-ink">
+                          Installed: {fmtInt(entry.examinations ?? 0)} examinations · {fmtInt(entry.images ?? 0)} {entry.count_unit ?? "files"}
+                        </span>
+                      ) : entry.reported_scale && (entry.reported_scale.examinations || entry.reported_scale.images) ? (
+                        <span>
+                          Reported scale (not installed): {entry.reported_scale.examinations ? `${fmtInt(entry.reported_scale.examinations)} examinations/studies` : ""}
+                          {entry.reported_scale.examinations && entry.reported_scale.images ? " · " : ""}
+                          {entry.reported_scale.images ? `${fmtInt(entry.reported_scale.images)} images` : ""}
+                        </span>
+                      ) : (
+                        <span>Not installed</span>
+                      )}
                     </div>
                   </div>
-                  <SyntheticBadge synthetic={d.synthetic} />
-                </div>
-                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                  <StatusBadge status={d.status} />
-                  <Badge tone={d.access === "public_demo" ? "blue" : "amber"}>{d.access.replace(/_/g, " ")}</Badge>
-                  {d.counts.total_exams > 0 && <Badge tone="neutral">{fmtInt(d.counts.total_exams)} exams</Badge>}
-                </div>
-                <p className="mt-2 text-[11.5px] leading-snug text-muted">{d.access_note || (d.synthetic ? "Synthetic development fixture." : "Restricted research dataset.")}</p>
-              </button>
+                  <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+                    <span className={clsx("text-[12px] font-semibold", integrationTextClass(entry.integration_status))}>{integrationLabel(entry.integration_status)}</span>
+                    <span className="text-[11px] text-muted">
+                      license: {entry.license?.name ? entry.license.name.split(/[.;(]/)[0].slice(0, 46) : "see detail"}
+                    </span>
+                    <span className="text-[11px] text-accent">{open ? "Hide detail" : "Show detail"}</span>
+                  </div>
+                </button>
+                {open && (
+                  <div id={`registry-detail-${entry.id}`}>
+                    <RegistryDetail entry={entry} />
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
       )}
+    </div>
+  );
+}
 
-      {selectedId && summaryRes.loading && !summary && (
-        <Panel title="Dataset summary">
-          <LoadingBlock rows={6} label="Loading dataset summary" />
-        </Panel>
-      )}
-      {selectedId && summaryRes.error && <ErrorPanel error={summaryRes.error} onRetry={summaryRes.reload} title="Dataset summary could not be loaded" />}
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
 
-      {summary && isAvailable(summary) && <DatasetSummaryView summary={summary} card={selectedCard} />}
-      {summary && !isAvailable(summary) && <UnavailableDatasetPanel summary={summary} card={selectedCard} />}
+export default function DatasetLibraryPage() {
+  usePageView("datasets");
+  const [tab, setTab] = useState("installed");
+  return (
+    <div>
+      <PageHeader
+        eyebrow="Data sources"
+        title="Dataset Library"
+        subtitle="Two separate things: the datasets configured in this deployment (what is actually installed here), and the broader registry of real musculoskeletal research datasets that OrthoScope can describe or integrate."
+      />
 
-      {selectedCard && !summary && !summaryRes.loading && !summaryRes.error && (
-        <Callout tone="warn" title={selectedCard.status_message ?? "Dataset not available"} icon={<TriangleAlert size={16} aria-hidden />}>
-          {selectedCard.description}
-        </Callout>
-      )}
+      <div className="mb-5">
+        <SegmentedTabs
+          ariaLabel="Dataset library sections"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { id: "installed", label: "Installed & configured datasets" },
+            { id: "registry", label: "Research dataset registry" },
+          ]}
+        />
+      </div>
+
+      {tab === "installed" ? <InstalledDatasetsTab /> : <ResearchRegistryTab />}
+
+      <p className="mt-8 border-t border-line pt-4 text-xs leading-relaxed text-muted">
+        Dataset descriptors are documented in <Link href="/docs" className="text-accent hover:underline">Research Documentation</Link>. Coverage per anatomical structure is shown in the{" "}
+        <Link href="/anatomy" className="text-accent hover:underline">Anatomy Explorer</Link>. Numbers on this page are computed from local files; nothing is entered by hand.
+      </p>
     </div>
   );
 }

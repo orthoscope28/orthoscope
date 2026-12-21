@@ -453,10 +453,11 @@ def test_docs_manifest_and_pages(demo_env):
     r = demo_env.client.get("/api/docs")
     assert r.status_code == 200
     docs = r.json()["docs"]
-    assert len(docs) == 15
+    assert len(docs) == 25
     assert [d["order"] for d in docs] == sorted(d["order"] for d in docs)
     slugs = {d["slug"] for d in docs}
     assert {"overview", "methodology", "dataset-setup", "installation", "training", "evaluation", "reproduction", "validation", "model-cards", "architecture", "privacy", "citations", "ai-disclosure", "contributing", "roadmap"} <= slugs
+    assert {"anatomy", "datasets", "tasks", "analytics", "feedback", "glossary", "security", "deployment", "design", "demo-script"} <= slugs
     for d in docs:
         assert set(d) == {"slug", "title", "description", "order", "filename"}
         page = demo_env.client.get(f"/api/docs/{d['slug']}")

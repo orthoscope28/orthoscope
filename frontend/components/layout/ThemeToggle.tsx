@@ -7,7 +7,7 @@ import { clsx } from "clsx";
 const STORAGE_KEY = "orthoscope-theme";
 
 /** Class-based light/dark toggle persisted in localStorage (default light, applied before paint by layout). */
-export function ThemeToggle({ variant = "sidebar" }: { variant?: "sidebar" | "topbar" }) {
+export function ThemeToggle({ variant = "sidebar" }: { variant?: "sidebar" | "topbar" | "rail" }) {
   const [dark, setDark] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -36,14 +36,14 @@ export function ThemeToggle({ variant = "sidebar" }: { variant?: "sidebar" | "to
       title={label}
       aria-pressed={mounted ? dark : undefined}
       className={clsx(
-        "inline-flex items-center gap-2 rounded-lg border text-xs font-medium transition-colors",
+        "inline-flex items-center gap-2 rounded border text-xs font-medium transition-colors",
         variant === "sidebar"
-          ? "w-full justify-center border-white/15 bg-white/5 px-3 py-2 text-sidebar-text hover:bg-white/10 hover:text-white"
-          : "h-9 w-9 justify-center border-line bg-surface text-muted hover:bg-surface2 hover:text-ink",
+          ? "w-full justify-start border-white/10 px-2.5 py-1.5 text-sidebar-text hover:border-white/25 hover:text-white"
+          : "h-8 w-8 justify-center border-line bg-surface text-muted hover:border-line-strong hover:text-ink",
       )}
     >
-      {dark ? <Sun size={15} aria-hidden /> : <Moon size={15} aria-hidden />}
-      {variant === "sidebar" && <span>{mounted && dark ? "Light mode" : "Dark mode"}</span>}
+      {dark ? <Sun size={14} aria-hidden /> : <Moon size={14} aria-hidden />}
+      {variant === "sidebar" && <span>{mounted && dark ? "Light theme" : "Dark theme"}</span>}
     </button>
   );
 }

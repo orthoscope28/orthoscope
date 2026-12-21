@@ -1,6 +1,8 @@
-# OrthoScope Research — HTTP API contract (v1)
+# OrthoScope Research — HTTP API contract (v2.0.0)
 
 This document is the single source of truth for the FastAPI backend (`backend/`) and the Next.js frontend (`frontend/`). The backend implements exactly these routes and shapes.
+
+**v2.0.0 additions** are tagged `(v2)`: the anatomy, dataset and task registries, case search (`q`), the extended analytics event and feedback fields, the compatibility guard on `POST /api/experiments`, and the owner-only routes under `/api/owner/*`. Every v1 route and shape is preserved.
 
 - Backend base URL: `http://127.0.0.1:8000` (FastAPI; OpenAPI UI at `/api/docs-ui`, schema at `/api/openapi.json`).
 - Frontend calls the API through relative URLs `/api/...`. Next.js rewrites `/api/:path*` to `${BACKEND_URL}/api/:path*` (default `http://127.0.0.1:8000`).
@@ -16,6 +18,9 @@ Environment variables (backend):
 |---|---|---|
 | `ORTHOSCOPE_MODE` | `demo` | `demo` = public demonstration; `research` = local research environment |
 | `ORTHOSCOPE_RESEARCH_TOKEN` | unset | Shared secret for the `X-Research-Token` header |
+| `ORTHOSCOPE_OWNER_TOKEN` (v2) | unset | Shared secret for the `X-Owner-Token` header (owner routes). Unset = owner area closed |
+| `ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN` (v2) | `300` | Analytics events per minute per client address |
+| `ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR` (v2) | `20` | Feedback submissions per hour per client address |
 | `ORTHOSCOPE_CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated allowed origins |
 | `ORTHOSCOPE_DATA_DIR` | `data` | Base directory for dataset roots and the default SQLite location |
 | `ORTHOSCOPE_DB_PATH` | `data/orthoscope.db` | SQLite file for feedback + aggregate usage events |
@@ -24,10 +29,12 @@ Environment variables (backend):
 
 **Research access** is granted when:
 - the request carries a valid `X-Research-Token` header, **or**
-- `ORTHOSCOPE_MODE=research` and the client is local (`127.0.0.1`, `::1` or `localhost`).
+- `ORTHOSCOPE_MODE=research`, the client is local (`127.0.0.1`, `::1` or `localhost`), **and** the request has no forwarded headers (`X-Forwarded-For`, `X-Forwarded-Host`, `Forwarded`). Requests that arrive through a reverse proxy therefore need the token.
+
+**Owner access** (v2, `/api/owner/*` only): the request carries `X-Owner-Token` equal to `ORTHOSCOPE_OWNER_TOKEN` (constant-time comparison). If the variable is unset → `403 owner_token_not_configured`. Wrong or missing header → `403 owner_access_required`. No localhost bypass; the research token is not accepted.
 
 **Public requests** (no research access):
-- Can read aggregate metadata, metrics, model cards, figures, exports (csv/json/pdf/config/figures), comparison results and docs.
+- Can read aggregate metadata, metrics, model cards, figures, exports (csv/json/pdf/config/figures), comparison results, docs, and the anatomy, dataset and task registries (`/api/anatomy`, `/api/anatomy/{id}`, `/api/dataset-registry`, `/api/tasks`).
 - Can read research cases and slices **only for datasets with `public_demo: true`** (the synthetic development fixture).
 - Can read explanation overlays **only for runs whose dataset has `public_demo: true`**.
 - **Cannot** read cases/slices/summary/explanations/predictions of restricted datasets (real MRNet) → `403 {"error": {"code": "research_access_required", ...}}`.
@@ -42,7 +49,9 @@ Every non-2xx response is JSON:
 { "error": { "code": "not_found", "message": "Experiment 'exp-9999' was not found.", "details": null } }
 ```
 
-Codes: `validation_error` (400), `research_access_required` (403), `not_found` (404), `plane_unavailable` (404), `conflict` (409), `request_validation_error` (422), `internal_error` (500).
+Codes: `validation_error` (400), `research_access_required` (403), `owner_token_not_configured` (403, v2), `owner_access_required` (403, v2), `not_found` (404), `plane_unavailable` (404), `conflict` (409), `request_validation_error` (422), `incompatible_model_dataset` (422, v2, on `POST /api/experiments`), `rate_limited` (429, v2, with `Retry-After` header and `details.retry_after_seconds`), `internal_error` (500). Error messages never include server file paths or stack traces.
+
+The generic status map also defines `unauthorized` (401), `method_not_allowed` (405) and `payload_too_large` (413) for framework-level errors.
 
 ## 3. Common object shapes
 
@@ -144,9 +153,13 @@ Status values: `queued`, `running`, `completed`, `failed`.
   "status": "trained", "trained_at": "...", "checkpoint": "models/attn-resnet-attention/v1/best.pt", "checkpoint_sha256": "...", "checkpoint_size_mb": 0.38,
   "metrics_summary": { ...same as ExperimentSummary.summary... }, "research_question": "...", "tags": [...],
   "version_history": [ { "version": "v1", "run_id": "exp-0004", "trained_at": "...", "seed": 42 } ],
-  "has_explanations": true, "restricted": false
+  "has_explanations": true, "restricted": false,
+  "task_type": "multilabel_classification", "modality": "MRI", "anatomy_region": "knee",
+  "compatible_dataset_formats": ["mrnet"], "compatible_dataset_id": "mrnet",
+  "compatibility_note": "Knee MRI multi-label model. Compatible with MRNet-format knee MRI datasets that use the labels abnormal, acl and meniscus (synthetic-mrnet or an authorized local copy of Stanford MRNet). Not compatible with other modalities, anatomical regions or label schemas."
 }
 ```
+The last six fields are v2 compatibility metadata from `research/tasks.py` (see `GET /api/tasks`).
 
 ### Explanation entry
 ```json
@@ -242,7 +255,7 @@ Dashboard aggregate. Everything is computed from stored data; counts are never i
 ```
 
 ### 4.5 `GET /api/research-cases`
-Query: `dataset_id` (optional; default = first available public-demo dataset, else first available), `split` (optional: `train|val|test`), `label` (optional label name → only positive cases), `plane` (optional → only cases where that plane is usable), `limit` (1–500, default 100), `offset` (default 0).
+Query: `dataset_id` (optional; default = first available public-demo dataset, else first available), `split` (optional: `train|val|test`), `label` (optional label name → only positive cases), `plane` (optional → only cases where that plane is usable), `q` (v2, optional; case-insensitive substring filter on the case id or exam id), `limit` (1–500, default 100), `offset` (default 0). `total` reflects the filtered count.
 - 404 unknown dataset; 409 dataset not available; 403 `research_access_required` if restricted dataset and no research access.
 - Public requests to a public-demo dataset return only that dataset's cases.
 ```json
@@ -342,6 +355,7 @@ Request body:
 { "preset_id": "attention_resnet", "name": "My optional run name", "research_question": "optional override", "seed": 123 }
 ```
 - `preset_id` required; must be one of the presets listed in `GET /api/experiments/presets` (below). Unknown → 400 `validation_error` with `details: { "allowed": ["baseline", "mrnet_style", "attention_resnet", "attention_resnet_mean"] }`.
+- (v2) **Compatibility guard:** the run's model architecture and dataset config must match (modality, anatomy, dataset format, label schema). An incompatible pairing (for example a MURA radiograph dataset or a dataset missing a required label) → `422 {"error": {"code": "incompatible_model_dataset", "message": "…", "details": {"model_family", "model_task_type", "model_modality", "model_anatomy_region", "model_labels", "dataset_id", "dataset_modality", "dataset_anatomy", "dataset_format", "dataset_labels"}}}`. No record is created.
 - `name` optional ≤ 120 chars; `research_question` optional ≤ 500 chars; `seed` optional integer 0..2147483647.
 - Creates a **queued** experiment record from the preset config + overrides (it does **not** start training inside the web server).
 - 201 response:
@@ -434,13 +448,18 @@ Query: `ids` = comma-separated completed experiment IDs (required, 1–8; e.g. `
 Query: same `ids`, `split`, plus `format` ∈ `csv` (default) | `json`. Returns a downloadable file (`exp-comparison_<split>.csv` or `.json`). 400/404 as above.
 
 ### 4.10 `POST /api/feedback` (public)
-Body: `{ "category": "feature" | "scientific" | "usability" | "evaluation" | "application" | "other", "message": "10..4000 characters", "role": "optional ≤ 60 chars", "contact": "optional ≤ 120 chars (voluntary; stored as provided)" }`
-201: `{ "ok": true, "id": 1, "message": "Thank you. Your feedback was stored for review." }`
-Validation errors → 422 `request_validation_error` (FastAPI default is converted into the standard error shape).
+Body: `{ "category": "feature" | "scientific" | "usability" | "evaluation" | "application" | "other", "message": "10..4000 characters", "role": "optional ≤ 60 chars", "contact": "optional ≤ 120 chars (voluntary; stored as provided)", "background": "optional ≤ 120 chars (v2, voluntary)" }`
+201: `{ "ok": true, "id": 1, "status": "received", "message": "Thank you. Your feedback was stored for owner review. Individual feedback is private by default." }`
+- Rate limit (v2): 20 per hour per client address → `429 rate_limited` with `Retry-After`.
+- Validation errors → 422 `request_validation_error` (FastAPI default is converted into the standard error shape).
+- Feedback text is never returned by a public endpoint. Owner review: see §4.20.
 
 ### 4.11 `POST /api/analytics/events` (public)
-Body: `{ "event": "page_view" | "docs_view" | "workspace_interaction" | "demo_interaction" | "download", "surface": "overview" | "workspace" | "experiments" | "compare" | "datasets" | "validation" | "docs" | "about" | "download", "meta": { optional flat object of strings/numbers/bools ≤ 8 keys } }`
-202: `{ "ok": true }`. No identifiers, cookies or IP addresses are stored. Invalid event/surface → 422.
+Body: `{ "event": "page_view" | "docs_view" | "workspace_interaction" | "demo_interaction" | "download" | "anatomy_view" | "dataset_view" | "model_view" | "feedback_submit" | "demo_step" | "demo_completed" | "experiment_view" | "glossary_view", "surface": "overview" | "workspace" | "experiments" | "compare" | "datasets" | "validation" | "docs" | "about" | "download" | "anatomy" | "registry" | "feedback" | "glossary" | "admin", "meta": { optional flat object of strings/numbers/bools ≤ 8 keys (v1) }, ... (v2 optional fields below) }`
+
+v2 optional fields: `session_id` (random anonymous browser-tab id, `[A-Za-z0-9_.:-]{1,64}`), `event_id` (random id per event, same pattern; duplicates are ignored), `path` (≤ 200 chars; query string and fragment are stripped before storage), `region` (anatomy region id, ≤ 64), `dataset_id` (≤ 64), `campaign` (≤ 64, from a `?ref=` link parameter), `engaged` (bool), `duration_ms` (integer 0 – 86,400,000).
+
+202: `{ "ok": true, "deduplicated": false }`. `deduplicated: true` when an `event_id` was already recorded. No IP addresses, cookies or device identifiers are stored. Invalid event/surface or bad id → 422. Rate limit: 300 per minute per client address → `429 rate_limited`.
 
 ### 4.12 `GET /api/analytics/summary` (public)
 ```json
@@ -484,3 +503,94 @@ For the Validation page: TRIPOD+AI-oriented transparency checklist, calibration 
 
 ### 4.15 Static disclaimer
 Every page/API documents: `For research and educational purposes only. This experimental platform is not intended for medical diagnosis, clinical decision-making, or treatment recommendations.`
+
+### 4.16 `GET /api/anatomy` (public, v2)
+Returns the anatomy registry with coverage computed from installed state (installed datasets, registered models, implemented adapters, registry entries).
+```json
+{
+  "schema_version": 2, "generated_at": "...", "disclaimer": "...",
+  "note": "Anatomy entries describe structures for orientation. Coverage status is computed from the datasets and models installed in this deployment. ...",
+  "coverage_statuses": [ { "id": "research_imaging", "label": "Research imaging available", "description": "..." }, { "id": "model_available", "label": "Research model available", ... }, { "id": "dataset_adapter_ready", "label": "Dataset adapter implemented, data not installed", ... }, { "id": "dataset_identified", "label": "Dataset identified, integration pending", ... }, { "id": "anatomy_reference_only", "label": "Anatomy reference only", ... } ],
+  "regions": [ { "id": "axial_skeleton", "name": "Axial skeleton", "description": "..." }, { "id": "upper_extremity", ... }, { "id": "lower_extremity", ... }, { "id": "soft_tissue", ... } ],
+  "structures": [ {
+    "id": "knee_joint", "name": "Knee joint", "latin_name": "Articulatio genus", "kind": "joint", "region": "lower_extremity", "parent": null,
+    "aliases": ["knee"], "laterality": "paired", "description": "...",
+    "coverage": { "status": "research_imaging", "label": "Research imaging available", "summary": "Installed synthetic fixture only (Synthetic MRNet-format Knee MRI Fixture); no patient data." },
+    "datasets": [ { "dataset_id": "mrnet", "name": "Stanford MRNet Knee MRI", "modality": "MRI", "task_types": ["multilabel_classification"], "integration_status": "adapter_implemented_data_not_installed", "installed": false, "synthetic_fixture": false } ],
+    "models": [ { "model_id": "attn-resnet-attention", "version": "v1", "run_id": "exp-0004", "name": "...", "architecture": "attention_resnet", "task_type": "multilabel_classification", "modality": "MRI", "anatomy_region": "knee", "synthetic": true } ],
+    "example_cases": [ { "dataset_id": "synthetic-mrnet", "case_id": "synthetic-mrnet:test:231", "exam_id": "231", "split": "test", "label": "abnormal", "synthetic": true } ],
+    "related": ["femur", "tibia"], "scientific_background": "...", "limitations": "..."
+  } ],
+  "stats": { "structures": 54, "regions": 4, "with_research_imaging": 5, "with_models": 5, "with_adapter": 3 }
+}
+```
+- `kind` ∈ `bone | joint | group | soft_tissue`; `laterality` ∈ `paired | midline`.
+- `coverage.status` ∈ `research_imaging | model_available | dataset_adapter_ready | dataset_identified | anatomy_reference_only` (rules in `docs/anatomy.md`).
+- `example_cases` is non-empty only when installed imaging covers the structure. `stats` values depend on the deployment; the numbers above illustrate the default synthetic setup.
+
+### 4.17 `GET /api/anatomy/{structure_id}` (public, v2)
+Returns one structure object (as above) plus `children` (structure ids whose `parent` is this id), `ancestors` (ids from parent to root) and `schema_version: 2`. Unknown id → `404 not_found`.
+
+### 4.18 `GET /api/dataset-registry` (public, v2)
+Machine-readable registry of musculoskeletal datasets. Installed state and counts are computed from local datasets; `reported_scale` comes from the publications and is not an installed count.
+```json
+{ "schema_version": 2, "note": "Installed state and counts are computed from local datasets. 'reported_scale' numbers come from the dataset publications and are not installed counts. Nothing is downloaded automatically; verify licenses with the dataset owners before use.",
+  "datasets": [ {
+    "id": "mura", "name": "Stanford MURA (Musculoskeletal Radiographs)", "version": "1.0.0", "authors": ["Rajpurkar P", "Irvin J", "Bagul A", "et al."],
+    "url": "https://stanfordmlgroup.github.io/competitions/mura/", "publication": "...", "doi": null,
+    "modality": "X-ray", "task_types": ["binary_classification"],
+    "anatomy_regions": ["shoulder", "humerus", "elbow", "forearm", "wrist", "hand", "finger"],
+    "anatomy_structures": ["shoulder_joint", "humerus", "elbow_joint", ...], "anatomy_labels": ["abnormal"],
+    "annotation_definition": "Study-level binary label: normal (0) or abnormal (1) ... general abnormality flag; it is not a specific fracture, tear or disease diagnosis.",
+    "provenance": "...",
+    "license": { "name": "...", "url": "...", "access": "...", "redistribution": "...", "commercial_use": "..." },
+    "redistribution_restrictions": "...", "public_demo_eligible": false, "known_limitations": ["..."],
+    "adapter": "research/data/mura.py", "config": "configs/mura.yaml", "dataset_ids": ["mura"], "reported_scale": { "examinations": 14863, "images": 40895 }, "splits_available": ["train", "val (official 'valid')"],
+    "installed": false, "examinations": null, "images": null, "count_unit": "image files (radiographs) or plane volumes (MRI)", "source": "none", "synthetic_fixture": false,
+    "integration_status": "adapter_implemented_data_not_installed", "installed_dataset_config_id": null,
+    "access_note": "Adapter implemented; data not installed. Request access from the dataset owners and place the files at the configured path. Nothing is downloaded automatically."
+  } ] }
+```
+- Dataset ids: `synthetic_mrnet`, `mrnet`, `mura`, `fracatlas`, `verse`, `ribfrac`, `grazpedwri_dx`, `totalsegmentator`.
+- `integration_status` ∈ `installed | installed_synthetic_fixture | adapter_implemented_data_not_installed | identified_integration_pending`.
+- When installed, `examinations` and `images` hold real local counts (`count_unit` says what they count) and `installed_dataset_config_id` is the dataset config id.
+
+### 4.19 `GET /api/tasks` (public, v2)
+```json
+{ "schema_version": 2, "note": "Task types known to the platform. 'supported' means the research pipeline can train and evaluate this task today. 'adapter_only' means a dataset adapter exists but the training pipeline is not generalized for it yet. 'planned' means the task is described in the architecture and dataset registry but has no working pipeline.",
+  "tasks": [ { "id": "multilabel_classification", "name": "Multilabel classification", "description": "...", "output_type": "probability_vector", "metrics": ["auroc", "auprc", ...], "example_datasets": ["synthetic_mrnet", "mrnet"], "status": "supported", "adapter_implemented": true }, ... ] }
+```
+- Task ids: `multilabel_classification`, `binary_classification`, `multiclass_classification`, `object_detection`, `anatomical_segmentation`, `pathology_segmentation`, `landmark_localization`.
+- `status` ∈ `supported | adapter_only | planned`. `adapter_implemented` is computed by the API (`true` for multilabel and binary classification today).
+
+### 4.20 Owner-only routes (v2)
+All routes below require the header `X-Owner-Token: $ORTHOSCOPE_OWNER_TOKEN`. If the server has no owner token configured → `403 owner_token_not_configured`. Wrong or missing header → `403 owner_access_required`. No localhost bypass. Date filters `from` and `to` are `YYYY-MM-DD` UTC dates, inclusive; default is the last 30 days. See `docs/analytics.md` for definitions.
+
+**`GET /api/owner/analytics?from=&to=`**
+```json
+{ "range": { "from": "2026-11-22", "to": "2026-12-21" }, "generated_at": "...",
+  "totals": { "page_views": 0, "distinct_sessions": 0, "active_sessions_5m": 0, "engaged_sessions": 0, "demo_sessions_completed": 0, "downloads": 0, "feedback_count": 0, "events_total": 0 },
+  "daily": [ { "date": "2026-12-21", "page_views": 0, "sessions": 0 } ],
+  "weekly": [ { "week_start": "2026-12-21", "page_views": 0, "sessions": 0 } ],
+  "monthly": [ { "month": "2026-12", "page_views": 0, "sessions": 0 } ],
+  "top_pages": [ { "path": "/", "views": 0 } ], "top_regions": [ { "region": "knee", "events": 0 } ], "top_datasets": [ { "dataset_id": "synthetic-mrnet", "events": 0 } ], "campaigns": [ { "campaign": "...", "events": 0 } ],
+  "by_event": { "page_view": 0 }, "by_surface": { "overview": 0 }, "feedback_by_category": { "feature": 0 },
+  "note": "Page views, sessions and people are different things. Sessions are anonymous browser-tab estimates from a random session id kept in sessionStorage, not verified unique people. No IP addresses, fingerprints or personal data are stored." }
+```
+`active_sessions_5m` counts distinct `session_id` values with any event in the last 5 minutes at request time (not limited to the range). An engaged session has `engaged: true`, or ≥ 30,000 ms total `duration_ms`, or ≥ 4 events. `demo_sessions_completed` counts sessions with a `demo_completed` event.
+
+**`GET /api/owner/analytics/export?format=csv|json&from=&to=`** — attachment `orthoscope_analytics_<from>_<to>.csv` (columns `section,key,value`) or `.json`. Other format → `400 validation_error`.
+
+**`GET /api/owner/events/export?format=csv|json&from=&to=`** — anonymous event rows. CSV columns: `event, surface, session_id, event_id, path, region, dataset_id, campaign, engaged, duration_ms, created_at`.
+
+**`GET /api/owner/feedback?status=&category=&limit=&offset=`** (limit 1–500, default 100)
+```json
+{ "total": 1, "limit": 100, "offset": 0, "items": [ { "id": 1, "category": "usability", "message": "...", "role": "...", "background": "...", "contact": null, "status": "received", "created_at": "...", "updated_at": null } ], "note": "Individual feedback is private to the platform owner. Do not publish or quote reviewers without their permission." }
+```
+Unknown status → `400 validation_error`.
+
+**`PATCH /api/owner/feedback/{id}`** — body `{ "status": "received" | "under_review" | "implemented" | "declined" }`. Returns `{ "ok": true, "item": { ...feedback row... } }`. Unknown id → `404 not_found`.
+
+**`GET /api/owner/feedback/export?format=csv|json&status=`** — CSV columns: `id, category, status, role, background, message, contact, created_at, updated_at`.
+
+**Schema version (v2):** `backend/db.py` stores `PRAGMA user_version = 2`. A v1 database is migrated in place with additive `ALTER TABLE` / `CREATE INDEX` statements only; existing feedback and event rows are preserved.

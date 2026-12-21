@@ -3,9 +3,9 @@
 ## Repository layout
 
 ```
-configs/        dataset, preprocessing, run, suite, preset and announcement configuration
-research/       independent ML pipeline (data, preprocessing, models, training, evaluation, explainability, export, experiments)
-backend/        FastAPI read-mostly API (services, routes, SQLite for feedback and event counters)
+configs/        dataset, anatomy, task, preprocessing, run, suite, preset and announcement configuration
+research/       independent ML pipeline (data, anatomy, registries, preprocessing, models, training, evaluation, explainability, export, experiments)
+backend/        FastAPI read-mostly API (services, routes, owner routes, SQLite for feedback and analytics)
 frontend/       Next.js 15 / React 19 / TypeScript / Tailwind web interface
 docs/           documentation markdown + docs.json manifest + API.md contract
 data/           local datasets and SQLite database (gitignored; synthetic data can be regenerated)
@@ -17,7 +17,10 @@ tests/          pytest suite for the research code and API
 ## Research pipeline (`research/`)
 
 - `config.py`: constants, YAML loading, normalisation, deep merge, config hash.
-- `data/`: MRNet-format loader with index, integrity checks and summaries; synthetic fixture generator.
+- `data/`: MRNet-format loader (`mrnet.py`) with index, integrity checks and summaries; Stanford MURA adapter (`mura.py`); synthetic fixture generator (`synthetic.py`).
+- `anatomy.py`: loader, hierarchy helpers (children, ancestors) and validator for `configs/anatomy.json`.
+- `datasets_registry.py`: loader, validator and integration-status rules for `configs/dataset_registry.json`.
+- `tasks.py`: task registry loader, model families, compatibility metadata and `check_model_dataset_compatibility`.
 - `preprocessing/transforms.py`: tensor preprocessing and augmentation shared by training, Grad-CAM and the workspace preview.
 - `models/`: baseline CNN, MRNet-style multi-plane CNN, residual attention models, registration factory.
 - `training/`: dataset batching, inference, checkpoints, full runner (`run_training`).
@@ -31,6 +34,20 @@ tests/          pytest suite for the research code and API
 
 The pipeline has no dependency on the web application. It can run on a laptop CPU or on a research server.
 
+## Registries
+
+Five checked-in files describe the domain. None of them claim installed state; the API computes state at request time.
+
+| Registry | File | Module | Purpose |
+| --- | --- | --- | --- |
+| Anatomy | `configs/anatomy.json` | `research/anatomy.py` | 54 musculoskeletal structures, hierarchy, aliases, laterality |
+| Datasets | `configs/dataset_registry.json` | `research/datasets_registry.py` | 8 datasets: license, modality, anatomy, task types, limits, adapter |
+| Tasks | `configs/tasks.json` | `research/tasks.py` | 7 task types with status (`supported`, `adapter_only`, `planned`) |
+| Model families | `research/tasks.py` | `research/tasks.py` | Compatibility rules per architecture (task, modality, anatomy, labels) |
+| Dataset configs | `configs/datasets.yaml` → `configs/*.yaml` | `research/config.py` | Local dataset roots and cards (synthetic, MRNet, MURA) |
+
+Schema version: v2 (`schema_version: 2` on anatomy, dataset registry and task API payloads). v1 readers ignore the new registries; the existing dataset configs and experiment records keep their format. Adding a registry later follows the same pattern: a JSON file in `configs/`, a small loader module in `research/`, a service method and an API route.
+
 ## Backend (`backend/`)
 
 FastAPI application (`backend.main:app`) with services:
@@ -38,12 +55,13 @@ FastAPI application (`backend.main:app`) with services:
 | Service | Responsibility |
 | --- | --- |
 | `DatasetService` | Dataset cards, cached index scan and summary, access checks. |
-| `CaseService` | Case listing and slice decoding (raw and preprocessed views) for the workspace. |
-| `ModelService` | Model registry, model cards, explanation gallery, overlays and figure files. |
-| `ExperimentService` | Experiment listing/detail, metrics, figures, exports, error analysis, comparison, presets and queuing. |
+| `CaseService` | Case listing (filter, search `q`, pagination) and slice decoding (raw and preprocessed views). |
+| `ModelService` | Model registry, model cards, explanation gallery, overlays and figure files, compatibility metadata. |
+| `ExperimentService` | Experiment listing/detail, metrics, figures, exports, error analysis, comparison, presets and queuing with the compatibility guard. |
 | `OverviewService` | Overview dashboard and validation summary computed from stored data. |
 | `DocsService` | Documentation manifest and markdown pages. |
-| `AnalyticsService` + `Database` | Voluntary feedback and anonymous aggregate event counters in SQLite. |
+| `RegistryService` | Anatomy explorer, dataset registry and task registry, with coverage computed from installed state. |
+| `AnalyticsService` + `Database` | Anonymous events, feedback, rate limits, owner analytics and feedback review in SQLite. |
 
 All endpoints are specified in `docs/API.md`. Errors use a structured shape: `{"error": {"code", "message", "details"}}`.
 
@@ -52,7 +70,9 @@ All endpoints are specified in `docs/API.md`. Errors use a structured shape: `{"
 Research access is granted when either condition holds:
 
 1. The request has an `X-Research-Token` header equal to `ORTHOSCOPE_RESEARCH_TOKEN` (constant-time comparison), or
-2. `ORTHOSCOPE_MODE=research` and the request comes from a local address (`127.0.0.1`, `::1`, `localhost`).
+2. `ORTHOSCOPE_MODE=research`, the request is a direct local request (`127.0.0.1`, `::1`, `localhost`) and it carries no forwarded headers (`X-Forwarded-For`, `X-Forwarded-Host`, `Forwarded`).
+
+Owner access (`/api/owner/*`) requires `X-Owner-Token` equal to `ORTHOSCOPE_OWNER_TOKEN`. It has no localhost bypass and is closed when the variable is unset.
 
 Without research access (public demo):
 
@@ -65,11 +85,15 @@ The web server never starts training. Queued experiments are executed with `pyth
 
 ## Frontend (`frontend/`)
 
-Next.js App Router pages: Overview (`/`), Imaging Workspace (`/workspace`), Experiments (`/experiments`, `/experiments/[id]`), Model Comparison (`/compare`), Dataset Explorer (`/datasets`), Validation (`/validation`), Research Documentation (`/docs`), About (`/about`). `frontend/lib/api.ts` is the typed API client. `/api/*` is rewritten to `BACKEND_URL` (default `http://127.0.0.1:8000`).
+Next.js App Router pages: Overview (`/`), Anatomy Explorer (`/anatomy`), Imaging Workspace (`/workspace`), Dataset Library (`/datasets`), Experiments (`/experiments`, `/experiments/[id]`), Model Registry (`/registry`), Model Comparison (`/compare`), Validation (`/validation`), Research Documentation (`/docs`), About (`/about`), Glossary (`/glossary`), Feedback (`/feedback`) and the owner console (`/admin`). `frontend/lib/api.ts` is the typed API client. `/api/*` is rewritten to `BACKEND_URL` (default `http://127.0.0.1:8000`). The design system is described in [design.md](design.md).
 
 ## Storage formats
 
-- Datasets: MRNet layout (per-split, per-plane directories of `.npy` arrays shaped `slices × height × width`; labels from per-condition CSV files or a combined labels CSV).
+- Datasets: MRNet layout (per-split, per-plane directories of `.npy` arrays shaped `slices × height × width`; labels from per-condition CSV files or a combined labels CSV). MURA layout: `train/` and `valid/` study folders of radiograph images with `train_labeled_studies.csv` / `valid_labeled_studies.csv` study-level labels.
 - Experiments: JSON records, `.npz` predictions and heatmaps, PNG/SVG figures, CSV/JSON/PDF/ZIP exports.
 - Models: `models/registry.json`, `models/<model_id>/<version>/{best.pt, MODEL_CARD.md}` (not committed; the structured card is computed on demand by the API).
-- Operational data: SQLite (`feedback`, `usage_events` tables only).
+- Operational data: SQLite (`feedback`, `usage_events` tables only; `PRAGMA user_version = 2`).
+
+## Repository hygiene
+
+`.gitignore` anchors the private artifact rules to the repository root: `/data/`, `/experiments/*`, `/models/*`. Earlier the rule `data/` also matched `research/data/`, which excluded the Python package from clones and Docker builds and broke the backend import. `research/data/**/*.py` is tracked explicitly, while `__pycache__` stays ignored. `.dockerignore` uses the same root-anchored paths. Only the synthetic fixture is regenerated locally; restricted data never enters the repository.
