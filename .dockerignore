@@ -6,9 +6,9 @@ frontend/.next
 __pycache__
 *.pyc
 .pytest_cache
-data
-experiments
-models
+/data
+/experiments
+/models
 *.db
 .env
 .env.local

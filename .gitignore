@@ -15,14 +15,18 @@ frontend/.turbo/
 *.tsbuildinfo
 next-env.d.ts
 
-# Restricted / private research artifacts (never commit raw data or weights)
-data/
-!data/README.md
-experiments/*
-!experiments/README.md
-!experiments/.gitkeep
-models/*
-!models/README.md
+# Restricted / private research artifacts (never commit raw data or weights).
+# Leading slashes keep these rules at the repository root so that Python
+# packages such as research/data/ stay tracked.
+/data/
+!/data/README.md
+/experiments/*
+!/experiments/README.md
+!/experiments/.gitkeep
+/models/*
+!/models/README.md
+!research/data/
+!research/data/**
 
 # Local runtime state
 *.db
