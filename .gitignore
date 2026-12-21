@@ -26,7 +26,7 @@ next-env.d.ts
 /models/*
 !/models/README.md
 !research/data/
-!research/data/**
+!research/data/**/*.py
 
 # Local runtime state
 *.db
