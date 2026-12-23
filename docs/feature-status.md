@@ -21,7 +21,7 @@ The live site `https://orthoscope-education-y65uyy.freebuff.site` still serves t
 | Dataset permission tracker | **16 entries** | 8 ready, 4 needs review, 4 permission required (`configs/dataset_permissions.json`, `docs/dataset-permissions.md`). |
 | Static routes | **9 HTML files** | `/`, `/workspace/`, `/learn/`, `/anatomy/`, `/compare/`, `/about/`, `/feedback/`, `/404/`, `/404.html`; plus `sitemap.xml`, `robots.txt`, `version.json`. |
 | Static build size | **135 files, 7,323,789 bytes** | Largest file 408,549 bytes; all hashed JS/JSON immutable. |
-| Full local app data | **170 synthetic exams** | Same synthetic fixture, full public demo dataset in demo mode; no real patient images. |
+| Full local app data | **170 synthetic exams** in the prepared demo; **224** in a clean quick-bootstrapped checkout (170 + 54 quick fixture) | Same synthetic fixture, demo mode; no real patient images and no new region or modality. |
 
 ## Phase-by-phase status
 
