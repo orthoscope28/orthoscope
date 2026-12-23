@@ -73,7 +73,8 @@ All checks ran on the local prepared version, not on the live site.
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Python test suite | **126 tests passed** (`pytest -q`, exit 0) | `.run/full_pytest.log` |
+| Python test suite (owner working tree, private atlas packs present) | **126 tests passed** (`pytest -o addopts="" -q`, exit 0) | `.run/full_pytest.log` |
+| Python tests in a clean source extraction (no private atlas packs) | **118 passed, 8 skipped**, 0 failed; atlas pack tests skip because private packs are excluded from the source ZIP; guards that need no packs still run | `.run/clean_verify.log` (to be regenerated from the final ZIP) |
 | Frontend unit tests | **77 passed, 0 failed** (`bun test`) | `.run/bun_test.log` |
 | TypeScript typecheck | Exit 0 (`bun run typecheck`) | `.run/typecheck.log` |
 | Static production build + validation | Passed; 135 files, 7,323,789 bytes; 12 lessons in capabilities/manifest; allowlist only public routes | `public-demo/education-build-report.json`, `public-demo/education-build/version.json` |
@@ -122,3 +123,26 @@ Every major feature has at least one desktop and one mobile screenshot. Screensh
 6. Arrange human accessibility testing (keyboard, screen reader, contrast, 200% zoom) and a real pilot with students/educators using `docs/pilot-kit.md`.
 7. If an external repository is wanted, create a private repository and follow `docs/repository-setup.md`; no remote or push was made.
 8. Approve an external uptime monitor if wanted (`docs/uptime-monitoring.md`); no account was created.
+
+## 9. Final deliverables index
+
+| # | Deliverable | Where it is |
+| --- | --- | --- |
+| 1 | Complete summary of improvements | This document; phase table in `docs/feature-status.md`; `CHANGELOG.md` entry for 2026-12-23 |
+| 2 | Before-and-after comparison | Section 1 table; screenshot pairs in `screenshots/cycle/`; performance table in section 4 |
+| 3 | Updated source ZIP | `orthoscope-research-source.zip` in the repository root (about 13.3 MB; exact file count and SHA-256 are reported with delivery; excludes `.env`, databases, checkpoints, `backups/`, `screenshots/`, `.run/`, `.wrangler/`, `atlas/packs/`, `node_modules`, `.venv`; includes the final static build, docs and tests) |
+| 4 | Updated local backup | `backups/orthoscope-working-tree-<UTC>.tar.gz` (~9.6 MB), `backups/orthoscope-git-history-<UTC>.bundle` (~52 MB, includes commits `55b83a8` and `083035f`), and `backups/orthoscope-backup-<UTC>.json` (manifest, SHA-256, exclusions, restore steps). Latest files carry the newest timestamp; the earlier 02:36 backup is kept. Generated `education-data/` payloads and derived artifacts are excluded; rebuild with `scripts/bootstrap_demo.py` / `scripts/export_education_demo.py` on restore. |
+| 5 | Test results | Section 5 plus raw logs `.run/full_pytest.log` (`126 passed`), `.run/bun_test.log` (`77 pass, 0 fail`), `.run/typecheck.log` (exit 0), `.run/cycle_static_verification.json` (96/96), `.run/full_e2e_verification.json` (40/40), `.run/clean_verify.log` (clean source-ZIP extraction, quick bootstrap, tests, export smoke and API capabilities), `.run/link_check.log`, `.run/uptime_check.log` |
+| 6 | Screenshots | 34 PNG files in `screenshots/cycle/` listed in section 5 |
+| 7 | Actual viewable imaging regions | **1** (knee, simulated MRI) |
+| 8 | Actual imaging cases by modality | **3 synthetic MRI exams**; 0 real CT, 0 real MRI, 0 X-ray, 0 anatomical bone models |
+| 9 | Actual functional public lessons | **12** |
+| 10 | Analytics access instructions | `docs/analytics-access.md` (owner token, `/admin`, CSV exports, privacy, static-host limits, Option A/B external collector setup) |
+| 11 | Dataset licensing and permissions tracker | `docs/dataset-permissions.md`, `configs/dataset_permissions.json` (16 entries: 8 ready, 4 needs_review, 4 permission_required), `configs/imaging_availability.json` (15 regions, 1 viewable) |
+| 12 | Remaining technical limitations | Section 7; `docs/feature-status.md`; CSP inline-script residual noted in `docs/security.md` |
+| 13 | External tasks requiring owner involvement | Section 8 |
+| 14 | Honest public-release readiness assessment | Section 7 |
+
+**Source ZIP verification:** `.run/clean_verify.sh` extracts `orthoscope-research-source.zip` to a clean directory and checks forbidden artifacts, quick bootstrap, pytest, static export, atlas guards and API capabilities; the result is recorded in `.run/clean_verify.log` and summarized in section 5.
+
+**Post-audit corrections applied after the first local commit:** static sitemap trailing slashes were aligned with canonicals; the link checker now compares sitemap URLs with `rel=canonical` and `og:url`; the screenshot count, evidence filename, stale pilot write-up and CSP limitation were corrected. No human or external review was done after these corrections.

@@ -30,6 +30,8 @@ Prepared for owner review. Not deployed and not pushed. The live public site sti
 - Analytics `case_key` was sent in the metadata argument instead of the `extra` argument in four workspace calls and eight lesson calls, so top cases were not recorded; it now lands in `extra` and is also stripped from free-form meta. Verified end-to-end.
 - Static export failed validation on the new general headline; `scripts/verify_atlas.py` forbidden-substring list updated. `sitemap.ts` and `robots.ts` now force static output.
 - Workspace shared links and refreshes lost the slice index; fixed and tested.
+- Static sitemap URLs omitted the trailing slash used by canonicals and og:url, causing 307 redirects on the Worker; sitemap now emits trailing-slash URLs for the static edition and `scripts/check_links.py` fails when a sitemap URL differs from the page canonical or og:url.
+- Audit corrections: screenshot count (34, not 35), the static-verification evidence path, the historical pilot write-up, and an explicit residual-CSP limitation for inline static-export scripts.
 
 ### Security
 

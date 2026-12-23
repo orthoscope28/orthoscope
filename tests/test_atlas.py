@@ -21,7 +21,17 @@ def _load_verify_atlas():
 
 va = _load_verify_atlas()
 
+# The atlas display packs are private derivatives with unresolved rights and are not
+# shipped in the source archive or clean checkouts. Tests that need them skip there;
+# the public-output guard below and the static-build guard still run everywhere.
+packs_dir = ROOT / "atlas" / "packs"
+requires_packs = pytest.mark.skipif(
+    not (packs_dir.is_dir() and any(packs_dir.glob("*.gz"))),
+    reason="private atlas display packs are not present in this checkout",
+)
 
+
+@requires_packs
 def test_manifest_and_packs_verify_with_separate_counts():
     info = va.verify_manifest()
     assert info["counts"] == {"ct_volumes": 2, "bone_models": 5}
@@ -50,6 +60,7 @@ def test_manifest_and_packs_verify_with_separate_counts():
     assert "wear" not in " ".join(e["id"] for e in entries.values())
 
 
+@requires_packs
 def test_counts_note_and_processing_are_disclosed():
     info = va.verify_manifest()
     manifest = info["manifest"]
@@ -60,6 +71,7 @@ def test_counts_note_and_processing_are_disclosed():
     assert all(e["pack_bytes"] > 0 and len(e["pack_sha256"]) == 64 for e in info["entries"])
 
 
+@requires_packs
 def test_preview_manifest_exposes_only_preview_entries():
     info = va.verify_manifest()
     preview = info["preview_manifest"]
@@ -71,6 +83,7 @@ def test_preview_manifest_exposes_only_preview_entries():
     assert va._normalize_public_display("approved_public") == "approved_public"
 
 
+@requires_packs
 def test_stage_preview_copies_only_verified_files(tmp_path):
     staged = tmp_path / "staged"
     result = va.stage_preview(staged)
@@ -83,6 +96,7 @@ def test_stage_preview_copies_only_verified_files(tmp_path):
     assert not list(staged.glob("*.stl"))
 
 
+@requires_packs
 def test_preview_output_check(tmp_path):
     staged = tmp_path / "staged"
     va.stage_preview(staged)
@@ -118,6 +132,7 @@ def test_preview_output_check(tmp_path):
     assert va.check_preview_output(out)["atlas_enabled"] is True
 
 
+@requires_packs
 def test_corrupt_pack_and_stray_original_fail_closed(tmp_path):
     atlas_copy = tmp_path / "atlas"
     shutil.copytree(ROOT / "atlas", atlas_copy)
@@ -138,6 +153,7 @@ def test_corrupt_pack_and_stray_original_fail_closed(tmp_path):
         va.verify_manifest(manifest_path, atlas_copy)
 
 
+@requires_packs
 def test_public_output_clean_requires_no_atlas_copy_in_bundles(tmp_path):
     info = va.verify_manifest()
     entry = info["entries"][0]
@@ -171,6 +187,7 @@ def test_public_output_clean_requires_no_atlas_copy_in_bundles(tmp_path):
         va.assert_public_output_clean(out_meta)
 
 
+@requires_packs
 def test_public_output_rejects_atlas_route_link_and_pack_bytes(tmp_path):
     info = va.verify_manifest()
     entry = info["entries"][0]

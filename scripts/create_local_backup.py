@@ -133,6 +133,7 @@ def main() -> int:
             "data/, experiments/, models/ (restricted datasets, weights, run artifacts)",
             "atlas/packs/ (private imaging derivatives; rights unresolved)",
             "public-demo/experiments/, public-demo/models/, public-demo/atlas-preview-build/",
+            "generated education-data/ payload directories (rebuild/export to restore slice assets)",
             "backups/, .run/, screenshots/, orthoscope-research-source.zip",
             ".git (separate git bundle covers history)",
         ],
