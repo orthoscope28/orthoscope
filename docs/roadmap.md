@@ -8,10 +8,13 @@ This is a research platform in active development. The list below separates what
 - **Anatomy registry and explorer:** 54 musculoskeletal structures with hierarchy, aliases and laterality; schematic explorer with computed coverage per structure.
 - **Dataset registry and library:** eight datasets with license, modality, task types, limits and installed state; Stanford MURA adapter (data not installed); Dataset Library page.
 - **Task registry and compatibility guard:** seven task types, model families, per-model compatibility metadata and refusal of incompatible model–dataset pairs.
-- **Model Registry page**, case search in the workspace, guided demonstration steps and glossary.
+- **Model Registry page**, case search in the workspace, guided demonstration steps and glossary. The tour starts in Anatomy Explorer; when “Show overlay” is enabled on a case with no stored explanation, the workspace switches to the first case that has one and says so. Workspace links keep the case, plane, view and overlay settings.
 - **Analytics v2 and owner console:** anonymous sessions, event deduplication, rate limits, date-filtered analytics with exports, feedback review with statuses; owner-only access with `ORTHOSCOPE_OWNER_TOKEN`.
 - **Security and documentation:** reverse-proxy rule for the local research bypass, security, deployment, analytics, feedback, glossary, design and demo-script docs, changelog.
 - **Fix:** ignore rules root-anchored so `research/data/` is tracked and a clean clone imports the backend.
+- **Licence check, MURA prepare step and analytics filtering:** licence and access fields for the seven real datasets were checked against official pages on 2026-12-21 (sources stored in the registry); `research.prepare_data` now supports the MURA layout; automated browsers and opted-out owner browsers send no analytics events; Dataset Library links keep the selected dataset.
+
+- **Public launch readiness:** per-page canonical/Open Graph metadata and JSON-LD, `robots.txt` and `sitemap.xml`, runtime `/api/*` proxy, synthetic-only public demo bundle for container hosting, visitor opt-out on the About page, owner console auto-refresh and mobile overflow fixes.
 
 ## Done in version 1.0.0 (preserved)
 

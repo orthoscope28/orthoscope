@@ -553,7 +553,10 @@
       "region": "upper_extremity",
       "parent": "wrist",
       "aliases": [
-        "hand bones"
+        "hand bones",
+        "fingers",
+        "finger",
+        "palm"
       ],
       "laterality": "paired",
       "datasets": [
@@ -574,7 +577,9 @@
       "parent": "hand",
       "aliases": [
         "first digit",
-        "pollex"
+        "pollex",
+        "finger",
+        "thumb finger"
       ],
       "laterality": "paired",
       "datasets": [
@@ -614,7 +619,11 @@
       "parent": "hand",
       "aliases": [
         "finger bones",
-        "phalanges of the hand"
+        "phalanges of the hand",
+        "finger",
+        "fingers",
+        "digits",
+        "finger joints"
       ],
       "laterality": "paired",
       "datasets": [
@@ -987,7 +996,10 @@
       "region": "lower_extremity",
       "parent": "foot",
       "aliases": [
-        "toe bones"
+        "toe bones",
+        "toe",
+        "toes",
+        "toe joints"
       ],
       "laterality": "paired",
       "datasets": [

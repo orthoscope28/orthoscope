@@ -4,8 +4,10 @@ This document is the single source of truth for the FastAPI backend (`backend/`)
 
 **v2.0.0 additions** are tagged `(v2)`: the anatomy, dataset and task registries, case search (`q`), the extended analytics event and feedback fields, the compatibility guard on `POST /api/experiments`, and the owner-only routes under `/api/owner/*`. Every v1 route and shape is preserved.
 
+**Release-candidate additions (tagged `(rc)`)**: `GET /api/capabilities` (including the capability-selected `tour` record), `POST /api/datasets/{dataset_id}/refresh`, radiograph image endpoints, `GET /api/experiments/{id}/repro-package`, `GET /api/comparison/plan`, `GET /api/comparison/disagreement`, the seven-stage visitor funnel / 18-key activity / definitions blocks in `GET /api/owner/analytics`, the versioned static educational bundle (`scripts/export_education_demo.py`, `scripts/build_static_education.py`), and new analytics event names (`tour_started`, `step_performed`, `step_skipped`, `tour_exited`, `tour_completed`, `first_image_rendered`, `first_slice_changed`, `exercise_completed`, `verified_overlay_viewed`, `comparison_opened`). All are additive.
+
 - Backend base URL: `http://127.0.0.1:8000` (FastAPI; OpenAPI UI at `/api/docs-ui`, schema at `/api/openapi.json`).
-- Frontend calls the API through relative URLs `/api/...`. Next.js rewrites `/api/:path*` to `${BACKEND_URL}/api/:path*` (default `http://127.0.0.1:8000`).
+- Frontend calls the API through relative URLs `/api/...`. The Next.js route handler `app/api/[...path]/route.ts` forwards `/api/*` to `${BACKEND_URL}/api/*` (default `http://127.0.0.1:8000`) at request time.
 - All JSON. UTF-8. Snake_case field names.
 - Timestamps are ISO-8601 UTC strings like `2026-12-21T04:10:00Z`, or `null`.
 - **For research and educational purposes only. This experimental platform is not intended for medical diagnosis, clinical decision-making, or treatment recommendations.**
@@ -19,12 +21,13 @@ Environment variables (backend):
 | `ORTHOSCOPE_MODE` | `demo` | `demo` = public demonstration; `research` = local research environment |
 | `ORTHOSCOPE_RESEARCH_TOKEN` | unset | Shared secret for the `X-Research-Token` header |
 | `ORTHOSCOPE_OWNER_TOKEN` (v2) | unset | Shared secret for the `X-Owner-Token` header (owner routes). Unset = owner area closed |
-| `ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN` (v2) | `300` | Analytics events per minute per client address |
-| `ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR` (v2) | `20` | Feedback submissions per hour per client address |
+| `ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN` (v2) | `300` | Analytics events per minute per client address (through the web proxy: the visitor address from `X-Forwarded-For`, trusted only from a loopback peer) |
+| `ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR` (v2) | `20` | Feedback submissions per hour per client address (same rule) |
 | `ORTHOSCOPE_CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated allowed origins |
 | `ORTHOSCOPE_DATA_DIR` | `data` | Base directory for dataset roots and the default SQLite location |
 | `ORTHOSCOPE_DB_PATH` | `data/orthoscope.db` | SQLite file for feedback + aggregate usage events |
 | `ORTHOSCOPE_EXPERIMENTS_DIR` | `experiments` | Experiment records, registry and artifacts |
+| `ORTHOSCOPE_MODELS_DIR` (v2) | `models` | Model registry and model cards |
 | `ORTHOSCOPE_GITHUB_URL` | `https://github.com/your-org/orthoscope-research` | Shown on the About page |
 
 **Research access** is granted when:
@@ -183,7 +186,7 @@ The last six fields are v2 compatibility metadata from `research/tasks.py` (see 
 
 ### 4.1 `GET /api/health` (public)
 ```json
-{ "status": "ok", "service": "orthoscope-research-api", "version": "1.0.0", "mode": "demo", "research_access": false, "research_access_configured": false, "synthetic": true, "time": "...", "uptime_s": 12.3, "uptime_seconds": 12.3, "datasets_available": 1, "experiments_completed": 15 }
+{ "status": "ok", "service": "orthoscope-research-api", "version": "1.0.0", "mode": "demo", "research_access": false, "research_access_configured": false, "synthetic": true, "time": "...",   "uptime_s": 12.3, "uptime_seconds": 12.3, "datasets_available": 1, "experiments_completed": 17 }
 ```
 
 ### 4.2 `GET /api/overview` (public)
@@ -191,7 +194,7 @@ Dashboard aggregate. Everything is computed from stored data; counts are never i
 ```json
 {
   "disclaimer": "For research and educational purposes only. ...",
-  "stats": { "authorized_research_examinations": 170, "datasets_available": 1, "datasets_configured": 2, "synthetic_datasets": 1, "experiments_completed": 15, "experiments_running": 0, "experiments_queued": 0, "experiments_failed": 0, "models_available": 12 },
+  "stats": { "authorized_research_examinations": 170, "datasets_available": 1, "datasets_configured": 2, "synthetic_datasets": 1, "experiments_completed": 17, "experiments_running": 0, "experiments_queued": 0, "experiments_failed": 0, "models_available": 17 },
   "data_status": { "has_real_dataset": false, "has_synthetic_dataset": true, "has_trained_models": true, "has_completed_experiments": true, "messages": ["Only the SYNTHETIC development fixture is available. ...", "Real MRNet data is not present. ..."] },
   "latest_evaluation": { "experiment_id": "exp-0004", "name": "...", "model_id": "attn-resnet-attention", "version": "v1", "split": "test", "split_note": "...", "completed_at": "...", "n_eval_exams": 40, "synthetic": true, "macro": { ... }, "per_label": { "abnormal": { "auroc": 0.9, "auroc_ci": [..,..], "auprc": 0.85, "brier": 0.15, "ece": 0.07 }, ... } },
   "latest_evaluation_note": "Most recently completed experiment (highest experiment ID). Not a ranking of models.",
@@ -202,6 +205,30 @@ Dashboard aggregate. Everything is computed from stored data; counts are never i
 }
 ```
 `latest_evaluation` is `null` when no completed experiment exists. `training_status` holds up to 8 newest records. `recent_activity` up to 10 newest events derived from experiment records. `dataset_distribution` lists available datasets only (possibly empty). When nothing is available, `data_status.messages` explains the state.
+
+### 4.2.1 `GET /api/capabilities` (public, rc)
+Single server-side record of what a visitor can open right now. Built from verified local assets; in every mode only **public-demo** assets are counted, so restricted datasets are never revealed. The homepage, workspace, compare page and learn page read this endpoint for their links and counts; the navigation bar, guided tour, About page and registry pages use static links and notes.
+```json
+{
+  "generated_at": "...", "disclaimer": "For research and educational purposes only. ...", "mode": "demo", "public_demo": true,
+  "viewable_studies": 170, "modalities": ["MRI"], "series_viewer": true, "supported_views": ["raw", "preprocessed", "model"],
+  "datasets": { "public": [ { "id": "synthetic-mrnet", "name": "...", "version": "1.0.0", "modality": "MRI", "anatomy": "knee", "total_exams": 170, "synthetic": true, "adapter": { ... } } ] },
+  "sample_case": { "case_id": "synthetic-mrnet:test:230", "exam_id": "230", "dataset_id": "synthetic-mrnet", "split": "test", "label": "abnormal", "synthetic": true },
+  "explorations": { "sample_scan_label": "Explore a simulated knee MRI", "sample_scan_url": "/workspace?case=synthetic-mrnet%3Atest%3A230", "sample_scan_hint": "Move through slices and see what changes before a model reads them.", "compare_label": "See how the models compare", "compare_url": "/compare?ids=exp-0003,exp-0004&reproduce=1", "lesson_url": "/learn#slices", "learn_url": "/learn" },
+  "explanations": { "available": true, "models": 17, "entries": 454, "labels": ["abnormal", "acl", "meniscus"], "planes": ["axial", "coronal", "sagittal"], "example": { "model_id": "attn-resnet-attention", "version": "v4", "run_id": "exp-0016", "explain_id": "233_abnormal_axial", "case_id": "synthetic-mrnet:test:233", "exam_id": "233", "label": "abnormal", "plane": "axial", "prob": 0.9199, "threshold": 0.8607, "outcome": "TP", "split": "test" }, "url": "/workspace?overlay=1", "note": "..." },
+  "matched_comparison": { "available": true, "matched": true, "profile": "full", "experiment_ids": ["exp-0003", "exp-0004"], "control_experiment_id": "exp-0003", "experiment_experiment_id": "exp-0004", "model_ids": { "mean": "attn-resnet-mean", "attention": "attn-resnet-attention" }, "seed": 42, "split": "test", "dataset_id": "synthetic-mrnet", "dataset_version": "1.0.0", "synthetic": true, "labels": ["abnormal", "acl", "meniscus"], "primary_label": "acl", "n_eval_exams": 40, "url": "/compare?ids=exp-0003,exp-0004&reproduce=1", "disagreement_url": "/compare?ids=exp-0003,exp-0004&reproduce=1#disagreement", "note": "..." },
+  "disagreement_example": { "available": true, "experiment_ids": ["exp-0001", "exp-0011"], "label": "acl", "split": "test", "dataset_id": "synthetic-mrnet", "n_disagreements": 1, "n_common_exams": 40, "exam_id": "237", "url": "/compare?ids=exp-0001,exp-0011&reproduce=1#disagreement", "note": "Deterministic rule: among common evaluation examinations with a stored label, ascending exam_id order, first where thresholded decisions differ. Both models can be wrong." },
+  "radiographs": { "available": false, "public_studies": 0, "public_demo": false, "note": "No public radiograph example is installed. ..." },
+  "authentic_images": { "available": false, "cleared": 0, "note": "No authentic clinical images are cleared for public display. ..." },
+  "lessons": { "available": true, "count": 3, "items": [ { "id": "slices", "title": "What changes between slices?", "url": "/learn#slices", "minutes": 3 }, { "id": "preprocessing", "title": "What did preprocessing change?", "url": "/learn#preprocessing", "minutes": 4 }, { "id": "overlay", "title": "What does the overlay tell you?", "url": "/learn#overlay", "minutes": 4 } ], "url": "/learn", "note": "..." },
+  "tour": { "available": true, "case_id": "synthetic-mrnet:test:233", "dataset_id": "synthetic-mrnet", "split": "test", "exam_id": "233", "plane": "axial", "second_plane": "coronal", "model_id": "attn-resnet-attention", "version": "v1", "run_id": "exp-0004", "explain_id": "233_meniscus_axial", "second_explain_id": "233_meniscus_coronal", "label": "meniscus", "retained_indices": [0,2,3,5,6,8,10,11,13], "second_retained_indices": [0,2,3,5,6,8,10,11,13], "start_slice": 6, "second_start_slice": 6, "start_model_slice": 4, "second_start_model_slice": 4, "planes_available": ["axial","coronal","sagittal"], "slices": {"axial": 14, "coronal": 14, "sagittal": 14}, "url": "/workspace?tour=1&case=synthetic-mrnet%3Atest%3A233", "note": "..." }
+}
+```
+- `tour` is selected from stored verified two-plane overlays (not a hard-coded exam id). The workspace builds its ordered step sequence from this record: slice → second plane → Model input (or Processed preview fallback when no model) → heatmap only if a verified overlay is present → quiz. In the static export, `tour` points to the exported quick-profile sample (`synthetic-mrnet-quick:test:148`, `quick-attn-resnet-mean@v1`, `acl`, axial → coronal).
+- `matched_comparison` uses the encoder-matched full-suite pair on the same dataset, split and seed when the full suite is present. A quick-profile-only checkout (for example after `bootstrap_demo.py --profile quick`) gets the quick pair instead; the static export contains only the quick pair `exp-0018`/`exp-0019`.
+- `disagreement_example` is the first deterministic public completed pair, with a stored label, that has at least one threshold disagreement; it is `null`/`available: false` with a reason when none exists. It calls the same `ExperimentService.disagreement` rule as `/api/comparison/disagreement`.
+- `explanations.available` is false when no public model has stored explanations; `url` is then `null`. `explanations.url` is `/workspace?overlay=1`; the workspace opens the `example` case, model version, label and plane from this record.
+- In a quick-profile-only checkout (no full-suite experiments, for example after `python scripts/bootstrap_demo.py --profile quick` from a fresh clone), the backend adds `configs/synthetic_mrnet_quick.yaml` to the dataset list. Then `/api/datasets`, `/api/datasets/synthetic-mrnet-quick/summary`, `/api/research-cases?dataset_id=synthetic-mrnet-quick` and its slices and overlays work, and `viewable_studies` counts both fixtures (170 + 54 = 224). When any non-quick run exists the quick fixture stays out of the list, so the full public demo counts only the full synthetic suite (`viewable_studies = 170`).
 
 ### 4.3 `GET /api/datasets` (public)
 ```json
@@ -254,6 +281,9 @@ Dashboard aggregate. Everything is computed from stored data; counts are never i
 }
 ```
 
+### 4.4.1 `POST /api/datasets/{dataset_id}/refresh` (rc, research access required)
+Explicit re-scan of an authorized local dataset. The dataset index/cache is normally keyed by a directory-mtime + metadata fingerprint, so routine listing does not rescan; this endpoint clears the cache entry and returns the refreshed summary. In `demo` mode → `403 research_access_required`. 404 unknown dataset; 409 not available.
+
 ### 4.5 `GET /api/research-cases`
 Query: `dataset_id` (optional; default = first available public-demo dataset, else first available), `split` (optional: `train|val|test`), `label` (optional label name → only positive cases), `plane` (optional → only cases where that plane is usable), `q` (v2, optional; case-insensitive substring filter on the case id or exam id), `limit` (1–500, default 100), `offset` (default 0). `total` reflects the filtered count.
 - 404 unknown dataset; 409 dataset not available; 403 `research_access_required` if restricted dataset and no research access.
@@ -263,7 +293,8 @@ Query: `dataset_id` (optional; default = first available public-demo dataset, el
   "access_note": "Showing public demonstration cases (synthetic fixture).",
   "cases": [ { "case_id": "synthetic-mrnet:test:231", "dataset_id": "synthetic-mrnet", "exam_id": "231", "split": "test", "labels": { "abnormal": 1, "acl": 0, "meniscus": 1 }, "planes_available": ["axial","coronal","sagittal"], "missing_planes": [], "slices": { "axial": 13, "coronal": 13, "sagittal": 13 }, "synthetic": true, "public_demo": true, "n_slices_total": 39, "status": "complete" } ] }
 ```
-`case_id` = `{dataset_id}:{split}:{exam_id}`.
+`case_id` = `{dataset_id}:{split}:{exam_id}`. In case IDs, a `/` inside the exam ID is replaced by `~` so MRI exams and nested MURA study paths share one URL-safe form. Radiograph cases add `viewer: "radiograph"`, `modality: "X-ray"`, `n_images`, `images_available` and `region`; they have no slice counts or planes.
+- Pagination, filtering and search are applied before case dicts are built, so a search can reach records beyond the first page (tested with 1,200 exams).
 
 ### 4.6 `GET /api/research-cases/{case_id}/slices`
 `case_id` is URL-encoded `dataset_id:split:exam_id` (colons are fine unencoded). Query: `plane` (required; default `sagittal` if omitted? — **required**, 400 if missing/unknown), `view` ∈ `raw` (default) | `preprocessed`.
@@ -289,6 +320,13 @@ Decoding in the browser: `u16 = new Uint16Array(decodedArrayBuffer)` is little-e
 "preprocessing": { "intensity": "percentile", "percentile": [0.5, 99.5], "max_slices": 9, "input_size": 80, "applied_input_size": 80, "description": "Per-slice percentile normalization (0.5-99.5) → scale to [0,1]; even subsampling to at most 9 slices per plane; bilinear resize to 80×80 (configs/preprocessing.yaml, shared by experiments and the workspace preview)." }
 ```
 (Fields may also be `null` when not configured.)
+- Radiograph studies have no slice stack: this route returns `409 not_supported` (with a note to use the images endpoints), and the `plane` filter on `GET /api/research-cases` returns `400 validation_error` for radiograph datasets.
+
+### 4.6.1 `GET /api/research-cases/{case_id}/images` (rc)
+Multi-view radiograph study: returns the ordered image list with per-image URLs, available views/labels and `viewer: "radiograph"`; 404 for unknown case, 403 when restricted without research access, 409 for MRI slice-series cases.
+
+### 4.6.2 `GET /api/research-cases/{case_id}/images/{image_index}` (rc)
+Streams one radiograph image file (`image/png` or `image/jpeg`) at original resolution. `image_index` is 0-based; unknown index → 404 `not_found`. No fake depth or slice controls are generated for radiographs.
 
 ### 4.7 `GET /api/models`
 ```json
@@ -423,6 +461,9 @@ Query: `split` (optional; default primary split, fallback `val`). 404 unknown ex
 ```
 List ordering: FP/FN by probability descending; TP by probability descending; TN by probability ascending; close_to_threshold by margin ascending (|prob − threshold| ≤ 0.10). Each list ≤ 20 items. Displayed counts are for the full split.
 
+### 4.8.9 `GET /api/experiments/{id}/repro-package` (rc)
+Sanitised reproducibility package built from stored artifacts for one completed run: `schema`, `generated_at`, `experiment`, `code` (revision, entrypoints), `environment`, `dataset`, `task`, `resolved_config`, `evaluation`, `metrics` with denominators, `model_card`, `limitations`, `license_credits`, `artifacts` (relative paths only), `rerun` commands, `reporting_checklist` and `prohibited_uses`. It never includes model weights or local filesystem paths and requires research access for restricted runs. 404 unknown experiment; 409 not completed.
+
 ### 4.9 `GET /api/comparison`
 Query: `ids` = comma-separated completed experiment IDs (required, 1–8; e.g. `ids=exp-0001,exp-0003,exp-0004,exp-0006`); `split` optional (default = most common primary split); `n_boot` optional 50–1000 (default 400).
 - 400 `validation_error` if `ids` missing/empty; 404 if any id is unknown or not completed (details lists them).
@@ -445,7 +486,26 @@ Query: `ids` = comma-separated completed experiment IDs (required, 1–8; e.g. `
 `pairwise` may be empty when > 8 experiments or unaligned. `warnings` explains alignment issues. Show the `aligned` flag prominently in the UI. `suite` and `research_question_analysis` are non-null only when every selected run belongs to the stored controlled suite (`experiments/comparisons/attention_vs_pooling_latest.json`) on the same split; the analysis is a neutral description of measured paired differences for encoder-matched gated-attention vs mean-pooling runs (it is not computed for arbitrary selections).
 
 ### 4.9.1 `GET /api/comparison/export`
-Query: same `ids`, `split`, plus `format` ∈ `csv` (default) | `json`. Returns a downloadable file (`exp-comparison_<split>.csv` or `.json`). 400/404 as above.
+Query: same `ids`, `split`, plus `format` ∈ `csv` (default) | `json`. Returns a downloadable file (`exp-comparison_<split>.csv` or `.json`). 400/404 as above. CSV text cells that begin with `=`, `+`, `-` or `@` (after optional whitespace) are prefixed with an apostrophe so spreadsheet apps do not interpret them as formulas; the same protection is applied to experiment metric CSVs, analytics exports and feedback exports.
+
+### 4.9.2 `GET /api/comparison/plan` (rc)
+Query: `ids` = 1 to 8 comma-separated completed experiment IDs; `split` optional. Returns the retrospective analysis plan for the selection:
+- `matched` is `true` only when exactly two completed runs form the encoder-matched pair (same `attention_resnet` encoder, `fusion=mean`, one mean-pooling run and one gated-attention run, all fixed factors equal). Otherwise `matched` is `false` and `matched_reasons` states why; single-run and three-or-more-run selections are descriptive only.
+- `matched_reasons`, `changed_factors` (one row per differing factor), `fixed_factors` (factor, control, attention, check) and `tuned_hyperparameters`;
+- `primary_outcome` only when `matched` is `true`; it is `null` for every other selection. For a matched pair it gives label, metric (`AUROC`), `auroc_mean`, `auroc_attention`, `observed_difference`, percentile-bootstrap `ci`, `n_common_exams`, `n_boot`, `n_boot_valid`, `bootstrap_seed` and approximate two-sided `p_value`;
+- `secondary_outcomes`, `cannot_establish`, `seed_note`, `evaluation`, `limitations`, and `prospective_registration: false` with `plan_note` stating the plan is retrospective and not preregistered.
+- 422 `request_validation_error` when `ids` is missing; 400 `validation_error` when `ids` is empty or has more than 8 entries; 404 `not_found` when any id is unknown or not completed; 403 `research_access_required` for restricted runs without research access.
+
+### 4.9.3 `GET /api/comparison/disagreement` (rc)
+Query: `ids` = exactly two completed experiment IDs; `label` (default `acl`); `split` optional. Applies a declared deterministic rule: among common evaluation examinations with a stored label, in ascending `exam_id` order, pick the first where the two thresholded decisions differ (probability ≥ validation-tuned threshold).
+```json
+{ "found": true, "label": "acl", "split": "test", "rule": "Deterministic rule: ... No case is cherry-picked.", "n_common_exams": 40, "n_disagreements": 1,
+  "experiments": [ { "id": "exp-0001", "name": "...", "model_id": "..." }, { "id": "exp-0011", "name": "...", "model_id": "..." } ],
+  "labels": ["abnormal", "acl", "meniscus"], "synthetic": true, "label_source": "synthetic generator label (planted signal; not radiology)",
+  "exam_id": "237", "case_id": "synthetic-mrnet:test:237", "probs": [0.1599, 0.2352], "thresholds": [0.1543, 0.2418], "predictions": [true, false], "y_true": 1, "correct": [true, false],
+  "workspace_url": "/workspace?case=synthetic-mrnet%3Atest%3A237", "teaching_note": "A model score is not a probability of disease. Both models can be wrong: source labels can be noisy and thresholds are chosen on a small validation split. The example is chosen by a fixed rule, not hand-picked.", "disclaimer": "..." }
+```
+When no threshold disagreement exists, `found: false`, `exam_id` and the per-exam fields are `null`, and `n_disagreements: 0`. 400 unless exactly two valid completed ids are supplied; 404 unknown/not completed; 403 restricted without research access.
 
 ### 4.10 `POST /api/feedback` (public)
 Body: `{ "category": "feature" | "scientific" | "usability" | "evaluation" | "application" | "other", "message": "10..4000 characters", "role": "optional ≤ 60 chars", "contact": "optional ≤ 120 chars (voluntary; stored as provided)", "background": "optional ≤ 120 chars (v2, voluntary)" }`
@@ -455,7 +515,7 @@ Body: `{ "category": "feature" | "scientific" | "usability" | "evaluation" | "ap
 - Feedback text is never returned by a public endpoint. Owner review: see §4.20.
 
 ### 4.11 `POST /api/analytics/events` (public)
-Body: `{ "event": "page_view" | "docs_view" | "workspace_interaction" | "demo_interaction" | "download" | "anatomy_view" | "dataset_view" | "model_view" | "feedback_submit" | "demo_step" | "demo_completed" | "experiment_view" | "glossary_view", "surface": "overview" | "workspace" | "experiments" | "compare" | "datasets" | "validation" | "docs" | "about" | "download" | "anatomy" | "registry" | "feedback" | "glossary" | "admin", "meta": { optional flat object of strings/numbers/bools ≤ 8 keys (v1) }, ... (v2 optional fields below) }`
+Body: `{ "event": "page_view" | "docs_view" | "workspace_interaction" | "demo_interaction" | "download" | "anatomy_view" | "dataset_view" | "model_view" | "feedback_submit" | "demo_step" | "demo_completed" | "experiment_view" | "glossary_view" | "image_rendered" | "view_changed" | "exercise_answered" | "lesson_viewed" | "lesson_completed" | "overlay_rendered" | "comparison_viewed", "surface": "overview" | "workspace" | "experiments" | "compare" | "datasets" | "validation" | "docs" | "about" | "download" | "anatomy" | "registry" | "feedback" | "glossary" | "admin" | "learn", "meta": { optional flat object of strings/numbers/bools ≤ 8 keys (v1) }, ... (v2 optional fields below) }`
 
 v2 optional fields: `session_id` (random anonymous browser-tab id, `[A-Za-z0-9_.:-]{1,64}`), `event_id` (random id per event, same pattern; duplicates are ignored), `path` (≤ 200 chars; query string and fragment are stripped before storage), `region` (anatomy region id, ≤ 64), `dataset_id` (≤ 64), `campaign` (≤ 64, from a `?ref=` link parameter), `engaged` (bool), `duration_ms` (integer 0 – 86,400,000).
 
@@ -502,6 +562,20 @@ For the Validation page: TRIPOD+AI-oriented transparency checklist, calibration 
 `tripod_ai` items are generated by the backend from the actual state (e.g. calibration item = `addressed` when completed experiments exist, external validation = `missing`). Status ∈ `addressed | partial | missing | not_applicable`.
 
 ### 4.15 Static disclaimer
+### 4.x Static educational bundle (no runtime API)
+
+The static educational edition has **no server API at runtime**. `scripts/export_education_demo.py` writes `public-demo/education/`:
+
+- `manifest.json` — schema `orthoscope-education-manifest/1`, `manifest_version: 1`, `profile`, `provenance`, `limitations`, `lesson`, `files` (per-asset `path`, `sha256`, `bytes`), `content` references and `size_report`. Observed export: **72 assets, 4,905,116 bytes** (3 synthetic quick cases, 2 quick models, 12 verified explanations, 1 lesson, 1 matched comparison).
+- `size-report.json` — limits and counts; largest export asset 154,794 bytes.
+- Hashed JSON assets under `assets/` for health, capabilities, datasets, models, anatomy, cases, raw/preprocessed slices, exact model inputs, explanations, overlays, mirrors and the quick comparison.
+
+`frontend/lib/staticProvider.ts` is the fail-closed read-only provider. It reads `/education-data/manifest.json`, verifies asset byte length and SHA-256 before parsing, rejects non-GET requests and unlisted assets, and answers only these read paths from allowlisted assets:
+
+`/api/health`, `/api/capabilities`, `/api/datasets`, `/api/models`, `/api/anatomy`, `/api/research-cases` (filtered by the exported quick dataset/cases), `/api/research-cases/{case_id}/slices`, `/api/models/{model_id}/input`, `/api/models/{model_id}/explanations`, `/api/models/{model_id}/explanations/{explain_id}/input`, `/api/models/{model_id}/explanations/{explain_id}/overlay`, `/api/experiments` (exported quick runs only), `/api/comparison/plan`, `/api/comparison` and `/api/comparison/disagreement`.
+
+All writes, feedback, analytics, owner/admin, registry/dataset/validation routes and unexported cases are refused or absent. The built site (`scripts/build_static_education.py`) contains only `/`, `/workspace/`, `/learn/`, `/anatomy/`, `/compare/`, `/404/` and `/404.html`; see `docs/deployment.md` for the build, validation, limits and Freebuff Sites steps.
+
 Every page/API documents: `For research and educational purposes only. This experimental platform is not intended for medical diagnosis, clinical decision-making, or treatment recommendations.`
 
 ### 4.16 `GET /api/anatomy` (public, v2)
@@ -578,6 +652,8 @@ All routes below require the header `X-Owner-Token: $ORTHOSCOPE_OWNER_TOKEN`. If
   "note": "Page views, sessions and people are different things. Sessions are anonymous browser-tab estimates from a random session id kept in sessionStorage, not verified unique people. No IP addresses, fingerprints or personal data are stored." }
 ```
 `active_sessions_5m` counts distinct `session_id` values with any event in the last 5 minutes at request time (not limited to the range). An engaged session has `engaged: true`, or ≥ 30,000 ms total `duration_ms`, or ≥ 4 events. `demo_sessions_completed` counts sessions with a `demo_completed` event.
+
+Release-candidate owner analytics also returns: `funnel` — a list of **seven** stage objects `{ "step", "label", "sessions", "share_of_sessions" }` for `demo_opened`, `first_image_rendered`, `first_slice_changed`, `exercise_completed`, `verified_overlay_viewed`, `comparison_opened`, `tour_completed` (counted sessions, not verified people; stages are not required to happen in order) — plus `activity` — an object of **18** accepted event counts (`image_rendered`, `view_changed`, `overlay_rendered`, `comparison_viewed`, `exercise_answered`, `lesson_completed`, `first_image_rendered`, `first_slice_changed`, `exercise_completed`, `verified_overlay_viewed`, `comparison_opened`, `tour_started`, `tour_completed`, `tour_exited`, `step_performed`, `step_skipped`, `downloads`, `feedback_received`) — and `definitions` — 21 plain-language metric definition keys observed in the response, used by `/admin`. Analytic exports include the funnel rows; see `docs/analytics.md`.
 
 **`GET /api/owner/analytics/export?format=csv|json&from=&to=`** — attachment `orthoscope_analytics_<from>_<to>.csv` (columns `section,key,value`) or `.json`. Other format → `400 validation_error`.
 

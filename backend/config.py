@@ -58,6 +58,8 @@ class Settings:
             s.db_path = Path(os.environ["ORTHOSCOPE_DB_PATH"])
         if os.environ.get("ORTHOSCOPE_EXPERIMENTS_DIR"):
             s.experiments_dir = Path(os.environ["ORTHOSCOPE_EXPERIMENTS_DIR"])
+        if os.environ.get("ORTHOSCOPE_MODELS_DIR"):
+            s.models_dir = Path(os.environ["ORTHOSCOPE_MODELS_DIR"])
         if os.environ.get("ORTHOSCOPE_GITHUB_URL"):
             s.github_url = os.environ["ORTHOSCOPE_GITHUB_URL"]
         return s

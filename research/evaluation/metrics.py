@@ -304,8 +304,13 @@ def evaluate_matrix(
     tuned_on: str = "val",
     n_exams: int | None = None,
     include_curves: bool = True,
+    unit: str = "examination",
 ) -> dict:
-    """Evaluate predictions of shape (N, L) against binary labels of shape (N, L)."""
+    """Evaluate predictions of shape (N, L) against binary labels of shape (N, L).
+
+    ``unit`` names the evaluation unit recorded in the bootstrap metadata
+    (``examination`` for the knee MRI task, ``study`` for radiograph studies).
+    """
     y_true = np.asarray(y_true).astype(int)
     y_prob = np.asarray(y_prob, dtype=float)
     if y_true.ndim == 1:
@@ -346,7 +351,7 @@ def evaluate_matrix(
             }
             for i, label in enumerate(labels)
         },
-        "bootstrap": {"n_boot": int(n_boot), "level": level, "seed": int(seed), "unit": "examination", "method": "percentile"},
+        "bootstrap": {"n_boot": int(n_boot), "level": level, "seed": int(seed), "unit": unit, "method": "percentile"},
         "warnings": warnings,
     }
 

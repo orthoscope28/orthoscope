@@ -86,29 +86,50 @@ def resize_plane(tensor: torch.Tensor, size: int) -> torch.Tensor:
     return F.interpolate(tensor, size=(size, size), mode="bilinear", align_corners=False)
 
 
+def select_slice_indices(n_slices: int, max_slices: int | None) -> np.ndarray:
+    """Return the original 0-based slice indices kept by the deterministic sampler.
+
+    This is the single source of truth for slice subsampling. Every consumer
+    (dataset input, explanation exporter, alignment manifest and API) must ask
+    this function instead of reimplementing the rounding rule.
+    """
+    n = int(n_slices)
+    if n <= 0:
+        return np.zeros((0,), dtype=int)
+    k = int(max_slices or 0)
+    if k <= 0 or n <= k:
+        return np.arange(n, dtype=int)
+    return np.unique(np.round(np.linspace(0, n - 1, k)).astype(int))
+
+
 def select_slices(array: np.ndarray, max_slices: int | None) -> np.ndarray:
     """Evenly subsample a slice stack to at most ``max_slices`` slices (keeps endpoints)."""
-    if not max_slices:
+    idx = select_slice_indices(int(array.shape[0]), max_slices)
+    if len(idx) == int(array.shape[0]):
         return array
-    n = int(array.shape[0])
-    k = int(max_slices)
-    if k <= 0 or n <= k:
-        return array
-    idx = np.unique(np.round(np.linspace(0, n - 1, k)).astype(int))
     return array[idx]
 
 
-def preprocess_plane(array: np.ndarray, cfg: dict, input_size: int | None = None) -> torch.Tensor:
-    """Convert a raw (slices, H, W) array into a (slices, 1, size, size) float32 tensor."""
+def preprocess_plane_with_indices(
+    array: np.ndarray, cfg: dict, input_size: int | None = None
+) -> tuple[torch.Tensor, np.ndarray]:
+    """Preprocess one raw plane and return the tensor plus retained source indices."""
     validate_plane_array(array)
     cfg = cfg or {}
     mode = cfg.get("intensity", "percentile")
     low, high = (cfg.get("percentile") or [0.5, 99.5])[:2]
-    array = select_slices(array, cfg.get("max_slices"))
-    norm = normalize_plane(array, mode=mode, low=float(low), high=float(high))
+    indices = select_slice_indices(int(array.shape[0]), cfg.get("max_slices"))
+    selected = array[indices]
+    norm = normalize_plane(selected, mode=mode, low=float(low), high=float(high))
     t = torch.from_numpy(np.ascontiguousarray(norm)).unsqueeze(1).float()
     size = int(input_size or cfg.get("input_size", 96))
-    return resize_plane(t, size).contiguous()
+    return resize_plane(t, size).contiguous(), indices
+
+
+def preprocess_plane(array: np.ndarray, cfg: dict, input_size: int | None = None) -> torch.Tensor:
+    """Convert a raw (slices, H, W) array into a (slices, 1, size, size) float32 tensor."""
+    tensor, _indices = preprocess_plane_with_indices(array, cfg, input_size)
+    return tensor
 
 
 def _sample_augmentation(aug: dict, gen: torch.Generator) -> dict:

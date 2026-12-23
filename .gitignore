@@ -28,7 +28,22 @@ next-env.d.ts
 !research/data/
 !research/data/**/*.py
 
+# Generated public demo bundle (built locally from synthetic artifacts only; see public-demo/README.md)
+/public-demo/experiments/
+/public-demo/models/
+/public-demo/MANIFEST.json
+/public-demo/education-build/
+/public-demo/atlas-preview-build/
+/public-demo/atlas-preview-build-report.json
+/public-demo.previous/
+# Generated copy of the static education data used only while building
+/frontend/public/education-data/
+/frontend/public/atlas-data/
+/frontend/.static-route-backup/
+/.public-demo.staging-*/
+
 # Local runtime state
+/.wrangler/
 *.db
 *.sqlite3
 backend/.runtime/
@@ -40,3 +55,11 @@ bun.lockb.tmp
 
 # Local runtime helpers (server logs, PIDs, screenshots)
 .run/
+
+# Local-only artifacts from the improvement cycle (backups, generated archives,
+# private imaging packs, screenshots, regenerated public bundle)
+/backups/
+/orthoscope-research-source.zip
+/atlas/packs/
+/screenshots/
+/public-demo/education/

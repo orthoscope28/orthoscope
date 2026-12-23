@@ -1,0 +1,183 @@
+{
+  "schema": "orthoscope-education-build-report/1",
+  "generated_at": "2026-12-22T20:49:23Z",
+  "build_command": "NEXT_PUBLIC_EDUCATION_STATIC=1 bun run build",
+  "static_env": "NEXT_PUBLIC_EDUCATION_STATIC=1",
+  "site_url": "https://orthoscope-education-y65uyy.freebuff.site",
+  "source_bundle": {
+    "manifest_schema": "orthoscope-education-manifest/1",
+    "manifest_version": 1,
+    "dataset_id": "synthetic-mrnet-quick",
+    "cases": [
+      "synthetic-mrnet-quick:test:148",
+      "synthetic-mrnet-quick:test:151",
+      "synthetic-mrnet-quick:test:142"
+    ],
+    "models": [
+      "quick-attn-resnet-mean@v1",
+      "quick-attn-resnet-gated@v1"
+    ],
+    "comparison_experiment_ids": [
+      "exp-0018",
+      "exp-0019"
+    ],
+    "lesson": {
+      "id": "overlay",
+      "title": "What does the overlay tell you?",
+      "note": "One active exercise per lesson; progress is stored in this browser only."
+    },
+    "verified_explanations": 12,
+    "bundle_files": 74,
+    "bundle_bytes": 4936291,
+    "size_report": {
+      "schema": "orthoscope-education-size-report/1",
+      "generated_at": "2026-12-22T18:58:28Z",
+      "total_files": 72,
+      "total_bytes": 4906124,
+      "by_kind": {
+        "anatomy": {
+          "files": 1,
+          "bytes": 74614
+        },
+        "capabilities": {
+          "files": 1,
+          "bytes": 5207
+        },
+        "cases": {
+          "files": 1,
+          "bytes": 1267
+        },
+        "comparison": {
+          "files": 4,
+          "bytes": 32790
+        },
+        "datasets": {
+          "files": 1,
+          "bytes": 2082
+        },
+        "explanation-inputs": {
+          "files": 12,
+          "bytes": 823381
+        },
+        "explanations": {
+          "files": 2,
+          "bytes": 37456
+        },
+        "health": {
+          "files": 1,
+          "bytes": 290
+        },
+        "model-inputs": {
+          "files": 18,
+          "bytes": 1233749
+        },
+        "models": {
+          "files": 1,
+          "bytes": 4716
+        },
+        "overlays": {
+          "files": 12,
+          "bytes": 424734
+        },
+        "slices-preprocessed": {
+          "files": 9,
+          "bytes": 1341909
+        },
+        "slices-raw": {
+          "files": 9,
+          "bytes": 923929
+        }
+      },
+      "largest_file": {
+        "path": "assets/slices-preprocessed-synthetic-mrnet-quick-test-148-sagittal-preprocessed-d04b47b3eeee.json",
+        "sha256": "d04b47b3eeee6452bf73730129a53f254193ad0167678c71264369209f0cc027",
+        "bytes": 154794
+      },
+      "limits": {
+        "max_single_bytes": 8000000,
+        "max_total_bytes": 15000000,
+        "freebuff_single_asset_bytes": 9512842,
+        "freebuff_max_files": 20000
+      },
+      "cases": 3,
+      "models": 2,
+      "verified_explanations": 12
+    }
+  },
+  "exported_routes": [
+    {
+      "path": "/404/",
+      "file": "404/index.html",
+      "bytes": 28901
+    },
+    {
+      "path": "/404.html",
+      "file": "404.html",
+      "bytes": 28901
+    },
+    {
+      "path": "/anatomy/",
+      "file": "anatomy/index.html",
+      "bytes": 28497
+    },
+    {
+      "path": "/compare/",
+      "file": "compare/index.html",
+      "bytes": 27460
+    },
+    {
+      "path": "/",
+      "file": "index.html",
+      "bytes": 40215
+    },
+    {
+      "path": "/learn/",
+      "file": "learn/index.html",
+      "bytes": 28830
+    },
+    {
+      "path": "/workspace/",
+      "file": "workspace/index.html",
+      "bytes": 27582
+    }
+  ],
+  "excluded_runtime_routes": [
+    "about",
+    "admin",
+    "api",
+    "atlas",
+    "atlas-data",
+    "datasets",
+    "docs",
+    "experiments",
+    "feedback",
+    "glossary",
+    "registry",
+    "robots.txt",
+    "sitemap.xml",
+    "validation"
+  ],
+  "atlas": {
+    "atlas_enabled": false,
+    "atlas_routes": 0,
+    "atlas_assets": 0,
+    "private_pack_bytes": "absent"
+  },
+  "output": {
+    "directory": "public-demo/education-build",
+    "files": 120,
+    "total_bytes": 6829316,
+    "largest_file": {
+      "path": "_next/static/chunks/349-17da4b83020290eb.js",
+      "bytes": 408549
+    },
+    "education_data_manifest_sha256": "8bd61e050dbbe4acab23fc7054c466727b36a703602255b6371bdeadb1f6bb3f",
+    "runtime_or_private_reference_scan": "pass",
+    "route_allowlist_check": "pass",
+    "atlas_check": "absent_verified"
+  },
+  "limits": {
+    "freebuff_single_asset_bytes": 9512842,
+    "freebuff_max_files": 20000
+  }
+}

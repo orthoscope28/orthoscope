@@ -213,9 +213,29 @@ def test_mura_dataset_service_end_to_end(mura_api_env):
     assert {e["region"] for e in body["exams"]} == {"shoulder", "wrist"}
     assert body["license"]["redistribution"].startswith("Not permitted")
 
-    # Case browsing and slice viewing are not implemented for radiograph format yet: clear error, not a crash.
+    # Radiograph studies are browsable through the study-image view (no slice stack, no plane controls).
+    r = demo.get("/api/research-cases", params={"dataset_id": "mura"})
+    assert r.status_code == 403 and r.json()["error"]["code"] == "research_access_required"
     r = research.get("/api/research-cases", params={"dataset_id": "mura"})
-    assert r.status_code == 409 and r.json()["error"]["code"] == "not_supported"
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total"] == 2 and body["modality"] == "X-ray"
+    assert all(c["viewer"] == "radiograph" and c["planes_available"] == [] for c in body["cases"])
+    cid = next(c["case_id"] for c in body["cases"] if c["n_images"] == 2)
+    imgs = research.get(f"/api/research-cases/{cid}/images")
+    assert imgs.status_code == 200
+    assert imgs.json()["n_images"] == 2 and imgs.json()["plane_controls"] is False
+    png = research.get(f"/api/research-cases/{cid}/images/0")
+    assert png.status_code == 200 and png.headers["content-type"] == "image/png" and png.content.startswith(b"\x89PNG")
+    assert research.get(f"/api/research-cases/{cid}/images/9").status_code == 404
+    assert research.get(f"/api/research-cases/{cid}/images").status_code == 200
+    assert demo.get(f"/api/research-cases/{cid}/images").status_code == 403
+    assert demo.get(f"/api/research-cases/{cid}/images/0").status_code == 403
+    # Slice-series viewing is refused for radiographs.
+    sl = research.get(f"/api/research-cases/{cid}/slices", params={"plane": "frontal"})
+    assert sl.status_code == 409 and sl.json()["error"]["code"] == "not_supported"
+    # Plane filters do not apply to radiographs.
+    del r, body
 
 
 def test_research_cases_search(demo_env):

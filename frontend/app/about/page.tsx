@@ -1,116 +1,69 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import {
-  BarChart3,
-  BookOpen,
-  Brain,
-  CheckCircle2,
-  Database,
-  ExternalLink,
-  FileCheck2,
-  FlaskConical,
-  Github,
-  Lock,
-  MessageSquarePlus,
-  ScanLine,
-  Send,
-  ShieldCheck,
-  ShieldAlert,
-  Sparkles,
-} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, ExternalLink, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
-import { StatusBadge, SyntheticBadge } from "@/components/ui/DomainBadges";
-import { Field, SelectInput, TextArea, TextInput } from "@/components/ui/Field";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Panel } from "@/components/ui/Panel";
 import { StatCard } from "@/components/ui/StatCard";
 import { ErrorPanel, LoadingBlock } from "@/components/ui/States";
 import { useApi, usePageView } from "@/lib/hooks";
-import { ApiError, apiFetch } from "@/lib/api";
-import type { AnalyticsSummary, DatasetsResponse, FeedbackResponse, OverviewResponse } from "@/lib/api";
+import type { AnalyticsSummary, DatasetRegistryResponse, DatasetsResponse, OverviewResponse } from "@/lib/api";
 import { fmtInt } from "@/lib/format";
-import { DISCLAIMER, LABELS, labelName } from "@/lib/labels";
+import { DISCLAIMER } from "@/lib/labels";
+import { isAnalyticsOptedOut, setAnalyticsOptOut } from "@/lib/analytics";
+import { SITE_LAST_UPDATED, SITE_VERSION } from "@/lib/site";
 
-const FEEDBACK_CATEGORIES: Array<{ id: string; label: string }> = [
-  { id: "feature", label: "Feature suggestion" },
-  { id: "scientific", label: "Scientific improvement" },
-  { id: "usability", label: "Usability issue" },
-  { id: "evaluation", label: "Model evaluation recommendation" },
-  { id: "application", label: "Potential research application" },
-  { id: "other", label: "Other" },
+const WHAT_THIS_IS = [
+  "A free public demo of a research imaging workstation. It shows synthetic knee MRI examinations, slice by slice, with raw and preprocessed views and a stored model explanation.",
+  "A full-body anatomy explorer: 54 bones, joints and soft-tissue entries, each with the honest status of its imaging, dataset adapters and models.",
+  "A dataset library and registry for seven real musculoskeletal datasets, with licence and access notes checked against official pages.",
+  "A reproducible research pipeline and a controlled comparison: does attention-based slice aggregation differ from mean pooling when everything else stays fixed?",
 ];
 
-const SAFEGUARDS: Array<{ icon: typeof ShieldCheck; title: string; body: string }> = [
-  { icon: Lock, title: "Restricted data stays protected", body: "Real MRNet cases, slices, per-exam summaries, explanations, predictions and the \"create experiment\" action require the authorized local research environment or a valid research token. Raw datasets, checkpoints and per-exam artifacts are excluded from version control." },
-  { icon: ShieldAlert, title: "No patient uploads or arbitrary inference", body: "The platform has no image-upload endpoint and no free-text clinical input. Inference only runs offline on stored research cases with registered models during the reproducible pipeline." },
-  { icon: ShieldCheck, title: "No diagnoses or treatment advice", body: "Every classification is an experimental research label. The platform does not provide medical diagnoses, injury grades, recovery predictions, surgical necessity or clinical decision support." },
-  { icon: FlaskConical, title: "Synthetic data is never passed off as evidence", body: "The synthetic MRNet-format fixture is computer-generated. Wherever its results appear they are marked as synthetic, and pages state explicitly that such results only demonstrate the pipeline." },
-  { icon: FileCheck2, title: "No fabricated results", body: "Every metric, figure and table is computed by repository code from stored training and evaluation artifacts. When no dataset, model or experiment exists, the interface shows that state instead of numbers." },
-  { icon: Database, title: "Dataset licences are respected", body: "The platform never downloads restricted datasets or accepts data-use agreements on your behalf. MRNet access must be requested from Stanford AIMI, and images, labels and derived weights are not redistributed." },
-  { icon: BarChart3, title: "Privacy-conscious usage tracking", body: "Analytics are aggregate counters (page views, documentation views, workspace and demo interactions, downloads, voluntary feedback). No cookies, identifiers, IP addresses or medical information are stored, and counts are never presented as verified researchers or clinical adoption." },
-  { icon: BookOpen, title: "Open, auditable methodology", body: "Configurations, resolved run configs, model cards, evaluation metrics with confidence intervals, limitations, error analysis and TRIPOD+AI-informed checklists are exported with each experiment so findings can be checked and reproduced." },
+const WHAT_THIS_IS_NOT = [
+  "Not a medical device or a diagnostic tool. It does not give diagnoses, injury grades, treatment advice or patient-specific answers.",
+  "Not an upload service. There is no way to send patient scans, and the demo images are computer-generated test phantoms, not real patients.",
+  "Not proof that AI can read scans. Every result so far comes from synthetic data and shows that the software works, not clinical performance.",
+  "Not a place that redistributes restricted data. MRNet, MURA and the other real datasets stay under their owners' agreements.",
 ];
 
 export default function AboutPage() {
   usePageView("about");
   const overviewRes = useApi<OverviewResponse>("/api/overview");
   const datasetsRes = useApi<DatasetsResponse>("/api/datasets");
+  const registryRes = useApi<DatasetRegistryResponse>("/api/dataset-registry");
   const analyticsRes = useApi<AnalyticsSummary>("/api/analytics/summary");
 
-  /* ----------------------------- feedback form ----------------------------- */
-  const [category, setCategory] = useState("feature");
-  const [message, setMessage] = useState("");
-  const [role, setRole] = useState("");
-  const [contact, setContact] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<FeedbackResponse | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
-  const [touched, setTouched] = useState(false);
+  const [optedOut, setOptedOut] = useState(false);
+  const [origin, setOrigin] = useState("");
 
-  const trimmedMessage = message.trim();
-  const messageError = touched && trimmedMessage.length < 10 ? "Please write at least 10 characters." : touched && message.length > 4000 ? "Please keep the message under 4000 characters." : null;
+  useEffect(() => {
+    setOptedOut(isAnalyticsOptedOut());
+    setOrigin(window.location.origin);
+  }, []);
 
-  const submitFeedback = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setTouched(true);
-    if (trimmedMessage.length < 10 || message.length > 4000) return;
-    setBusy(true);
-    setError(null);
-    setResult(null);
-    const body: Record<string, string> = { category, message: trimmedMessage };
-    if (role.trim()) body.role = role.trim();
-    if (contact.trim()) body.contact = contact.trim();
-    try {
-      const res = await apiFetch<FeedbackResponse>("/api/feedback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      setResult(res);
-      setMessage("");
-      setRole("");
-      setContact("");
-      setTouched(false);
-      analyticsRes.reload();
-    } catch (err) {
-      setError(err instanceof ApiError ? err : new ApiError(0, "unknown_error", err instanceof Error ? err.message : "Unexpected error"));
-    } finally {
-      setBusy(false);
-    }
+  const toggleCounting = () => {
+    const next = !optedOut;
+    setOptedOut(next);
+    setAnalyticsOptOut(next);
   };
 
-  /* ----------------------------- status ----------------------------- */
   const statusItems = useMemo(() => {
     const items: Array<{ label: string; value: string; tone: "blue" | "teal" | "amber" | "red" | "neutral" }> = [];
     if (datasetsRes.data) {
       for (const d of datasetsRes.data.datasets) {
         items.push({
           label: d.name,
-          value: d.status === "available" ? (d.synthetic ? "Available — synthetic fixture (not patient data)" : "Available — restricted real research data (local research mode only)") : "Not present in this environment — access must be requested from the data owner and files placed locally",
+          value:
+            d.status === "available"
+              ? d.synthetic
+                ? "Available — synthetic fixture (computer-generated, not patient data)"
+                : "Available — restricted real research data (local research mode only)"
+              : "Not present on this deployment — access must be requested from the data owner and files placed locally",
           tone: d.status === "available" ? (d.synthetic ? "amber" : "teal") : "neutral",
         });
       }
@@ -119,15 +72,18 @@ export default function AboutPage() {
       const s = overviewRes.data.stats;
       items.push({
         label: "Experiments",
-        value: s.experiments_completed > 0 ? `${s.experiments_completed} completed · ${s.experiments_running} running · ${s.experiments_queued} queued · ${s.experiments_failed} failed · ${s.models_available} registered model version(s)` : "No completed experiments yet — metrics and comparisons will appear after the first training run",
+        value:
+          s.experiments_completed > 0
+            ? `${s.experiments_completed} completed · ${s.experiments_running} running · ${s.experiments_queued} queued · ${s.experiments_failed} failed · ${s.models_available} registered model version(s)`
+            : "No completed experiments yet — metrics and comparisons appear after the first training run",
         tone: s.experiments_completed > 0 ? "blue" : "neutral",
       });
     }
     return items;
   }, [datasetsRes.data, overviewRes.data]);
 
+  const statusMessages = overviewRes.data?.data_status.messages ?? [];
   const analytics = analyticsRes.data;
-
   const surfaceRows = useMemo(() => {
     if (!analytics) return [];
     return Object.entries(analytics.by_surface ?? {})
@@ -135,23 +91,24 @@ export default function AboutPage() {
       .slice(0, 8);
   }, [analytics]);
   const maxSurface = surfaceRows.length > 0 ? Math.max(...surfaceRows.map(([, v]) => v), 1) : 1;
+  const citationUrl = origin || "https://your-orthoscope-site";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-10">
       <PageHeader
-        eyebrow="Open-source research platform"
+        eyebrow="About · Open research and education"
         title="About OrthoScope Research"
-        subtitle="An open-source platform for students, biomedical engineers, orthopedic researchers and medical-imaging researchers to explore authorized knee MRI datasets, run reproducible machine-learning experiments, visualise model behaviour and evaluate classification performance."
+        subtitle="An independent, open-source project that makes musculoskeletal imaging and artificial-intelligence research easier to explore, check and learn from. It is built for research and education, not for medical diagnosis."
         actions={
           <>
-            <Link href="/docs">
+            <Link href="/workspace?overlay=1">
               <Button variant="primary" size="md">
-                <BookOpen size={15} aria-hidden /> Research documentation
+                Open the demo case <ArrowRight size={14} aria-hidden />
               </Button>
             </Link>
-            <Link href="/workspace">
+            <Link href="/docs">
               <Button variant="secondary" size="md">
-                <ScanLine size={15} aria-hidden /> Imaging Workspace
+                Research documentation
               </Button>
             </Link>
           </>
@@ -163,215 +120,184 @@ export default function AboutPage() {
         <p className="mt-1">OrthoScope Research is a research prototype and is not a medical device. It has not been reviewed or approved by any regulator (for example FDA, CE or MDR).</p>
       </Callout>
 
-      {/* Scope + current status */}
-      <div className="grid gap-5 xl:grid-cols-3">
-        <Panel className="xl:col-span-2" title="Scope and research question" subtitle="Phase 2 focuses on reproducible knee MRI classification research.">
-          <div className="grid gap-5 md:grid-cols-2">
-            <div>
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-faint">Primary focus</div>
-              <ul className="space-y-1.5 text-[13px] leading-relaxed text-muted">
-                <li className="flex gap-2"><span className="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden />Anterior cruciate ligament (ACL) tears</li>
-                <li className="flex gap-2"><span className="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden />Meniscal tears</li>
-                <li className="flex gap-2"><span className="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden />General knee abnormalities</li>
-                <li className="flex gap-2"><span className="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden />Explainable artificial intelligence (Grad-CAM, slice influence)</li>
-                <li className="flex gap-2"><span className="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden />Reproducible imaging research and transparent evaluation</li>
-              </ul>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {LABELS.map((l) => (
-                  <Badge key={l} tone="neutral">{labelName(l)}</Badge>
-                ))}
-                <Badge tone="neutral">Independent binary labels</Badge>
-              </div>
-              <p className="mt-3 text-[11px] leading-relaxed text-muted">Unsupported claims are deliberately excluded: no cartilage damage grading, injury severity grades, recovery time or surgical necessity are predicted, because no appropriately annotated dataset or validation study exists for them here.</p>
-            </div>
-            <div>
-              <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-faint">
-                <Brain size={13} aria-hidden /> Proposed research question
-              </div>
-              <blockquote className="rounded-r-lg border-l-[3px] border-teal bg-teal-soft/70 px-4 py-3 text-[13.5px] font-medium leading-relaxed text-ink">
-                Does attention-based aggregation of MRI slices improve examination-level classification performance compared with conventional pooling methods under identical experimental conditions?
-              </blockquote>
-              <p className="mt-2.5 text-[12px] leading-relaxed text-muted">
-                The platform compares a baseline slice-CNN, an MRNet-style multi-plane CNN and a residual CNN with mean, max or gated-attention slice aggregation under identical datasets, splits, preprocessing, optimiser settings and evaluation protocol. Paired bootstrap tests, repeated-seed aggregates and pre-registered limitations accompany every comparison.
-              </p>
-              <Link href="/compare" className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
-                Open the Model Comparison workspace
-              </Link>
-            </div>
-          </div>
-        </Panel>
+      {/* What this is / is not */}
+      <section className="grid gap-x-10 gap-y-6 border-t border-line pt-7 md:grid-cols-2">
+        <div>
+          <div className="eyebrow mb-2">What this is</div>
+          <ul className="space-y-2.5">
+            {WHAT_THIS_IS.map((t) => (
+              <li key={t} className="flex gap-2.5 text-[13.5px] leading-relaxed text-ink">
+                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-teal" aria-hidden />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <div className="eyebrow mb-2">What this is not</div>
+          <ul className="space-y-2.5">
+            {WHAT_THIS_IS_NOT.map((t) => (
+              <li key={t} className="flex gap-2.5 text-[13.5px] leading-relaxed text-muted">
+                <span className="mt-[9px] inline-block h-1 w-1 shrink-0 rounded-full bg-faint" aria-hidden />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-        <Panel title="What is real right now" subtitle="Reported live by the API — never hard-coded.">
-          {datasetsRes.loading && overviewRes.loading && <LoadingBlock rows={3} label="Loading current status" />}
-          {!datasetsRes.loading && datasetsRes.error && <ErrorPanel error={datasetsRes.error} onRetry={datasetsRes.reload} title="Dataset status unavailable" />}
-          {itemsOrMessages(statusItems, overviewRes.data?.data_status.messages ?? [])}
-          <div className="mt-3 space-y-1.5 text-[11px] leading-relaxed text-muted">
+      {/* What is real right now */}
+      <Panel title="What is real right now" subtitle="Reported live by the API for this deployment — never hard-coded.">
+        {datasetsRes.loading && overviewRes.loading && <LoadingBlock rows={3} label="Loading current status" />}
+        {!datasetsRes.loading && datasetsRes.error && <ErrorPanel error={datasetsRes.error} onRetry={datasetsRes.reload} title="Dataset status unavailable" />}
+        {statusItems.length === 0 && statusMessages.length === 0 && <p className="text-[13px] text-muted">Status is not available yet.</p>}
+        {statusItems.length > 0 && (
+          <ul className="space-y-2.5">
+            {statusItems.map((it) => (
+              <li key={it.label} className="rounded border border-line bg-surface2 px-3 py-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[12.5px] font-semibold text-ink">{it.label}</span>
+                  <Badge tone={it.tone}>{it.tone === "amber" ? "Synthetic" : it.tone === "teal" ? "Restricted real" : it.tone === "blue" ? "Recorded" : it.tone === "red" ? "Attention" : "Not installed"}</Badge>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-muted">{it.value}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {statusMessages.length > 0 && (
+          <ul className="mt-3 space-y-1.5">
+            {statusMessages.map((m, i) => (
+              <li key={i} className="flex gap-2 text-xs leading-relaxed text-muted">
+                <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-teal" aria-hidden />
+                <span>{m}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-3 text-[12px] leading-relaxed text-muted">
+          Real MRNet and MURA data require registration and a research use agreement with Stanford. OrthoScope never downloads restricted datasets or accepts agreements for you; the steps are documented in{" "}
+          <Link href="/docs?doc=dataset-setup" className="font-medium text-accent hover:underline">
+            Dataset setup
+          </Link>
+          . Until real data is installed locally, every result comes from the synthetic development fixture and is labelled as such.
+        </p>
+      </Panel>
+
+      {/* Research question */}
+      <Panel title="The question this project studies" subtitle="One controlled comparison, documented so that anyone can repeat it.">
+        <blockquote className="max-w-3xl font-display text-[21px] leading-snug text-ink sm:text-[24px]">
+          “Does attention-based aggregation of MRI slices improve examination-level classification compared with conventional pooling methods under identical experimental conditions?”
+        </blockquote>
+        <p className="mt-3 max-w-3xl text-[13.5px] leading-relaxed text-muted">
+          A knee MRI is a stack of 2D slices. A model must turn that stack into one score. Attention lets the model weight slices differently; mean pooling treats every slice the same. The platform keeps data, preprocessing, optimizer and evaluation fixed and changes only that step. Today the evidence comes from a synthetic fixture; on real data the same commands answer the question for MRNet.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
+          <Link href="/compare" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
+            See the comparison <ArrowUpRight size={13} aria-hidden />
+          </Link>
+          <Link href="/docs?doc=methodology" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
+            Read the methodology <ArrowUpRight size={13} aria-hidden />
+          </Link>
+          <Link href="/validation" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
+            Validation and limitations <ArrowUpRight size={13} aria-hidden />
+          </Link>
+        </div>
+      </Panel>
+
+      {/* Data and licences */}
+      <Panel title="Data, licences and credit" subtitle="Real datasets belong to their authors. OrthoScope links to them and does not redistribute them.">
+        <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="min-w-0">
+            {registryRes.loading && <LoadingBlock rows={4} label="Loading dataset registry" />}
+            {!registryRes.loading && registryRes.error && <ErrorPanel error={registryRes.error} onRetry={registryRes.reload} title="Dataset registry unavailable" />}
+            {registryRes.data && (
+              <ul className="divide-y divide-line border-y border-line">
+                {(registryRes.data.datasets ?? []).map((d) => (
+                  <li key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2 text-[13px]">
+                    <span className="font-medium text-ink">{d.name}</span>
+                    <span className="text-right font-mono text-[10.5px] leading-snug text-muted">{(d.license?.name ?? "see registry").split(/[.;(]/)[0].slice(0, 44)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link href="/datasets" className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:underline">
+              Open the Dataset Library <ArrowUpRight size={13} aria-hidden />
+            </Link>
+          </div>
+          <div className="min-w-0 space-y-2.5 text-[13px] leading-relaxed text-muted">
+            <p>The synthetic fixture is generated by this project&apos;s own code and contains no patient data.</p>
+            <p>Licence and access terms for the seven real datasets were checked against official pages on 2026-12-21. Terms can change; confirm with each dataset owner before use.</p>
             <p>
-              Real MRNet data requires registration and a research use agreement with Stanford. The platform never downloads restricted datasets or accepts agreements on your behalf; the steps are documented in{" "}
-              <Link href="/docs?doc=dataset-setup" className="font-medium text-accent hover:underline">
-                Dataset setup
+              The code is released under the MIT License. That licence does not change the terms of any dataset. See{" "}
+              <Link href="/docs?doc=datasets" className="font-medium text-accent hover:underline">
+                Dataset registry and library
+              </Link>{" "}
+              and{" "}
+              <Link href="/docs?doc=citations" className="font-medium text-accent hover:underline">
+                Citations
               </Link>
               .
             </p>
-            <p>Until then, any results shown come from the synthetic development fixture and are labelled as such. They demonstrate that the software works; they are not scientific evidence about real knee MRI.</p>
           </div>
-        </Panel>
-      </div>
-
-      {/* Safeguards */}
-      <Panel title="Research and privacy safeguards" subtitle="Design rules enforced by the codebase, the API access model and the documentation.">
-        <div className="grid gap-3.5 md:grid-cols-2">
-          {SAFEGUARDS.map((s) => {
-            const Icon = s.icon;
-            return (
-              <div key={s.title} className="flex gap-3 rounded-lg border border-line bg-surface2 p-3.5">
-                <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-soft text-teal">
-                  <Icon size={16} aria-hidden />
-                </span>
-                <div>
-                  <div className="text-[13px] font-semibold text-ink">{s.title}</div>
-                  <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{s.body}</p>
-                </div>
-              </div>
-            );
-          })}
         </div>
       </Panel>
 
-      {/* AI disclosure */}
-      <div className="grid gap-5 xl:grid-cols-2">
-        <Panel title="AI assistance disclosure" subtitle="Transparency about how this project was built.">
-          <div className="flex gap-3">
-            <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-soft text-violet">
-              <Sparkles size={16} aria-hidden />
-            </span>
-            <div className="space-y-2 text-[13px] leading-relaxed text-muted">
-              <p>This software was developed with AI coding assistance (Freebuff). AI assistance covered frontend, backend, research-pipeline code and documentation.</p>
-              <p>All reported metrics are computed by the code in this repository from real training and evaluation runs. No performance values, predictions or figures are hand-written or invented.</p>
-              <p>Humans remain responsible for the research design, dataset access compliance, interpretation of results and any publication or presentation.</p>
-            </div>
-          </div>
-        </Panel>
-
-        <Panel title="Citation and references" subtitle="Sources for the dataset, methods and reporting guidance used by the platform.">
-          <ol className="list-decimal space-y-2.5 pl-5 text-[12.5px] leading-relaxed text-muted marker:font-semibold marker:text-ink">
-            <li>
-              Bien N, Rajpurkar P, Ball RL, et al. Deep-learning-assisted diagnosis for knee magnetic resonance imaging: Development and retrospective validation of MRNet. <em>PLoS Medicine</em>. 2018;15(11):e1002699.{" "}
-              <a href="https://doi.org/10.1371/journal.pmed.1002699" target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-accent hover:underline">
-                doi:10.1371/journal.pmed.1002699 <ExternalLink size={11} aria-hidden />
-              </a>
-            </li>
-            <li>
-              Stanford MRNet Knee MRI dataset, DOI 10.71718/rcbp-8c35.{" "}
-              <a href="https://doi.org/10.71718/rcbp-8c35" target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-accent hover:underline">
-                doi.org/10.71718/rcbp-8c35 <ExternalLink size={11} aria-hidden />
-              </a>{" "}
-              ·{" "}
-              <a href="https://aimi.stanford.edu/datasets/mrnet-knee-mris" target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-accent hover:underline">
-                Stanford AIMI dataset page <ExternalLink size={11} aria-hidden />
-              </a>{" "}
-              ·{" "}
-              <a href="https://stanfordmlgroup.github.io/competitions/mrnet/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-accent hover:underline">
-                original project page <ExternalLink size={11} aria-hidden />
-              </a>
-            </li>
-            <li>
-              Collins GS, Moons KGM, Dhiman P, et al. TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods. <em>BMJ</em>. 2024;385:e078378.{" "}
-              <a href="https://doi.org/10.1136/bmj-2023-078378" target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-accent hover:underline">
-                doi:10.1136/bmj-2023-078378 <ExternalLink size={11} aria-hidden />
-              </a>
-            </li>
-            <li>
-              Selvaraju RR, Cogswell M, Das A, Vedantam R, Parikh D, Batra D. Grad-CAM: Visual explanations from deep networks via gradient-based localization. <em>ICCV</em> 2017.
-            </li>
-            <li>
-              Ilse M, Tomczak J, Welling M. Attention-based deep multiple instance learning. <em>ICML</em> 2018.
-            </li>
-          </ol>
-        </Panel>
-      </div>
-
-      {/* Feedback */}
-      <Panel title="Share feedback" subtitle="Voluntary suggestions from researchers and students: features, scientific improvements, usability issues, evaluation recommendations and potential research applications.">
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <form onSubmit={submitFeedback} className="space-y-3.5" noValidate>
-            <div className="grid gap-3.5 sm:grid-cols-2">
-              <Field label="Category" htmlFor="fb-category">
-                <SelectInput id="fb-category" value={category} onChange={(e) => setCategory(e.target.value)}>
-                  {FEEDBACK_CATEGORIES.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.label}
-                    </option>
-                  ))}
-                </SelectInput>
-              </Field>
-              <Field label="Role (optional)" htmlFor="fb-role" hint="Up to 60 characters. Never required.">
-                <TextInput id="fb-role" value={role} maxLength={60} onChange={(e) => setRole(e.target.value)} placeholder="e.g. undergraduate student, radiology researcher" />
-              </Field>
-            </div>
-            <Field label="Message" htmlFor="fb-message" error={messageError} hint={`10 – 4000 characters (${message.length}/4000).`}>
-              <TextArea
-                id="fb-message"
-                value={message}
-                maxLength={4000}
-                onChange={(e) => setMessage(e.target.value)}
-                onBlur={() => setTouched(true)}
-                aria-invalid={Boolean(messageError)}
-                placeholder="Describe your suggestion, scientific concern or usability problem. Include which experiment or page it relates to if relevant."
-                className="min-h-[120px]"
-              />
-            </Field>
-            <Field label="Contact (optional)" htmlFor="fb-contact" hint="Up to 120 characters, stored only as you provide it. Leave empty to stay anonymous.">
-              <TextInput id="fb-contact" value={contact} maxLength={120} onChange={(e) => setContact(e.target.value)} placeholder="Optional — only if you want a reply" autoComplete="off" />
-            </Field>
-
-            <Callout tone="warn" icon={<ShieldAlert size={15} aria-hidden />}>
-              Do not enter patient information, personal medical data, images or any other sensitive data. This form is only for research and usability feedback about the platform.
-            </Callout>
-
-            {result && (
-              <Callout tone="success" title={`Thank you — feedback #${result.id} stored`}>
-                <p>{result.message}</p>
-                <p className="mt-1 text-[12px] text-muted">Feedback counts appear in the aggregate statistics below. Submitting another message will create a new entry.</p>
-              </Callout>
-            )}
-            {error && (
-              <Callout tone="danger" title="Feedback could not be stored">
-                <p>{error.message}</p>
-                <p className="mt-1 font-mono text-[11px] text-muted">HTTP {error.status} · {error.code}</p>
-              </Callout>
-            )}
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Button type="submit" variant="primary" disabled={busy}>
-                <Send size={14} aria-hidden /> {busy ? "Sending…" : "Send feedback"}
-              </Button>
-              <span className="text-[11px] leading-snug text-muted">Stored in the local research database for review. No account, e-mail or personal details are required.</span>
-            </div>
-          </form>
-
-          <aside className="rounded-lg border border-line bg-surface2 p-3.5 text-xs leading-relaxed text-muted">
-            <div className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
-              <MessageSquarePlus size={15} className="text-teal" aria-hidden /> What helps most
-            </div>
-            <ul className="mt-2 list-disc space-y-1.5 pl-4">
-              <li>Methodological critique of the attention-vs-pooling comparison design.</li>
-              <li>Suggestions for additional controls, calibration analyses or robustness tests.</li>
-              <li>Ideas for external validation datasets or institutions that permit research use.</li>
-              <li>Usability or accessibility problems in the viewer, charts or tables.</li>
-              <li>Errors in documentation, formulas or reported methodology.</li>
+      {/* Privacy */}
+      <Panel title="Privacy in plain words" subtitle="Anonymous counts only. No accounts, no advertising trackers and no patient data.">
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="min-w-0">
+            <div className="rule-label mb-2">What is counted</div>
+            <ul className="space-y-1.5 text-[13px] leading-relaxed text-muted">
+              <li>Page views, by page name and path without query text.</li>
+              <li>Page type, such as anatomy or documentation, and simple actions such as opening an overlay or finishing the tour.</li>
+              <li>Which anatomical region or dataset was viewed, if any.</li>
+              <li>A campaign tag when you arrive through a link with <code className="font-mono text-[11px]">?ref=</code>.</li>
+              <li>Feedback you choose to send.</li>
             </ul>
-            <p className="mt-3 border-t border-line pt-2.5 text-[11px]">
-              Feedback is voluntary and moderated by the project maintainers. It is never presented as expert endorsement, clinical adoption or verified researcher feedback.
+          </div>
+          <div className="min-w-0">
+            <div className="rule-label mb-2">What is never collected</div>
+            <ul className="space-y-1.5 text-[13px] leading-relaxed text-muted">
+              <li>No accounts, names or email addresses (unless you type contact details into feedback on purpose).</li>
+              <li>No cookies, browser fingerprints or third-party tracking scripts.</li>
+              <li>No IP addresses stored in the database.</li>
+              <li>No patient information: the platform has no upload function.</li>
+              <li>No advertising, profiling or selling of data.</li>
+            </ul>
+          </div>
+          <div className="min-w-0">
+            <div className="rule-label mb-2">Who can see it</div>
+            <p className="text-[13px] leading-relaxed text-muted">
+              Only the project owner, in a private console protected by a server-side token, sees session counts, active sessions, top pages and feedback. Visitors to this site see only the aggregate counters shown below.
             </p>
-          </aside>
+            <div className="mt-3 rounded border border-line bg-surface2 px-3 py-2.5">
+              <div className="text-[12.5px] font-semibold text-ink">This browser</div>
+              <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
+                {optedOut ? "Visits from this browser are not counted." : "Visits from this browser are counted anonymously."}
+              </p>
+              <Button size="sm" variant="secondary" className="mt-2" onClick={toggleCounting} aria-pressed={optedOut}>
+                {optedOut ? "Count my visits again" : "Do not count my visits"}
+              </Button>
+              <p className="mt-1.5 text-[11px] leading-snug text-muted">Stored only in this browser. Automated browsers are never counted.</p>
+            </div>
+            <p className="mt-2.5 text-[12px] leading-relaxed text-muted">
+              Details:{" "}
+              <Link href="/docs?doc=privacy" className="font-medium text-accent hover:underline">
+                Privacy
+              </Link>{" "}
+              ·{" "}
+              <Link href="/docs?doc=analytics" className="font-medium text-accent hover:underline">
+                Analytics definitions
+              </Link>
+            </p>
+          </div>
         </div>
       </Panel>
 
-      {/* Usage analytics */}
+      {/* Public counters */}
       <Panel
-        title="Public usage statistics"
-        subtitle="Privacy-conscious aggregate counters for the public research demonstration: no cookies, no identifiers, no IP addresses and no medical information."
+        title="Public usage counters"
+        subtitle="Aggregate counts for this deployment: no identifiers, no IP addresses, no medical information. Counts are not verified people."
         actions={
           <Button size="sm" variant="secondary" onClick={analyticsRes.reload} disabled={analyticsRes.loading}>
             Refresh counts
@@ -393,7 +319,7 @@ export default function AboutPage() {
 
             <div className="mt-4 grid gap-5 lg:grid-cols-3">
               <div className="lg:col-span-2">
-                <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-faint">Events by surface (top {surfaceRows.length})</div>
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-faint">Events by area (top {surfaceRows.length})</div>
                 {surfaceRows.length === 0 ? (
                   <p className="text-xs text-muted">No events recorded yet.</p>
                 ) : (
@@ -401,8 +327,8 @@ export default function AboutPage() {
                     {surfaceRows.map(([surface, count]) => (
                       <li key={surface} className="flex items-center gap-3 text-xs">
                         <span className="w-24 shrink-0 font-mono text-muted">{surface}</span>
-                        <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface3">
-                          <span className="block h-full rounded-full bg-teal" style={{ width: `${Math.max(2, Math.round((count / maxSurface) * 100))}%` }} />
+                        <span className="h-2 flex-1 overflow-hidden rounded-sm bg-surface3">
+                          <span className="block h-full rounded-sm bg-teal" style={{ width: `${Math.max(2, Math.round((count / maxSurface) * 100))}%` }} />
                         </span>
                         <span className="tnum w-12 text-right font-mono text-ink">{fmtInt(count)}</span>
                       </li>
@@ -420,57 +346,103 @@ export default function AboutPage() {
                   </div>
                 )}
               </div>
-              <div className="space-y-3">
-                <div className="rounded-lg border border-line bg-surface2 p-3.5">
-                  <div className="flex items-center gap-2 text-[13px] font-semibold text-ink">
-                    <Github size={15} aria-hidden /> Source code and contributions
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-muted">{analytics.github?.note ?? "GitHub contributions are tracked on GitHub, not here."}</p>
-                  <a href={analytics.github?.url ?? "#"} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
-                    {analytics.github?.url ?? "Repository"} <ExternalLink size={12} aria-hidden />
-                  </a>
-                </div>
-                <div className="rounded-lg border border-line bg-surface2 p-3.5 text-[11px] leading-relaxed text-muted">
+              <div className="min-w-0 space-y-3">
+                <div className="rounded border border-line bg-surface2 p-3.5 text-[11px] leading-relaxed text-muted">
                   <span className="font-semibold text-ink">How to read these numbers.</span> {analytics.note} Visits, clicks and anonymous counts are not verified researchers, expert review, adoption or clinical use.
+                </div>
+                <div className="rounded border border-line bg-surface2 p-3.5">
+                  <div className="text-[12.5px] font-semibold text-ink">Open source</div>
+                  <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
+                    Code, documentation and the synthetic data generator are published under the MIT License.
+                  </p>
+                  <a href={analytics.github?.url ?? "#"} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex items-center gap-1 break-all text-[11.5px] font-medium text-accent hover:underline">
+                    {analytics.github?.url ?? "Repository"} <ExternalLink size={11} aria-hidden />
+                  </a>
                 </div>
               </div>
             </div>
           </>
         )}
       </Panel>
-    </div>
-  );
-}
 
-function itemsOrMessages(items: Array<{ label: string; value: string; tone: "blue" | "teal" | "amber" | "red" | "neutral" }>, messages: string[]) {
-  if (items.length === 0 && messages.length === 0) {
-    return <p className="text-[13px] text-muted">No dataset or experiment status is available yet.</p>;
-  }
-  return (
-    <div className="space-y-3">
-      {items.length > 0 && (
-        <ul className="space-y-2.5">
-          {items.map((it) => (
-            <li key={it.label} className="rounded-lg border border-line bg-surface2 px-3 py-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[12.5px] font-semibold text-ink">{it.label}</span>
-                <Badge tone={it.tone}>{it.tone === "amber" ? "Synthetic" : it.tone === "teal" ? "Restricted real" : it.tone === "blue" ? "Recorded" : it.tone === "red" ? "Attention" : "Not present"}</Badge>
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-muted">{it.value}</p>
+      {/* How to cite */}
+      <Panel title="How to cite OrthoScope Research" subtitle="If you mention the platform in teaching, a report or a publication, cite it as software and cite each dataset separately.">
+        <pre className="scroll-thin overflow-x-auto rounded border border-line bg-surface2 px-3.5 py-3 font-mono text-[12px] leading-relaxed text-ink">
+{`OrthoScope Research (2026). An open research platform for musculoskeletal
+imaging and computational orthopedics (Version ${SITE_VERSION}) [Computer software].
+${citationUrl}`}
+        </pre>
+        <p className="mt-2.5 text-[12px] leading-relaxed text-muted">
+          Code licence: MIT. Datasets keep their own terms: cite the original authors listed in{" "}
+          <Link href="/docs?doc=citations" className="font-medium text-accent hover:underline">
+            Citations and references
+          </Link>{" "}
+          and the{" "}
+          <Link href="/datasets" className="font-medium text-accent hover:underline">
+            Dataset Library
+          </Link>
+          . Content last reviewed {SITE_LAST_UPDATED} · version {SITE_VERSION}.
+        </p>
+      </Panel>
+
+      {/* How it was built */}
+      <section className="grid gap-x-10 gap-y-6 border-t border-line pt-7 lg:grid-cols-2">
+        <div className="min-w-0">
+          <div className="eyebrow mb-2">How this was built</div>
+          <h2 className="font-display text-[21px] font-semibold text-ink">Open code, disclosed AI assistance</h2>
+          <div className="mt-2 space-y-2 text-[13px] leading-relaxed text-muted">
+            <p>
+              The platform was developed by an independent student-led project with AI coding assistance (Freebuff). AI assistance covered frontend, backend, research-pipeline code and documentation.
+            </p>
+            <p>Every number shown is computed by repository code from stored training and evaluation runs. No metric, prediction or figure is typed in by hand. The person who deploys an instance remains responsible for how it is used.</p>
+            <p className="flex flex-wrap gap-x-4 gap-y-1">
+              <Link href="/docs?doc=ai-disclosure" className="font-medium text-accent hover:underline">
+                AI assistance disclosure
+              </Link>
+              <Link href="/docs?doc=contributing" className="font-medium text-accent hover:underline">
+                Contributing
+              </Link>
+              <Link href="/docs?doc=security" className="font-medium text-accent hover:underline">
+                Security model
+              </Link>
+            </p>
+          </div>
+        </div>
+        <div className="min-w-0">
+          <div className="eyebrow mb-2">Selected references</div>
+          <h2 className="font-display text-[21px] font-semibold text-ink">Methods and reporting guidance</h2>
+          <ol className="mt-2 list-decimal space-y-2 pl-5 text-[12.5px] leading-relaxed text-muted marker:font-semibold marker:text-ink">
+            <li>
+              Bien N, Rajpurkar P, Ball RL, et al. Deep-learning-assisted diagnosis for knee magnetic resonance imaging: Development and retrospective validation of MRNet. <em>PLoS Medicine</em>. 2018;15(11):e1002699.{" "}
+              <a href="https://doi.org/10.1371/journal.pmed.1002699" target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-accent hover:underline">
+                doi:10.1371/journal.pmed.1002699 <ExternalLink size={11} aria-hidden />
+              </a>
             </li>
-          ))}
-        </ul>
-      )}
-      {messages.length > 0 && (
-        <ul className="space-y-1.5">
-          {messages.map((m, i) => (
-            <li key={i} className="flex gap-2 text-xs leading-relaxed text-muted">
-              <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-teal" aria-hidden />
-              <span>{m}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+            <li>Collins GS, Moons KGM, Dhiman P, et al. TRIPOD+AI statement. <em>BMJ</em>. 2024;385:e078378.{" "}<a href="https://doi.org/10.1136/bmj-2023-078378" target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-accent hover:underline">doi:10.1136/bmj-2023-078378 <ExternalLink size={11} aria-hidden /></a></li>
+            <li>Selvaraju RR, Cogswell M, Das A, et al. Grad-CAM: Visual explanations from deep networks via gradient-based localization. <em>ICCV</em> 2017.</li>
+            <li>Ilse M, Tomczak J, Welling M. Attention-based deep multiple instance learning. <em>ICML</em> 2018.</li>
+          </ol>
+          <Link href="/docs?doc=citations" className="mt-2.5 inline-flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline">
+            Full reference list <ArrowUpRight size={12} aria-hidden />
+          </Link>
+        </div>
+      </section>
+
+      {/* Feedback CTA */}
+      <section className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-t border-line pt-7">
+        <div className="max-w-2xl">
+          <div className="eyebrow mb-1">Share feedback</div>
+          <h2 className="font-display text-[22px] font-semibold text-ink">Tell us what is unclear, wrong or missing</h2>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
+            Feedback is private, anonymous if you prefer, and never presented as expert endorsement. Please do not include patient information.
+          </p>
+        </div>
+        <Link href="/feedback">
+          <Button variant="primary" size="md">
+            Open the feedback form <ArrowRight size={14} aria-hidden />
+          </Button>
+        </Link>
+      </section>
     </div>
   );
 }

@@ -15,7 +15,8 @@ python -m research.data.synthetic --config configs/synthetic_mrnet.yaml --train 
 # 3. Integrity check and dataset summary
 python -m research.prepare_data --config configs/synthetic_mrnet.yaml --full
 
-# 4. Controlled suite (15 runs)
+# 4. Controlled suite (15 runs; `python scripts/bootstrap_demo.py --profile full` runs it when absent)
+#    Separate quick demo, not part of the 15-run suite: `python scripts/bootstrap_demo.py --profile quick` (exp-0018/exp-0019)
 python -m research.experiments.suite --suite configs/suites/attention_vs_pooling.yaml
 
 # 5. Tests

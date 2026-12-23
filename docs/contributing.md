@@ -18,7 +18,7 @@ python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cd frontend && bun install && cd ..
 pytest
-cd frontend && bun run typecheck && bun run build
+cd frontend && bun test && bun run typecheck && bun run build
 ```
 
 ## Adding an anatomy, dataset or task entry

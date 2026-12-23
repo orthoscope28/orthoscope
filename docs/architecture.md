@@ -85,7 +85,7 @@ The web server never starts training. Queued experiments are executed with `pyth
 
 ## Frontend (`frontend/`)
 
-Next.js App Router pages: Overview (`/`), Anatomy Explorer (`/anatomy`), Imaging Workspace (`/workspace`), Dataset Library (`/datasets`), Experiments (`/experiments`, `/experiments/[id]`), Model Registry (`/registry`), Model Comparison (`/compare`), Validation (`/validation`), Research Documentation (`/docs`), About (`/about`), Glossary (`/glossary`), Feedback (`/feedback`) and the owner console (`/admin`). `frontend/lib/api.ts` is the typed API client. `/api/*` is rewritten to `BACKEND_URL` (default `http://127.0.0.1:8000`). The design system is described in [design.md](design.md).
+Next.js App Router pages: Overview (`/`), Anatomy Explorer (`/anatomy`), Imaging Workspace (`/workspace`), Dataset Library (`/datasets`), Experiments (`/experiments`, `/experiments/[id]`), Model Registry (`/registry`), Model Comparison (`/compare`), Validation (`/validation`), Research Documentation (`/docs`), About (`/about`), Glossary (`/glossary`), Feedback (`/feedback`) and the owner console (`/admin`). `frontend/lib/api.ts` is the typed API client. `frontend/app/api/[...path]/route.ts` forwards `/api/*` to `BACKEND_URL` (default `http://127.0.0.1:8000`) at request time; `frontend/lib/site.ts` and `frontend/lib/siteUrl.ts` build per-page metadata and the public origin for `robots.txt`, `sitemap.xml` and JSON-LD. The design system is described in [design.md](design.md).
 
 ## Storage formats
 

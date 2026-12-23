@@ -39,6 +39,10 @@ ARCHITECTURES = {
         "family": "Residual CNN with attention slice aggregation",
         "description": "Residual slice encoder with gated attention (or mean/max/logsumexp) slice aggregation and configurable plane fusion.",
     },
+    "xray_multiview_cnn": {
+        "family": "Multi-view radiograph CNN",
+        "description": "Shared small CNN per radiograph view with masked mean/max/attention pooling over views and a single binary study-level output.",
+    },
 }
 
 AGGREGATIONS = ["mean", "max", "logsumexp", "attention"]
@@ -161,9 +165,11 @@ def normalize_run_config(raw: dict) -> dict:
 
     model = cfg.setdefault("model", {})
     model.setdefault("architecture", "baseline_cnn")
+    _requested_arch = model["architecture"]
+    _is_xray = _requested_arch == "xray_multiview_cnn"
     model.setdefault("id", None)
-    model.setdefault("planes", list(PLANES))
-    model.setdefault("input_size", 96)
+    model.setdefault("planes", ["frontal"] if _is_xray else list(PLANES))
+    model.setdefault("input_size", 64 if _is_xray else 96)
     model.setdefault("width", 24)
     model.setdefault("embed_dim", 64)
     model.setdefault("dropout", 0.15)
@@ -192,11 +198,11 @@ def normalize_run_config(raw: dict) -> dict:
     bs.setdefault("seed", 42)
     bs.setdefault("level", 0.95)
     ex = ev.setdefault("explain", {})
-    ex.setdefault("enabled", True)
+    ex.setdefault("enabled", not _is_xray)  # no explanation method is implemented for xray_study_binary yet
     ex.setdefault("cases_per_label", 2)
     ex.setdefault("planes", None)  # None -> all model planes
     rb = ev.setdefault("robustness", {})
-    rb.setdefault("enabled", True)
+    rb.setdefault("enabled", not _is_xray)
     rb.setdefault("noise_std", 0.12)
     rb.setdefault("slice_dropout", 0.3)
     rb.setdefault("drop_plane", model["planes"][-1] if model["planes"] else None)
@@ -212,6 +218,41 @@ def normalize_run_config(raw: dict) -> dict:
     elif arch == "attention_resnet":
         model["aggregation"] = model["aggregation"] if model["aggregation"] in AGGREGATIONS else "attention"
         model["fusion"] = model["fusion"] if model["fusion"] in FUSIONS else "mean"
+    elif arch == "xray_multiview_cnn":
+        model["aggregation"] = model["aggregation"] if model["aggregation"] in AGGREGATIONS else "mean"
+        model["fusion"] = "mean"
+
+    # Versioned task specification: validate architecture/task pairing and record the labels.
+    # Imported lazily to keep research.config free of import cycles at module load.
+    from research.task_specs import TASK_SPECS, spec_for_architecture
+
+    spec = spec_for_architecture(arch)
+    if spec is None:
+        raise ValueError(f"Unknown model architecture '{arch}'. Supported architectures: {', '.join(sorted(ARCHITECTURES))}.")
+    raw_task = cfg.get("task")
+    if isinstance(raw_task, str):
+        task_id = raw_task
+    elif isinstance(raw_task, dict):
+        task_id = raw_task.get("id")
+    else:
+        task_id = None
+    task_id = task_id or spec["id"]
+    if task_id not in TASK_SPECS:
+        raise ValueError(f"Unsupported task '{task_id}'. Supported tasks: {', '.join(sorted(TASK_SPECS))}.")
+    if arch not in TASK_SPECS[task_id]["architectures"]:
+        raise ValueError(
+            f"Architecture '{arch}' does not support task '{task_id}'. Supported architectures for '{task_id}': "
+            f"{', '.join(TASK_SPECS[task_id]['architectures'])}."
+        )
+    chosen = TASK_SPECS[task_id]
+    cfg["task"] = {
+        "id": chosen["id"],
+        "spec_version": chosen["spec_version"],
+        "labels": list(chosen["labels"]),
+        "target_level": chosen["target_level"],
+        "modality": chosen["modality"],
+        "anatomy_region": chosen["anatomy_region"],
+    }
 
     if not model["id"]:
         model["id"] = arch.replace("_", "-")

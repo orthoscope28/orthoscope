@@ -1,0 +1,57 @@
+# Task smoke run for the xray_study_binary task (multi-view radiograph study classification).
+# Separate from the knee MRI research suite: this is a software-verification run on the synthetic
+# MURA-format fixture. It is not part of configs/suites/attention_vs_pooling.yaml.
+run:
+  name: "X-ray study classifier smoke (multi-view radiograph CNN)"
+  seed: 7
+  tags: [xray, smoke, quick-profile, software-verification]
+  research_question: "Software verification only: can a shared multi-view CNN learn a planted synthetic radiograph signal?"
+  description: "Bounded CPU smoke run for the xray_study_binary task: one study-level abnormal probability per study, masked view pooling, synthetic MURA-format fixture."
+dataset:
+  config: configs/xray_demo.yaml
+  eval_splits: [val]
+task:
+  id: xray_study_binary
+training:
+  epochs: 2
+  batch_size: 8
+  optimizer: adamw
+  lr: 0.003
+  weight_decay: 0.0001
+  class_weighting: false
+  early_stopping:
+    enabled: false
+    monitor: val_loss
+    patience: 3
+    min_delta: 0.001
+  scheduler:
+    name: cosine
+    eta_min: 0.00001
+model:
+  id: xray-multiview-smoke
+  architecture: xray_multiview_cnn
+  planes: [frontal]
+  input_size: 64
+  width: 8
+  embed_dim: 16
+  dropout: 0.1
+  aggregation: mean
+  fusion: mean
+preprocessing:
+  intensity: percentile
+  percentile: [0.5, 99.5]
+  max_views: 4
+  augment:
+    enabled: true
+    noise_std: 0.01
+eval:
+  threshold: 0.5
+  tune_thresholds_on: val
+  bootstrap:
+    n: 60
+    seed: 42
+    level: 0.95
+  explain:
+    enabled: false
+  robustness:
+    enabled: false

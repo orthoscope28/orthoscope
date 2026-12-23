@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import json
 from pathlib import Path
 
 import pytest
@@ -127,6 +128,90 @@ def test_mura_errors(tmp_path):
     idx3 = load_mura_index(_mura_config(root3))
     assert any(i["code"] == "invalid_label_row" for i in idx3.issues)
     assert [s.study_id for s in idx3.splits["train"]] == ["study00002_shoulder"]
+
+
+def test_mura_prepare_data_dispatch(mura_root, tmp_path, monkeypatch):
+    """python -m research.prepare_data must handle format: mura, not only MRNet arrays."""
+    import yaml
+
+    import research.prepare_data as pd
+    from research.data.mrnet import DatasetError as MrnetDatasetError
+
+    monkeypatch.setattr(pd, "EXPERIMENTS_DIR", tmp_path / "experiments")
+    raw = yaml.safe_load((CONFIGS_DIR / "mura.yaml").read_text(encoding="utf-8"))
+    raw["dataset"]["root"] = str(mura_root)
+    cfg_path = tmp_path / "mura_prepare.yaml"
+    cfg_path.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+
+    summary = pd.run_prepare(cfg_path)
+    assert summary["dataset_id"] == "mura" and summary["format"] == "mura"
+    assert summary["total_exams"] == 4
+    assert summary["splits"]["train"]["n_labeled"] == 2
+    assert summary["splits"]["val"]["n_labeled"] == 2
+    out = tmp_path / "experiments" / "dataset_summaries" / "mura_v1.0.0.json"
+    assert out.exists()
+    assert json.loads(out.read_text(encoding="utf-8"))["format"] == "mura"
+    assert summary["integrity"]["full_content_check"] is False
+    assert summary["integrity"]["files_malformed"] == 0
+    assert "sha256_digest" not in summary["splits"]["train"]
+
+    # --full decodes every image and records a deterministic per-split SHA-256 digest.
+    full = pd.run_prepare(cfg_path, full=True)
+    assert full["integrity"]["full_content_check"] is True
+    assert full["integrity"]["sha256_recorded"] is True
+    assert full["integrity"]["files_malformed"] == 0
+    assert len(full["splits"]["train"]["sha256_digest"]) == 64
+    assert len(full["splits"]["val"]["sha256_digest"]) == 64
+    assert pd.run_prepare(cfg_path, full=True)["splits"]["train"]["sha256_digest"] == full["splits"]["train"]["sha256_digest"]
+
+    # A corrupt image is counted as malformed only when --full decodes it.
+    bad_root = tmp_path / "mura_corrupt"
+    (bad_root / "train" / "study00001_shoulder").mkdir(parents=True)
+    (bad_root / "train" / "study00001_shoulder" / "image00001.png").write_bytes(b"not an image")
+    _png(bad_root / "valid" / "study00002_wrist" / "image00001.png")
+    (bad_root / "train_labeled_studies.csv").write_text("study,label\nstudy00001_shoulder,1\n", encoding="utf-8")
+    (bad_root / "valid_labeled_studies.csv").write_text("study,label\nstudy00002_wrist,0\n", encoding="utf-8")
+    raw["dataset"]["root"] = str(bad_root)
+    raw["dataset"]["format"] = "mura"
+    bad_cfg = tmp_path / "mura_corrupt.yaml"
+    bad_cfg.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    plain = pd.run_prepare(bad_cfg)
+    assert plain["integrity"]["files_malformed"] == 0 and plain["integrity"]["full_content_check"] is False
+    checked = pd.run_prepare(bad_cfg, full=True)
+    assert checked["integrity"]["files_malformed"] == 1 and checked["integrity"]["files_ok"] == 1
+    assert any("image00001.png" in (m.get("error") or "") for m in checked["splits"]["train"]["malformed_files"])
+
+    # Unknown formats fail clearly instead of being read with the MRNet loader.
+    raw["dataset"]["format"] = "unknown_format"
+    bad = tmp_path / "bad_format.yaml"
+    bad.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    with pytest.raises(MrnetDatasetError, match="Unsupported dataset format"):
+        pd.run_prepare(bad)
+
+
+def test_registry_license_verification_fields():
+    reg = load_registry()
+    assert validate_registry(reg) == []
+    entries = {d["id"]: d for d in reg["datasets"]}
+    for did in ["mrnet", "mura", "fracatlas", "verse", "ribfrac", "grazpedwri_dx", "totalsegmentator"]:
+        entry = entries[did]
+        assert entry["verified_on"] == "2026-12-21"
+        assert len(entry["verification_sources"]) >= 2
+        assert entry["license"].get("attribution")
+    assert entries["mura"]["reported_scale"]["images"] == 40561
+    assert entries["mura"]["reported_scale"]["note"]
+    assert entries["mrnet"]["reported_scale"]["examinations"] == 1370
+    assert entries["mrnet"]["reported_scale"]["note"]
+    # Numbers that are not images are not shown as images.
+    assert entries["verse"]["reported_scale"]["images"] is None
+    assert "4,505" in entries["verse"]["reported_scale"]["note"]
+    assert entries["fracatlas"]["reported_scale"]["examinations"] is None
+    assert entries["fracatlas"]["reported_scale"]["images"] == 4073
+    assert "CC BY-SA 4.0" in entries["verse"]["license"]["name"]
+    assert "CC BY-NC 4.0" in entries["ribfrac"]["license"]["name"]
+    assert "CC BY 4.0" in entries["fracatlas"]["license"]["name"]
+    assert "CC BY 4.0" in entries["grazpedwri_dx"]["license"]["name"]
+    assert "Mixed" in entries["totalsegmentator"]["license"]["name"]
 
 
 def test_mura_image_dataset_and_registry_entry(mura_root):

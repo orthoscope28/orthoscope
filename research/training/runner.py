@@ -163,6 +163,12 @@ def run_training(
         cfg = load_run_config(config_path)
     cfg = normalize_run_config(cfg)
     cfg_digest = config_hash(cfg)
+    task_id = (cfg.get("task") or {}).get("id")
+    if task_id != "knee_mri_multilabel":
+        raise ValueError(
+            f"Unsupported task '{task_id}' for run_training (knee MRI pipeline). "
+            "Use research.training.xray.train_xray_study for the xray_study_binary radiograph task."
+        )
 
     # ------------------------------------------------------------------ setup
     if record is None:
@@ -190,6 +196,11 @@ def run_training(
 
         # ---------------------------------------------------------- dataset
         ds_cfg = load_dataset_config(cfg["dataset"]["config"])
+        from research.tasks import check_model_dataset_compatibility
+
+        compat_ok, compat_reason, _compat = check_model_dataset_compatibility((cfg.get("model") or {}).get("architecture"), ds_cfg)
+        if not compat_ok:
+            raise DatasetError(compat_reason or "Incompatible model and dataset.")
         index = load_dataset_index(ds_cfg, full_integrity=False)
         summary = dataset_summary if dataset_summary is not None else summarize_index(index)
         if dataset_summary is None:

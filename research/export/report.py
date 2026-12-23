@@ -85,6 +85,24 @@ def metrics_rows(metrics_by_split: dict[str, dict], robustness: dict | None = No
     return rows
 
 
+def _csv_safe(value):
+    """Neutralise spreadsheet formula prefixes in text cells; numbers stay numbers."""
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return value
+    s = str(value)
+    stripped = s.lstrip()
+    if stripped and stripped[0] in ("=", "+", "-", "@", "\t", "\r"):
+        try:
+            float(stripped.rstrip("%"))
+        except ValueError:
+            return "'" + s
+    return s
+
+
 def write_metrics_csv(path: str | Path, rows: list[dict]) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -92,7 +110,7 @@ def write_metrics_csv(path: str | Path, rows: list[dict]) -> Path:
         writer = csv.DictWriter(fh, fieldnames=CSV_COLUMNS)
         writer.writeheader()
         for r in rows:
-            writer.writerow({k: ("" if r.get(k) is None else r.get(k)) for k in CSV_COLUMNS})
+            writer.writerow({k: _csv_safe(r.get(k)) for k in CSV_COLUMNS})
     return path
 
 

@@ -21,12 +21,16 @@ from backend.config import Settings
 from backend.db import Database
 from backend.errors import APIError
 from backend.schemas import AnalyticsEventCreate, FeedbackCreate
+from backend.services.csvsafe import sanitize_csv_cell
 
 EVENT_EXPORT_COLUMNS = [
     "event", "surface", "session_id", "event_id", "path", "region", "dataset_id", "campaign",
     "engaged", "duration_ms", "created_at",
 ]
 FEEDBACK_EXPORT_COLUMNS = ["id", "category", "status", "role", "background", "message", "contact", "created_at", "updated_at"]
+
+
+LOCAL_PEERS = {"127.0.0.1", "::1", "testclient"}
 
 
 class _RateLimiter:
@@ -71,7 +75,19 @@ class AnalyticsService:
     # ------------------------------------------------------------------ public
     @staticmethod
     def _client(request) -> str:
-        return request.client.host if getattr(request, "client", None) else "unknown"
+        """Rate-limit key for the caller.
+
+        Behind the bundled web proxy the socket peer is loopback; in that case the first
+        `X-Forwarded-For` entry identifies the visitor. The header is ignored for any
+        non-loopback peer so a direct client cannot spoof it. Nothing is stored or logged.
+        """
+        peer = request.client.host if getattr(request, "client", None) else "unknown"
+        if peer in LOCAL_PEERS:
+            forwarded = request.headers.get("x-forwarded-for") or ""
+            first = forwarded.split(",")[0].strip()
+            if first:
+                return first
+        return peer
 
     def submit_feedback(self, body: FeedbackCreate, request=None) -> dict:
         if request is not None:
@@ -129,21 +145,23 @@ class AnalyticsService:
         w.writerow(["range", "from", rng["from"]])
         w.writerow(["range", "to", rng["to"]])
         for k, v in data["totals"].items():
-            w.writerow(["total", k, v])
+            w.writerow(["total", sanitize_csv_cell(k), sanitize_csv_cell(v)])
         for k, v in data["by_event"].items():
-            w.writerow(["by_event", k, v])
+            w.writerow(["by_event", sanitize_csv_cell(k), sanitize_csv_cell(v)])
         for k, v in data["by_surface"].items():
-            w.writerow(["by_surface", k, v])
+            w.writerow(["by_surface", sanitize_csv_cell(k), sanitize_csv_cell(v)])
+        for step in data.get("funnel", []):
+            w.writerow(["funnel", sanitize_csv_cell(step.get("step")), sanitize_csv_cell(step.get("sessions"))])
         for row in data["daily"]:
-            w.writerow(["daily", row["date"], f"page_views={row['page_views']}; sessions={row['sessions']}"])
+            w.writerow(["daily", sanitize_csv_cell(row["date"]), f"page_views={row['page_views']}; sessions={row['sessions']}"])
         for row in data["top_pages"]:
-            w.writerow(["top_page", row["path"], row["views"]])
+            w.writerow(["top_page", sanitize_csv_cell(row["path"]), sanitize_csv_cell(row["views"])])
         for row in data["top_regions"]:
-            w.writerow(["top_region", row["region"], row["events"]])
+            w.writerow(["top_region", sanitize_csv_cell(row["region"]), sanitize_csv_cell(row["events"])])
         for row in data["top_datasets"]:
-            w.writerow(["top_dataset", row["dataset_id"], row["events"]])
+            w.writerow(["top_dataset", sanitize_csv_cell(row["dataset_id"]), sanitize_csv_cell(row["events"])])
         for k, v in data["feedback_by_category"].items():
-            w.writerow(["feedback_by_category", k, v])
+            w.writerow(["feedback_by_category", sanitize_csv_cell(k), sanitize_csv_cell(v)])
         return buf.getvalue(), f"orthoscope_analytics_{rng['from']}_{rng['to']}.csv", "text/csv; charset=utf-8"
 
     def owner_events_export(self, from_date: str | None, to_date: str | None, fmt: str) -> tuple[str, str, str]:
@@ -159,7 +177,7 @@ class AnalyticsService:
         w = csv.DictWriter(buf, fieldnames=EVENT_EXPORT_COLUMNS)
         w.writeheader()
         for r in rows:
-            w.writerow({k: r.get(k) for k in EVENT_EXPORT_COLUMNS})
+            w.writerow({k: sanitize_csv_cell(r.get(k)) for k in EVENT_EXPORT_COLUMNS})
         return buf.getvalue(), "orthoscope_events.csv", "text/csv; charset=utf-8"
 
     def owner_feedback(self, status: str | None, category: str | None, limit: int, offset: int) -> dict:
@@ -188,5 +206,5 @@ class AnalyticsService:
         w = csv.DictWriter(buf, fieldnames=FEEDBACK_EXPORT_COLUMNS)
         w.writeheader()
         for r in items:
-            w.writerow({k: r.get(k) for k in FEEDBACK_EXPORT_COLUMNS})
+            w.writerow({k: sanitize_csv_cell(r.get(k)) for k in FEEDBACK_EXPORT_COLUMNS})
         return buf.getvalue(), "orthoscope_feedback.csv", "text/csv; charset=utf-8"

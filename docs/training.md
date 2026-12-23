@@ -42,7 +42,7 @@ A suite is a list of runs that share the protocol. The main suite is `configs/su
 python -m research.experiments.suite --suite configs/suites/attention_vs_pooling.yaml
 ```
 
-It contains 15 runs: baseline, MRNet-style, attention-ResNet (attention and encoder-matched mean pooling, three seeds each), single-plane ablations (sagittal, coronal, axial), max pooling, concatenation fusion, a no-augmentation ablation and a class-weighted baseline. After all runs complete, the suite writes:
+It contains 15 runs: baseline, MRNet-style, attention-ResNet (attention and encoder-matched mean pooling, three seeds each), single-plane ablations (sagittal, coronal, axial), max pooling, concatenation fusion, a no-augmentation ablation and a class-weighted baseline. A separate 2-run quick profile (`scripts/bootstrap_demo.py --profile quick`, configs `configs/synthetic_mrnet_quick.yaml` and `configs/runs/quick_attention_*.yaml`) uses its own dataset id `synthetic-mrnet-quick` and is not part of this suite or of the matched comparison. After all runs complete, the suite writes:
 
 - `experiments/comparisons/attention_vs_pooling_test.json` and `.csv` (all runs, primary split)
 - `experiments/comparisons/attention_vs_pooling_latest.json`

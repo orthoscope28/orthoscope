@@ -1,10 +1,10 @@
 # Deployment
 
-This guide covers running OrthoScope Research locally, in Docker, and behind a reverse proxy for a public demonstration. For day-to-day setup see [installation.md](installation.md).
+This guide covers running OrthoScope Research locally, in Docker, and as a public demonstration website. For day-to-day setup see [installation.md](installation.md).
 
 ## What can be deployed publicly
 
-A public deployment should run in **demo mode**. It exposes the synthetic development fixture and the stored experiment results, and nothing restricted.
+A public deployment should run in **demo mode**. It exposes the synthetic development fixture and the stored synthetic experiment results, and nothing restricted.
 
 | Mode | `ORTHOSCOPE_MODE` | Who can see restricted data | Use |
 | --- | --- | --- | --- |
@@ -13,32 +13,90 @@ A public deployment should run in **demo mode**. It exposes the synthetic develo
 
 Do not run research mode on a public host without `ORTHOSCOPE_RESEARCH_TOKEN`, and do not place restricted data on a public host at all unless the dataset agreement permits it.
 
+## What the public website needs
+
+OrthoScope runs two server processes:
+
+1. **API** (Python / FastAPI, port 8000): serves synthetic cases, experiment records, analytics and feedback. Analytics and feedback live in SQLite under `data/`.
+2. **Web interface** (Next.js 15, port 3000): renders the pages and forwards `/api/*` requests to the API at request time. `BACKEND_URL` is read on every request, so the same web image works with any API address and changing the API URL needs no rebuild.
+
+Use a host that runs Docker containers and gives the API a writable location for `data/`. Static-only hosts and Cloudflare-Workers-only hosts cannot run the FastAPI service. Every host sets its own port through `PORT` (Render, Railway, Fly.io); the API entrypoint, `next start` and Docker Compose all honour it.
+
+Canonical links, Open Graph image URLs, `robots.txt`, `sitemap.xml` and JSON-LD use `SITE_URL` when it is set and otherwise the request host (`X-Forwarded-Host` or `Host`, preferring a public hostname over a private address, with `X-Forwarded-Proto` for http/https). Most hosts (Render, Fly.io, Railway, Caddy, nginx) forward the public hostname, so a fresh deployment gets correct absolute URLs with no extra configuration. Set `SITE_URL=https://your.domain` to pin a custom domain, or when your proxy rewrites the `Host` header so requests carry only an internal address.
+
+## Demo artifacts for the full public demo
+
+Experiment records and model files are gitignored because they can contain restricted data. A fresh checkout, and a fresh container, therefore has the synthetic image fixture only: the Experiments, Model Comparison and explanation-overlay pages show honest empty states.
+
+To ship the 17 synthetic experiments (15 full-suite + 2 quick-profile), model cards, comparisons and stored explanation maps, build the synthetic-only bundle locally before the container build:
+
+```bash
+python scripts/prepare_public_demo.py
+```
+
+The script writes `public-demo/experiments/`, `public-demo/models/` and `public-demo/MANIFEST.json` (17 synthetic experiments = 15 full-suite + 2 quick-profile, 17 model cards, 1513 files, 93.9 MB; gitignored, only `public-demo/README.md` is tracked). It copies only experiments whose `run.json` has `dataset.synthetic: true`, verifies registry/directory/run ids, filters the experiment and model registries to those runs, records SHA-256 and byte size for every payload file in manifest v2, builds in a staging folder and swaps atomically (keeping the prior bundle as `public-demo.previous/`), and leaves out checkpoints, weight files (`*.pt`), SVG duplicates of figures, logs, datasets and databases. If no synthetic experiment exists, it stops with an error instead of writing an empty bundle. `pytest tests/test_public_demo_bundle.py` checks these rules.
+
+The API `Dockerfile` copies `public-demo/` into the image. On first start, `docker-entrypoint.sh` copies missing files into `/app/experiments` and `/app/models` and generates the synthetic image fixture (`ORTHOSCOPE_AUTO_SYNTHETIC=1`). `data/synthetic` and the SQLite file are created inside the container; there is no patient data.
+
 ## Local production build (without Docker)
 
 ```bash
-# API
-uvicorn backend.main:app --host 0.0.0.0 --port 8000
+# API (terminal 1)
+ORTHOSCOPE_OWNER_TOKEN="$(openssl rand -hex 32)" uvicorn backend.main:app --host 0.0.0.0 --port 8000
 
-# Web interface (second terminal)
+# Web interface (terminal 2)
 cd frontend
 bun install --frozen-lockfile
-BACKEND_URL=http://127.0.0.1:8000 bun run build
+bun run build
 BACKEND_URL=http://127.0.0.1:8000 bun run start
 ```
 
 Prerequisites: Python 3.12 environment from `requirements.txt`, Bun (or Node.js 20+). To generate the synthetic fixture and the experiment artifacts that the demo shows, follow [reproduction.md](reproduction.md).
 
-## Docker Compose
+## Docker Compose (full local demo)
 
 ```bash
+python scripts/prepare_public_demo.py                 # optional but recommended; adds the 15 synthetic runs
+export ORTHOSCOPE_OWNER_TOKEN="$(openssl rand -hex 32)"   # for the owner console at /admin
 docker compose up --build
 ```
 
 - API: `http://localhost:8000`, web: `http://localhost:3000`.
-- Volumes: `data/`, `experiments/`, `models/`, `configs/`.
-- Default mode: `demo`.
-- The compose file passes `ORTHOSCOPE_MODE` and `ORTHOSCOPE_RESEARCH_TOKEN` from your shell or a local `.env` file. Set them there, never in the committed file.
-- The web container needs `BACKEND_URL` pointing at the API service; the compose file sets this.
+- `ORTHOSCOPE_MODE` defaults to `demo`. The compose file also passes `ORTHOSCOPE_RESEARCH_TOKEN`, `ORTHOSCOPE_GITHUB_URL` and `SITE_URL` from your shell or a local `.env` file.
+- The web container reaches the API at `http://api:8000` through `BACKEND_URL`.
+- Host folders `data/`, `experiments/`, `models/` are bind-mounted so runs generated on the host stay visible. Files in those folders take priority over the bundled demo artifacts.
+
+## Public hosting with a Docker host (Fly.io, Railway, a VPS)
+
+This path gives the full public demo, including the synthetic experiment pages and overlay.
+
+1. Prepare the demo bundle from your checkout: `python scripts/prepare_public_demo.py`.
+2. Build and launch two services from this checkout (not from a Git mirror that omits the gitignored bundle):
+   - API: context = repository root, Dockerfile = `Dockerfile`. Set `ORTHOSCOPE_MODE=demo`, `ORTHOSCOPE_OWNER_TOKEN` (long random value, kept secret), `ORTHOSCOPE_GITHUB_URL`, and optionally `SITE_URL`.
+   - Web: context = `frontend/`, Dockerfile = `frontend/Dockerfile`. Set `BACKEND_URL` to the API's public URL, for example `https://orthoscope-api.example.org` (or use the host's private service address), and optionally `SITE_URL`.
+3. Give the API service a writable location for `/app/data`. A persistent volume mounted at `/app/data` keeps analytics and feedback across restarts and deploys. Do not mount volumes over `/app/experiments` or `/app/models`; those contain the bundled demo artifacts.
+4. The container runs as user `appuser` (uid 10001). If you attach a volume, make sure uid 10001 can write to it (`chown` it once from the host or run an init step). Otherwise the API cannot open `data/orthoscope.db`.
+5. Open the web URL and run the smoke checks below.
+
+Notes:
+
+- The web service does not need a persistent disk. It only renders pages and proxies API calls.
+- `ORTHOSCOPE_MODE` must stay `demo` on a public host. Never put restricted datasets on it.
+- The SQLite file is `data/orthoscope.db` inside the API container. Back it up if the analytics history matters.
+
+## Render (Git-based deployment)
+
+Render builds from a Git repository and runs Docker web services. The steps below are a guide; check the current Render dashboard labels.
+
+1. Put the repository on GitHub. Do not commit `data/`, `models/` checkpoints, `public-demo/experiments/`, `public-demo/models/`, `.env` or `*.db` (the `.gitignore` already excludes them).
+2. **API**: create a Web Service from the repository with the Docker runtime, root Dockerfile `Dockerfile`, and health check path `/api/health`. Add environment variables:
+   - `ORTHOSCOPE_MODE=demo`
+   - `ORTHOSCOPE_OWNER_TOKEN` = a long random secret (needed for `/admin`; the site works without it but the console stays closed)
+   - `ORTHOSCOPE_GITHUB_URL` = your repository URL
+   - optional `SITE_URL`
+   Add a persistent disk mounted at `/app/data` if you want analytics and feedback to survive restarts and deploys. Persistent disks need a paid instance type; on the free instance type storage is ephemeral and counts reset on restart or deploy.
+3. **Web**: create a second Web Service with Docker runtime, root directory `frontend`, Dockerfile `Dockerfile` (the Dockerfile path is relative to the root directory, which contains `frontend/.dockerignore`). Set `BACKEND_URL` to the API's public URL (for example `https://orthoscope-api.onrender.com`) and optional `SITE_URL` to the web service URL or your custom domain. No disk is needed.
+4. Git-based builds do not include the gitignored `public-demo/` bundle. The site works: the anatomy explorer, dataset library, synthetic case viewer, feedback and owner console are available, while the Experiments, Model Comparison and explanation-overlay pages show empty states. For the full demo with the 15 synthetic runs, deploy on a Docker host as described above.
 
 ## Environment variables
 
@@ -51,18 +109,28 @@ docker compose up --build
 | `ORTHOSCOPE_DATA_DIR` | `data` | Base directory for local datasets |
 | `ORTHOSCOPE_DB_PATH` | `data/orthoscope.db` | SQLite file for analytics and feedback |
 | `ORTHOSCOPE_EXPERIMENTS_DIR` | `experiments` | Experiment records and artifacts |
+| `ORTHOSCOPE_MODELS_DIR` | `models` | Registered model cards and registry |
 | `ORTHOSCOPE_GITHUB_URL` | placeholder | Repository link on the About page |
+| `ORTHOSCOPE_AUTO_SYNTHETIC` | `1` | Generate the synthetic fixture on first container start when missing |
 | `ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN` | `300` | Analytics events per minute per client address |
 | `ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR` | `20` | Feedback submissions per hour per client address |
-| `BACKEND_URL` | `http://127.0.0.1:8000` | API origin for the Next.js rewrite |
+| `BACKEND_URL` (web) | `http://127.0.0.1:8000` | API origin used by the web server's `/api/*` proxy (read at request time) |
+| `SITE_URL` (web, optional) | request host | Public origin for canonical links, Open Graph, sitemap, robots.txt and JSON-LD |
+| `PORT` | `8000` (API) / `3000` (web) | Port set by most hosting platforms |
 
 Generate secrets with a password manager or `openssl rand -hex 32`. Keep them in the hosting provider's secret settings or a local `.env` file. Never commit them.
 
 ## Reverse proxy (HTTPS)
 
-Put the Next.js server and the API behind one HTTPS reverse proxy, for example Caddy or nginx, so that `/api/*` and the pages share one origin.
+Put the Next.js server and the API behind one HTTPS reverse proxy, for example Caddy or nginx, so that `/api/*` and the pages share one origin. The web server already proxies `/api/*`, so the simplest layout exposes only the web service:
 
-Example Caddyfile:
+```
+orthoscope.example.org {
+    reverse_proxy 127.0.0.1:3000
+}
+```
+
+If the proxy sends `/api/*` directly to the API instead, the browser still uses the same origin:
 
 ```
 orthoscope.example.org {
@@ -79,17 +147,17 @@ With this layout the browser calls `/api/...` on the same origin. Set `ORTHOSCOP
 
 Notes:
 
-- The API sees proxied requests as coming from the proxy. Forwarded headers (`X-Forwarded-For`, `X-Forwarded-Host`, `Forwarded`) are present on these requests, so the direct-local research bypass does not apply to them. Keep the API in demo mode on a public host.
-- The proxy must pass the `X-Owner-Token` header to `/api/owner/*` unchanged. Do not log request headers.
+- The API sees proxied requests as coming from the proxy. The bundled Next.js proxy sets `X-Forwarded-For` (the caller address, or `unknown` when the front host does not pass one), `X-Forwarded-Host` and `X-Forwarded-Proto` on every forwarded request, so the direct-local research bypass does not apply to them and rate limits are counted per visitor, not per site. Keep the API in demo mode on a public host.
+- The proxy must pass the `X-Owner-Token` and `X-Research-Token` headers to `/api/*` unchanged. Do not log request headers.
 - The owner console is at `https://orthoscope.example.org/admin`. The token is entered there and kept only in the browser tab's `sessionStorage`.
-- SQLite lives on a persistent volume (`data/orthoscope.db`). Back it up if the analytics history matters to you. Bind-mount `data/` in the container.
+- SQLite lives on a persistent volume (`data/orthoscope.db`). Back it up if the analytics history matters to you.
 
 ## Persistent data
 
 | Path | Content | Backup? |
 | --- | --- | --- |
 | `data/orthoscope.db` | Anonymous analytics events and private feedback | Yes, if you want to keep history |
-| `experiments/`, `models/` | Reproducible research artifacts shown by the demo | Optional; they can be regenerated |
+| `experiments/`, `models/` | Reproducible research artifacts shown by the demo (synthetic-only when they come from `public-demo/`) | Optional; they can be regenerated |
 | `data/synthetic/` | Synthetic fixture requested by the public demo | Optional; regenerate with the command in `README.md` |
 
 Container restarts keep these paths when they are mounted volumes.
@@ -100,12 +168,170 @@ Container restarts keep these paths when they are mounted volumes.
 - [ ] `ORTHOSCOPE_OWNER_TOKEN` set to a long random value (or left unset to close the console)
 - [ ] `ORTHOSCOPE_GITHUB_URL` set to the real repository URL
 - [ ] Synthetic fixture generated and summary written (`python -m research.prepare_data --config configs/synthetic_mrnet.yaml --full`)
-- [ ] Experiment artifacts present, or the empty states will explain that no experiments exist
+- [ ] Demo bundle prepared (`python scripts/prepare_public_demo.py`) and included in the API image, or you accept the empty experiment states
 - [ ] No restricted dataset under `data/`
 - [ ] `/api/health` returns `mode: demo`
 - [ ] `/admin` asks for a token and refuses a wrong one
-- [ ] Feedback form stores an entry and it appears in the owner console
+- [ ] Feedback form stores an entry and it appears in the owner console (statuses: received, under review, implemented, declined)
+- [ ] `/workspace?overlay=1` opens a synthetic case with a stored explanation overlay
+- [ ] `/about` shows the "What is real right now" panel and the "Do not count my visits" button
+- [ ] Analytics events appear in `/admin` after a normal browser visit; automated browsers are not counted
+
+## Verify a public deployment
+
+```bash
+# API health and mode
+curl -s https://your-web-host/api/health
+
+# Public discovery files (URLs should use your public origin, or SITE_URL)
+curl -s https://your-web-host/robots.txt
+curl -s https://your-web-host/sitemap.xml
+
+# Canonical link and structured data in the HTML
+curl -s https://your-web-host/anatomy | grep -o '<link rel="canonical"[^>]*>'
+curl -s https://your-web-host/ | grep -o 'application/ld+json'
+
+# Owner routes must refuse requests without the token
+curl -s -o /dev/null -w '%{http_code}\n' https://your-web-host/api/owner/analytics
+```
+
+Opening the site in a normal browser and checking `/admin` (after a visit from a second browser or device) is the simplest end-to-end test of analytics.
+
+## Demo campaign tags
+
+To see which video or post brings visitors, link to the site with a campaign tag, for example `https://your-site/?ref=youtube-short-1` or `?utm_source=reddit`. The tag is kept for that browser tab and counted as `campaign` in the owner console (Campaign referrals panel). It contains no personal data.
 
 ## CI
 
-`.github/workflows/ci.yml` runs two jobs on push and pull request: Python tests (`pytest`) and frontend type-check plus production build (`bun run build`). CI has never been run on GitHub from this workspace; see the final development report for status.
+`.github/workflows/ci.yml` runs two jobs on push and pull request: Python tests (`pytest`) and frontend tests, type-check and production build (`bun test`, `bun run build`). CI has not been run on GitHub from this workspace; the commands pass locally.
+
+---
+
+## Static educational edition and Freebuff Sites
+
+This is the path for a public, read-only educational beta with **no Python API, database or Docker at runtime**. The owner approved publishing the **default public build only** (`public-demo/education-build`, without the atlas) on 2026-12-22; it is live at **https://orthoscope-education-y65uyy.freebuff.site**. The atlas owner preview is not published. See **Publication record** below.
+
+### Publication record (2026-12-22)
+
+| Item | Value |
+| --- | --- |
+| Public URL | **https://orthoscope-education-y65uyy.freebuff.site** |
+| Preview URL | https://orthoscope-education-y65uyy-preview.freebuff.site |
+| Site name / ID | OrthoScope Education · `6f5d2f5e-3a0f-4c4e-9d0b-2a7c9e1b3c4d` |
+| Deployment manifest | `deploy.json` at the repository root |
+| Worker module | `scripts/sites/orthoscope-static-worker.mjs` (serves `env.ASSETS`; missing pages get the exported 404 page with status 404) |
+| Local Worker test config | `scripts/sites/wrangler.jsonc` — run with `npx --yes wrangler@4.177.0 dev --config scripts/sites/wrangler.jsonc --port 8799 --ip 127.0.0.1` (use Node; Bun's `--bun` flag fails Worker request forwarding) |
+| Assets directory | `public-demo/education-build` — 120 files, 6,829,316 bytes; built with `--site-url https://orthoscope-education-y65uyy.freebuff.site`; no Slice atlas route, data/pack, viewer, link or JavaScript bundle |
+| Published environments | preview and production (`published: true` for both) |
+
+- Before deploy, the same worker and assets were tested locally with `wrangler dev` (workerd) using the shipped `scripts/sites/wrangler.jsonc` (same `env.ASSETS` binding and asset flags). The default static browser suite passed **119/119** on the rebuilt assets.
+- Preview and production deployments succeeded. `sites inspect` reported `published: true`. Live checks on the public URL confirmed:
+  - Every public page has a canonical link, Open Graph URL and JSON-LD block that point at the production origin.
+  - `/`, `/workspace/`, `/workspace/?tour=1`, `/learn/`, `/anatomy/?q=finger` and `/compare/` load; the workspace canvas, tour, learn exercise, anatomy result and matched quick comparison render with no `/api` requests and no failed assets.
+  - `/atlas/`, `/atlas-data/manifest.json`, `/admin/`, `/feedback/` and an unknown path return **404** with the static 404 page and no atlas content.
+  - Public pages have no Slice atlas links, route, viewer, data or JavaScript bundle. The word “atlas” appears only in generic non-atlas copy/compatibility fields (for example “not an anatomical atlas”, `"atlas": []`, `dataset_id: "fracatlas"`). Mobile home at 390×844 has no horizontal overflow.
+  - Not included: `/sitemap.xml` (the static export has no sitemap route) and app-level `/robots.txt` (the host serves its injected robots file).
+- Only the default public build was uploaded. The atlas owner-preview build (`public-demo/atlas-preview-build`) is **not** published. No secrets, `.env`, database, source ZIP or repository root were uploaded; the site has static assets only (no other bindings).
+- **Redeploy:** rebuild `public-demo/education-build` (`.venv/bin/python scripts/build_static_education.py --skip-export --site-url https://orthoscope-education-y65uyy.freebuff.site`), rerun the local checks, then deploy through the Sites panel or with `sites deploy` using `manifestPath: "deploy.json"` for preview, then production. Keep the previous good build outside the repo for rollback.
+- **Take offline:** use the Sites panel to unpublish/delete the site, or set `published=false`. No server database or user data needs rollback.
+
+### What is exported
+
+- `scripts/export_education_demo.py` builds `public-demo/education/` from the **quick-profile synthetic fixture only**. It exports 3 allowlisted cases (`synthetic-mrnet-quick:test:142` sample, `:148` guided sample, `:151` capability example), 2 quick models (`quick-attn-resnet-mean@v1` = `exp-0018`, `quick-attn-resnet-gated@v1` = `exp-0019`), 12 verified explanations with exact model inputs, raw/preprocessed slices, one lesson (`overlay`), and one matched comparison (`exp-0018` vs `exp-0019`, split `test`, primary label `acl`).
+- The bundle contains `manifest.json` (schema `orthoscope-education-manifest/1`), per-asset SHA-256 and byte sizes, provenance and limitations, and `size-report.json`: **72 hashed assets, 4,906,124 bytes**, largest asset 154,794 bytes (74 files including the two JSON metadata files). Anatomy carries synthetic knee example-case links on mapped structures.
+- Fail-closed checks run at export and build time: API identity/mode, shapes, base64 lengths, alignment manifests, retained source indices, model-input digests, comparison alignment, hashes, and size limits.
+- The exporter refuses private, admin, feedback, analytics-write and runtime routes. Static capabilities links point only to exported URLs.
+
+### Build the static site
+
+```bash
+# From the repository root, with the Python virtualenv available:
+.venv/bin/python scripts/build_static_education.py
+
+# Reuse the existing verified export instead of re-exporting:
+.venv/bin/python scripts/build_static_education.py --skip-export
+
+# Bake a public origin into canonical/Open Graph metadata (optional):
+.venv/bin/python scripts/build_static_education.py --site-url https://your-public-origin.example
+```
+
+The script temporarily sets `NEXT_PUBLIC_EDUCATION_STATIC=1`, builds with `output: "export"` and `trailingSlash: true`, moves runtime/private routes (`about`, `admin`, `api`, `datasets`, `docs`, `experiments`, `feedback`, `glossary`, `registry`, `robots.txt`, `sitemap.xml`, `validation`) out of the route tree with a recovery journal, restores them in `finally` (and after an interrupted run), and verifies the output.
+
+Observed result on 2026-12-22:
+
+| Artifact | Result |
+| --- | --- |
+| Output directory | `public-demo/education-build/` |
+| Route allowlist | `/`, `/workspace/`, `/learn/`, `/anatomy/`, `/compare/`, `/404/`, `/404.html` |
+| Files / bytes | **120 files, 6,829,316 bytes** (with `site_url` metadata) |
+| Largest file | `_next/static/chunks/349-17da4b83020290eb.js` — **408,549 bytes** |
+| Source scan | Pass for its defined scope: built HTML/JS/TXT has no localhost/dev ports, owner API paths or owner-token headers (framework polyfill literals excluded). Inactive route-name strings (for example `/feedback`, `/registry`) can remain in framework JS chunks; those routes are absent and return 404, and no HTML link points to them. |
+| Route check | Pass — only allowlisted routes present |
+| Report | `public-demo/education-build-report.json` |
+| Freebuff limits | Single asset limit 9,512,842 bytes; file-count limit 20,000 — both met with wide margin |
+
+If `--site-url` is not given, static pages omit canonical, Open Graph image and JSON-LD URLs rather than baking `localhost` links. Set `--site-url` once the public origin is known and rebuild.
+
+### Preview locally
+
+```bash
+# Stop the API on port 8000 first if you want to prove no API is needed.
+python3 -m http.server 3000 --directory public-demo/education-build
+# Open http://127.0.0.1:3000/
+```
+
+In this pass the static site was tested with the API on port 8000 stopped: **119/119 browser checks passed** (clean routes, no `/api` or external requests, no console/page errors, 390×844 and 375×667 mobile, tablet 768×1024, desktop 1366×768, light/dark, 200% zoom no horizontal overflow, full guided walkthrough, quiz, resume/Escape/restart/Replay, unavailable heatmap fail-closed, verified heatmap example, Learn wrong→correct, Compare quick pair, Anatomy “finger” search, 404). `docs/feature-status.md` lists the evidence and screenshots.
+
+### Owner-preview Slice atlas build (off by default)
+
+The private-preview Slice atlas is **not** in the default public static build. The owner-preview build is a separate output directory with its own report and a build-time switch, so the two outputs can sit side by side and be checked independently. Full details are in `docs/atlas.md`.
+
+```bash
+# Default public build: atlas excluded (unchanged hero and routes).
+.venv/bin/python scripts/build_static_education.py --skip-export
+#   -> public-demo/education-build/ + public-demo/education-build-report.json
+
+# Owner-preview build: separate folder, includes /atlas/ and /atlas-data/.
+.venv/bin/python scripts/build_static_education.py --skip-export --atlas-preview \
+    --out-dir public-demo/atlas-preview-build \
+    --report public-demo/atlas-preview-build-report.json
+```
+
+- `--atlas-preview` (or `ORTHOSCOPE_ATLAS_PREVIEW=1`) verifies `atlas/manifest.json`, stages only verified preview files into `frontend/public/atlas-data/`, sets `NEXT_PUBLIC_ATLAS_PREVIEW=1`, keeps `/atlas/` in the route allowlist, and checks the output with `verify_atlas.py --check-preview`. The staging folder is removed in `finally` even after a failure.
+- Without the switch, the build uses the old Home hero and route allowlist, folds the compile-time atlas switch to off, swaps atlas-only libraries for public stubs (`frontend/lib/atlas.public-stub.cjs`, `frontend/lib/anatomyViews.public.ts`), moves the `atlas` route aside with the other private routes, and runs `verify_atlas.py --check-public`. The build fails if the output has an `/atlas/` route or `/atlas-data/` folder, an HTML atlas link, keyword or copy, an atlas data path, label or copy in JavaScript, a file whose SHA-256 matches an atlas pack, or a text asset that embeds a manifest pack/source checksum. Public HTML and JavaScript ship no atlas library or copy.
+- Packs are emitted as opaque `atlas-data/packs/<id>.gz` (`application/octet-stream`, no `Content-Encoding`); the static server must not add one. `.gz` files and the generated preview folder are gitignored and excluded from the source ZIP.
+
+Observed 2026-12-22:
+
+| Output | Routes | Files / bytes | Largest file | Atlas check |
+| --- | --- | --- | --- | --- |
+| `public-demo/education-build/` (default, with public `site_url`) | `/`, `/workspace/`, `/learn/`, `/anatomy/`, `/compare/`, `/404/`, `/404.html` | 120 files, 6,829,316 bytes | `_next/static/chunks/349-17da4b83020290eb.js` (408,549 bytes) | `atlas_enabled: false`, 0 routes, 0 assets, private pack bytes `absent`; `--check-public` pass |
+| `public-demo/atlas-preview-build/` (owner switch) | previous routes + `/atlas/` | 136 files, 11,432,664 bytes | `atlas-data/packs/thorax.gz` (3,749,646 bytes) | 7 entries (2 CT volumes, 5 bone models), 4,494,351 pack bytes; `--check-preview` pass |
+
+Local preview without the API: run `python3 scripts/serve_static.py public-demo/atlas-preview-build 3101` (shipped read-only helper that serves `.gz` as `application/octet-stream` without `Content-Encoding`; serve `public-demo/education-build` the same way on port 3102 for the default build), then open `/atlas/?study=thorax`, `/atlas/?study=index`, `/atlas/?study=foot`, `/anatomy/` or `/`. The default public build was again verified with **119/119** existing static browser checks and the atlas preview with **201/201** integration checks; the full app passed **112/112** existing checks. Atlas entries are all `private` and `unreviewed`; this preview is not approved for public display. Static analytics is off and the atlas provenance panel says so.
+
+### Publication checklist (completed for the public link above; kept for redeploys)
+
+1. **Approve publication and confirm scope.** Publish only the static educational edition: synthetic quick-profile data, no real patient images, no accounts, no feedback, no analytics writes, no admin. Do not upload `.env`, `data/`, `experiments/`, `models/`, `public-demo.previous/`, `orthoscope-research-source.zip` or the repository root as a site.
+2. **Rebuild from the final tree.** Run `.venv/bin/python scripts/build_static_education.py` (optionally with `--site-url` if the final origin is already known). Confirm the JSON summary reports `route_allowlist_check: "pass"`, `runtime_or_private_reference_scan: "pass"`, and the expected file/byte counts in `public-demo/education-build-report.json`.
+3. **Verify the output before upload.** Check `public-demo/education-build/index.html`, `workspace/index.html`, `learn/index.html`, `anatomy/index.html`, `compare/index.html`, `404.html` and `education-data/manifest.json` exist. Optionally serve it locally with `python3 scripts/serve_static.py public-demo/education-build 3102` (as in the owner-preview section above) and confirm the API is not required and the browser network tab shows no `/api` requests.
+4. **Check secrets and private routes.** Confirm `.env` is not in `public-demo/education-build`, no owner token or backend URL appears in the built files, and no `admin/`, `feedback/`, `api/`, `experiments/`, `datasets/`, `registry/`, `docs/`, `validation/` route or link exists in the bundle.
+5. **Review the root `deploy.json` and test the Worker locally.** The root manifest points at `scripts/sites/orthoscope-static-worker.mjs` and the asset folder `public-demo/education-build`. Test it with `npx --yes wrangler@4.177.0 dev --config scripts/sites/wrangler.jsonc --port 8799 --ip 127.0.0.1` (Node, not Bun's `--bun` flag): `/`, `/workspace/`, `/learn/`, `/anatomy/`, `/compare/` return 200; `/atlas/`, `/admin/`, `/api/health` and unknown paths return 404; missing `/_next/` and `/education-data/` files stay raw 404. Freebuff Sites’ native Next target requires Next 16.4.1+; this project uses Next 15.5.31, so do **not** point a Next build target at the repository.
+6. **Respect Freebuff limits.** Maximum single asset 9,512,842 bytes (current largest 408,549 bytes) and maximum 20,000 files (current 120 files). If a future rebuild grows past a limit, the build fails or the upload will reject; trim or split assets rather than bypassing validation.
+7. **Publish from the Freebuff UI or tool** once you have reviewed the built directory. This was done on 2026-12-22 for the default public build only; verify `sites inspect` shows `published: true` before sharing a link.
+8. **Bake the public origin after the first publish (done on 2026-12-22).** The default build was rebuilt with `.venv/bin/python scripts/build_static_education.py --skip-export --site-url https://orthoscope-education-y65uyy.freebuff.site`, rechecked (119/119 static browser checks; canonical, Open Graph URL and JSON-LD verified live), and redeployed to preview then production. On a future site, do the same once the assigned HTTPS origin is known so metadata uses the public URL. Never bake a `pv-…freebuff.site` preview host or `localhost` into the published bundle.
+9. **Post-publish smoke check (done on 2026-12-22):** `/`, `/workspace/?tour=1`, `/learn/`, `/anatomy/?q=finger`, `/compare/`, and missing/private paths were opened on the public URL. Confirmed: static title, “Simulated scan · education only” label, canonical/Open Graph/JSON-LD production URLs, no sign-in/feedback/admin links, no `/api` requests or failed assets, 404 for `/atlas/`, `/atlas-data/manifest.json`, `/admin/`, `/feedback/` and unknown paths, no Slice atlas content, and no horizontal overflow on mobile home at 390×844.
+10. **If anything is wrong:** use the Freebuff Sites panel to unpublish or delete the site immediately (or republish the previous `public-demo/education-build` copy kept outside the repository). This static edition has no server database or user data to roll back. Then fix, rebuild, rerun the local checks and republish through the same steps.
+
+### Updating and unpublishing later
+
+- **Update:** rebuild `public-demo/education-build` from the new tree, inspect the report, and deploy again through the Freebuff Sites panel or `sites deploy` with `manifestPath: "deploy.json"`. Keep a copy of the previous good build outside the repo if you need instant rollback.
+- **Unpublish/delete:** use the Freebuff Sites panel’s unpublish/delete action for the site. No API, database, cron or container is attached to the static edition.
+- **Owner analytics and `/admin` are not part of the static edition.** They require the full two-process demo deployment (API + web proxy) with `ORTHOSCOPE_OWNER_TOKEN` set only in the server environment; see the rest of this guide and `docs/owner-guide.md`. Never place the owner token, `.env`, SQLite database or private feedback in the static bundle.
+
+### Static edition release blockers
+
+- Human pilot and accessibility review have not happened (`docs/pilot-writeup.md` records 0 participants).
+- No real-data permissions; all exported images are synthetic phantoms.
+- No Docker verification (not needed for the static edition, still required for the container path).
+- The default public build is published at https://orthoscope-education-y65uyy.freebuff.site. Search metadata is minimal: no `/sitemap.xml`, and app-level `/robots.txt` is not exported. The atlas owner preview is not published and remains blocked on rights and qualified-reader review.

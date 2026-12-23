@@ -8,6 +8,7 @@ export interface TabOption {
   disabled?: boolean;
   title?: string;
   count?: number;
+  tourId?: string;
 }
 
 export function SegmentedTabs({ tabs, value, onChange, ariaLabel, size = "md", className }: { tabs: TabOption[]; value: string; onChange: (id: string) => void; ariaLabel: string; size?: "sm" | "md"; className?: string }) {
@@ -21,6 +22,7 @@ export function SegmentedTabs({ tabs, value, onChange, ariaLabel, size = "md", c
             type="button"
             role="tab"
             aria-selected={active}
+            data-tour={tab.tourId}
             disabled={tab.disabled}
             title={tab.title}
             onClick={() => onChange(tab.id)}

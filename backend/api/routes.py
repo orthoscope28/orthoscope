@@ -56,6 +56,12 @@ def validation_summary(request: Request):
     return services(request).overview.validation_summary()
 
 
+@router.get("/capabilities")
+def capabilities(request: Request):
+    """Server-side record of what a visitor can actually open right now (public assets only)."""
+    return services(request).capabilities.build()
+
+
 # ---------------------------------------------------------------------- datasets
 @router.get("/datasets")
 def datasets(request: Request):
@@ -88,6 +94,13 @@ def dataset_summary(dataset_id: str, request: Request):
     return services(request).datasets.summary(dataset_id, research_access=is_research_access(request), include_exams=True)
 
 
+@router.post("/datasets/{dataset_id}/refresh")
+def dataset_refresh(dataset_id: str, request: Request):
+    """Explicit re-scan after an authorized change to a local dataset (cache is otherwise kept by fingerprint)."""
+    require_research_access(request)
+    return services(request).datasets.refresh(dataset_id)
+
+
 # ---------------------------------------------------------------------- research cases
 @router.get("/research-cases")
 def research_cases(
@@ -115,6 +128,18 @@ def research_cases(
 @router.get("/research-cases/{case_id}/slices")
 def research_case_slices(case_id: str, request: Request, plane: str | None = None, view: str = "raw"):
     return services(request).cases.get_slices(case_id, plane=plane, view=view, research_access=is_research_access(request))
+
+
+@router.get("/research-cases/{case_id}/images")
+def research_case_images(case_id: str, request: Request):
+    """Multi-view radiograph study: image list with original-resolution URLs (no slice stack)."""
+    return services(request).cases.list_images(case_id, research_access=is_research_access(request))
+
+
+@router.get("/research-cases/{case_id}/images/{image_index}")
+def research_case_image_file(case_id: str, image_index: int, request: Request):
+    path, media_type = services(request).cases.image_file(case_id, image_index, research_access=is_research_access(request))
+    return FileResponse(path, media_type=media_type)
 
 
 # ---------------------------------------------------------------------- models
@@ -149,6 +174,20 @@ def model_explanations(
         exam_id=exam_id,
         research_access=is_research_access(request),
     )
+
+
+@router.get("/models/{model_id}/input")
+def model_input(model_id: str, request: Request, case_id: str = Query(...), plane: str = Query(...), version: str | None = None):
+    """Exact run-specific model input stack for one case and plane (verified evaluation transform)."""
+    return services(request).models.model_input(
+        model_id, case_id=case_id, plane=plane, version=version, research_access=is_research_access(request)
+    )
+
+
+@router.get("/models/{model_id}/explanations/{explain_id}/input")
+def model_explanation_input(model_id: str, explain_id: str, request: Request, version: str | None = None):
+    """Model-input stack paired with one verified explanation map."""
+    return services(request).models.explanation_input(model_id, explain_id, version=version, research_access=is_research_access(request))
 
 
 @router.get("/models/{model_id}/explanations/{explain_id}/overlay")
@@ -219,11 +258,34 @@ def experiment_errors(exp_id: str, request: Request, split: str | None = None):
     return services(request).experiments.errors(exp_id, split=split, research_access=is_research_access(request))
 
 
+@router.get("/experiments/{exp_id}/repro-package")
+def experiment_repro_package(exp_id: str, request: Request):
+    """Sanitised reproducibility package built from stored artifacts (no weights, no private paths)."""
+    return services(request).experiments.repro_package(exp_id, research_access=is_research_access(request))
+
+
 # ---------------------------------------------------------------------- comparison
 @router.get("/comparison")
 def comparison(request: Request, ids: str = Query(..., description="Comma-separated completed experiment IDs"), split: str | None = None, n_boot: int = Query(default=400, ge=50, le=1000)):
     id_list = [i.strip() for i in ids.split(",") if i.strip()]
     return services(request).experiments.comparison(id_list, split=split, n_boot=n_boot)
+
+
+@router.get("/comparison/plan")
+def comparison_plan(request: Request, ids: str = Query(...), split: str | None = None):
+    id_list = [i.strip() for i in ids.split(",") if i.strip()]
+    return services(request).experiments.comparison_plan(id_list, split=split, research_access=is_research_access(request))
+
+
+@router.get("/comparison/disagreement")
+def comparison_disagreement(
+    request: Request,
+    ids: str = Query(..., description="Two completed experiment IDs"),
+    label: str = "acl",
+    split: str | None = None,
+):
+    id_list = [i.strip() for i in ids.split(",") if i.strip()]
+    return services(request).experiments.disagreement(id_list, label=label, split=split, research_access=is_research_access(request))
 
 
 @router.get("/comparison/export")

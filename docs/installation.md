@@ -35,6 +35,7 @@ Environment variables:
 | `ORTHOSCOPE_DATA_DIR` | `data` | Data directory (SQLite file lives here by default). |
 | `ORTHOSCOPE_DB_PATH` | `data/orthoscope.db` | SQLite file for feedback and anonymous analytics. |
 | `ORTHOSCOPE_EXPERIMENTS_DIR` | `experiments` | Experiment records and artifacts. |
+| `ORTHOSCOPE_MODELS_DIR` | `models` | Registered model cards and registry. |
 | `ORTHOSCOPE_GITHUB_URL` | placeholder | Repository URL shown on the About page. |
 | `ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN` | `300` | Analytics events accepted per minute per client address. |
 | `ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR` | `20` | Feedback submissions accepted per hour per client address. |
@@ -60,11 +61,13 @@ bun run build && bun run start   # production, port 3000
 bun run dev
 ```
 
-The frontend rewrites `/api/*` to the backend. Set `BACKEND_URL` if the API is not at `http://127.0.0.1:8000`:
+The frontend forwards `/api/*` to the backend at request time. Set `BACKEND_URL` if the API is not at `http://127.0.0.1:8000`:
 
 ```bash
 BACKEND_URL=http://127.0.0.1:8000 bun run start
 ```
+
+Optional: set `SITE_URL=https://your.domain` to pin the origin used for canonical links, Open Graph, `robots.txt` and `sitemap.xml`. Without it, the request host is used.
 
 ## 3. Docker
 
@@ -96,13 +99,26 @@ The test suite covers metrics, dataset loading (including the official MRNet per
 Frontend checks:
 
 ```bash
-cd frontend && bun run typecheck && bun run build
+cd frontend && bun test && bun run typecheck && bun run build
 ```
 
 ## 6. First run checklist
 
+Fast path (synthetic demo, no restricted data):
+
+```bash
+python scripts/bootstrap_demo.py --profile quick
+# starts the API and web app (see sections 1 and 2), then:
+python scripts/verify_release.py --profile release --api http://127.0.0.1:8000
+```
+
+`scripts/bootstrap_demo.py` is cross-platform, stdlib-only and idempotent. `--profile quick` (default) reuses the 90/40/40 synthetic fixture (or generates it with the documented parameters), ensures the separate quick fixture `data/synthetic/mrnet_quick_v1` (30/12/12, 8 slices, 64 px, seed 7), and trains the matched quick pair only when absent (`exp-0018` `quick-attn-resnet-mean`, `exp-0019` `quick-attn-resnet-gated`, separate dataset `synthetic-mrnet-quick`). In a quick-profile-only checkout (no full-suite runs), `synthetic-mrnet-quick` is added to the browsable dataset list, so its cases, slices and overlay lesson work; when full-suite runs exist it stays out of the public demo list. `--profile full` runs the 15-run full suite only when no suite runs exist and never overwrites a partial suite. `--verify` runs the verification matrix afterwards. `scripts/verify_release.py` prints a PASS/FAIL/SKIP matrix (compileall, pytest, Bun install/test/typecheck/build, artifact inventory, optional live API checks) and exits non-zero on FAIL.
+
+Manual steps for the full suite:
+
 1. `python -m research.data.synthetic --config configs/synthetic_mrnet.yaml --train 90 --val 40 --test 40 --slices 12 --size 128 --seed 7 --missing-plane-rate 0.07 --force`
 2. `python -m research.prepare_data --config configs/synthetic_mrnet.yaml --full`
-3. `python -m research.train --config configs/runs/baseline.yaml`
+3. `python -m research.train --config configs/runs/baseline.yaml` (or `python scripts/bootstrap_demo.py --profile full` for the 15-run suite)
 4. Start the API and frontend, open `http://localhost:3000`.
 5. Optional: start the API with `ORTHOSCOPE_OWNER_TOKEN` set, open `/admin` and enter the token to see analytics and feedback.
+6. Optional Docker/public hosting bundle: `python scripts/prepare_public_demo.py` (synthetic-only, hash-verified manifest v2, about 94 MB for 17 experiments).

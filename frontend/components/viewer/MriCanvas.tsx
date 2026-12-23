@@ -5,6 +5,7 @@ import { clsx } from "clsx";
 import { ImageOff } from "lucide-react";
 import type { DecodedOverlay, DecodedVolume } from "@/lib/decode";
 import { JET_LUT, applyWindow } from "@/lib/decode";
+import { fitRect, overlayMatchesVolume } from "@/lib/viewerGeometry";
 
 export interface OverlayLayer {
   overlay: DecodedOverlay;
@@ -24,6 +25,8 @@ export interface MriCanvasProps {
   onZoomChange?: (zoom: number) => void;
   onPanChange?: (pan: { x: number; y: number }) => void;
   onKeyDown?: (event: React.KeyboardEvent<HTMLDivElement>) => void;
+  /** Called after the canvas has drawn a slice for a non-null volume. */
+  onDrawn?: () => void;
   ariaLabel: string;
   placeholder?: React.ReactNode;
   className?: string;
@@ -54,6 +57,7 @@ export function MriCanvas({
   onZoomChange,
   onPanChange,
   onKeyDown,
+  onDrawn,
   ariaLabel,
   placeholder,
   className,
@@ -67,6 +71,8 @@ export function MriCanvas({
   zoomRef.current = zoom;
   const zoomCbRef = useRef(onZoomChange);
   zoomCbRef.current = onZoomChange;
+  const onDrawnRef = useRef(onDrawn);
+  onDrawnRef.current = onDrawn;
   const [dragging, setDragging] = useState(false);
 
   const draw = useCallback(() => {
@@ -122,8 +128,9 @@ export function MriCanvas({
     bctx.putImageData(img, 0, 0);
 
     // 2. Optional heatmap overlay layer (jet LUT, transparent where heat = 0)
+    // Fail closed: an overlay of a different shape or slice count is never drawn on this image.
     let over: HTMLCanvasElement | null = null;
-    if (overlay && overlay.overlay && s < overlay.overlay.nSlices) {
+    if (overlay && overlay.overlay && overlayMatchesVolume(volume, overlay.overlay)) {
       const ov = overlay.overlay;
       let oc = overRef.current;
       if (!oc) {
@@ -156,13 +163,9 @@ export function MriCanvas({
       }
     }
 
-    // 3. Composite with zoom/pan (fit the image inside the stage, then scale)
-    const fit = Math.min(cw / w, ch / h);
-    const scale = fit * zoom;
-    const dw = w * scale;
-    const dh = h * scale;
-    const dx = (cw - dw) / 2 + pan.x;
-    const dy = (ch - dh) / 2 + pan.y;
+    // 3. Composite with zoom/pan through the shared fit rectangle (same geometry as the overlay).
+    const rect = fitRect(cw, ch, w, h, zoom, pan);
+    const { x: dx, y: dy, width: dw, height: dh } = rect;
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(base, dx, dy, dw, dh);
@@ -176,6 +179,7 @@ export function MriCanvas({
     ctx.strokeStyle = "rgba(148,163,184,0.25)";
     ctx.lineWidth = 1;
     ctx.strokeRect(dx + 0.5, dy + 0.5, Math.max(0, dw - 1), Math.max(0, dh - 1));
+    onDrawnRef.current?.();
   }, [volume, slice, brightness, contrast, invert, zoom, pan, overlay]);
 
   // Redraw whenever inputs change

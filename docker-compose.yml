@@ -18,6 +18,7 @@ services:
       ORTHOSCOPE_MODE: ${ORTHOSCOPE_MODE:-demo}
       ORTHOSCOPE_RESEARCH_TOKEN: ${ORTHOSCOPE_RESEARCH_TOKEN:-}
       ORTHOSCOPE_OWNER_TOKEN: ${ORTHOSCOPE_OWNER_TOKEN:-}
+      ORTHOSCOPE_GITHUB_URL: ${ORTHOSCOPE_GITHUB_URL:-}
       ORTHOSCOPE_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
       ORTHOSCOPE_DB_PATH: /app/data/orthoscope.db
       ORTHOSCOPE_AUTO_SYNTHETIC: ${ORTHOSCOPE_AUTO_SYNTHETIC:-1}
@@ -32,11 +33,17 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-      args:
-        BACKEND_URL: http://api:8000
     environment:
+      # Read at request time by the built-in API proxy, so changing it needs no rebuild.
       BACKEND_URL: http://api:8000
       NODE_ENV: production
+      # The full app always enables the private atlas preview; read its verified files
+      # from the read-only mount below (the frontend image context is ./frontend).
+      ATLAS_DIR: /atlas
+      # Optional: pin the public origin for canonical links, sitemap and robots.txt.
+      SITE_URL: ${SITE_URL:-}
+    volumes:
+      - ./atlas:/atlas:ro
     ports:
       - "3000:3000"
     depends_on:

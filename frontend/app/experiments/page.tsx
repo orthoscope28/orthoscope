@@ -252,7 +252,7 @@ export default function ExperimentsPage() {
             <label htmlFor="exp-status" className="sr-only">
               Filter by status
             </label>
-            <SelectInput id="exp-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-8 w-auto text-xs">
+            <SelectInput id="exp-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-8 w-[160px] max-w-full text-xs">
               <option value="all">All statuses ({counts.all})</option>
               <option value="completed">Completed ({counts.completed ?? 0})</option>
               <option value="running">Running ({counts.running ?? 0})</option>
@@ -262,7 +262,7 @@ export default function ExperimentsPage() {
             <label htmlFor="exp-tag" className="sr-only">
               Filter by tag
             </label>
-            <SelectInput id="exp-tag" value={tagFilter} onChange={(e) => setTagFilter(e.target.value)} className="h-8 w-auto text-xs">
+            <SelectInput id="exp-tag" value={tagFilter} onChange={(e) => setTagFilter(e.target.value)} className="h-8 w-[160px] max-w-full text-xs">
               <option value="all">All tags</option>
               {tags.map((t) => (
                 <option key={t} value={t}>
@@ -273,7 +273,7 @@ export default function ExperimentsPage() {
             <label htmlFor="exp-kind" className="sr-only">
               Filter by data type
             </label>
-            <SelectInput id="exp-kind" value={kindFilter} onChange={(e) => setKindFilter(e.target.value)} className="h-8 w-auto text-xs">
+            <SelectInput id="exp-kind" value={kindFilter} onChange={(e) => setKindFilter(e.target.value)} className="h-8 w-[160px] max-w-full text-xs">
               <option value="all">Synthetic and real</option>
               <option value="synthetic">Synthetic fixture runs</option>
               <option value="real">Real-data runs</option>

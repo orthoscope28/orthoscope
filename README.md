@@ -32,31 +32,32 @@ No external validation and no demographic fairness analysis have been performed.
 ## Feature overview
 
 - **Anatomy Explorer** (`/anatomy`): 54 musculoskeletal structures across the axial skeleton, upper extremity, lower extremity and soft tissues, with hierarchy, aliases and laterality. Coverage per structure is computed from installed state: research imaging, model available, adapter implemented, dataset identified, or anatomy reference only. The map is an original schematic navigation aid, not an anatomical atlas.
+- **Slice atlas (private owner preview, `/atlas/`)**: separate read-only layer with two public reference CT volumes (chest/shoulders, lower spine/pelvis) and five bone shape models (four finger models, one foot model), each with linked plane views, shared crosshair and exact deep links. Every entry is private and unreviewed; the atlas is enabled in the full app and in the opt-in `--atlas-preview` static build, and excluded from the default public build. The synthetic knee MRI exercise stays separate. See [docs/atlas.md](docs/atlas.md).
 - **Imaging Workspace** (`/workspace`): dark workstation viewer with zoom, pan, window and level, invert, slice navigation, raw versus preprocessed views, Grad-CAM overlays, slice-influence weights, case search and a guided demonstration.
 - **Dataset Library** (`/datasets`): the dataset registry plus available datasets, integrity counts and coverage status.
 - **Experiments and Model Comparison**: stored metrics, calibration, robustness, paired differences and exports.
 - **Model Registry** (`/registry`): every registered model version with architecture, task, modality, dataset and compatibility note.
 - **Validation** (`/validation`): TRIPOD+AI-oriented transparency checklist computed from stored runs.
-- **Owner console** (`/admin`): private analytics and feedback review, protected by `ORTHOSCOPE_OWNER_TOKEN`. See [docs/analytics.md](docs/analytics.md).
+- **Owner console** (`/admin`): private analytics and feedback review, protected by `ORTHOSCOPE_OWNER_TOKEN`. Shows page views, anonymous sessions, active sessions in the last 5 minutes, engaged sessions, top pages, regions and datasets, campaigns, feedback and exports, and refreshes every 60 s while open. See [docs/analytics.md](docs/analytics.md).
 - **Feedback** (`/feedback`): anonymous review form with private owner-only handling. See [docs/feedback.md](docs/feedback.md).
 - **Glossary** (`/glossary`) and **Research Documentation** (`/docs`).
 
 ## Data licensing and integration status
 
-The registry (`configs/dataset_registry.json`, served at `GET /api/dataset-registry`) describes eight datasets. Only the synthetic fixture is present by default. Nothing downloads data or accepts an agreement for you. Verify current terms with each dataset owner before use.
+The registry (`configs/dataset_registry.json`, served at `GET /api/dataset-registry`) describes eight datasets. Only the synthetic fixture is present by default. Nothing downloads data or accepts an agreement for you. Licence and access fields were checked against official pages on 2026-12-21 (see `verified_on` and `verification_sources` in each entry); terms can change, so verify with each dataset owner before use.
 
-| Dataset | Anatomy | Modality | State in this repository |
-| --- | --- | --- | --- |
-| Synthetic MRNet-format fixture | Knee | MRI-like arrays | Generated locally (gitignored). Public demo. Synthetic. |
-| Stanford MRNet | Knee | MRI | Adapter implemented; data not included (research use agreement). |
-| Stanford MURA | Upper extremity (7 regions) | X-ray | Adapter implemented; data not installed; adapter not yet run on real files. |
-| FracAtlas | Hand, leg, hip, shoulder | X-ray | Identified; integration pending (Figshare, CC BY 4.0 per record). |
-| VerSe | Spine vertebrae | CT | Identified; integration pending. |
-| RibFrac | Ribs | CT | Identified; integration pending. |
-| GRAZPEDWRI-DX | Pediatric wrist | X-ray | Identified; integration pending. Pediatric only. |
-| TotalSegmentator | Many structures incl. bones | CT and MRI | Identified; integration pending. Segmentation, not pathology. |
+| Dataset | Anatomy | Modality | Licence (checked 2026-12-21) | State in this repository |
+| --- | --- | --- | --- | --- |
+| Synthetic MRNet-format fixture | Knee | MRI-like arrays | Project-generated | Generated locally (gitignored). Public demo. Synthetic. |
+| Stanford MRNet | Knee | MRI | Stanford Research Use Agreement: non-commercial, no redistribution | Adapter implemented; data not included. |
+| Stanford MURA | Upper extremity (7 regions) | X-ray | Stanford Research Use Agreement: non-commercial, no redistribution | Adapter and `prepare_data` support implemented; data not installed; not yet run on real files. |
+| FracAtlas | Hand, leg, hip, shoulder | X-ray | CC BY 4.0 | Identified; integration pending. |
+| VerSe | Spine vertebrae | CT | CC BY-SA 4.0 (data), MIT (code) | Identified; integration pending. |
+| RibFrac | Ribs | CT | CC BY-NC 4.0 | Identified; integration pending. |
+| GRAZPEDWRI-DX | Pediatric wrist | X-ray | CC BY 4.0 | Identified; integration pending. Pediatric only. |
+| TotalSegmentator | Many structures incl. bones | CT and MRI | Dataset CC BY 4.0, code Apache-2.0; some model tasks need a separate licence | Identified; integration pending. Segmentation, not pathology. |
 
-Details, limitations and labels are in [docs/datasets.md](docs/datasets.md). The pipeline trains classification only; see [docs/tasks.md](docs/tasks.md).
+Details, limitations and labels are in [docs/datasets.md](docs/datasets.md). The pipeline trains classification only (knee MRI multilabel); see [docs/tasks.md](docs/tasks.md).
 
 ## Quick start
 
@@ -85,12 +86,16 @@ Research access for restricted data and queuing: run the API with `ORTHOSCOPE_MO
 
 Owner console: set `ORTHOSCOPE_OWNER_TOKEN` on the server, open `/admin` and enter the same value. When it is unset the console is closed.
 
-Docker: `docker compose up --build` (API on :8000, web on :3000). Public deployment notes: [docs/deployment.md](docs/deployment.md).
+Quick synthetic demo without Docker: `python scripts/bootstrap_demo.py --profile quick` generates the small synthetic fixture and trains the two quick-profile runs (about 30 s on CPU; idempotent). `python scripts/bootstrap_demo.py --profile full` runs the 15-run full suite only when it is absent. Check a checkout with `python scripts/verify_release.py --profile release --api http://127.0.0.1:8000`; see [docs/installation.md](docs/installation.md).
+
+Docker: `python scripts/prepare_public_demo.py` (synthetic-only demo bundle: 17 experiments = 15 full-suite + 2 quick-profile, 1513 files with SHA-256 hashes, about 94 MB) then `docker compose up --build` (API on :8000, web on :3000). Public hosting guide for Docker hosts and Render, with the demo bundle, environment variables and a launch checklist: [docs/deployment.md](docs/deployment.md).
 
 ## Repository layout
 
 ```
 research/     ML pipeline and CLI (train, prepare_data, compare, experiments.suite, experiments.queue, explainability.cli); anatomy, dataset and task registries
+scripts/      bootstrap_demo.py (quick/full demo setup), prepare_public_demo.py (hashed synthetic-only demo bundle), seed_public_demo.py (verified seeding), verify_release.py (PASS/FAIL/SKIP checks)
+public-demo/  generated demo bundle (gitignored; only README.md is tracked)
 backend/      FastAPI API (see backend/README.md and docs/API.md)
 frontend/     Next.js 15 web interface (see frontend/README.md and docs/design.md)
 configs/      datasets, anatomy, tasks, preprocessing, run, suite, preset and announcement configuration
@@ -130,13 +135,13 @@ models/       registered checkpoints, model cards and model registry (gitignored
 - `configs/dataset_registry.json`: machine-readable dataset registry.
 - `configs/tasks.json`: task registry.
 - `configs/presets.json`, `configs/announcements.json`: API presets and overview announcements.
-- Environment variables: `ORTHOSCOPE_MODE`, `ORTHOSCOPE_RESEARCH_TOKEN`, `ORTHOSCOPE_OWNER_TOKEN`, `ORTHOSCOPE_CORS_ORIGINS`, `ORTHOSCOPE_DATA_DIR`, `ORTHOSCOPE_DB_PATH`, `ORTHOSCOPE_EXPERIMENTS_DIR`, `ORTHOSCOPE_GITHUB_URL`, `ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN`, `ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR`, and `BACKEND_URL` for the frontend. See [docs/installation.md](docs/installation.md).
+- Environment variables: `ORTHOSCOPE_MODE`, `ORTHOSCOPE_RESEARCH_TOKEN`, `ORTHOSCOPE_OWNER_TOKEN`, `ORTHOSCOPE_CORS_ORIGINS`, `ORTHOSCOPE_DATA_DIR`, `ORTHOSCOPE_DB_PATH`, `ORTHOSCOPE_EXPERIMENTS_DIR`, `ORTHOSCOPE_MODELS_DIR`, `ORTHOSCOPE_GITHUB_URL`, `ORTHOSCOPE_AUTO_SYNTHETIC`, `ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN`, `ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR`, plus `BACKEND_URL`, `PORT` and optional `SITE_URL` for the frontend. See [docs/installation.md](docs/installation.md).
 
 ## Privacy and safety
 
 - No uploads of medical images; no diagnosis or treatment output.
 - The public demo exposes only the synthetic fixture (`public_demo: true`). Restricted datasets stay behind research access; prediction exports of restricted data require research access.
-- No accounts, cookies, IP logging or third-party tracking. SQLite stores voluntary feedback and anonymous events (event name, surface, small metadata, random anonymous session id, optional context, time). Owner analytics and feedback review need `ORTHOSCOPE_OWNER_TOKEN`.
+- No accounts, cookies, IP logging or third-party tracking. SQLite stores voluntary feedback and anonymous events (event name, surface, small metadata, random anonymous session id, optional context, time). Any visitor can switch counting off for their browser on the About page; automated browsers are never counted. Owner analytics and feedback review need `ORTHOSCOPE_OWNER_TOKEN`.
 - `.gitignore` anchors `/data/`, `/experiments/*` and `/models/*` to the repository root so restricted data, derived images and checkpoints are never committed, while the `research/data/` Python package stays tracked.
 
 Details: [docs/privacy.md](docs/privacy.md), [docs/security.md](docs/security.md), [docs/analytics.md](docs/analytics.md).
@@ -149,6 +154,7 @@ Documentation pages (served at `/docs`): overview, methodology, anatomy, dataset
 
 ```bash
 pytest                       # research + API tests (isolated temporary fixtures)
+cd frontend && bun test      # frontend helper unit tests
 cd frontend && bun run build # type-check and production build
 ```
 

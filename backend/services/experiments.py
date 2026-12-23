@@ -7,15 +7,18 @@ from pathlib import Path
 
 import numpy as np
 
+from urllib.parse import quote
+
 from backend.config import Settings
 from backend.errors import APIError
 from backend.schemas import ExperimentCreate
-from research.config import LABELS, deep_merge, load_dataset_config, load_yaml, normalize_run_config
+from backend.services.csvsafe import sanitize_csv_cell
+from research.config import DISCLAIMER, LABELS, deep_merge, load_dataset_config, load_yaml, normalize_run_config
 from research.tasks import check_model_dataset_compatibility
 from research.evaluation.compare import build_comparison, comparison_csv_rows
 from research.export.report import export_from_dir
 from research.registry import create_experiment
-from research.utils import read_json
+from research.utils import read_json, utc_now
 
 EXPORT_FORMATS = [
     ("csv", "Metrics table (CSV)"),
@@ -419,6 +422,352 @@ class ExperimentService:
             self._cmp_cache[cache_key] = copy.deepcopy(payload)
         return payload
 
+    # ------------------------------------------------------------------ reproducibility views (Step 5)
+    def _require_public_or_research(self, records: list[dict], research_access: bool, what: str) -> None:
+        if any(not self._is_public_demo(r) for r in records) and not research_access:
+            raise APIError(
+                403,
+                "research_access_required",
+                f"{what} for restricted dataset experiments requires the authorized research environment or a research token.",
+            )
+
+    def _git_info(self) -> dict:
+        import subprocess
+
+        try:
+            rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=str(self.settings.repo_root), capture_output=True, text=True, timeout=5)
+            dirty = subprocess.run(["git", "status", "--porcelain"], cwd=str(self.settings.repo_root), capture_output=True, text=True, timeout=5)
+            return {
+                "git_revision": rev.stdout.strip() or None,
+                "working_tree_dirty": bool(dirty.stdout.strip()) if dirty.returncode == 0 else None,
+            }
+        except Exception:
+            return {"git_revision": None, "working_tree_dirty": None}
+
+    @staticmethod
+    def _settings_view(rec: dict) -> dict:
+        cfg = rec.get("config") or {}
+        m = rec.get("model") or {}
+        pre = cfg.get("preprocessing") or {}
+        tr = cfg.get("training") or {}
+        aug = pre.get("augment") or {}
+        return {
+            "dataset_id": (rec.get("dataset") or {}).get("id"),
+            "dataset_version": (rec.get("dataset") or {}).get("version"),
+            "seed": rec.get("seed"),
+            "architecture": m.get("architecture"),
+            "fusion": m.get("fusion"),
+            "planes": sorted(m.get("planes") or []),
+            "input_size": m.get("input_size"),
+            "width": m.get("width"),
+            "embed_dim": m.get("embed_dim"),
+            "dropout": m.get("dropout"),
+            "preprocessing_intensity": pre.get("intensity"),
+            "percentile": pre.get("percentile"),
+            "max_slices": pre.get("max_slices"),
+            "augmentation_enabled": aug.get("enabled"),
+            "optimizer": tr.get("optimizer"),
+            "lr": tr.get("lr"),
+            "weight_decay": tr.get("weight_decay"),
+            "batch_size": tr.get("batch_size"),
+            "epochs": tr.get("epochs"),
+            "early_stopping_patience": (tr.get("early_stopping") or {}).get("patience"),
+            "class_weighting": tr.get("class_weighting"),
+            "threshold_tuning_split": (cfg.get("eval") or {}).get("tune_thresholds_on"),
+        }
+
+    def comparison_plan(self, ids: list[str], split: str | None = None, research_access: bool = False) -> dict:
+        """Retrospective analysis plan and matched-pair checks for a selected comparison."""
+        records = self._completed_for_comparison(ids)
+        self._require_public_or_research(records, research_access, "A comparison plan")
+        comparison = self.comparison([r["id"] for r in records], split=split)
+        actual_split = comparison.get("split")
+        rows = {str(r.get("run_id")): r for r in (comparison.get("rows") or [])}
+        mean_rec = attn_rec = None
+        for r in records:
+            m = r.get("model") or {}
+            if m.get("architecture") == "attention_resnet" and m.get("fusion") == "mean":
+                if m.get("aggregation") == "mean":
+                    mean_rec = mean_rec or r
+                elif m.get("aggregation") == "attention":
+                    attn_rec = attn_rec or r
+        pair = [mean_rec, attn_rec] if mean_rec is not None and attn_rec is not None else records[:2]
+        fixed: list[dict] = []
+        if len(pair) == 2:
+            va, vb = self._settings_view(pair[0]), self._settings_view(pair[1])
+            for key in va:
+                fixed.append({"factor": key, "control": va[key], "experiment": vb[key], "same": va[key] == vb[key]})
+        reasons: list[str] = []
+        if len(records) != 2 or mean_rec is None or attn_rec is None:
+            reasons.append("A matched pair requires exactly two completed runs with the same attention_resnet encoder, fusion=mean: one mean pooling, one gated attention.")
+        reasons.extend(f"{f['factor']} differs ({f['control']!r} vs {f['experiment']!r})" for f in fixed if not f["same"])
+        matched = len(records) == 2 and mean_rec is not None and attn_rec is not None and all(f["same"] for f in fixed)
+
+        labels = list((records[0].get("model") or {}).get("labels") or LABELS) if records else list(LABELS)
+        primary_label = "acl" if "acl" in labels else (labels[0] if labels else None)
+        contrast = None
+        # Only an encoder-matched two-run pair has a primary outcome; other selections are descriptive only.
+        if matched and mean_rec is not None and attn_rec is not None and primary_label:
+            mean_row, attn_row = rows.get(mean_rec["id"]) or {}, rows.get(attn_rec["id"]) or {}
+            a_mean = ((mean_row.get("per_label") or {}).get(primary_label) or {}).get("auroc")
+            a_attn = ((attn_row.get("per_label") or {}).get(primary_label) or {}).get("auroc")
+            observed = round(float(a_attn) - float(a_mean), 4) if a_mean is not None and a_attn is not None else None
+            match = next(
+                (p for p in (comparison.get("pairwise") or []) if {p.get("a"), p.get("b")} == {mean_rec["id"], attn_rec["id"]} and p.get("label") == primary_label),
+                None,
+            )
+            ci = None
+            if match and match.get("ci"):
+                sign = 1.0 if match.get("a") == attn_rec["id"] else -1.0
+                lo, hi = float(match["ci"][0]), float(match["ci"][1])
+                ci = [round(min(sign * lo, sign * hi), 4), round(max(sign * lo, sign * hi), 4)]
+            contrast = {
+                "label": primary_label,
+                "metric": "AUROC",
+                "target": "examination",
+                "contrast": "gated attention minus mean pooling (encoder-matched, same seed)",
+                "intent": "primary",
+                "auroc_attention": a_attn,
+                "auroc_mean": a_mean,
+                "observed_difference": observed,
+                "ci": ci,
+                "ci_unit": "examination-level percentile bootstrap",
+                "n_common_exams": match.get("n_common_exams") if match else None,
+                "n_boot": match.get("n_boot") if match else None,
+                "n_boot_valid": match.get("n_boot_valid") if match else None,
+                "bootstrap_seed": match.get("seed") if match else None,
+                "p_value": match.get("p_value") if match else None,
+                "p_value_note": "Approximate two-sided bootstrap p-value; exploratory only, no multiplicity correction.",
+            }
+        secondary = [{"label": lab, "metric": "AUROC", "intent": "secondary"} for lab in labels if lab != primary_label]
+        secondary += [
+            {"label": primary_label, "metric": m, "intent": "secondary"}
+            for m in ("AUPRC", "Brier score", "ECE", "sensitivity and specificity at the validation-tuned threshold")
+        ]
+        ds = (records[0].get("dataset") or {}) if records else {}
+        synthetic = bool(ds.get("synthetic"))
+        warnings = list(comparison.get("warnings") or [])
+        return {
+            "experiment_ids": [r["id"] for r in records],
+            "split": actual_split,
+            "dataset": {"id": ds.get("id"), "version": ds.get("version"), "synthetic": synthetic, "splits": ds.get("splits")},
+            "task": {"id": "knee_mri_multilabel", "target": "examination", "labels": labels},
+            "primary_outcome": contrast,
+            "secondary_outcomes": secondary,
+            "matched": matched,
+            "matched_pair": {
+                "control_experiment_id": mean_rec["id"] if mean_rec else None,
+                "experiment_experiment_id": attn_rec["id"] if attn_rec else None,
+                "control_label": "mean pooling",
+                "experiment_label": "gated attention",
+            },
+            "matched_reasons": reasons,
+            "fixed_factors": fixed,
+            "changed_factors": [{"factor": "slice aggregation", "control": "masked mean pooling over slices", "experiment": "gated attention pooling over slices (Ilse et al., 2018)"}],
+            "tuned_hyperparameters": "No hyperparameter was tuned for this comparison: both runs share the suite defaults for the residual encoder, preprocessing, optimizer and schedule. Classification thresholds are selected on the validation split only (Youden's J) and applied unchanged to the evaluation split.",
+            "prospective_registration": False,
+            "plan_note": "Retrospective analysis plan written after the runs existed. It is not a prospectively registered protocol and was not preregistered.",
+            "cannot_establish": [
+                "Clinical performance or safety: the results come from a synthetic fixture with planted signals.",
+                "External validity: one synthetic dataset, one site (none), no external evaluation.",
+                "Fairness across demographic subgroups: the fixture has no demographic attributes.",
+                "A general causal advantage of attention over pooling: one dataset and one seed per arm in this pair; seed-replicate runs are separate.",
+                "Injury location: Grad-CAM maps show model sensitivity, not verified pathology.",
+            ],
+            "seed_note": "Each arm in the matched pair uses the same single training seed. Variation across training seeds is a different quantity from sampling uncertainty, and repeated seeds are not independent patients.",
+            "evaluation": {"n_common_exams": (comparison.get("pairwise") or [{}])[0].get("n_common_exams") if comparison.get("pairwise") else None, "warnings": warnings},
+            "limitations": list(records[0].get("limitations") or []) if records else [],
+            "data_disclaimer": DISCLAIMER,
+        }
+
+    def disagreement(self, ids: list[str], label: str = "acl", split: str | None = None, research_access: bool = False) -> dict:
+        """Deterministic held-out example where two models give different answers (a lesson activity)."""
+        label = str(label or "acl").lower()
+        if label not in LABELS:
+            raise APIError(400, "validation_error", f"Label '{label}' is not defined for the knee MRI task.", {"allowed": list(LABELS)})
+        records = self._completed_for_comparison(ids)
+        if len(records) != 2:
+            raise APIError(400, "validation_error", "Exactly two completed experiment IDs are required for the disagreement activity.", {"received": len(records)})
+        self._require_public_or_research(records, research_access, "The disagreement activity")
+        split = split or (records[0].get("summary") or {}).get("primary_split") or "test"
+        li = LABELS.index(label)
+        loaded = []
+        for rec in records:
+            p = self._exp_dir(rec["id"]) / f"predictions_{split}.npz"
+            if not p.is_file():
+                raise APIError(404, "not_found", f"No stored predictions for experiment '{rec['id']}' on split '{split}'.")
+            with np.load(p) as data:
+                exam_ids = [str(x) for x in data["exam_ids"].tolist()]
+                probs = data["probs"].astype(float)
+                labels = data["labels"].astype(int)
+                avail = data["label_available"].astype(bool) if "label_available" in data.files else np.ones(len(exam_ids), dtype=bool)
+            metrics = (rec.get("metrics") or {}).get(split) or {}
+            try:
+                thr = float(metrics["per_label"][label]["thresholds"]["tuned"])
+            except Exception:
+                try:
+                    thr = float(((rec.get("config") or {}).get("eval") or {}).get("threshold", 0.5))
+                except Exception:
+                    thr = 0.5
+            loaded.append({"rec": rec, "index": {eid: i for i, eid in enumerate(exam_ids)}, "probs": probs, "labels": labels, "avail": avail, "thr": thr})
+        common = sorted(set(loaded[0]["index"]) & set(loaded[1]["index"]))
+        disagreements: list[dict] = []
+        for eid in common:
+            i0, i1 = loaded[0]["index"][eid], loaded[1]["index"][eid]
+            if not (loaded[0]["avail"][i0] and loaded[1]["avail"][i1]):
+                continue
+            p0, p1 = float(loaded[0]["probs"][i0, li]), float(loaded[1]["probs"][i1, li])
+            t0, t1 = loaded[0]["thr"], loaded[1]["thr"]
+            d0, d1 = int(p0 >= t0), int(p1 >= t1)
+            if d0 != d1:
+                yt = int(loaded[0]["labels"][i0, li])
+                disagreements.append(
+                    {
+                        "exam_id": eid,
+                        "probs": [round(p0, 4), round(p1, 4)],
+                        "thresholds": [round(t0, 4), round(t1, 4)],
+                        "predictions": [bool(d0), bool(d1)],
+                        "y_true": yt,
+                        "correct": [bool(d0) == bool(yt), bool(d1) == bool(yt)],
+                    }
+                )
+        synthetic = bool((records[0].get("dataset") or {}).get("synthetic"))
+        rule = (
+            "Deterministic rule: among common evaluation examinations with a stored label, in ascending exam_id order, "
+            "pick the first where the two thresholded decisions differ (probability >= validation-tuned threshold). "
+            "No case is cherry-picked."
+        )
+        base = {
+            "found": bool(disagreements),
+            "label": label,
+            "split": split,
+            "rule": rule,
+            "n_common_exams": len(common),
+            "n_disagreements": len(disagreements),
+            "experiments": [
+                {"id": r["id"], "name": r.get("name"), "model_id": (r.get("model") or {}).get("id"), "version": (r.get("model") or {}).get("version")}
+                for r in records
+            ],
+            "labels": list(LABELS),
+            "synthetic": synthetic,
+            "label_source": "synthetic generator label (planted signal; not radiology)" if synthetic else "dataset label",
+            "teaching_note": (
+                "A model score is not a probability of disease. Both models can be wrong: source labels can be noisy and thresholds are chosen on a small validation split. "
+                "The example is chosen by a fixed rule, not hand-picked."
+            ),
+            "disclaimer": DISCLAIMER,
+        }
+        if not disagreements:
+            base["note"] = "The two models agree at their validation-tuned thresholds on every common labelled examination on this split."
+            return base
+        pick = disagreements[0]
+        dataset_id = (records[0].get("dataset") or {}).get("id")
+        case_id = f"{dataset_id}:{split}:{pick['exam_id']}"
+        base.update(pick)
+        base["case_id"] = case_id
+        base["workspace_url"] = f"/workspace?case={quote(case_id, safe='')}"
+        return base
+
+    def repro_package(self, exp_id: str, research_access: bool) -> dict:
+        """Sanitised reproducibility package from stored artifacts (no weights, no local paths)."""
+        rec = self._record(exp_id)
+        if rec.get("status") != "completed":
+            raise APIError(409, "conflict", f"Experiment '{exp_id}' has not completed; a reproducibility package is unavailable.", {"status": rec.get("status")})
+        if not self._is_public_demo(rec) and not research_access:
+            raise APIError(403, "research_access_required", "A reproducibility package for a restricted dataset experiment requires the authorized research environment or a research token.")
+        exp_dir = self._exp_dir(exp_id)
+        config_obj = None
+        try:
+            path = export_from_dir(exp_dir, "config")
+            if path and Path(path).is_file():
+                import yaml
+
+                config_obj = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+        except Exception:
+            config_obj = None
+
+        def scrub(v, key: str = ""):
+            if isinstance(v, dict):
+                return {k: scrub(val, str(k)) for k, val in v.items()}
+            if isinstance(v, list):
+                return [scrub(x, key) for x in v]
+            if isinstance(v, str):
+                low = key.lower()
+                if low in ("root", "path", "paths", "checkpoint", "file") or str(self.settings.repo_root) in v or "/workspace/" in v or v.startswith("/home/"):
+                    return "<local path removed>"
+            return v
+
+        model = rec.get("model") or {}
+        card_md = None
+        cp = Path(self.settings.models_dir) / str(model.get("id") or "") / str(model.get("version") or "") / "MODEL_CARD.md"
+        if cp.is_file():
+            try:
+                card_md = cp.read_text(encoding="utf-8")
+            except Exception:
+                card_md = None
+        ds = rec.get("dataset") or {}
+        summary = rec.get("summary") or {}
+        compact_metrics: dict = {}
+        for sp, m in (rec.get("metrics") or {}).items():
+            if not isinstance(m, dict):
+                continue
+            per_label = {}
+            for lab, v in (m.get("per_label") or {}).items():
+                if isinstance(v, dict):
+                    per_label[lab] = {
+                        k: v.get(k)
+                        for k in ("auroc", "auroc_ci", "auprc", "brier", "ece", "thresholds", "counts", "sensitivity", "specificity", "calibration_slope", "calibration_intercept")
+                    }
+            compact_metrics[sp] = {"n_exams": m.get("n_exams"), "macro": m.get("macro"), "per_label": per_label, "warnings": m.get("warnings") or []}
+        exports = [e["format"] for e in self.exports(rec) if e.get("available")]
+        return {
+            "schema": "orthoscope-repro-package/1.0",
+            "generated_at": utc_now(),
+            "experiment": {
+                "id": rec.get("id"),
+                "name": rec.get("name"),
+                "status": rec.get("status"),
+                "created_at": rec.get("created_at"),
+                "completed_at": rec.get("completed_at"),
+                "tags": rec.get("tags") or [],
+                "research_question": rec.get("research_question"),
+                "seed": rec.get("seed"),
+                "config_hash": rec.get("config_hash"),
+            },
+            "code": {**self._git_info(), "note": "Git revision of the checkout that built this package; run commands from the repository root."},
+            "environment": rec.get("runtime") or {},
+            "dataset": ds,
+            "task": {"id": "knee_mri_multilabel", "target": "examination", "labels": list(LABELS)},
+            "resolved_config": scrub(config_obj) if config_obj is not None else None,
+            "evaluation": {
+                "primary_split": summary.get("primary_split") or "test",
+                "primary_split_note": summary.get("primary_split_note"),
+                "n_eval_exams": summary.get("n_eval_exams"),
+                "threshold_selection": "Validation split only (Youden's J); thresholds applied unchanged to the evaluation split.",
+                "bootstrap": ((rec.get("config") or {}).get("eval") or {}).get("bootstrap"),
+            },
+            "metrics": compact_metrics,
+            "model_card": {"model_id": model.get("id"), "version": model.get("version"), "included": bool(card_md), "markdown": card_md},
+            "limitations": rec.get("limitations") or [],
+            "license_credits": {"dataset_license": ds.get("license"), "dataset_source": ds.get("source"), "platform_license": "MIT"},
+            "artifacts": {
+                "figures": [f.get("id") for f in ((rec.get("artifacts") or {}).get("figures") or []) if isinstance(f, dict)],
+                "exports_available": exports,
+                "weights_included": False,
+                "note": "Model weights are not part of the public package. Checkpoints stay in the research environment.",
+            },
+            "rerun": {
+                "bootstrap_command": "python scripts/bootstrap_demo.py --profile quick",
+                "train_command": "python -m research.train --config <resolved-config.yaml>",
+                "note": "Local paths are removed from the resolved configuration. On a new machine run scripts/bootstrap_demo.py first (synthetic fixture), then the full suite python -m research.experiments.suite --suite configs/suites/attention_vs_pooling.yaml or a single run config.",
+            },
+            "reporting_checklist": {"document": "docs/reporting-checklist.md", "frameworks": ["CLAIM 2024", "TRIPOD+AI"], "note": "Reporting aids, not certifications."},
+            "prohibited_uses": [
+                "Medical diagnosis, clinical decision-making or treatment recommendations.",
+                "Claims about real patient performance from synthetic-fixture results.",
+            ],
+        }
+
     def comparison_export(self, ids: list[str], split: str | None, fmt: str | None) -> tuple[str, str, str]:
         fmt = (fmt or "csv").lower()
         if fmt not in ("csv", "json"):
@@ -433,7 +782,7 @@ class ExperimentService:
             writer = _csv.DictWriter(buf, fieldnames=cols)
             writer.writeheader()
             for r in rows:
-                writer.writerow({k: ("" if r.get(k) is None else (str(r[k]).lower() if isinstance(r.get(k), bool) else r[k])) for k in cols})
+                writer.writerow({k: sanitize_csv_cell("" if r.get(k) is None else (str(r[k]).lower() if isinstance(r.get(k), bool) else r[k])) for k in cols})
             return buf.getvalue(), f"exp-comparison_{payload['split']}.csv", "text/csv; charset=utf-8"
         import json as _json
 

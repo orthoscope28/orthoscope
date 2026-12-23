@@ -181,7 +181,7 @@ function ErrorAnalysisDashboard({ summary, initialExp }: { summary: ValidationSu
                     ["False negatives", block.counts.FN, "red"],
                   ] as Array<[string, number, "green" | "neutral" | "amber" | "red"]>
                 ).map(([lab, val, tone]) => (
-                  <div key={lab} className="rounded-xl border border-line bg-surface px-4 py-3 card-shadow">
+                  <div key={lab} className="rounded-md border border-line bg-surface px-4 py-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-semibold uppercase tracking-wide text-faint">{lab}</span>
                       <OutcomeBadge outcome={lab === "True positives" ? "TP" : lab === "True negatives" ? "TN" : lab === "False positives" ? "FP" : "FN"} />

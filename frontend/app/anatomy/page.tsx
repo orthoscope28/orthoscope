@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
+import { ArrowUpRight } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Panel } from "@/components/ui/Panel";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
@@ -19,16 +20,27 @@ import {
   lateralityLabel,
 } from "@/components/anatomy/coverage";
 import { useApi, usePageView } from "@/lib/hooks";
+import { isStaticEducation } from "@/lib/api";
 import type { AnatomyResponse, AnatomyStructure } from "@/lib/api";
 import { fmtInt } from "@/lib/format";
+import { atlasKindText } from "@/lib/atlas";
+import { chooseStructure, digit, scoreStructure, type AtlasLinkEntry } from "@/lib/atlasLinks";
+import { viewsForStructure, type StructureViews } from "@/lib/anatomyViews";
+
+// Inlined at build time: false in the default public static build, so atlas
+// loading and atlas-only copy are removed from that build.
+const ATLAS_ENABLED =
+  process.env.NEXT_PUBLIC_ATLAS_PREVIEW === "1" || process.env.NEXT_PUBLIC_EDUCATION_STATIC !== "1";
 
 function StructureRow({
   structure,
   active,
+  views,
   onSelect,
 }: {
   structure: AnatomyStructure;
   active: boolean;
+  views: StructureViews;
   onSelect: (id: string) => void;
 }) {
   const status = structure.coverage?.status ?? "anatomy_reference_only";
@@ -39,17 +51,18 @@ function StructureRow({
         onClick={() => onSelect(structure.id)}
         aria-pressed={active}
         className={clsx(
-          "flex w-full items-center gap-2.5 border-l-2 px-3 py-2 text-left text-[13px] leading-snug transition-colors",
+          "flex min-h-11 w-full items-center gap-2.5 border-l-2 px-3 py-2 text-left text-[13px] leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal",
           active ? "border-teal bg-teal-soft text-ink" : "border-transparent text-ink hover:bg-surface2",
         )}
       >
-        <span className={clsx("inline-block h-2 w-2 shrink-0 rounded-full", coverageDotClass(status))} aria-hidden />
+        <span
+          className={clsx("inline-block h-2 w-2 shrink-0 rounded-full", views.hasView ? "bg-teal" : coverageDotClass(status))}
+          aria-hidden
+        />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{structure.name}</span>
           <span className="block truncate text-[11px] text-muted">
-            {kindLabel(structure.kind)}
-            {structure.datasets.length > 0 ? ` · ${structure.datasets.length} dataset${structure.datasets.length === 1 ? "" : "s"}` : ""}
-            {structure.models.length > 0 ? ` · ${structure.models.length} model${structure.models.length === 1 ? "" : "s"}` : ""}
+            {kindLabel(structure.kind)} · {views.summary}
           </span>
         </span>
       </button>
@@ -67,35 +80,132 @@ function DetailBlock({ title, children }: { title: string; children: React.React
 }
 
 export default function AnatomyExplorerPage() {
+  const staticMode = isStaticEducation();
   usePageView("anatomy");
   const { data, error, loading, reload } = useApi<AnatomyResponse>("/api/anatomy");
 
   const structures = useMemo(() => data?.structures ?? [], [data]);
-  const regions = data?.regions ?? [];
+  const regions = useMemo(() => data?.regions ?? [], [data]);
   const statuses = data?.coverage_statuses ?? [];
   const byId = useMemo(() => new Map(structures.map((s) => [s.id, s])), [structures]);
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // The atlas manifest is a separate owner-preview layer. It is fetched only when
+  // this build enables the atlas (full app, or a static preview build with the switch).
+  const [atlasEntries, setAtlasEntries] = useState<AtlasLinkEntry[]>([]);
+  const [atlasStatus, setAtlasStatus] = useState<"off" | "loading" | "ready" | "error">(ATLAS_ENABLED ? "loading" : "off");
+  useEffect(() => {
+    if (!ATLAS_ENABLED) {
+      setAtlasEntries([]);
+      setAtlasStatus("off");
+      return;
+    }
+    const controller = new AbortController();
+    setAtlasStatus("loading");
+    import("@/lib/atlas")
+      .then(({ fetchAtlasManifest }) => fetchAtlasManifest(controller.signal))
+      .then(({ entries }) => {
+        if (controller.signal.aborted) return;
+        setAtlasEntries(entries.map((e) => ({ id: e.id, title: e.title, kind: e.kind, structures: e.structures })));
+        setAtlasStatus("ready");
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setAtlasEntries([]);
+        setAtlasStatus("error");
+      });
+    return () => controller.abort();
+  }, []);
+
+  const [explicitId, setExplicitId] = useState<string | null>(null);
   const [view, setView] = useState<BodyView>("anterior");
   const [query, setQuery] = useState("");
   const [regionFilter, setRegionFilter] = useState<string>("all");
+  const [hasViewOnly, setHasViewOnly] = useState(false);
+  const initialised = useRef(false);
+  const [urlReady, setUrlReady] = useState(false);
   const viewed = useRef<Set<string>>(new Set());
 
-  // Pick a sensible default (and honour ?structure=<id> deep links) once data arrives.
+  // Restore search, region and selection from the URL once data arrives; default to the knee joint only
+  // when no filter or query asks for something else.
   useEffect(() => {
-    if (structures.length === 0) return;
-    setSelectedId((prev) => {
-      if (prev && byId.has(prev)) return prev;
+    if (structures.length === 0 || initialised.current) return;
+    initialised.current = true;
+    let params: URLSearchParams;
+    try {
+      params = new URLSearchParams(window.location.search);
+    } catch {
+      params = new URLSearchParams();
+    }
+    const q = (params.get("q") ?? "").slice(0, 80);
+    const region = params.get("region") ?? "all";
+    const onlyViews = params.get("has_view") === "1";
+    const fromUrl = params.get("structure");
+    if (q) setQuery(q);
+    if (region !== "all" && regions.some((r) => r.id === region)) setRegionFilter(region);
+    if (onlyViews) setHasViewOnly(true);
+    if (fromUrl && byId.has(fromUrl)) setExplicitId(fromUrl);
+    else if (!q && region === "all" && !onlyViews && byId.has("knee_joint")) setExplicitId("knee_joint");
+    // Batch the parsed URL state with this flag so the URL-sync effect below never
+    // writes a default selection over a deep link (for example ?q=wrist).
+    setUrlReady(true);
+  }, [structures, byId, regions]);
+
+  const viewsById = useMemo(() => {
+    const map = new Map<string, StructureViews>();
+    for (const s of structures) map.set(s.id, viewsForStructure(s, atlasEntries));
+    return map;
+  }, [structures, atlasEntries]);
+
+  const withViewCount = useMemo(() => structures.reduce((n, s) => n + (viewsById.get(s.id)?.hasView ? 1 : 0), 0), [structures, viewsById]);
+
+  // Region filter first, then rank. Keeps an explicit selection only while it is still a match;
+  // clears the selection when nothing matches. The default knee is only an initial explicit pick.
+  const pool = useMemo(
+    () => (hasViewOnly ? structures.filter((s) => viewsById.get(s.id)?.hasView) : structures),
+    [structures, hasViewOnly, viewsById],
+  );
+  const { matches, selected } = useMemo(
+    () => chooseStructure(pool, query, explicitId, regionFilter),
+    [pool, query, explicitId, regionFilter],
+  );
+  const selectedId = selected?.id ?? null;
+
+  // Keep the URL in step so Back from a viewer or a reload restores the same search and selection.
+  useEffect(() => {
+    if (!urlReady) return;
+    try {
+      const url = new URL(window.location.href);
+      if (selectedId) url.searchParams.set("structure", selectedId);
+      else url.searchParams.delete("structure");
+      if (query.trim()) url.searchParams.set("q", query.trim());
+      else url.searchParams.delete("q");
+      if (regionFilter !== "all") url.searchParams.set("region", regionFilter);
+      else url.searchParams.delete("region");
+      if (hasViewOnly) url.searchParams.set("has_view", "1");
+      else url.searchParams.delete("has_view");
+      window.history.replaceState(null, "", url.toString());
+    } catch {
+      /* history unavailable in some embedded views */
+    }
+  }, [selectedId, query, regionFilter, hasViewOnly, urlReady]);
+
+  useEffect(() => {
+    const onPop = () => {
       try {
-        const fromUrl = new URLSearchParams(window.location.search).get("structure");
-        if (fromUrl && byId.has(fromUrl)) return fromUrl;
+        const p = new URLSearchParams(window.location.search);
+        setQuery(p.get("q") ?? "");
+        const region = p.get("region") ?? "all";
+        setRegionFilter(region);
+        setHasViewOnly(p.get("has_view") === "1");
+        const st = p.get("structure");
+        setExplicitId(st && byId.has(st) ? st : null);
       } catch {
         /* ignore */
       }
-      if (byId.has("knee_joint")) return "knee_joint";
-      return structures[0].id;
-    });
-  }, [structures, byId]);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [byId]);
 
   // Track anatomy_view once per structure opened in this tab (aggregate counter with region + dataset context).
   useEffect(() => {
@@ -108,30 +218,43 @@ export default function AnatomyExplorerPage() {
     );
   }, [selectedId, byId]);
 
-  const selected = selectedId ? byId.get(selectedId) : undefined;
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return structures.filter((s) => {
-      if (regionFilter !== "all" && s.region !== regionFilter) return false;
-      if (!q) return true;
-      const haystack = [s.name, s.latin_name ?? "", s.id, ...(s.aliases ?? [])].join(" ").toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [structures, query, regionFilter]);
-
   const grouped = useMemo(() => {
     const regionName = new Map(regions.map((r) => [r.id, r.name]));
     const order = regions.map((r) => r.id);
-    for (const s of filtered) if (!order.includes(s.region)) order.push(s.region);
+    for (const s of matches) if (!order.includes(s.region)) order.push(s.region);
     return order
-      .map((rid) => ({ id: rid, name: regionName.get(rid) ?? rid.replace(/_/g, " "), items: filtered.filter((s) => s.region === rid) }))
+      .map((rid) => ({ id: rid, name: regionName.get(rid) ?? rid.replace(/_/g, " "), items: matches.filter((s) => s.region === rid) }))
       .filter((g) => g.items.length > 0);
-  }, [filtered, regions]);
+  }, [matches, regions]);
 
-  const select = (id: string) => {
+  const selectExplicit = (id: string) => {
     if (!byId.has(id)) return;
-    setSelectedId(id);
+    setExplicitId(id);
+  };
+
+  // A marker or related-item pick wins. If it conflicts with the current query, region or
+  // "Has a view" filter, clear only the conflicting filter so the pick is visible.
+  const selectFromMap = (id: string) => {
+    const s = byId.get(id);
+    if (!s) return;
+    setQuery((prev) => (prev.trim() && scoreStructure(s, prev) === 0 ? "" : prev));
+    setRegionFilter((prev) => (prev !== "all" && s.region !== prev ? "all" : prev));
+    setHasViewOnly((prev) => (prev && !viewsById.get(id)?.hasView ? false : prev));
+    setExplicitId(id);
+  };
+
+  const clearFilters = () => {
+    setQuery("");
+    setRegionFilter("all");
+    setHasViewOnly(false);
+    setExplicitId(byId.has("knee_joint") ? "knee_joint" : null);
+  };
+
+  const showViewableExamples = () => {
+    setQuery("");
+    setRegionFilter("all");
+    setHasViewOnly(true);
+    setExplicitId(byId.has("knee_joint") ? "knee_joint" : null);
   };
 
   const regionCounts = useMemo(() => {
@@ -140,12 +263,23 @@ export default function AnatomyExplorerPage() {
     return counts;
   }, [structures]);
 
+  const selectedViews = selected ? viewsById.get(selected.id) : undefined;
+  const atlasViews = selectedViews?.atlas ?? [];
+  const kneeViews = selected?.example_cases ?? [];
+  const queryDigit = digit(query);
+  const orderedAtlasViews = [...atlasViews].sort((a, b) => Number(b.id === queryDigit) - Number(a.id === queryDigit));
+  const checkingViews = ATLAS_ENABLED && atlasStatus === "loading" && atlasViews.length === 0 && kneeViews.length === 0;
+
   return (
     <div>
       <PageHeader
         eyebrow="Anatomical registry"
         title="Anatomy Explorer"
-        subtitle="Explore musculoskeletal anatomy and see, for each structure, which research datasets and registered models actually cover it in this deployment. Coverage is computed from installed data and registered models, never assumed."
+        subtitle={
+          ATLAS_ENABLED
+            ? "Explore musculoskeletal anatomy and see which structures have a viewable example in this edition: CT reference slices, bone models, or the simulated knee MRI. Dataset and model counts stay under Research details. Coverage is computed from installed data and registered models, never assumed."
+            : "Explore musculoskeletal anatomy and see, for each structure, which research datasets and registered models actually cover it in this deployment. Coverage is computed from installed data and registered models, never assumed."
+        }
       />
 
       {loading && (
@@ -175,22 +309,43 @@ export default function AnatomyExplorerPage() {
             />
           ) : (
             <>
-              {/* Coverage summary strip */}
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-5">
-                {[
-                  { label: "Structures indexed", value: data.stats?.structures ?? structures.length, hint: `${data.stats?.regions ?? regions.length} body regions` },
-                  { label: "Research imaging installed", value: data.stats?.with_research_imaging ?? 0, hint: "Synthetic fixture counts as installed and is labelled" },
-                  { label: "Registered models", value: data.stats?.with_models ?? 0, hint: "Knee MRI models only, synthetic-trained" },
-                  { label: "Adapter implemented, no data", value: data.stats?.with_adapter ?? 0, hint: "Data must be requested from the owners" },
-                  { label: "Reference only", value: Math.max(0, structures.length - (data.stats?.with_research_imaging ?? 0) - (data.stats?.with_models ?? 0) - (data.stats?.with_adapter ?? 0)), hint: "No dataset or model in this deployment" },
-                ].map((item) => (
-                  <div key={item.label} className="bg-surface px-4 py-3">
-                    <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">{item.label}</dt>
-                    <dd className="tnum mt-1 font-mono text-xl font-semibold leading-none text-ink">{fmtInt(item.value)}</dd>
-                    <dd className="mt-1.5 text-[11px] leading-snug text-muted">{item.hint}</dd>
-                  </div>
-                ))}
-              </dl>
+              {/* Registry counts sit behind a closed disclosure; viewable examples are listed first. */}
+              <details className="rounded border border-line bg-surface" id="anatomy-research-details">
+                <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 text-[13px] font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+                  <span>Research details</span>
+                  <span className="text-[11.5px] font-normal text-muted">
+                    Coverage counts, installed datasets &amp; registered models
+                  </span>
+                </summary>
+                <div className="border-t border-line px-4 py-4">
+                  <dl className="grid grid-cols-2 gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-5">
+                    {[
+                      { label: "Structures indexed", value: data.stats?.structures ?? structures.length, hint: `${data.stats?.regions ?? regions.length} body regions` },
+                      { label: "Research imaging installed", value: data.stats?.with_research_imaging ?? 0, hint: "A synthetic fixture counts as installed and is labelled" },
+                      { label: "Registered models", value: data.stats?.with_models ?? 0, hint: "Knee MRI models only, synthetic-trained" },
+                      { label: "Adapter implemented, no data", value: data.stats?.with_adapter ?? 0, hint: "Data must be requested from the owners" },
+                      {
+                        label: "Reference only (registry)",
+                        value: Math.max(0, structures.length - (data.stats?.with_research_imaging ?? 0) - (data.stats?.with_models ?? 0) - (data.stats?.with_adapter ?? 0)),
+                        hint: "No research dataset or model registered for this deployment",
+                      },
+                    ].map((item) => (
+                      <div key={item.label} className="bg-surface px-4 py-3">
+                        <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">{item.label}</dt>
+                        <dd className="tnum mt-1 font-mono text-xl font-semibold leading-none text-ink">{fmtInt(item.value)}</dd>
+                        <dd className="mt-1.5 text-[11px] leading-snug text-muted">{item.hint}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
+                    These counts describe the research registry, adapters and models. They are separate from the viewable examples
+                    listed in the structure index ({withViewCount} of {structures.length} structures have a view in this edition).
+                    {ATLAS_ENABLED
+                      ? " CT slices and bone models come from the separate Slice atlas (public reference data and shape models); Simulated MRI cases are the synthetic knee exercise."
+                      : " Simulated MRI cases are the synthetic knee exercise; no CT volume or bone-model layer is included in this build."}
+                  </p>
+                </div>
+              </details>
 
               <div className="grid gap-5 lg:grid-cols-12">
                 {/* Left: schematic map + legend */}
@@ -215,7 +370,7 @@ export default function AnatomyExplorerPage() {
                         <span className="text-[11px] text-muted">Select a marker</span>
                       </div>
 
-                      <BodyMap structures={structures} selectedId={selectedId} onSelect={select} view={view} regionFilter={regionFilter} />
+                      <BodyMap structures={structures} selectedId={selectedId} onSelect={selectFromMap} view={view} regionFilter={regionFilter} />
 
                       <div>
                         <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Region filter</div>
@@ -225,7 +380,7 @@ export default function AnatomyExplorerPage() {
                             onClick={() => setRegionFilter("all")}
                             aria-pressed={regionFilter === "all"}
                             className={clsx(
-                              "rounded border px-2 py-1 text-xs",
+                              "min-h-11 rounded border px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
                               regionFilter === "all" ? "border-teal bg-teal-soft text-ink" : "border-line text-muted hover:text-ink",
                             )}
                           >
@@ -239,7 +394,7 @@ export default function AnatomyExplorerPage() {
                               aria-pressed={regionFilter === r.id}
                               title={r.description}
                               className={clsx(
-                                "rounded border px-2 py-1 text-xs",
+                                "min-h-11 rounded border px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
                                 regionFilter === r.id ? "border-teal bg-teal-soft text-ink" : "border-line text-muted hover:text-ink",
                               )}
                             >
@@ -273,27 +428,44 @@ export default function AnatomyExplorerPage() {
                 <div className="lg:col-span-4 xl:col-span-3">
                   <Panel
                     title="Structure index"
-                    subtitle={`${filtered.length} of ${structures.length} structures shown`}
+                    subtitle={`${matches.length} of ${structures.length} structures shown${hasViewOnly ? " · has a view" : ""}`}
                     padded={false}
                     className="lg:sticky lg:top-4"
                   >
-                    <div className="border-b border-line px-3 py-2.5">
-                      <label htmlFor="anatomy-search" className="sr-only">
-                        Search anatomical structures
-                      </label>
-                      <TextInput
-                        id="anatomy-search"
-                        type="search"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search name or alias (for example: knee, wrist, C1)"
-                        autoComplete="off"
-                      />
+                    <div className="flex items-center gap-2 border-b border-line px-3 py-2.5">
+                      <div className="min-w-0 flex-1">
+                        <label htmlFor="anatomy-search" className="sr-only">
+                          Search anatomical structures
+                        </label>
+                        <TextInput
+                          id="anatomy-search"
+                          type="search"
+                          value={query}
+                          onChange={(e) => setQuery(e.target.value)}
+                          placeholder="Search name or alias (for example: knee, wrist, C1)"
+                          autoComplete="off"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        id="anatomy-has-view"
+                        onClick={() => setHasViewOnly((v) => !v)}
+                        aria-pressed={hasViewOnly}
+                        title="Show only structures with a viewable example"
+                        className={clsx(
+                          "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded border px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                          hasViewOnly ? "border-teal bg-teal-soft text-ink" : "border-line-strong bg-surface text-muted hover:border-ink hover:text-ink",
+                        )}
+                      >
+                        Has a view <span className="tnum font-mono text-[10px] text-faint">{withViewCount}</span>
+                      </button>
                     </div>
                     {grouped.length === 0 ? (
                       <div className="px-4 py-6 text-[13px] text-muted">
-                        No structure matches “{query}”.{" "}
-                        <button type="button" className="text-accent underline" onClick={() => { setQuery(""); setRegionFilter("all"); }}>
+                        {query.trim() || regionFilter !== "all" || hasViewOnly
+                          ? `No structure matches${query.trim() ? ` “${query.trim()}”` : ""}${regionFilter !== "all" ? " in this region" : ""}${hasViewOnly ? " with a view" : ""}.`
+                          : "No structures are listed."}{" "}
+                        <button type="button" className="inline-flex min-h-11 items-center text-accent underline" onClick={clearFilters}>
                           Clear filters
                         </button>
                       </div>
@@ -306,7 +478,13 @@ export default function AnatomyExplorerPage() {
                             </div>
                             <ul className="divide-y divide-line">
                               {g.items.map((s) => (
-                                <StructureRow key={s.id} structure={s} active={s.id === selectedId} onSelect={select} />
+                                <StructureRow
+                                  key={s.id}
+                                  structure={s}
+                                  active={s.id === selectedId}
+                                  views={viewsById.get(s.id) ?? viewsForStructure(s, atlasEntries)}
+                                  onSelect={selectExplicit}
+                                />
                               ))}
                             </ul>
                           </div>
@@ -320,7 +498,32 @@ export default function AnatomyExplorerPage() {
                 <div className="lg:col-span-4 xl:col-span-6">
                   {!selected ? (
                     <Panel title="Structure detail">
-                      <EmptyState title="Select a structure" description="Choose a marker on the body map or a row in the structure index to see its coverage, linked datasets and models." />
+                      <EmptyState
+                        title={query.trim() || regionFilter !== "all" || hasViewOnly ? "No matching structure" : "Select a structure"}
+                        description={
+                          query.trim() || regionFilter !== "all" || hasViewOnly
+                            ? "No structure matches the current search and filters. Clear the filters or choose an example that has a view."
+                            : "Choose a marker on the body map or a row in the structure index to see its viewable examples, coverage, linked datasets and models."
+                        }
+                      />
+                      {(query.trim() || regionFilter !== "all" || hasViewOnly) && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={clearFilters}
+                            className="inline-flex min-h-11 items-center rounded border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                          >
+                            Clear filters
+                          </button>
+                          <button
+                            type="button"
+                            onClick={showViewableExamples}
+                            className="inline-flex min-h-11 items-center rounded border border-teal bg-teal-soft px-3 text-[13px] font-medium text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                          >
+                            Show examples with a view
+                          </button>
+                        </div>
+                      )}
                     </Panel>
                   ) : (
                     <Panel padded={false}>
@@ -345,103 +548,236 @@ export default function AnatomyExplorerPage() {
                           </div>
                         </header>
 
-                        <div className="rounded border border-line bg-surface2 px-3.5 py-3">
-                          <div className={clsx("flex items-center gap-2 text-[13px] font-semibold", coverageTextClass(selected.coverage?.status ?? ""))}>
-                            <span className={clsx("inline-block h-2 w-2 rounded-full", coverageDotClass(selected.coverage?.status ?? ""))} aria-hidden />
-                            {selected.coverage?.label ?? "Coverage unknown"}
+                        {/* Viewable examples come first; research registry details are folded below. */}
+                        <section aria-labelledby="anatomy-views-heading" className="rounded border border-line bg-surface2 px-3.5 py-3" id="anatomy-views">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 id="anatomy-views-heading" className="text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">
+                              Available views
+                            </h3>
+                            <div className="flex flex-wrap gap-1.5">
+                              {(selectedViews?.labels ?? ["Reference only"]).map((label) => (
+                                <span
+                                  key={label}
+                                  className={clsx(
+                                    "rounded border px-1.5 py-0.5 font-mono text-[10.5px] tracking-[0.02em]",
+                                    label === "Reference only" ? "border-line bg-surface text-muted" : "border-teal/60 bg-teal-soft text-ink",
+                                  )}
+                                >
+                                  {label}
+                                </span>
+                              ))}
+                            </div>
                           </div>
-                          <p className="mt-1 text-[13px] leading-relaxed text-muted">{selected.coverage?.summary}</p>
-                        </div>
+
+                          {checkingViews ? (
+                            <p role="status" className="mt-2 text-[13px] text-muted">
+                              Checking for a viewable example…
+                            </p>
+                          ) : orderedAtlasViews.length === 0 && kneeViews.length === 0 ? (
+                            <div className="mt-2 space-y-2">
+                              <p className="text-[13px] leading-relaxed text-muted">
+                                <span className="font-semibold text-ink">Reference only.</span>{" "}
+                                {ATLAS_ENABLED ? "No CT volume, bone model or simulated MRI case" : "No simulated MRI case"} in this edition
+                                covers {selected.name} yet. The entry is listed for anatomical orientation.
+                              </p>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={showViewableExamples}
+                                  className="inline-flex min-h-11 items-center rounded border border-teal bg-surface px-3 text-[12.5px] font-medium text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                                >
+                                  Show examples with a view
+                                </button>
+                                {ATLAS_ENABLED && (
+                                  <Link
+                                    href="/atlas"
+                                    className="inline-flex min-h-11 items-center gap-1 text-[12.5px] font-medium text-accent hover:underline"
+                                  >
+                                    Open the Slice atlas <ArrowUpRight size={12} aria-hidden />
+                                  </Link>
+                                )}
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              {(orderedAtlasViews.length > 0 || kneeViews.length > 0) && (
+                                <ul className="mt-2 divide-y divide-line">
+                                  {ATLAS_ENABLED && orderedAtlasViews.map((entry) => (
+                                    <li key={entry.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 first:pt-1">
+                                      <div className="min-w-0">
+                                        <span className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10.5px] tracking-[0.02em] text-teal">
+                                          {atlasKindText(entry.kind)}
+                                        </span>
+                                        <span className="ml-2 text-[13px] font-medium text-ink">{entry.title}</span>
+                                        {queryDigit === entry.id && <span className="ml-2 text-[11px] text-muted">matches your search</span>}
+                                      </div>
+                                      <Link
+                                        href={`/atlas/?study=${encodeURIComponent(entry.id)}`}
+                                        aria-label={`Open ${entry.title} in the Slice atlas`}
+                                        className="inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-accent hover:underline"
+                                      >
+                                        {entry.kind === "ct" ? "Open CT" : "Open bone model"} <ArrowUpRight size={12} aria-hidden />
+                                      </Link>
+                                    </li>
+                                  ))}
+                                  {kneeViews.map((c) => (
+                                    <li key={c.case_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 first:pt-1">
+                                      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                                        <span className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10.5px] tracking-[0.02em] text-warn">
+                                          Simulated MRI
+                                        </span>
+                                        <span className="text-[13px] font-medium text-ink">
+                                          {c.exam_id ? `Case ${c.exam_id}` : "Knee example"}
+                                          {c.split ? ` · ${c.split} split` : ""}
+                                        </span>
+                                        {c.synthetic && <span className="font-mono text-[10px] uppercase tracking-wide text-warn">synthetic</span>}
+                                      </div>
+                                      <Link
+                                        href={`/workspace?case=${encodeURIComponent(c.case_id)}`}
+                                        aria-label={`Open simulated knee MRI case ${c.exam_id ?? ""} in the workspace`}
+                                        className="inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-accent hover:underline"
+                                      >
+                                        Open case in workspace <ArrowUpRight size={12} aria-hidden />
+                                      </Link>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                              {kneeViews.length > 0 && (
+                                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-2 text-[11.5px] leading-relaxed text-muted">
+                                  <span>Computer-generated knee MRI phantom — no patient data. Heatmaps exist only in this synthetic exercise.</span>
+                                  <Link href="/workspace?tour=1" className="inline-flex min-h-11 items-center gap-1 font-medium text-accent hover:underline">
+                                    Start the guided knee tour <ArrowUpRight size={12} aria-hidden />
+                                  </Link>
+                                </div>
+                              )}
+                              {ATLAS_ENABLED && orderedAtlasViews.length > 0 && (
+                                <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
+                                  {orderedAtlasViews.some((e) => e.kind === "ct")
+                                    ? "CT slices are public reference volumes, shown 8-bit with no HU values or measurements. "
+                                    : ""}
+                                  {orderedAtlasViews.some((e) => e.kind === "mesh")
+                                    ? "Bone models are cross-sections through a mean shape model, not patient scans or density images. "
+                                    : ""}
+                                  Owner preview only — not approved for public display. Each atlas example opens directly, including in this
+                                  static bundle.
+                                </p>
+                              )}
+                            </>
+                          )}
+                        </section>
 
                         {selected.description && <p className="text-sm leading-relaxed text-ink">{selected.description}</p>}
 
-                        <DetailBlock title="Linked datasets">
-                          {selected.datasets.length === 0 ? (
-                            <p className="text-[13px] leading-relaxed text-muted">
-                              No dataset in the registry covers this structure. The entry is listed for anatomical orientation only.
-                            </p>
-                          ) : (
-                            <ul className="divide-y divide-line rounded border border-line">
-                              {selected.datasets.map((d) => (
-                                <li key={d.dataset_id} className="px-3 py-2.5">
-                                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                                    <div className="min-w-0">
-                                      <div className="text-[13px] font-medium text-ink">{d.name}</div>
-                                      <div className="font-mono text-[11px] text-faint">
-                                        {d.dataset_id} · {d.modality} · {(d.task_types ?? []).join(", ").replace(/_/g, " ")}
-                                      </div>
-                                    </div>
-                                    <div className="text-right">
-                                      <div className={clsx("text-[12px] font-medium", integrationTextClass(d.integration_status))}>{integrationLabel(d.integration_status)}</div>
-                                      <div className="text-[11px] text-muted">
-                                        {d.installed ? (d.synthetic_fixture ? "Installed as synthetic fixture — no patient data" : "Installed locally in the research environment") : "Not installed in this deployment"}
-                                      </div>
-                                    </div>
-                                  </div>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                          <p className="mt-2 text-[11px] leading-relaxed text-muted">
-                            Dataset status comes from the <Link href="/datasets" className="text-accent hover:underline">Dataset Library</Link> registry. Restricted data is never downloaded automatically.
-                          </p>
-                        </DetailBlock>
+                        <details className="rounded border border-line bg-surface" id="structure-research-details">
+                          <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3.5 py-2.5 text-[12.5px] font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+                            <span>Research details</span>
+                            <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-faint">
+                              {selected.datasets.length} dataset{selected.datasets.length === 1 ? "" : "s"} · {selected.models.length} model{selected.models.length === 1 ? "" : "s"}
+                            </span>
+                          </summary>
+                          <div className="space-y-4 border-t border-line px-3.5 pb-4 pt-3.5">
+                            <div className="rounded border border-line bg-surface2 px-3.5 py-3">
+                              <div className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-faint">Research coverage status</div>
+                              <div className={clsx("mt-1 flex items-center gap-2 text-[13px] font-semibold", coverageTextClass(selected.coverage?.status ?? ""))}>
+                                <span className={clsx("inline-block h-2 w-2 rounded-full", coverageDotClass(selected.coverage?.status ?? ""))} aria-hidden />
+                                {selected.coverage?.label ?? "Coverage unknown"}
+                              </div>
+                              <p className="mt-1 text-[13px] leading-relaxed text-muted">{selected.coverage?.summary}</p>
+                            </div>
 
-                        <DetailBlock title="Registered research models">
-                          {selected.models.length === 0 ? (
-                            <p className="text-[13px] leading-relaxed text-muted">No registered research model targets this structure.</p>
-                          ) : (
-                            <ul className="divide-y divide-line rounded border border-line">
-                              {selected.models.map((m) => (
-                                <li key={`${m.model_id}-${m.version}-${m.run_id}`} className="px-3 py-2.5">
-                                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                                    <div className="min-w-0">
-                                      <div className="text-[13px] font-medium text-ink">
-                                        <span className="font-mono">{m.model_id}</span> <span className="font-mono text-xs text-muted">{m.version}</span>
-                                        {m.name ? ` · ${m.name}` : ""}
+                            <DetailBlock title="Linked datasets">
+                              {selected.datasets.length === 0 ? (
+                                <p className="text-[13px] leading-relaxed text-muted">
+                                  No dataset in the research registry covers this structure. The entry is listed for anatomical orientation only.
+                                </p>
+                              ) : (
+                                <ul className="divide-y divide-line rounded border border-line">
+                                  {selected.datasets.map((d) => (
+                                    <li key={d.dataset_id} className="px-3 py-2.5">
+                                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                                        <div className="min-w-0">
+                                          <div className="text-[13px] font-medium text-ink">{d.name}</div>
+                                          <div className="font-mono text-[11px] text-faint">
+                                            {d.dataset_id} · {d.modality} · {(d.task_types ?? []).join(", ").replace(/_/g, " ")}
+                                          </div>
+                                        </div>
+                                        <div className="text-right">
+                                          <div className={clsx("text-[12px] font-medium", integrationTextClass(d.integration_status))}>{integrationLabel(d.integration_status)}</div>
+                                          <div className="text-[11px] text-muted">
+                                            {d.installed ? (d.synthetic_fixture ? "Installed as synthetic fixture — no patient data" : "Installed locally in the research environment") : "Not installed in this deployment"}
+                                          </div>
+                                        </div>
                                       </div>
-                                      <div className="font-mono text-[11px] text-faint">
-                                        {m.architecture} · {m.task_type.replace(/_/g, " ")}
-                                        {m.synthetic ? " · trained on synthetic data" : ""}
-                                      </div>
-                                    </div>
-                                    <div className="flex flex-wrap items-center gap-x-3 text-xs">
-                                      <Link href="/registry" className="text-accent hover:underline">Model registry</Link>
-                                      <Link href={`/experiments/${encodeURIComponent(m.run_id)}`} className="text-accent hover:underline">Experiment {m.run_id}</Link>
-                                    </div>
-                                  </div>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                          {selected.models.length > 0 && (
-                            <p className="mt-2 text-[11px] leading-relaxed text-muted">
-                              These models are knee MRI multi-label classifiers trained on the synthetic MRNet-format fixture. Their scores are software checks, not evidence about real MRI. See the <Link href="/validation" className="text-accent hover:underline">Validation</Link> page for limits.
-                            </p>
-                          )}
-                        </DetailBlock>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                              <p className="mt-2 text-[11px] leading-relaxed text-muted">
+                                {staticMode ? (
+                                  <>Dataset status is summarised for the educational edition from installed synthetic fixtures. Restricted data is never downloaded automatically.</>
+                                ) : (
+                                  <>Dataset status comes from the <Link href="/datasets" className="text-accent hover:underline">Dataset Library</Link> registry. Restricted data is never downloaded automatically.</>
+                                )}
+                              </p>
+                            </DetailBlock>
 
-                        {selected.example_cases.length > 0 && (
-                          <DetailBlock title="Example cases">
-                            <ul className="space-y-1.5">
-                              {selected.example_cases.map((c) => (
-                                <li key={c.case_id} className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-                                  <span>
-                                    <span className="font-mono text-xs text-ink">{c.case_id}</span>
-                                    {c.label ? <span className="text-muted"> · label: {c.label}</span> : null}
-                                    {(c.synthetic ?? false) && <span className="ml-2 font-mono text-[10px] uppercase tracking-wide text-warn">synthetic</span>}
-                                  </span>
-                                  <Link href={`/workspace?case=${encodeURIComponent(c.case_id)}`} className="text-accent hover:underline">
-                                    Open in Imaging Workspace
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                            <p className="mt-2 text-[11px] leading-relaxed text-muted">
-                              Example cases come only from installed public demonstration data. They are computer-generated phantom scans for software testing.
-                            </p>
-                          </DetailBlock>
-                        )}
+                            <DetailBlock title="Registered research models">
+                              {selected.models.length === 0 ? (
+                                <p className="text-[13px] leading-relaxed text-muted">No registered research model targets this structure.</p>
+                              ) : (
+                                <ul className="divide-y divide-line rounded border border-line">
+                                  {selected.models.map((m) => (
+                                    <li key={`${m.model_id}-${m.version}-${m.run_id}`} className="px-3 py-2.5">
+                                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                                        <div className="min-w-0">
+                                          <div className="text-[13px] font-medium text-ink">
+                                            <span className="font-mono">{m.model_id}</span> <span className="font-mono text-xs text-muted">{m.version}</span>
+                                            {m.name ? ` · ${m.name}` : ""}
+                                          </div>
+                                          <div className="font-mono text-[11px] text-faint">
+                                            {m.architecture} · {m.task_type.replace(/_/g, " ")}
+                                            {m.synthetic ? " · trained on synthetic data" : ""}
+                                          </div>
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-x-3 text-xs">
+                                          {staticMode ? (
+                                            <span className="font-mono text-[11px] text-muted">{m.run_id}</span>
+                                          ) : (
+                                            <>
+                                              <Link href="/registry" className="text-accent hover:underline">Model registry</Link>
+                                              <Link href={`/experiments/${encodeURIComponent(m.run_id)}`} className="text-accent hover:underline">Experiment {m.run_id}</Link>
+                                            </>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                              {selected.models.length > 0 && (
+                                <p className="mt-2 text-[11px] leading-relaxed text-muted">
+                                  These models are knee MRI multi-label classifiers trained on the synthetic MRNet-format fixture. Their scores are software checks, not evidence about real MRI.{" "}
+                                  {staticMode ? (
+                                    <>See the <Link href="/#methods" className="text-accent hover:underline">methods and limitations</Link> section for limits.</>
+                                  ) : (
+                                    <>See the <Link href="/validation" className="text-accent hover:underline">Validation</Link> page for limits.</>
+                                  )}
+                                </p>
+                              )}
+                            </DetailBlock>
+
+                            {ATLAS_ENABLED && (
+                              <p className="border-t border-line pt-3 text-[11px] leading-relaxed text-muted">
+                                {atlasStatus === "error"
+                                  ? "The Slice atlas manifest could not be loaded, so atlas links are unavailable right now."
+                                  : atlasStatus === "loading"
+                                    ? "Checking the Slice atlas for mapped examples…"
+                                    : `${atlasEntries.length} atlas example${atlasEntries.length === 1 ? "" : "s"} loaded from the verified manifest. Mappings list only structures actually visible in each source; nothing is inferred from nearby anatomy.`}
+                              </p>
+                            )}
+                          </div>
+                        </details>
 
                         {selected.scientific_background && selected.scientific_background !== selected.description && (
                           <DetailBlock title="Scientific background">
@@ -465,8 +801,8 @@ export default function AnatomyExplorerPage() {
                                   <button
                                     key={r.id}
                                     type="button"
-                                    onClick={() => select(r.id)}
-                                    className="rounded border border-line px-2 py-1 text-xs text-ink hover:border-teal hover:bg-teal-soft"
+                                    onClick={() => selectFromMap(r.id)}
+                                    className="min-h-11 rounded border border-line px-2.5 text-xs text-ink hover:border-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                                   >
                                     {r.name}
                                   </button>

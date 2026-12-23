@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-12-22",
+  "note": "Sources researched for later reviewed imports. Nothing here is included in the atlas until a pack is imported, verified and reviewed. Public metadata was read from the cited records; no restricted data was downloaded and no external terms were accepted.",
+  "targets_in_order": [
+    "Real hand/finger and foot/ankle CT or MRI",
+    "Real elbow CT or MRI",
+    "Real head/neck and cervical spine CT or MRI",
+    "Real shoulder CT or MRI (dedicated scan)",
+    "Real spine/pelvis and hip CT or MRI beyond the two reference volumes",
+    "Real knee MRI to replace the simulated-only knee exercise",
+    "Separate 2D radiograph viewer (not adjacent slices)"
+  ],
+  "candidates": [
+    {
+      "id": "ku-leuven-wrist-ct",
+      "name": "Multimodal CT Dataset of Cadaveric Wrist Joints",
+      "doi": "10.48804/DWF4RG",
+      "url": "https://rdr.kuleuven.be/dataset.xhtml?persistentId=doi%3A10.48804%2FDWF4RG",
+      "modality": "CT (photon-counting CT, HR-pQCT, micro-CT)",
+      "coverage": "Eight cadaveric wrists and distal forearms: full-forearm PCCT scanned twice with repositioning, full-forearm HR-pQCT, and micro-CT of individual carpal bones. Does not establish whole-finger coverage.",
+      "structures": ["wrist", "radius", "ulna", "scaphoid", "lunate", "triquetrum", "pisiform", "trapezium", "trapezoid", "capitate", "hamate"],
+      "license": "CC BY-SA 4.0 (record metadata; attribution and ShareAlike apply)",
+      "license_evidence_url": "https://api.datacite.org/dois/10.48804/DWF4RG",
+      "access": "Open public record on KU Leuven RDR, but the dataset is too large for a direct archive download (about 186.7 GB via Globus or file selection).",
+      "size": "About 186.7 GB across 8 specimens; individual zips up to about 14.3 GB",
+      "status": "identified_not_imported",
+      "blockers": [
+        "Multi-gigabyte files; needs a file-level selection and an approved download plan",
+        "No pack has been created; orientation, spacing, intensity and units have not been checked",
+        "Cadaveric specimen scans need a qualified reader review before teaching use"
+      ],
+      "decision": "Candidate for real wrist views only. Not whole fingers. Keep private until imported and reviewed."
+    },
+    {
+      "id": "usc-hand-mri",
+      "name": "Hand MRI dataset (University of Southern California)",
+      "url": "https://viterbi-web.usc.edu/~jbarbic/hand-mri-dataset",
+      "modality": "MRI",
+      "coverage": "Four subjects scanned in 12 hand poses each (48 MRI scans). Shows hand bones, muscles and tendons. Exact bone labels, voxel size and file formats must be checked before claiming specific structures.",
+      "structures": ["hand", "metacarpals", "hand_phalanges", "thumb", "wrist", "tendons"],
+      "license": "CC BY 4.0 (project page; attribution requested: Wang, Matcuk, Barbic, Hand MRI dataset, University of Southern California, 2020)",
+      "license_evidence_url": "https://viterbi-web.usc.edu/~jbarbic/hand-mri-dataset",
+      "access": "Public download from the project page",
+      "status": "identified_not_imported",
+      "blockers": [
+        "Download size and file format not yet reviewed in this environment",
+        "Only four subjects; not a population atlas",
+        "Held poses may include support material; needs a reviewed import before display"
+      ],
+      "decision": "Best candidate for real hand/finger MRI. Not imported yet."
+    },
+    {
+      "id": "elbow-ct-201",
+      "name": "3D models of elbow joints along with corresponding CT data from Chinese individuals",
+      "doi": "10.6084/m9.figshare.28245599",
+      "url": "https://figshare.com/articles/dataset/3D_models_of_elbow_joints_along_with_corresponding_CT_data_from_Chinese_individuals/28245599",
+      "modality": "CT with STL surface models and segmentations",
+      "coverage": "201 healthy adults; de-identified elbow CT scans with manually segmented distal humerus and proximal ulna and expert-validated STL models. The source publication describes the release under CC BY 4.0.",
+      "structures": ["elbow_joint", "humerus", "ulna"],
+      "license": "Described as CC BY 4.0 in the Scientific Data article; the Figshare API record returned no license field when checked, so the record-level licence must be confirmed before import.",
+      "license_evidence_url": "https://www.nature.com/articles/s41597-026-07609-1",
+      "access": "Public Figshare download, about 15.1 GB across 203 files",
+      "size": "About 15.1 GB",
+      "status": "identified_not_imported",
+      "blockers": [
+        "Confirm the Figshare record licence and attribution text",
+        "15 GB download; large CT volumes need spacing, orientation and privacy checks",
+        "Only the distal humerus and proximal ulna are segmented; the radius head is not guaranteed"
+      ],
+      "decision": "First candidate for real elbow coverage. Not imported yet."
+    },
+    {
+      "id": "totalsegmentator-zenodo-ct",
+      "name": "TotalSegmentator CT training dataset (Zenodo)",
+      "doi": "10.5281/zenodo.6802613",
+      "url": "https://doi.org/10.5281/zenodo.6802613",
+      "modality": "CT",
+      "coverage": "Whole-body CT images with segmentations for 117 anatomical structures, including spine, ribs, scapula, clavicle, humerus, pelvis, sacrum and proximal femora. Record-level counts differ by version (the DataCite record title cites 1,939 CT images; the project README describes about 1,228 subjects).",
+      "structures": ["scapula", "shoulder_joint", "humerus", "clavicle", "ribs", "thoracic_spine", "lumbar_spine", "sacrum", "pelvis", "ilium", "hip_joint", "femur"],
+      "license": "CC BY 4.0 (DataCite rights record for the Zenodo dataset). This licence does not automatically cover files under the GitHub repository tests.",
+      "license_evidence_url": "https://api.datacite.org/dois/10.5281/zenodo.6802613",
+      "access": "Public Zenodo download; very large archives",
+      "status": "identified_not_imported",
+      "blockers": [
+        "Large multi-gigabyte archives; needs a planned partial import",
+        "Separate files may carry separate segmentation tasks and terms",
+        "Needs orientation, spacing and privacy review per selected volume"
+      ],
+      "decision": "Candidate for additional real CT coverage (head/neck, shoulder, hip, spine). Not imported."
+    },
+    {
+      "id": "totalsegmentator-zenodo-mr",
+      "name": "TotalSegmentator MRI dataset (Zenodo)",
+      "doi": "10.5281/zenodo.11367004",
+      "url": "https://doi.org/10.5281/zenodo.11367004",
+      "modality": "MRI",
+      "coverage": "Whole-body MRI images with segmentations for 50 anatomical regions (record title cites 1,296 MRI images). The exact availability of knee, shoulder or hand structures per file must be checked before mapping any structure.",
+      "structures": ["vertebral_column", "lumbar_spine", "pelvis", "hip_joint", "femur"],
+      "license": "CC BY 4.0 (DataCite rights record)",
+      "license_evidence_url": "https://api.datacite.org/dois/10.5281/zenodo.11367004",
+      "access": "Public Zenodo download; very large archives",
+      "status": "identified_not_imported",
+      "blockers": [
+        "Not downloaded; structure coverage per file is unverified",
+        "Sequence diversity and orientation need review",
+        "Do not claim knee or shoulder coverage until a reviewed slice opens and scrubs"
+      ],
+      "decision": "Candidate for additional real MRI coverage. Not imported."
+    },
+    {
+      "id": "mura-radiographs",
+      "name": "Stanford MURA (musculoskeletal radiographs)",
+      "url": "https://stanfordmlgroup.github.io/competitions/mura/",
+      "access_record_url": "https://stanford.redivis.com/datasets/cv1a-apytk3j44",
+      "doi": "10.71718/cwh3-0p32",
+      "modality": "2D X-ray",
+      "coverage": "40,561 upper-extremity radiographs from 14,863 studies: shoulder, humerus, elbow, forearm, wrist, hand and finger. Each image is a single 2D radiograph, not a slice of a volume.",
+      "structures": ["shoulder_joint", "humerus", "elbow_joint", "radius", "ulna", "wrist", "hand", "hand_phalanges", "thumb"],
+      "license": "Stanford University Dataset Research Use Agreement; apply for access on Redivis. Not open redistribution.",
+      "license_evidence_url": "https://stanfordaimi.azurewebsites.net/datasets/3e00d84b-d86e-4fed-b2a4-bfe3effd661b",
+      "access": "Registration and agreement required; not public-domain data",
+      "status": "separate_viewer_type_blocked",
+      "blockers": [
+        "2D radiographs must not be shown as adjacent slices or with cross-plane reformats",
+        "Research use agreement; no download attempted",
+        "Needs a separate radiograph viewer and its own licence review"
+      ],
+      "decision": "Not a slice-atlas source. Keep as a separate 2D viewer type only after approval."
+    },
+    {
+      "id": "rsna-cervical-spine-ct",
+      "name": "RSNA 2022 Cervical Spine Fracture CT Dataset",
+      "url": "https://www.rsna.org/rsnai/ai-image-challenge/rsna-2022-cervical-spine-fracture-detection-ai-challenge",
+      "modality": "CT (DICOM) with annotations",
+      "coverage": "3,112 cervical spine CT examinations from 12 institutions; includes fractures. Covers the neck/cervical spine.",
+      "structures": ["cervical_spine", "vertebral_column"],
+      "license": "Competition data use terms; freely available for research/non-commercial use via Kaggle. Redistribution and teaching display terms must be checked before any public use.",
+      "access": "Kaggle account and competition rule acceptance required",
+      "status": "restricted_not_imported",
+      "blockers": [
+        "Requires accepting Kaggle competition rules; not done",
+        "Pathology-rich collection: would need careful educational framing and reader review",
+        "Large DICOM dataset; no download attempted"
+      ],
+      "decision": "Restricted candidate for head/neck. Not imported."
+    }
+  ],
+  "included_preview_sources": [
+    {
+      "id": "totalsegmentator-reference-ct",
+      "name": "TotalSegmentator repository test reference CT volumes (aorta_report/example_ct.nii.gz, example_ct.nii.gz)",
+      "license": "Repository code and test files: Apache-2.0. Patient-image redistribution clearance is not established by the software licence; public display not approved.",
+      "included_as": ["thorax", "lumbar"]
+    },
+    {
+      "id": "openhands-finger-shapes",
+      "name": "OpenHands mean finger shape models (index, middle, ring, little)",
+      "doi": "10.1007/s10439-024-03560-7",
+      "license": "CC BY-SA 4.0 (derivatives remain CC BY-SA 4.0; attribution and change notice kept). No thumb or wrist.",
+      "included_as": ["index", "middle", "ring", "little"]
+    },
+    {
+      "id": "pyvista-footbones",
+      "name": "PyVista example data Data/fsu/footbones.ply",
+      "license": "Repository Apache-2.0; original mesh terms (VTKData-derived) not confirmed beside the file. Public display not approved.",
+      "included_as": ["foot"]
+    }
+  ],
+  "missing_regions": [
+    {"region": "hand / fingers / thumb (real scan)", "status": "no verified real scan included", "next_source": "usc-hand-mri"},
+    {"region": "wrist (real scan)", "status": "no verified real scan included", "next_source": "ku-leuven-wrist-ct"},
+    {"region": "foot / ankle (real scan)", "status": "no verified real scan included; foot shape model only", "next_source": "not identified; needs open CT/MRI with clear terms"},
+    {"region": "elbow (real scan)", "status": "no verified real scan included", "next_source": "elbow-ct-201"},
+    {"region": "head / neck / cervical spine (real scan)", "status": "no verified real scan included", "next_source": "totalsegmentator-zenodo-ct; rsna-cervical-spine-ct (restricted)"},
+    {"region": "shoulder (dedicated scan)", "status": "visible only within the chest CT reference volume", "next_source": "totalsegmentator-zenodo-ct"},
+    {"region": "hip / femur (real scan)", "status": "no verified real scan included", "next_source": "totalsegmentator-zenodo-ct"},
+    {"region": "knee (real MRI)", "status": "simulated synthetic MRI only; verified heatmaps are synthetic", "next_source": "restricted knee MRI collections; none open for redistribution without agreement"},
+    {"region": "ribs / sternum / dedicated spine", "status": "only what is visible in the two reference volumes", "next_source": "totalsegmentator-zenodo-ct"}
+  ]
+}

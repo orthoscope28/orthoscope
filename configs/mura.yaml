@@ -26,18 +26,27 @@ dataset:
   notes: >-
     Access is restricted. Request the data from Stanford AIMI, accept the MURA
     data use agreement there, and place the extracted MURA-v1.1 contents under
-    data/mura so that the layout is::
+    data/mura. Two layouts are supported:
 
-      data/mura/train/study00001_shoulder/image00001.png  (one folder per study)
-      data/mura/valid/study00002_wrist/image00003.png
-      data/mura/train_labeled_studies.csv   (study,label)
-      data/mura/valid_labeled_studies.csv   (study,label)
+      Official MURA-v1.1 layout (recommended):
+        data/mura/train_labeled_studies.csv   # headerless: MURA-v1.1/train/XR_WRIST/patient00001/study1_positive/,1
+        data/mura/valid_labeled_studies.csv
+        data/mura/MURA-v1.1/train/XR_WRIST/patient00001/study1_positive/image00001.png  (optional MURA-v1.1 prefix; root may also be the MURA-v1.1 folder)
+        data/mura/MURA-v1.1/valid/XR_FINGER/patient00003/study1_negative/image00001.png
 
-    The loader accepts the official header variants (study / ImageID / Image Path).
-    This repository never downloads MURA or accepts its agreement on your behalf.
-    The format is study-level radiographs: the adapter (research/data/mura.py)
-    loads and summarizes the data, and the training pipeline is not yet generalized
-    for binary radiograph classification.
+      Legacy flat layout (still supported):
+        data/mura/train/study00001_shoulder/image00001.png
+        data/mura/train_labeled_studies.csv   # header: study,label
+
+    The loader keeps multi-view images of a study together, treats a study as
+    patient + projection + study number, fails closed on unknown projections,
+    conflicting labels and patients shared across splits, and reports labels
+    without a study folder. The label is a general abnormality flag, not a
+    fracture site or a finding verified on every image. This repository never
+    downloads MURA or accepts its agreement on your behalf. Training for
+    radiographs uses the separate xray_study_binary task
+    (configs/runs/xray_smoke.yaml); the knee MRI runner does not train MURA and
+    real MURA files have not been verified with this adapter yet.
   license:
     name: Stanford MURA research use terms (non-commercial research; registration required). Verify current terms with the dataset owners before use.
     url: https://stanfordmlgroup.github.io/competitions/mura/

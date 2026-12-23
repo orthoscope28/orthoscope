@@ -1,0 +1,41 @@
+dataset:
+  id: synthetic-xray
+  name: Synthetic MURA-format Radiograph Fixture
+  version: "1.0.0"
+  format: mura
+  root: data/synthetic/xray_v1
+  anatomy: upper_extremity
+  modality: X-ray
+  planes: [frontal]
+  labels: [abnormal]
+  label_display:
+    abnormal: Abnormal
+  splits:
+    train: train
+    val: valid
+  strict_splits: true
+  require_complete_planes: false
+  synthetic: true
+  public_demo: false
+  description: >-
+    Computer-generated phantom radiographs in the official MURA-v1.1 nested
+    folder layout with fictional patient IDs and headerless labeled-studies
+    CSVs. Abnormal studies contain a planted bright focal blob. This fixture
+    exists to verify the radiograph adapter and the xray_study_binary task
+    end to end; it is not patient data and not scientific evidence about real
+    radiographs.
+  notes: >-
+    Regenerate with: python -m research.data.xray_synthetic --force
+    (defaults: 16 train / 8 valid studies, 64x64 PNGs, seed 7; every third
+    study has two views). Labels are study-level abnormal/normal flags from
+    the generator. A study-level flag is not a fracture site and is not a
+    verified finding on every image of the study.
+  license:
+    name: Project-generated synthetic data (no patient data)
+    redistribution: allowed with the repository for demonstration purposes
+    terms: Not patient data. Never describe results on this fixture as real-radiograph or clinical evidence.
+  source:
+    name: OrthoScope Research synthetic radiograph generator
+    generator: research.data.xray_synthetic
+    version: "1.0.0"
+  reference_metrics: {}

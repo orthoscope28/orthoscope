@@ -125,8 +125,9 @@ def test_dataset_summary_public_and_restricted(demo_env):
         r = demo_env.client.get("/api/datasets/tiny-restricted/summary", headers=headers)
         assert r.status_code == 403
         assert r.json()["error"]["code"] == "research_access_required"
-    # valid token header or research mode grants access
-    assert demo_env.client.get("/api/datasets/tiny-restricted/summary", headers={"X-Research-Token": "s3cret-token"}).status_code == 200
+    # Demo isolation comes before token checks: a token cannot unlock research data from demo mode.
+    assert demo_env.client.get("/api/datasets/tiny-restricted/summary", headers={"X-Research-Token": "s3cret-token"}).status_code == 403
+    # The research-mode environment grants access.
     assert demo_env.research_client.get("/api/datasets/tiny-restricted/summary").status_code == 200
     # unknown dataset
     assert demo_env.client.get("/api/datasets/nope/summary").status_code == 404
@@ -378,7 +379,9 @@ def test_presets_and_queue_requires_research_access(demo_env):
     assert r.status_code == 403 and r.json()["error"]["code"] == "research_access_required"
     assert demo_env.client.post("/api/experiments", json=body, headers={"X-Research-Token": "wrong"}).status_code == 403
 
-    r = demo_env.client.post("/api/experiments", json=body, headers={"X-Research-Token": "s3cret-token"})
+    # Even a valid research token cannot queue work in demo mode; only the research deployment can.
+    assert demo_env.client.post("/api/experiments", json=body, headers={"X-Research-Token": "s3cret-token"}).status_code == 403
+    r = demo_env.research_client.post("/api/experiments", json=body)
     assert r.status_code == 201
     out = r.json()
     assert out["experiment"]["status"] == "queued"
@@ -387,7 +390,7 @@ def test_presets_and_queue_requires_research_access(demo_env):
     assert out["execute_command"] == f"python -m research.experiments.queue --id {exp_id}"
     assert "research environment" in out["note"]
     # queued record exists on disk and in the API; no training was started
-    detail = demo_env.client.get(f"/api/experiments/{exp_id}").json()
+    detail = demo_env.research_client.get(f"/api/experiments/{exp_id}").json()
     assert detail["status"] == "queued" and detail["seed"] == 7
     # the queued record was written inside the isolated environment only; no training was started
     assert (demo_env.exp_root / exp_id / "run.json").exists()

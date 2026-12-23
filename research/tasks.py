@@ -1,9 +1,16 @@
 """Task registry and model-dataset compatibility rules.
 
-Every model architecture belongs to a model family that declares the task, modality,
-anatomical region, label schema and supported dataset formats it was built for.
-The API uses these rules to refuse incompatible pairings, for example a knee MRI
-model applied to upper-extremity radiographs.
+Task specifications live in :mod:`research.task_specs` (versioned contract:
+labels, target level, modality, input shape, normalization, loss, output
+semantics, metrics, explanation methods, architectures and dataset formats).
+This module keeps the public compatibility API used by the backend:
+``MODEL_FAMILIES``, ``ARCHITECTURE_FAMILY``, ``model_compatibility`` and
+``check_model_dataset_compatibility``. Those values are derived from the task
+specifications so the registry and the pipeline cannot drift apart.
+
+``configs/tasks.json`` remains the platform's public task registry (what the
+website lists as supported, adapter-only or planned). It is loaded by
+:func:`load_tasks` for the backend; it is not the training contract.
 """
 from __future__ import annotations
 
@@ -11,25 +18,36 @@ import json
 from pathlib import Path
 
 from research.config import CONFIGS_DIR
+from research.task_specs import (  # noqa: E402
+    TASK_SPECS,
+    TASK_SPEC_SCHEMA_VERSION,
+    labels_for_architecture,
+    spec_for_architecture,
+    spec_for_task,
+    task_id_for_architecture,
+    validate_architecture_task,
+)
 
 TASKS_PATH = CONFIGS_DIR / "tasks.json"
 
-# Model families. All architectures currently in the pipeline are knee MRI multi-label classifiers.
+# Model families derived from the versioned task specs.
 MODEL_FAMILIES: dict[str, dict] = {
-    "knee_mri_multilabel": {
-        "task_type": "multilabel_classification",
-        "modality": "MRI",
-        "anatomy_region": "knee",
-        "labels": ["abnormal", "acl", "meniscus"],
-        "dataset_formats": ["mrnet"],
-        "description": "Knee MRI examination-level multi-label classifier (abnormality, ACL tear, meniscal tear).",
+    task_id: {
+        "task_type": spec["registry_task_type"],
+        "modality": spec["modality"],
+        "anatomy_region": spec["anatomy_region"],
+        "allowed_anatomy": list(spec["allowed_anatomy"]),
+        "labels": list(spec["labels"]),
+        "dataset_formats": list(spec["dataset_formats"]),
+        "target_level": spec["target_level"],
+        "spec_version": spec["spec_version"],
+        "description": spec["description"],
     }
+    for task_id, spec in TASK_SPECS.items()
 }
 
 ARCHITECTURE_FAMILY: dict[str, str] = {
-    "baseline_cnn": "knee_mri_multilabel",
-    "mrnet_style": "knee_mri_multilabel",
-    "attention_resnet": "knee_mri_multilabel",
+    arch: task_id for task_id, spec in TASK_SPECS.items() for arch in spec["architectures"]
 }
 
 COMPATIBILITY_NOTE = (
@@ -37,6 +55,20 @@ COMPATIBILITY_NOTE = (
     "abnormal, acl and meniscus (synthetic-mrnet or an authorized local copy of Stanford MRNet). "
     "Not compatible with other modalities, anatomical regions or label schemas."
 )
+XRAY_COMPATIBILITY_NOTE = (
+    "Upper-extremity radiograph study-level binary model (abnormal / normal). Compatible with MURA-format "
+    "radiograph datasets that use the single label abnormal (a synthetic MURA-format fixture or an authorized "
+    "local copy of Stanford MURA). A study-level abnormal flag is not a fracture site. Not compatible with "
+    "knee MRI data, other modalities or other label schemas."
+)
+FAMILY_NOTES = {
+    "knee_mri_multilabel": COMPATIBILITY_NOTE,
+    "xray_study_binary": XRAY_COMPATIBILITY_NOTE,
+}
+FAMILY_DATASET_ID = {
+    "knee_mri_multilabel": "mrnet",
+    "xray_study_binary": "mura",
+}
 
 
 def load_tasks(path: str | Path | None = None) -> dict:
@@ -51,7 +83,7 @@ def family_for_architecture(architecture: str | None) -> str | None:
 
 
 def model_compatibility(architecture: str | None) -> dict:
-    """Compatibility metadata for a registered knee model entry (backward compatible)."""
+    """Compatibility metadata for a registered model entry (backward compatible keys)."""
     fam = family_for_architecture(architecture) or "knee_mri_multilabel"
     spec = MODEL_FAMILIES[fam]
     return {
@@ -59,8 +91,11 @@ def model_compatibility(architecture: str | None) -> dict:
         "modality": spec["modality"],
         "anatomy_region": spec["anatomy_region"],
         "compatible_dataset_formats": list(spec["dataset_formats"]),
-        "compatible_dataset_id": "mrnet",
-        "compatibility_note": COMPATIBILITY_NOTE,
+        "compatible_dataset_id": FAMILY_DATASET_ID.get(fam, "mrnet"),
+        "compatibility_note": FAMILY_NOTES.get(fam, COMPATIBILITY_NOTE),
+        "target_level": spec["target_level"],
+        "task_family": fam,
+        "task_spec_version": spec["spec_version"],
     }
 
 
@@ -81,7 +116,10 @@ def check_model_dataset_compatibility(architecture: str | None, dataset_cfg: dic
         "model_task_type": spec["task_type"],
         "model_modality": spec["modality"],
         "model_anatomy_region": spec["anatomy_region"],
+        "model_allowed_anatomy": list(spec["allowed_anatomy"]),
         "model_labels": list(spec["labels"]),
+        "model_target_level": spec["target_level"],
+        "task_spec_version": spec["spec_version"],
         "dataset_id": dataset_cfg.get("id"),
         "dataset_modality": ds_modality,
         "dataset_anatomy": ds_anatomy,
@@ -92,9 +130,10 @@ def check_model_dataset_compatibility(architecture: str | None, dataset_cfg: dic
         return False, (
             f"Incompatible model and dataset: this model is a {spec['modality']} {spec['anatomy_region']} classifier, "
             f"but dataset '{dataset_cfg.get('id')}' has modality '{ds_modality or 'unknown'}'. "
-            "A knee MRI model cannot be applied to other modalities."
+            f"A {spec['modality']} model cannot be applied to other modalities."
         ), details
-    if ds_anatomy != spec["anatomy_region"]:
+    allowed = [str(a).lower() for a in spec["allowed_anatomy"]]
+    if ds_anatomy not in allowed:
         return False, (
             f"Incompatible model and dataset: this model targets the {spec['anatomy_region']}, "
             f"but dataset '{dataset_cfg.get('id')}' targets '{ds_anatomy or 'unknown'}'. "
@@ -112,3 +151,23 @@ def check_model_dataset_compatibility(architecture: str | None, dataset_cfg: dic
             f"required by this model's label schema {spec['labels']}."
         ), details
     return True, None, details
+
+
+__all__ = [
+    "TASKS_PATH",
+    "TASK_SPECS",
+    "TASK_SPEC_SCHEMA_VERSION",
+    "MODEL_FAMILIES",
+    "ARCHITECTURE_FAMILY",
+    "COMPATIBILITY_NOTE",
+    "XRAY_COMPATIBILITY_NOTE",
+    "load_tasks",
+    "family_for_architecture",
+    "model_compatibility",
+    "check_model_dataset_compatibility",
+    "spec_for_architecture",
+    "spec_for_task",
+    "task_id_for_architecture",
+    "labels_for_architecture",
+    "validate_architecture_task",
+]

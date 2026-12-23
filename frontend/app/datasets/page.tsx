@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -21,6 +21,7 @@ import type {
   ExamRow,
 } from "@/lib/api";
 import { fmtDateTime, fmtInt, fmtPct } from "@/lib/format";
+import { readDatasetParam, resolveDatasetLink, writeDatasetParam } from "@/lib/datasetLinks";
 
 /* ------------------------------------------------------------------ */
 /* Installed datasets view                                             */
@@ -350,20 +351,47 @@ function InstalledSummary({ summary, card }: { summary: DatasetSummaryAvailable;
   );
 }
 
-function InstalledDatasetsTab() {
+function InstalledDatasetsTab({ onRegistryDataset }: { onRegistryDataset?: (id: string) => void }) {
   const cardsRes = useApi<DatasetsResponse>("/api/datasets");
   const cards = useMemo(() => cardsRes.data?.datasets ?? [], [cardsRes.data]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const viewed = useRef<Set<string>>(new Set());
 
-  useEffect(() => {
-    if (cards.length === 0) return;
-    setSelectedId((prev) => {
+  const fallbackSelection = useCallback(
+    (prev: string | null) => {
       if (prev && cards.some((c) => c.id === prev)) return prev;
       const available = cards.find((c) => c.status === "available");
       return (available ?? cards[0]).id;
-    });
-  }, [cards]);
+    },
+    [cards],
+  );
+
+  useEffect(() => {
+    if (cards.length === 0) return;
+    const fromUrl = readDatasetParam();
+    if (fromUrl) {
+      const availableIds = cards.filter((c) => c.status === "available").map((c) => c.id);
+      const link = resolveDatasetLink(fromUrl, availableIds, []);
+      if (link.installedId) {
+        setSelectedId((prev) => (prev && cards.some((c) => c.id === prev) ? prev : link.installedId));
+        return;
+      }
+      // Not installed here: the page either opens the matching registry entry or ignores an unknown id.
+      onRegistryDataset?.(fromUrl);
+      setSelectedId((prev) => fallbackSelection(prev));
+      return;
+    }
+    setSelectedId((prev) => fallbackSelection(prev));
+  }, [cards, onRegistryDataset, fallbackSelection]);
+
+  // Shareable state: keep an installed, available selection in the address bar.
+  // Datasets that are configured but not installed are never written there; their shared link
+  // opens the registry entry instead (see resolveDatasetLink).
+  useEffect(() => {
+    if (!selectedId) return;
+    const card = cards.find((c) => c.id === selectedId);
+    writeDatasetParam(card && card.status === "available" ? selectedId : null);
+  }, [selectedId, cards]);
 
   useEffect(() => {
     if (!selectedId || viewed.current.has(selectedId)) return;
@@ -393,7 +421,7 @@ function InstalledDatasetsTab() {
 
   return (
     <div className="grid gap-5 lg:grid-cols-12">
-      <div className="space-y-2 lg:col-span-4 xl:col-span-3">
+      <div className="min-w-0 space-y-2 lg:col-span-4 xl:col-span-3">
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">Configured in this deployment</h2>
         <ul className="divide-y divide-line rounded border border-line">
           {cards.map((c) => {
@@ -422,7 +450,7 @@ function InstalledDatasetsTab() {
         </p>
       </div>
 
-      <div className="lg:col-span-8 xl:col-span-9">
+      <div className="min-w-0 lg:col-span-8 xl:col-span-9">
         {selectedCard && (
           <Panel
             title={selectedCard.name}
@@ -482,6 +510,14 @@ function InstalledDatasetsTab() {
 
 type RegistryEntry = DatasetRegistryEntry;
 
+function sourceLabel(src: string): string {
+  try {
+    return new URL(src).hostname.replace(/^www\./, "");
+  } catch {
+    return src;
+  }
+}
+
 function RegistryDetail({ entry }: { entry: RegistryEntry }) {
   return (
     <div className="grid gap-5 border-t border-line px-4 py-4 lg:grid-cols-2">
@@ -535,6 +571,28 @@ function RegistryDetail({ entry }: { entry: RegistryEntry }) {
             {entry.license?.access && <span className="mt-0.5 block text-muted">Access: {entry.license.access}</span>}
             {entry.license?.redistribution && <span className="mt-0.5 block text-muted">Redistribution: {entry.license.redistribution}</span>}
             {entry.license?.commercial_use && <span className="mt-0.5 block text-muted">Commercial use: {entry.license.commercial_use}</span>}
+            {entry.license?.attribution && <span className="mt-0.5 block text-muted">Attribution: {entry.license.attribution}</span>}
+            {entry.verified_on ? (
+              <span className="mt-1.5 block border-t border-line pt-1.5 text-[11.5px] text-muted">
+                Licence and access checked {entry.verified_on}
+                {entry.verification_sources?.length ? (
+                  <>
+                    {" · sources: "}
+                    {entry.verification_sources.map((src, i) => (
+                      <span key={src}>
+                        {i > 0 ? ", " : ""}
+                        <a href={src} target="_blank" rel="noreferrer" title={src} className="text-accent hover:underline">
+                          {sourceLabel(src)}
+                        </a>
+                      </span>
+                    ))}
+                  </>
+                ) : null}
+                {" · terms can change; confirm with the dataset owners before use."}
+              </span>
+            ) : (
+              <span className="mt-1.5 block text-[11.5px] text-muted">Project-generated entry; no external licence check needed.</span>
+            )}
           </dd>
         </div>
         <div>
@@ -566,6 +624,7 @@ function RegistryDetail({ entry }: { entry: RegistryEntry }) {
               {entry.reported_scale.examinations ? `${fmtInt(entry.reported_scale.examinations)} examinations/studies` : ""}
               {entry.reported_scale.examinations && entry.reported_scale.images ? " · " : ""}
               {entry.reported_scale.images ? `${fmtInt(entry.reported_scale.images)} images` : ""}
+              {entry.reported_scale.note ? <span className="block text-[12px] text-muted">{entry.reported_scale.note}</span> : null}
             </dd>
           </div>
         ) : null}
@@ -601,13 +660,30 @@ function RegistryDetail({ entry }: { entry: RegistryEntry }) {
   );
 }
 
-function ResearchRegistryTab() {
+function ResearchRegistryTab({ initialExpanded }: { initialExpanded?: string | null }) {
   const registryRes = useApi<DatasetRegistryResponse>("/api/dataset-registry");
   const entries = useMemo(() => registryRes.data?.datasets ?? [], [registryRes.data]);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(initialExpanded ?? null);
   const [modality, setModality] = useState("all");
   const [status, setStatus] = useState("all");
   const viewed = useRef<Set<string>>(new Set());
+
+  // Expand the entry named in a shared link such as /datasets?dataset=fracatlas.
+  useEffect(() => {
+    if (entries.length === 0) return;
+    const fromUrl = initialExpanded ?? readDatasetParam();
+    const link = resolveDatasetLink(
+      fromUrl,
+      [],
+      entries.map((e) => e.id),
+    );
+    if (link.registryId) {
+      setExpanded(link.registryId);
+      return;
+    }
+    // An unknown ?dataset= id is removed so the address bar matches what is shown.
+    if (fromUrl && !link.known) writeDatasetParam(null);
+  }, [entries, initialExpanded]);
 
   const modalities = useMemo(() => Array.from(new Set(entries.map((e) => e.modality))).sort(), [entries]);
 
@@ -636,6 +712,7 @@ function ResearchRegistryTab() {
   const toggle = (entry: RegistryEntry) => {
     const next = expanded === entry.id ? null : entry.id;
     setExpanded(next);
+    writeDatasetParam(next);
     if (next && !viewed.current.has(entry.id)) {
       viewed.current.add(entry.id);
       void import("@/lib/analytics").then((m) => m.track("dataset_view", "datasets", { dataset_id: entry.id, integration_status: entry.integration_status }, { dataset_id: entry.id }));
@@ -749,6 +826,7 @@ function ResearchRegistryTab() {
                           Reported scale (not installed): {entry.reported_scale.examinations ? `${fmtInt(entry.reported_scale.examinations)} examinations/studies` : ""}
                           {entry.reported_scale.examinations && entry.reported_scale.images ? " · " : ""}
                           {entry.reported_scale.images ? `${fmtInt(entry.reported_scale.images)} images` : ""}
+                          {entry.reported_scale.note ? ` · ${entry.reported_scale.note}` : ""}
                         </span>
                       ) : (
                         <span>Not installed</span>
@@ -784,6 +862,20 @@ function ResearchRegistryTab() {
 export default function DatasetLibraryPage() {
   usePageView("datasets");
   const [tab, setTab] = useState("installed");
+  const [registryFocus, setRegistryFocus] = useState<string | null>(null);
+
+  const openRegistryDataset = useCallback((id: string) => {
+    setRegistryFocus(id);
+    setTab("registry");
+  }, []);
+
+  const changeTab = useCallback((next: string) => {
+    setTab(next);
+    setRegistryFocus(null);
+    // A manual tab change starts a fresh view; drop the dataset named in the previous link.
+    writeDatasetParam(null);
+  }, []);
+
   return (
     <div>
       <PageHeader
@@ -796,7 +888,7 @@ export default function DatasetLibraryPage() {
         <SegmentedTabs
           ariaLabel="Dataset library sections"
           value={tab}
-          onChange={setTab}
+          onChange={changeTab}
           tabs={[
             { id: "installed", label: "Installed & configured datasets" },
             { id: "registry", label: "Research dataset registry" },
@@ -804,7 +896,7 @@ export default function DatasetLibraryPage() {
         />
       </div>
 
-      {tab === "installed" ? <InstalledDatasetsTab /> : <ResearchRegistryTab />}
+      {tab === "installed" ? <InstalledDatasetsTab onRegistryDataset={openRegistryDataset} /> : <ResearchRegistryTab initialExpanded={registryFocus} />}
 
       <p className="mt-8 border-t border-line pt-4 text-xs leading-relaxed text-muted">
         Dataset descriptors are documented in <Link href="/docs" className="text-accent hover:underline">Research Documentation</Link>. Coverage per anatomical structure is shown in the{" "}

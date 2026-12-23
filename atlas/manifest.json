@@ -1,0 +1,348 @@
+{
+  "schema": "orthoscope-atlas-manifest/1",
+  "version": 1,
+  "updated": "2026-12-22",
+  "title": "OrthoScope slice atlas manifest",
+  "scope": "owner-preview",
+  "notice": "Experimental owner preview. Display derivatives only. Not for diagnosis. No entry is approved for public display; unknown rights stay private.",
+  "counts_note": "Count scans, not bones: one chest CT shows several bones and counts as one CT volume.",
+  "processing": {
+    "ct": "Display-only derivative of a public repository test reference volume: reoriented to RAS positive axes, isotropic voxels, fixed window (HU -420 to +1110 mapped to 0-255), 8-bit quantized, gzip. Displayed as 8-bit grayscale only: no HU values, measurements, sharpening, overlays or AI. The views are reformats of one scan.",
+    "mesh": "Display-only derivative of a shape model or example mesh: rotated or permuted axes, voxelized uint8 component IDs, fixed component colors. Component IDs are not tissue density. Labels (End, Side, Top) are relative to the stored array and make no patient orientation claim. No AI, segmentation, lesion label, confidence or measurement."
+  },
+  "license_files": [
+    "licenses/APACHE-2.0.txt",
+    "licenses/OpenHands-credit.md",
+    "licenses/CC-BY-SA-4.0.txt"
+  ],
+  "privacy": "No patient identifiers are present in these packs. Do not add original NIfTI, STL or DICOM files, secrets or owner logs to this repository.",
+  "entries": [
+    {
+      "id": "thorax",
+      "title": "Chest & shoulders",
+      "kind": "ct",
+      "shape": [
+        233,
+        167,
+        191
+      ],
+      "cursor": [
+        113,
+        65,
+        97
+      ],
+      "axis": 1,
+      "tip": "Find the round upper ends of the arms near the top corners. Move back a few slices to follow the shoulder blades.",
+      "structures": [
+        "scapula",
+        "shoulder_joint",
+        "humerus",
+        "clavicle",
+        "ribs",
+        "thoracic_spine"
+      ],
+      "source_url": "https://github.com/wasserth/TotalSegmentator/blob/88060518cc3d556fbcf1894d05f1d1e65de52277/tests/reference_files/aorta_report/example_ct.nii.gz",
+      "source_file": "chest.nii.gz",
+      "source_sha256": "372d98723e3283a8d4a0ae2f0ef1e581c0ad17b673b30b2e8d3e215180cc2a12",
+      "pack_file": "packs/thorax.gz",
+      "pack_bytes": 3749646,
+      "pack_sha256": "4fc1ed3bfb18a1f916303d5eff50cb2f3fc81ff906d662300e57c6c88b0665a2",
+      "attribution": "Jakob Wasserthal et al., TotalSegmentator - repository test reference CT volume (aorta_report/example_ct.nii.gz)",
+      "attribution_url": "https://github.com/wasserth/TotalSegmentator",
+      "citation": "Wasserthal J, Breit HC, Meyer MT, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiol Artif Intell. 2023;5(5):e230024. https://doi.org/10.1148/ryai.230024",
+      "changes": "Reoriented to RAS positive axes (isotropic), fixed display window of HU -420 to +1110 mapped to 0-255, 8-bit quantized and gzip-compressed. No sharpening, measurements, overlay or AI.",
+      "mapping_note": "Visible in this chest and upper-abdomen volume: shoulder girdle bones and upper arms, rib cage and thoracic spine. It is not a dedicated shoulder or elbow scan.",
+      "review": {
+        "state": "unreviewed",
+        "note": "No qualified reader has checked landmarks, orientation, naming or image quality for teaching yet."
+      },
+      "license": {
+        "status": "unresolved",
+        "summary": "TotalSegmentator repository code and test reference files are published under Apache-2.0. The repository software license alone does not establish permission to redistribute patient-derived CT images. Public display is not approved.",
+        "evidence_url": "https://github.com/wasserth/TotalSegmentator/blob/master/LICENSE",
+        "evidence_files": [
+          "licenses/APACHE-2.0.txt"
+        ]
+      },
+      "public_display": "private",
+      "preview_allowed": true
+    },
+    {
+      "id": "lumbar",
+      "title": "Lower spine & pelvis",
+      "kind": "ct",
+      "shape": [
+        122,
+        101,
+        112
+      ],
+      "cursor": [
+        62,
+        39,
+        34
+      ],
+      "axis": 0,
+      "tip": "Follow the stack of vertebrae down toward the sacrum. Switch to the front view to see both sides of the pelvis.",
+      "structures": [
+        "lumbar_spine",
+        "pelvis",
+        "ilium",
+        "sacrum"
+      ],
+      "source_url": "https://github.com/wasserth/TotalSegmentator/blob/88060518cc3d556fbcf1894d05f1d1e65de52277/tests/reference_files/example_ct.nii.gz",
+      "source_file": "example_ct.nii.gz",
+      "source_sha256": "dbd3ae6d614d1d7ef3a46925c30c70038ed52da6b37fdd6afdc7b9b71387e3e1",
+      "pack_file": "packs/lumbar.gz",
+      "pack_bytes": 635595,
+      "pack_sha256": "3ce932bc5b55dd1cdd7ec66299f831fd94deb03d712d8507ba2b6f19b88bee51",
+      "attribution": "Jakob Wasserthal et al., TotalSegmentator - repository test reference CT volume (example_ct.nii.gz)",
+      "attribution_url": "https://github.com/wasserth/TotalSegmentator",
+      "citation": "Wasserthal J, Breit HC, Meyer MT, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiol Artif Intell. 2023;5(5):e230024. https://doi.org/10.1148/ryai.230024",
+      "changes": "Reoriented to RAS positive axes (isotropic), fixed display window of HU -420 to +1110 mapped to 0-255, 8-bit quantized and gzip-compressed. No sharpening, measurements, overlay or AI.",
+      "mapping_note": "Visible in this abdominopelvic volume: lower spine, sacrum and pelvis. The volume has coarse spacing compared with the chest volume; its planes are reformats of one scan.",
+      "review": {
+        "state": "unreviewed",
+        "note": "No qualified reader has checked landmarks, orientation, naming or image quality for teaching yet."
+      },
+      "license": {
+        "status": "unresolved",
+        "summary": "TotalSegmentator repository code and test reference files are published under Apache-2.0. The repository software license alone does not establish permission to redistribute patient-derived CT images. Public display is not approved.",
+        "evidence_url": "https://github.com/wasserth/TotalSegmentator/blob/master/LICENSE",
+        "evidence_files": [
+          "licenses/APACHE-2.0.txt"
+        ]
+      },
+      "public_display": "private",
+      "preview_allowed": true
+    },
+    {
+      "id": "index",
+      "title": "Index finger",
+      "kind": "mesh",
+      "shape": [
+        320,
+        73,
+        59
+      ],
+      "cursor": [
+        83,
+        36,
+        29
+      ],
+      "axis": 2,
+      "tip": "Look for the two gaps between the three bones. Try the end view and move along the finger to see the outline narrow and widen.",
+      "structures": [
+        "hand_phalanges"
+      ],
+      "source_url": "https://github.com/abel-research/OpenHands/blob/576d5908a453a51f26999f6ec6ecbfb3fba97ee6/version-2024-07/mean_Index.stl",
+      "source_file": "Index.stl",
+      "source_sha256": "3b4f1fcfc0ec4a66c741b6b8a3d52f2822c8b50a13dbfa1edf9328b6eb1c2f6b",
+      "pack_file": "packs/index.gz",
+      "pack_bytes": 16669,
+      "pack_sha256": "f4e888a13d161e0c22c615f92702724648ef0ca489ce1c0b592e83d9d8cf43cb",
+      "attribution": "T. A. Munyebvu et al., OpenHands (2024) - July 2024 mean index finger shape model (mean_Index.stl)",
+      "attribution_url": "https://github.com/abel-research/OpenHands",
+      "citation": "Munyebvu TA, Metcalf CD, Burson Thomas CB, et al. OpenHands: An Open-Source Statistical Shape Model of the Finger Bones. Ann Biomed Eng. 2024. https://doi.org/10.1007/s10439-024-03560-7",
+      "changes": "Voxelized to uint8 component IDs, axes rotated or permuted by the source kit, components colored. Component IDs describe shape only; no anatomical orientation is assigned.",
+      "mapping_note": "Maps only to the finger phalanges. A statistical mean shape of three bones, not a patient scan and not the thumb or wrist.",
+      "review": {
+        "state": "unreviewed",
+        "note": "No qualified reader has checked landmarks, orientation, naming or image quality for teaching yet."
+      },
+      "license": {
+        "status": "resolved",
+        "summary": "OpenHands is released under CC BY-SA 4.0. This voxelized, rotated and colored derivative of the index finger mean shape remains CC BY-SA 4.0. Attribution and the change notice are kept. No thumb or wrist is included.",
+        "evidence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "evidence_files": [
+          "licenses/OpenHands-credit.md",
+          "licenses/CC-BY-SA-4.0.txt"
+        ]
+      },
+      "public_display": "private",
+      "preview_allowed": true
+    },
+    {
+      "id": "middle",
+      "title": "Middle finger",
+      "kind": "mesh",
+      "shape": [
+        320,
+        65,
+        55
+      ],
+      "cursor": [
+        83,
+        32,
+        27
+      ],
+      "axis": 2,
+      "tip": "Look for the two gaps between the three bones. Try the end view and move along the finger to see the outline narrow and widen.",
+      "structures": [
+        "hand_phalanges"
+      ],
+      "source_url": "https://github.com/abel-research/OpenHands/blob/576d5908a453a51f26999f6ec6ecbfb3fba97ee6/version-2024-07/mean_Middle.stl",
+      "source_file": "Middle.stl",
+      "source_sha256": "bc9faee9db381fece80ac3a063979fd2897abade003caad1a8e6054b7570683e",
+      "pack_file": "packs/middle.gz",
+      "pack_bytes": 14623,
+      "pack_sha256": "22dd1165d5f789460a0a2df19b3ef17a2b52b77e0d5fa923645f570669a91c0d",
+      "attribution": "T. A. Munyebvu et al., OpenHands (2024) - July 2024 mean middle finger shape model (mean_Middle.stl)",
+      "attribution_url": "https://github.com/abel-research/OpenHands",
+      "citation": "Munyebvu TA, Metcalf CD, Burson Thomas CB, et al. OpenHands: An Open-Source Statistical Shape Model of the Finger Bones. Ann Biomed Eng. 2024. https://doi.org/10.1007/s10439-024-03560-7",
+      "changes": "Voxelized to uint8 component IDs, axes rotated or permuted by the source kit, components colored. Component IDs describe shape only; no anatomical orientation is assigned.",
+      "mapping_note": "Maps only to the finger phalanges. A statistical mean shape of three bones, not a patient scan and not the thumb or wrist.",
+      "review": {
+        "state": "unreviewed",
+        "note": "No qualified reader has checked landmarks, orientation, naming or image quality for teaching yet."
+      },
+      "license": {
+        "status": "resolved",
+        "summary": "OpenHands is released under CC BY-SA 4.0. This voxelized, rotated and colored derivative of the middle finger mean shape remains CC BY-SA 4.0. Attribution and the change notice are kept. No thumb or wrist is included.",
+        "evidence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "evidence_files": [
+          "licenses/OpenHands-credit.md",
+          "licenses/CC-BY-SA-4.0.txt"
+        ]
+      },
+      "public_display": "private",
+      "preview_allowed": true
+    },
+    {
+      "id": "ring",
+      "title": "Ring finger",
+      "kind": "mesh",
+      "shape": [
+        320,
+        62,
+        54
+      ],
+      "cursor": [
+        83,
+        31,
+        27
+      ],
+      "axis": 2,
+      "tip": "Look for the two gaps between the three bones. Try the end view and move along the finger to see the outline narrow and widen.",
+      "structures": [
+        "hand_phalanges"
+      ],
+      "source_url": "https://github.com/abel-research/OpenHands/blob/576d5908a453a51f26999f6ec6ecbfb3fba97ee6/version-2024-07/mean_Ring.stl",
+      "source_file": "Ring.stl",
+      "source_sha256": "062e47bc9040d0266849c8ffece6602669dd3daf8166e333b81e826838215bd2",
+      "pack_file": "packs/ring.gz",
+      "pack_bytes": 13791,
+      "pack_sha256": "c6c79f34417396a26cef1902bf27ae166820d5afaba61886abcdf6c16b2d51bb",
+      "attribution": "T. A. Munyebvu et al., OpenHands (2024) - July 2024 mean ring finger shape model (mean_Ring.stl)",
+      "attribution_url": "https://github.com/abel-research/OpenHands",
+      "citation": "Munyebvu TA, Metcalf CD, Burson Thomas CB, et al. OpenHands: An Open-Source Statistical Shape Model of the Finger Bones. Ann Biomed Eng. 2024. https://doi.org/10.1007/s10439-024-03560-7",
+      "changes": "Voxelized to uint8 component IDs, axes rotated or permuted by the source kit, components colored. Component IDs describe shape only; no anatomical orientation is assigned.",
+      "mapping_note": "Maps only to the finger phalanges. A statistical mean shape of three bones, not a patient scan and not the thumb or wrist.",
+      "review": {
+        "state": "unreviewed",
+        "note": "No qualified reader has checked landmarks, orientation, naming or image quality for teaching yet."
+      },
+      "license": {
+        "status": "resolved",
+        "summary": "OpenHands is released under CC BY-SA 4.0. This voxelized, rotated and colored derivative of the ring finger mean shape remains CC BY-SA 4.0. Attribution and the change notice are kept. No thumb or wrist is included.",
+        "evidence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "evidence_files": [
+          "licenses/OpenHands-credit.md",
+          "licenses/CC-BY-SA-4.0.txt"
+        ]
+      },
+      "public_display": "private",
+      "preview_allowed": true
+    },
+    {
+      "id": "little",
+      "title": "Little finger",
+      "kind": "mesh",
+      "shape": [
+        320,
+        73,
+        59
+      ],
+      "cursor": [
+        83,
+        36,
+        29
+      ],
+      "axis": 2,
+      "tip": "Look for the two gaps between the three bones. Try the end view and move along the finger to see the outline narrow and widen.",
+      "structures": [
+        "hand_phalanges"
+      ],
+      "source_url": "https://github.com/abel-research/OpenHands/blob/576d5908a453a51f26999f6ec6ecbfb3fba97ee6/version-2024-07/mean_Little.stl",
+      "source_file": "Little.stl",
+      "source_sha256": "0db517e8b144448d29698de0e13f9a093a84481ca91e59fe20a8c1efd54e586e",
+      "pack_file": "packs/little.gz",
+      "pack_bytes": 16254,
+      "pack_sha256": "dbf68ed86b3c41271902d7d8fd83805fafd8eb01a2360b48649d520e6ba57060",
+      "attribution": "T. A. Munyebvu et al., OpenHands (2024) - July 2024 mean little finger shape model (mean_Little.stl)",
+      "attribution_url": "https://github.com/abel-research/OpenHands",
+      "citation": "Munyebvu TA, Metcalf CD, Burson Thomas CB, et al. OpenHands: An Open-Source Statistical Shape Model of the Finger Bones. Ann Biomed Eng. 2024. https://doi.org/10.1007/s10439-024-03560-7",
+      "changes": "Voxelized to uint8 component IDs, axes rotated or permuted by the source kit, components colored. Component IDs describe shape only; no anatomical orientation is assigned.",
+      "mapping_note": "Maps only to the finger phalanges. A statistical mean shape of three bones, not a patient scan and not the thumb or wrist.",
+      "review": {
+        "state": "unreviewed",
+        "note": "No qualified reader has checked landmarks, orientation, naming or image quality for teaching yet."
+      },
+      "license": {
+        "status": "resolved",
+        "summary": "OpenHands is released under CC BY-SA 4.0. This voxelized, rotated and colored derivative of the little finger mean shape remains CC BY-SA 4.0. Attribution and the change notice are kept. No thumb or wrist is included.",
+        "evidence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "evidence_files": [
+          "licenses/OpenHands-credit.md",
+          "licenses/CC-BY-SA-4.0.txt"
+        ]
+      },
+      "public_display": "private",
+      "preview_allowed": true
+    },
+    {
+      "id": "foot",
+      "title": "Foot bones",
+      "kind": "mesh",
+      "shape": [
+        320,
+        129,
+        114
+      ],
+      "cursor": [
+        208,
+        64,
+        25
+      ],
+      "axis": 2,
+      "tip": "Follow a long bone toward the toes. Switch to the end view to see how many separate outlines one section cuts through.",
+      "structures": [
+        "foot",
+        "metatarsals",
+        "toe_phalanges"
+      ],
+      "source_url": "https://github.com/pyvista/data/blob/5a3de12d34c24aa5dd5e5db1cbc2defebc0d4da3/Data/fsu/footbones.ply",
+      "source_file": "foot.ply",
+      "source_sha256": "9f5112422a4f73c3d7b4bc94741798c5ef732d9249d05d56282d0eb744c0c1bb",
+      "pack_file": "packs/foot.gz",
+      "pack_bytes": 47773,
+      "pack_sha256": "ad26b6226215eebd63641546851c42bd25591652106dc1a4f9ed52f40596841c",
+      "attribution": "PyVista example data - Data/fsu/footbones.ply (VTKData-derived surface mesh)",
+      "attribution_url": "https://github.com/pyvista/data",
+      "citation": "PyVista example data repository, Data/fsu/footbones.ply. Downloaded as a surface mesh; original foot mesh terms are not confirmed.",
+      "changes": "Axis order permuted and voxelized to uint8 component IDs, components colored. Converted from a surface mesh (PLY). Components are not validated bone names; this is not a validated ankle study and has no assigned patient orientation.",
+      "mapping_note": "A voxelized foot bone model. It does not cover the ankle joint, and its colors separate mesh components rather than named bones.",
+      "review": {
+        "state": "unreviewed",
+        "note": "No qualified reader has checked landmarks, orientation, naming or image quality for teaching yet."
+      },
+      "license": {
+        "status": "unresolved",
+        "summary": "The pyvista/data repository is Apache-2.0, but its files came from VTKData and the original terms of footbones.ply are not recorded beside the file. Confirm the original foot mesh terms before public display; public display is not approved.",
+        "evidence_url": "https://github.com/pyvista/data",
+        "evidence_files": []
+      },
+      "public_display": "private",
+      "preview_allowed": true
+    }
+  ]
+}

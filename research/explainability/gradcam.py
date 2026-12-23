@@ -25,6 +25,13 @@ import torch.nn.functional as F
 from research.config import LABEL_DISPLAY, LABELS
 from research.data.mrnet import MRNetExamDataset, collate_exams
 from research.evaluation.figures import heatmap_overlay, plot_explanation
+from research.explainability.alignment import (
+    build_manifest,
+    expected_indices_for,
+    load_raw_plane,
+    map_digest,
+    sha256_file,
+)
 from research.utils import read_json, utc_now, write_json
 
 EXPLAIN_DISCLAIMER = (
@@ -240,6 +247,48 @@ def run_explainability(
             explain_id = _safe_id(f"{case['exam_id']}_{case['label']}_{plane}")
             heat = info["heatmaps"]  # (S, H, W) uint8
             n = info["n_slices"]
+            exam = eval_dataset.exams[idx]
+            pf = exam.planes.get(plane)
+            if pf is None or not pf.path:
+                skipped.append({"exam_id": case["exam_id"], "label": case["label"], "plane": plane, "reason": "raw source plane missing"})
+                continue
+            raw_arr = load_raw_plane(pf.path)
+            raw_shape = [int(x) for x in raw_arr.shape]
+            retained, transform_record, transform_digest = expected_indices_for(raw_shape[0], cfg)
+            expected_shape = (len(retained), int(transform_record["input_size"]), int(transform_record["input_size"]))
+            if (
+                len(retained) != n
+                or tuple(int(x) for x in heat.shape) != expected_shape
+                or int(eval_dataset.input_size) != int(transform_record["input_size"])
+                or (eval_dataset.pp.get("max_slices") is not None and int(eval_dataset.pp.get("max_slices")) != int(transform_record["max_slices"]))
+            ):
+                skipped.append({
+                    "exam_id": case["exam_id"], "label": case["label"], "plane": plane,
+                    "reason": f"model input shape {expected_shape} does not match stored map {tuple(int(x) for x in heat.shape)}",
+                })
+                continue
+            manifest = build_manifest(
+                dataset_id=str(eval_dataset.index.id),
+                dataset_version=str(eval_dataset.index.version),
+                source_digest=sha256_file(pf.path),
+                case_id=f"{eval_dataset.index.id}:{split}:{case['exam_id']}",
+                exam_id=str(case["exam_id"]),
+                split=split,
+                plane=plane,
+                raw_shape=raw_shape,
+                retained_indices=retained,
+                transform=transform_record,
+                transform_digest=transform_digest,
+                input_shape=[int(x) for x in expected_shape],
+                run_id=run_id,
+                model_id=model_id,
+                model_version=str((cfg.get("model") or {}).get("version") or "v1"),
+                label=case["label"],
+                map_id=explain_id,
+                map_shape=[int(x) for x in heat.shape],
+                map_sha256=map_digest(heat),
+            )
+            manifest["verification"] = {"verified": True, "reason": "verified during export"}
             influence = info["influence"]
             target_slice = int(np.argmax(influence)) if n > 0 else 0
             original = batch_slices[p_idx, target_slice, 0].detach().cpu().numpy().astype(np.float32)
@@ -282,6 +331,7 @@ def run_explainability(
                     ],
                     "plane_weights": result["plane_weights"],
                     "input_shape": info["input_shape"],
+                    "alignment": manifest,
                     "overlay_png": f"{explain_id}.png",
                     "overlay_svg": f"{explain_id}.svg",
                     "heatmap_file": f"{explain_id}.npz",

@@ -1,6 +1,6 @@
 /**
  * Typed client for the OrthoScope Research API (see docs/API.md).
- * All calls use relative `/api/...` URLs; Next.js rewrites them to the backend.
+ * All calls use relative `/api/...` URLs; `app/api/[...path]/route.ts` forwards them to the backend.
  */
 
 export type LabelName = "abnormal" | "acl" | "meniscus";
@@ -24,6 +24,11 @@ export class ApiError extends Error {
     this.code = code;
     this.details = details;
   }
+}
+
+/** True in the static educational build (no Python API, no database, no runtime proxy). */
+export function isStaticEducation(): boolean {
+  return process.env.NEXT_PUBLIC_EDUCATION_STATIC === "1";
 }
 
 const TOKEN_KEY = "orthoscope-research-token";
@@ -73,6 +78,10 @@ function formatDetail(detail: unknown): string {
 }
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (isStaticEducation()) {
+    const mod = await import("@/lib/staticProvider");
+    return mod.staticApiFetch<T>(path, init);
+  }
   let res: Response;
   try {
     res = await fetch(path, {
@@ -506,6 +515,33 @@ export interface SliceInfluence {
   raw_score: number;
 }
 
+export interface AlignmentManifest {
+  schema: string;
+  manifest_version: number;
+  dataset_id: string;
+  dataset_version: string;
+  source_digest: string;
+  case_key: string;
+  exam_id: string;
+  split: string;
+  plane: string;
+  original_retained_indices: number[];
+  transform: { intensity: string; percentile: number[]; max_slices: number | null; input_size: number; training_augmentation: boolean };
+  transform_digest: string;
+  raw_shape: [number, number, number];
+  input_shape: [number, number, number];
+  model_input_shape: [number, number];
+  run_id: string;
+  model_id: string;
+  model_version: string;
+  label: string | null;
+  map_id: string | null;
+  map_shape: [number, number, number] | null;
+  map_sha256: string | null;
+  coordinate_mapping: Record<string, unknown>;
+  verification?: { verified: boolean; reason: string };
+}
+
 export interface ExplanationEntry {
   explain_id: string;
   case_id: string;
@@ -528,9 +564,14 @@ export interface ExplanationEntry {
   overlay_png?: string;
   overlay_svg?: string;
   heatmap_file?: string;
-  overlay_png_url?: string;
-  overlay_svg_url?: string;
-  heatmap_url?: string;
+  overlay_png_url?: string | null;
+  overlay_svg_url?: string | null;
+  heatmap_url?: string | null;
+  input_url?: string | null;
+  verified?: boolean;
+  overlay_available?: boolean;
+  alignment_reason?: string;
+  alignment?: AlignmentManifest | null;
 }
 
 export interface ExplanationsResponse {
@@ -542,6 +583,9 @@ export interface ExplanationsResponse {
   method_notes: string;
   generated_at?: string;
   total: number;
+  verified_total?: number;
+  unverified_total?: number;
+  gallery_total?: number;
   available_labels: string[];
   available_cases: Array<{ case_id: string; exam_id: string; label: string; outcome: Outcome; prob: number; threshold: number; plane?: string; explain_id?: string }>;
   available_planes?: string[];
@@ -570,6 +614,9 @@ export interface OverlayResponse {
   encoding: "uint8-base64";
   heatmaps: string;
   slice_influence: SliceInfluence[];
+  verified?: boolean;
+  alignment?: AlignmentManifest;
+  input_url?: string;
   disclaimer: string;
 }
 
@@ -849,7 +896,7 @@ export interface SlicesResponse {
   split: string;
   plane: string;
   plane_display: string;
-  view: "raw" | "preprocessed";
+  view: "raw" | "preprocessed" | "model";
   n_slices: number;
   shape: [number, number, number];
   dtype: string;
@@ -865,7 +912,34 @@ export interface SlicesResponse {
   public_demo: boolean;
   preprocessing: PreprocessingInfo | null;
   note: string;
+  /* Present on the exact run-specific model input view. */
+  model_id?: string;
+  version?: string;
+  run_id?: string | null;
+  explain_id?: string | null;
+  label?: string | null;
+  retained_indices?: number[];
+  source_slices?: number;
+  verified?: boolean;
+  model_input?: {
+    verified: boolean;
+    manifest: AlignmentManifest;
+    retained_indices: number[];
+    source_slices: number;
+    input_shape: [number, number, number];
+    map_shape: [number, number, number] | null;
+  } | null;
 }
+
+export type ModelInputResponse = SlicesResponse & {
+  view: "model";
+  model_id: string;
+  version: string;
+  retained_indices: number[];
+  source_slices: number;
+  verified: boolean;
+  model_input: NonNullable<SlicesResponse["model_input"]>;
+};
 
 /* ------------------------------------------------------------------ */
 /* Overview, validation, analytics, docs, presets                      */
@@ -1172,13 +1246,15 @@ export interface DatasetRegistryEntry {
   anatomy_labels: string[];
   annotation_definition: string;
   provenance: string;
-  license: { name?: string; url?: string | null; access?: string; redistribution?: string; commercial_use?: string };
+  license: { name?: string; url?: string | null; access?: string; redistribution?: string; commercial_use?: string; attribution?: string };
   redistribution_restrictions: string;
   public_demo_eligible: boolean;
   known_limitations: string[];
+  verified_on?: string | null;
+  verification_sources?: string[];
   adapter?: string | null;
   config?: string | null;
-  reported_scale?: { examinations?: number | null; images?: number | null } | null;
+  reported_scale?: { examinations?: number | null; images?: number | null; note?: string | null } | null;
   splits_available?: string[];
   installed: boolean;
   examinations: number | null;
@@ -1244,10 +1320,19 @@ export interface OwnerAnalyticsTotals {
   distinct_sessions: number;
   active_sessions_5m: number;
   engaged_sessions: number;
-  demo_sessions_completed: number;
+  legacy_demo_sessions_completed: number;
+  tour_sessions_started: number;
+  tour_sessions_completed: number;
   downloads: number;
   feedback_count: number;
   events_total: number;
+}
+
+export interface OwnerFunnelStep {
+  step: string;
+  label: string;
+  sessions: number;
+  share_of_sessions: number | null;
 }
 
 export interface OwnerDailyPoint {
@@ -1270,6 +1355,9 @@ export interface OwnerAnalyticsResponse {
   by_event: Record<string, number>;
   by_surface: Record<string, number>;
   feedback_by_category: Record<string, number>;
+  funnel?: OwnerFunnelStep[];
+  activity?: Record<string, number>;
+  definitions?: Record<string, string>;
   note: string;
 }
 

@@ -1,6 +1,7 @@
 """Dataset registry, cards and summaries (restricted data never leaves the research environment)."""
 from __future__ import annotations
 
+import json
 import threading
 import time
 from pathlib import Path
@@ -17,7 +18,7 @@ ACCESS_NOTES = {
     "registration_required": "Not present locally. Access must be requested from the data owners; nothing is downloaded automatically.",
 }
 
-SCAN_TTL_SECONDS = 6.0
+MAX_FINGERPRINT_ENTRIES = 4000
 
 
 class DatasetService:
@@ -25,20 +26,59 @@ class DatasetService:
         self.settings = settings
         self._cache: dict[str, dict] = {}
         self._lock = threading.Lock()
+        self._extra_config_path = self._quick_profile_config(settings) if settings.dataset_configs is None else None
+
+    @staticmethod
+    def _quick_profile_config(settings: Settings) -> Path | None:
+        """Expose the quick-profile fixture only in a quick-profile-only checkout.
+
+        A fresh checkout bootstrapped with ``--profile quick`` trains two runs on
+        ``synthetic-mrnet-quick``. Without this config entry their cases, summaries and
+        overlay slices cannot be opened in the workspace or the overlay lesson. When any
+        non-quick experiment is present the quick fixture stays hidden, so the full public
+        demo counts only the full synthetic suite.
+        """
+        quick_path = Path(settings.configs_dir) / "synthetic_mrnet_quick.yaml"
+        if not quick_path.exists():
+            return None
+        exp_dir = Path(settings.experiments_dir)
+        if not exp_dir.is_dir():
+            return None
+        quick_seen = False
+        for run_path in exp_dir.glob("exp-*/run.json"):
+            try:
+                rec = json.loads(run_path.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            ds = str((rec.get("dataset") or {}).get("id") or "")
+            if ds == "synthetic-mrnet-quick":
+                quick_seen = True
+            elif ds:
+                return None
+        if not quick_seen:
+            return None
+        try:
+            cfg = load_dataset_config(quick_path)
+        except Exception:
+            return None
+        if not Path(cfg["root"]).is_dir():
+            return None
+        return quick_path
 
     # ------------------------------------------------------------------ configs
     def _config_paths(self) -> list[Path]:
         if self.settings.dataset_configs is not None:
             return [Path(p) for p in self.settings.dataset_configs]
         reg = Path(self.settings.configs_dir) / "datasets.yaml"
-        if not reg.exists():
-            return []
-        doc = load_yaml(reg) or {}
         out: list[Path] = []
-        for item in doc.get("datasets", []) or []:
-            p = item.get("config") if isinstance(item, dict) else None
-            if p:
-                out.append(resolve_path(p))
+        if reg.exists():
+            doc = load_yaml(reg) or {}
+            for item in doc.get("datasets", []) or []:
+                p = item.get("config") if isinstance(item, dict) else None
+                if p:
+                    out.append(resolve_path(p))
+        if self._extra_config_path is not None and self._extra_config_path not in out:
+            out.append(self._extra_config_path)
         return out
 
     def configs(self) -> list[dict]:
@@ -74,14 +114,54 @@ class DatasetService:
         }
 
     # ------------------------------------------------------------------ scanning
+    @staticmethod
+    def _fingerprint(cfg: dict) -> tuple:
+        """Cheap change signature: directory mtimes plus small metadata files (no image reads).
+
+        The cached index stays valid until this signature changes or an authorized caller
+        requests an explicit refresh (``POST /api/datasets/{id}/refresh``).
+        """
+        root = Path(cfg["root"])
+        if not root.exists() or not root.is_dir():
+            return ("missing", str(root))
+        out: list[tuple] = []
+        stack: list[tuple[Path, int]] = [(root, 0)]
+        try:
+            while stack and len(out) < MAX_FINGERPRINT_ENTRIES:
+                d, depth = stack.pop()
+                try:
+                    st = d.stat()
+                except OSError:
+                    continue
+                out.append((str(d.relative_to(root)), st.st_mtime_ns))
+                if depth >= 4:
+                    continue
+                try:
+                    for child in sorted(d.iterdir()):
+                        if child.is_dir():
+                            stack.append((child, depth + 1))
+                        elif child.suffix.lower() in (".csv", ".json"):
+                            try:
+                                cs = child.stat()
+                                out.append((str(child.relative_to(root)), cs.st_mtime_ns, cs.st_size))
+                            except OSError:
+                                pass
+                except OSError:
+                    continue
+        except OSError:
+            return ("error", str(root))
+        return tuple(sorted(out))
+
     def _scan(self, cfg: dict, force: bool = False) -> dict:
         key = cfg["id"]
         now = time.time()
+        sig = self._fingerprint(cfg)
         with self._lock:
             ent = self._cache.get(key)
-            if ent and ent["root"] == cfg["root"] and not force and (now - ent["t"]) < SCAN_TTL_SECONDS:
+            if ent and ent["root"] == cfg["root"] and ent.get("sig") == sig and not force:
+                ent["t"] = now
                 return ent
-        entry: dict = {"root": cfg["root"], "t": now, "index": None, "summary": None, "error": None, "cfg": cfg}
+        entry: dict = {"root": cfg["root"], "t": now, "sig": sig, "index": None, "summary": None, "error": None, "cfg": cfg}
         root = Path(cfg["root"])
         if not root.exists() or not root.is_dir():
             entry["error"] = "missing_root"
@@ -111,6 +191,17 @@ class DatasetService:
                 self._cache.clear()
             else:
                 self._cache.pop(dataset_id, None)
+
+    def refresh(self, dataset_id: str) -> dict:
+        """Explicit re-scan of one dataset after an authorized change (ignores the cache)."""
+        cfg = self.get_config(dataset_id)
+        if cfg is None:
+            raise APIError(404, "not_found", f"Dataset '{dataset_id}' was not found.")
+        self.invalidate(dataset_id)
+        ent = self._scan(cfg, force=True)
+        available = ent["summary"] is not None
+        status = "available" if available else ("not_available" if ent["error"] == "missing_root" else "error")
+        return {"dataset_id": dataset_id, "refreshed": True, "available": available, "status": status, "error": ent["error"]}
 
     def get_index(self, dataset_id: str) -> tuple[object | None, dict]:
         cfg = self.get_config(dataset_id)

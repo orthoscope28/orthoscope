@@ -12,9 +12,10 @@ import {
   Database,
   FlaskConical,
   GitCompareArrows,
+  GraduationCap,
+  Home,
   Info,
-  KeyRound,
-  LayoutDashboard,
+  Layers,
   Menu,
   MessageSquare,
   PanelLeftClose,
@@ -27,24 +28,37 @@ import {
 import { Logo, Wordmark } from "@/components/layout/Logo";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useApi } from "@/lib/hooks";
-import type { HealthResponse } from "@/lib/api";
+import { isStaticEducation, type HealthResponse } from "@/lib/api";
 import { DISCLAIMER } from "@/lib/labels";
 
-type NavItem = { href: string; label: string; icon: typeof Bone };
+// Compile-time switch: Next inlines both values, so a default public static build
+// folds this to false and drops the private atlas copy from its layout chunk.
+const ATLAS_ENABLED =
+  process.env.NEXT_PUBLIC_ATLAS_PREVIEW === "1" || process.env.NEXT_PUBLIC_EDUCATION_STATIC !== "1";
 
-const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
+type NavItem = { href: string; label: string; icon: typeof Bone; match?: string };
+type NavGroup = { label: string; items: NavItem[] };
+
+const FULL_NAV: NavGroup[] = [
+  {
+    label: "Home",
+    items: [{ href: "/", label: "Home", icon: Home }],
+  },
   {
     label: "Explore",
     items: [
-      { href: "/", label: "Overview", icon: LayoutDashboard },
       { href: "/anatomy", label: "Anatomy Explorer", icon: Bone },
       { href: "/workspace", label: "Imaging Workspace", icon: ScanLine },
-      { href: "/datasets", label: "Dataset Library", icon: Database },
     ],
+  },
+  {
+    label: "Learn",
+    items: [{ href: "/learn", label: "Learn", icon: GraduationCap }],
   },
   {
     label: "Research",
     items: [
+      { href: "/datasets", label: "Dataset Library", icon: Database },
       { href: "/experiments", label: "Experiments", icon: FlaskConical },
       { href: "/registry", label: "Model Registry", icon: Boxes },
       { href: "/compare", label: "Model Comparison", icon: GitCompareArrows },
@@ -61,27 +75,73 @@ const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
   },
 ];
 
+/**
+ * The static educational edition ships only its self-contained routes. Runtime
+ * research tools, documentation, feedback and the private owner console are not
+ * part of that build and are removed from its navigation.
+ */
+const STATIC_NAV: NavGroup[] = [
+  {
+    label: "Home",
+    items: [{ href: "/", label: "Home", icon: Home }],
+  },
+  {
+    label: "Explore",
+    items: [
+      { href: "/anatomy", label: "Anatomy Explorer", icon: Bone },
+      { href: "/workspace", label: "Imaging Workspace", icon: ScanLine },
+    ],
+  },
+  {
+    label: "Learn",
+    items: [{ href: "/learn", label: "Learn", icon: GraduationCap }],
+  },
+  {
+    label: "Research",
+    items: [
+      { href: "/compare", label: "Model Comparison", icon: GitCompareArrows },
+      { href: "/#methods", label: "Methods & limitations", icon: BookOpen, match: "/#methods" },
+    ],
+  },
+];
+
+function navGroupsFor(staticMode: boolean): NavGroup[] {
+  const base = staticMode ? STATIC_NAV : FULL_NAV;
+  if (!ATLAS_ENABLED) return base;
+  return base.map((group) => {
+    if (group.label !== "Explore") return group;
+    const items = [...group.items];
+    items.splice(Math.min(1, items.length), 0, { href: "/atlas", label: "Slice atlas", icon: Layers });
+    return { ...group, items };
+  });
+}
+
 const COLLAPSE_KEY = "orthoscope-nav-collapsed";
 
-function isActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
+function isActive(pathname: string, item: NavItem): boolean {
+  if (item.href.includes("#")) return false;
+  if (item.href === "/") return pathname === "/";
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
 function SidebarContent({
   pathname,
   onNavigate,
+  staticMode,
   collapsed = false,
   onToggleCollapse,
 }: {
   pathname: string;
   onNavigate?: () => void;
+  staticMode: boolean;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
 }) {
   const health = useApi<HealthResponse>("/api/health");
   const online = Boolean(health.data) && !health.error;
   const mode = health.data?.mode ?? "demo";
+  const navGroups = navGroupsFor(staticMode);
+  const staticStatus = staticMode ? "Static education edition" : online ? (mode === "research" ? "API · research mode" : "API · public demo") : "API offline";
 
   return (
     <div className="flex h-full flex-col">
@@ -116,12 +176,14 @@ function SidebarContent({
       )}
 
       <nav aria-label="Primary" className="scroll-thin flex-1 overflow-y-auto px-2 py-3">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.label} className="mb-4 last:mb-0">
-            {!collapsed && <div className="mb-1.5 px-2.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-sidebar-muted/80">{group.label}</div>}
+        {navGroups.map((group) => (
+          <div key={group.label} className="mb-3 last:mb-0">
+            {!collapsed && (
+              <div className="mb-1.5 px-2.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-sidebar-muted/80">{group.label}</div>
+            )}
             <ul className="space-y-px">
               {group.items.map((item) => {
-                const active = isActive(pathname, item.href);
+                const active = isActive(pathname, item);
                 const Icon = item.icon;
                 return (
                   <li key={item.href}>
@@ -152,15 +214,14 @@ function SidebarContent({
         {collapsed ? (
           <div className="flex flex-col items-center gap-2">
             <ThemeToggle variant="rail" />
-            <Link href="/feedback" title="Feedback" aria-label="Feedback" className="inline-flex h-8 w-8 items-center justify-center rounded text-sidebar-muted hover:bg-white/[0.06] hover:text-white">
-              <MessageSquare size={15} aria-hidden />
-            </Link>
-            <Link href="/admin" title="Owner console" aria-label="Owner console" className="inline-flex h-8 w-8 items-center justify-center rounded text-sidebar-muted hover:bg-white/[0.06] hover:text-white">
-              <KeyRound size={14} aria-hidden />
-            </Link>
+            {!staticMode && (
+              <Link href="/feedback" title="Feedback" aria-label="Feedback" className="inline-flex h-8 w-8 items-center justify-center rounded text-sidebar-muted hover:bg-white/[0.06] hover:text-white">
+                <MessageSquare size={15} aria-hidden />
+              </Link>
+            )}
             <span
-              title={online ? `API online · ${mode === "research" ? "research mode" : "public demo"}` : "API offline"}
-              className={clsx("mt-1 inline-block h-1.5 w-1.5 rounded-full", online ? (mode === "research" ? "bg-teal" : "bg-[#7fb5ad]") : "bg-danger")}
+              title={staticMode ? "Static education edition" : online ? staticStatus : "API offline"}
+              className={clsx("mt-1 inline-block h-1.5 w-1.5 rounded-full", staticMode || online ? "bg-teal" : "bg-danger")}
               aria-hidden
             />
           </div>
@@ -168,38 +229,36 @@ function SidebarContent({
           <>
             <div className="px-1.5 font-mono text-[10px] leading-relaxed text-sidebar-muted">
               <div className="flex items-center gap-2">
-                <span className={clsx("inline-block h-1.5 w-1.5 rounded-full", online ? (mode === "research" ? "bg-teal" : "bg-[#7fb5ad]") : "bg-danger")} aria-hidden />
-                <span className="font-semibold uppercase tracking-[0.08em] text-sidebar-text">
-                  {online ? (mode === "research" ? "API · research mode" : "API · public demo") : "API offline"}
-                </span>
+                <span className={clsx("inline-block h-1.5 w-1.5 rounded-full", staticMode || online ? "bg-teal" : "bg-danger")} aria-hidden />
+                <span className="font-semibold uppercase tracking-[0.08em] text-sidebar-text">{staticStatus}</span>
               </div>
-              {health.data ? (
+              {staticMode ? (
+                <div className="mt-1 pl-3.5">No server · no accounts · education only</div>
+              ) : health.data ? (
                 <div className="mt-1 pl-3.5">
                   v{health.data.version} · {health.data.datasets_available} dataset{health.data.datasets_available === 1 ? "" : "s"} · {health.data.experiments_completed} run{health.data.experiments_completed === 1 ? "" : "s"}
                 </div>
               ) : (
                 <div className="mt-1 flex items-start gap-1.5 pl-3.5">
                   <WifiOff size={11} className="mt-0.5 shrink-0" aria-hidden />
-                  <span>Start the API on port 8000.</span>
+                  <span>Demo API offline. Try again shortly.</span>
                 </div>
               )}
             </div>
             <div className="mt-3 flex items-center gap-2">
-              <Link
-                href="/feedback"
-                onClick={onNavigate}
-                className="inline-flex flex-1 items-center gap-1.5 rounded border border-white/10 px-2.5 py-1.5 text-xs font-medium text-sidebar-text hover:border-white/25 hover:text-white"
-              >
-                <MessageSquare size={13} aria-hidden /> Feedback
-              </Link>
+              {!staticMode && (
+                <Link
+                  href="/feedback"
+                  onClick={onNavigate}
+                  className="inline-flex flex-1 items-center gap-1.5 rounded border border-white/10 px-2.5 py-1.5 text-xs font-medium text-sidebar-text hover:border-white/25 hover:text-white"
+                >
+                  <MessageSquare size={13} aria-hidden /> Feedback
+                </Link>
+              )}
               <ThemeToggle variant="sidebar" />
             </div>
-            <div className="mt-2.5 flex items-center justify-between px-1">
-              <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-sidebar-muted">Research prototype · not a medical device</span>
-              <Link href="/admin" title="Owner console" className="text-sidebar-muted hover:text-white">
-                <KeyRound size={12} aria-hidden />
-                <span className="sr-only">Owner console</span>
-              </Link>
+            <div className="mt-2.5 px-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-sidebar-muted">
+              {staticMode ? "Static educational edition · not a medical device" : "Research prototype · not a medical device"}
             </div>
           </>
         )}
@@ -210,6 +269,7 @@ function SidebarContent({
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
+  const staticMode = isStaticEducation();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -265,7 +325,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-bg">
       {/* Desktop sidebar */}
       <aside className={clsx("fixed inset-y-0 left-0 z-40 hidden bg-sidebar transition-[width] duration-150 lg:block", asideWidth)} aria-label="Sidebar">
-        <SidebarContent pathname={pathname} collapsed={collapsed} onToggleCollapse={toggleCollapse} />
+        <SidebarContent pathname={pathname} staticMode={staticMode} collapsed={collapsed} onToggleCollapse={toggleCollapse} />
       </aside>
 
       {/* Mobile / tablet top bar */}
@@ -283,7 +343,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </button>
         <Link href="/" className="flex min-w-0 items-center gap-2">
           <Logo size={26} />
-          <span className="truncate font-display text-[15px] font-semibold text-ink">OrthoScope Research</span>
+          <span className="truncate font-display text-[15px] font-semibold text-ink">
+            {staticMode ? "OrthoScope" : "OrthoScope Research"}
+          </span>
         </Link>
         <div className="ml-auto">
           <ThemeToggle variant="topbar" />
@@ -304,20 +366,75 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <X size={15} aria-hidden />
             </button>
-            <SidebarContent pathname={pathname} onNavigate={close} />
+            <SidebarContent pathname={pathname} onNavigate={close} staticMode={staticMode} />
           </div>
         </div>
       )}
 
       <div className={clsx("transition-[padding] duration-150", collapsed ? "lg:pl-[60px]" : "lg:pl-[232px]")}>
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-7">
+        {/* py-4 on phones keeps the workspace scan inside the first 200 px; roomier padding on larger screens. */}
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-4 py-3 focus:outline-none sm:px-6 sm:py-4 lg:px-8 lg:py-6">
           {children}
           <footer className="mt-12 border-t border-line pb-2 pt-4 text-[11.5px] leading-relaxed text-muted">
             <p className="max-w-4xl">
-              <span className="font-semibold text-ink">Research prototype · Not a medical device.</span> {DISCLAIMER}
+              <span className="font-semibold text-ink">{staticMode ? "Educational edition · Not a medical device." : "Research prototype · Not a medical device."}</span>{" "}
+              {DISCLAIMER}
+              {ATLAS_ENABLED
+                ? " The Slice atlas shows public reference CT volumes and bone shape models, not patient scans collected for OrthoScope. The knee MRI exercise is computer-generated. None of these examples is a diagnosis."
+                : ""}
             </p>
-            <p className="mt-1.5 font-mono text-[10.5px] text-faint">
-              OrthoScope Research · open research platform for musculoskeletal imaging and computational orthopedics · no patient uploads · no diagnoses
+            <nav aria-label="Footer" className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px]">
+              {staticMode ? (
+                <>
+                  {ATLAS_ENABLED && (
+                    <Link href="/atlas" className="font-medium text-ink hover:text-accent hover:underline">
+                      Slice atlas
+                    </Link>
+                  )}
+                  <Link href="/workspace" className="font-medium text-ink hover:text-accent hover:underline">
+                    Imaging Workspace
+                  </Link>
+                  <Link href="/learn" className="hover:text-accent hover:underline">
+                    Learn
+                  </Link>
+                  <Link href="/compare" className="hover:text-accent hover:underline">
+                    Model Comparison
+                  </Link>
+                  <Link href="/#methods" className="hover:text-accent hover:underline">
+                    Methods &amp; limitations
+                  </Link>
+                </>
+              ) : (
+                <>
+                  {ATLAS_ENABLED && (
+                    <Link href="/atlas" className="font-medium text-ink hover:text-accent hover:underline">
+                      Slice atlas (owner preview)
+                    </Link>
+                  )}
+                  <Link href="/about" className="font-medium text-ink hover:text-accent hover:underline">
+                    About this project
+                  </Link>
+                  <Link href="/docs?doc=methodology" className="hover:text-accent hover:underline">
+                    Methodology
+                  </Link>
+                  <Link href="/docs?doc=validation" className="hover:text-accent hover:underline">
+                    Limitations
+                  </Link>
+                  <Link href="/docs?doc=privacy" className="hover:text-accent hover:underline">
+                    Privacy
+                  </Link>
+                  <Link href="/glossary" className="hover:text-accent hover:underline">
+                    Glossary
+                  </Link>
+                  <Link href="/feedback" className="hover:text-accent hover:underline">
+                    Feedback
+                  </Link>
+                </>
+              )}
+            </nav>
+            <p className="mt-2 font-mono text-[10.5px] text-faint">
+              OrthoScope {staticMode ? "education edition" : "Research"}
+              {ATLAS_ENABLED ? (staticMode ? " · CT atlas & bone models · simulated knee MRI" : " · slice atlas owner preview · simulated knee MRI") : " · simulated knee MRI"} · no patient uploads · no diagnoses · no cookies or personal tracking
             </p>
           </footer>
         </main>

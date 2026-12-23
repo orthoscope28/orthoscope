@@ -10,11 +10,12 @@ bun install            # or: npm install
 bun run dev            # http://localhost:3000
 ```
 
-The browser calls the FastAPI backend through relative `/api/...` URLs. Next.js rewrites those calls to the backend origin:
+The browser calls the FastAPI backend through relative `/api/...` URLs. The route handler `app/api/[...path]/route.ts` forwards those calls to the backend origin at request time, so `BACKEND_URL` can change without a rebuild:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `BACKEND_URL` | `http://127.0.0.1:8000` | Origin of the FastAPI backend (`uvicorn backend.main:app`) |
+| `BACKEND_URL` | `http://127.0.0.1:8000` | Origin of the FastAPI backend (`uvicorn backend.main:app`); read on every request |
+| `SITE_URL` (optional) | request host | Public origin for canonical links, Open Graph, `robots.txt`, `sitemap.xml` and JSON-LD |
 
 Example: `BACKEND_URL=http://127.0.0.1:8001 bun run dev`
 
@@ -26,6 +27,7 @@ Example: `BACKEND_URL=http://127.0.0.1:8001 bun run dev`
 | `bun run build` | Production build (type-checks and compiles) |
 | `bun run start` | Serve the production build |
 | `bun run typecheck` | `tsc --noEmit` |
+| `bun test` | Unit tests for pure frontend helpers (`lib/*.test.ts`) |
 
 ## Environment
 
@@ -58,8 +60,10 @@ frontend/
 │   ├── charts/             # Recharts theme helpers, tooltip, curve-merging utilities
 │   ├── viewer/             # MriCanvas (canvas rendering + overlay compositing), SliceViewer (controls, keyboard, fullscreen)
 │   └── Markdown.tsx        # Markdown renderer for docs and model cards
-├── lib/                    # Typed API client (docs/API.md), hooks, formatting, labels, analytics, slice/heatmap decoding
-└── next.config.ts          # /api/* rewrite to BACKEND_URL
+├── app/api/[...path]/      # Runtime /api/* proxy to BACKEND_URL
+├── app/robots.ts, app/sitemap.ts  # Public discovery files (origin from SITE_URL or the request host)
+├── lib/                    # Typed API client (docs/API.md), hooks, formatting, labels, analytics, site metadata (site.ts, siteUrl.ts), slice/heatmap decoding
+└── next.config.ts          # Minimal Next.js configuration
 ```
 
 ## Viewer implementation notes

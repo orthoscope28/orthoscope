@@ -14,10 +14,25 @@ export type AnalyticsEvent =
   | "dataset_view"
   | "model_view"
   | "feedback_submit"
-  | "demo_step"
-  | "demo_completed"
   | "experiment_view"
-  | "glossary_view";
+  | "glossary_view"
+  | "image_rendered"
+  | "view_changed"
+  | "exercise_answered"
+  | "lesson_viewed"
+  | "lesson_completed"
+  | "overlay_rendered"
+  | "comparison_viewed"
+  | "first_image_rendered"
+  | "first_slice_changed"
+  | "exercise_completed"
+  | "verified_overlay_viewed"
+  | "comparison_opened"
+  | "tour_started"
+  | "step_performed"
+  | "step_skipped"
+  | "tour_exited"
+  | "tour_completed";
 
 export type AnalyticsSurface =
   | "overview"
@@ -33,11 +48,54 @@ export type AnalyticsSurface =
   | "registry"
   | "feedback"
   | "glossary"
-  | "admin";
+  | "admin"
+  | "learn"
+  | "atlas";
 
 const SESSION_KEY = "orthoscope-analytics-session";
 const CAMPAIGN_KEY = "orthoscope-analytics-campaign";
 const SESSION_TS_KEY = "orthoscope-analytics-session-start";
+const OPTOUT_KEY = "orthoscope-analytics-optout";
+
+/** True when this browser has been told not to send analytics events (owner console toggle). */
+export function isAnalyticsOptedOut(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(OPTOUT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Store the per-browser analytics opt-out preference. No events are sent while it is on. */
+export function setAnalyticsOptOut(on: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (on) window.localStorage.setItem(OPTOUT_KEY, "1");
+    else window.localStorage.removeItem(OPTOUT_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/**
+ * Automated browsers (navigator.webdriver) and opted-out browsers do not send events.
+ * This keeps scripted tests and the owner's own visits out of the counts without
+ * collecting any identifier: the check runs on the client before a session id exists.
+ */
+function analyticsDisabled(): boolean {
+  if (typeof window === "undefined") return true;
+  // The static educational build has no write service; it relies on Freebuff visit reporting instead.
+  if (process.env.NEXT_PUBLIC_EDUCATION_STATIC === "1") return true;
+  if (isAnalyticsOptedOut()) return true;
+  try {
+    const nav = window.navigator as Navigator & { webdriver?: boolean };
+    if (nav.webdriver === true) return true;
+  } catch {
+    /* ignore */
+  }
+  return false;
+}
 
 function randomId(): string {
   try {
@@ -104,12 +162,14 @@ function currentPath(): string {
 }
 
 function send(event: AnalyticsEvent, surface: AnalyticsSurface, meta?: Record<string, string | number | boolean>, extra?: TrackExtra): void {
-  if (typeof window === "undefined") return;
+  if (analyticsDisabled()) return;
   try {
     // Keep meta flat, short and free of identifiers.
+    const privateKeys = new Set(["correct", "answer", "answer_id", "answer_index", "case_id", "case", "exam_id", "query", "referrer", "ip", "token", "email"]);
     const cleanMeta: Record<string, string | number | boolean> = {};
     if (meta) {
       for (const [k, v] of Object.entries(meta).slice(0, 8)) {
+        if (privateKeys.has(k.toLowerCase())) continue;
         if (typeof v === "string") cleanMeta[k] = v.slice(0, 80);
         else if (typeof v === "number" || typeof v === "boolean") cleanMeta[k] = v;
       }
@@ -141,6 +201,26 @@ function send(event: AnalyticsEvent, surface: AnalyticsSurface, meta?: Record<st
 }
 
 export function track(event: AnalyticsEvent, surface: AnalyticsSurface, meta?: Record<string, string | number | boolean>, extra?: TrackExtra): void {
+  send(event, surface, meta, extra);
+}
+
+/**
+ * Send a funnel event at most once per browser tab/session. Used for first image,
+ * first intentional slice change, exercise completed, verified overlay and
+ * comparison opened. Falls back to an in-memory marker when storage is blocked.
+ */
+const onceMemory = new Set<string>();
+
+export function trackOnce(key: string, event: AnalyticsEvent, surface: AnalyticsSurface, meta?: Record<string, string | number | boolean>, extra?: TrackExtra): void {
+  if (analyticsDisabled()) return;
+  const storageKey = `orthoscope-once-${key}`;
+  try {
+    if (window.sessionStorage.getItem(storageKey) === "1") return;
+    window.sessionStorage.setItem(storageKey, "1");
+  } catch {
+    if (onceMemory.has(storageKey)) return;
+    onceMemory.add(storageKey);
+  }
   send(event, surface, meta, extra);
 }
 

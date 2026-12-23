@@ -88,7 +88,7 @@ function DocsInner() {
                 ))}
               </SelectInput>
             </div>
-            <nav aria-label="Documentation sections" className="hidden rounded-xl border border-line bg-surface p-2 card-shadow lg:block">
+            <nav aria-label="Documentation sections" className="hidden rounded-md border border-line bg-surface p-2 lg:block">
               <div className="px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">Sections</div>
               <ul className="space-y-0.5">
                 {docs.map((d) => {

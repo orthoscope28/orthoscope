@@ -21,7 +21,11 @@ from research.utils import utc_now
 
 SCHEMA_VERSION = 2
 
-EVENT_TYPES = ["page_view", "docs_view", "workspace_interaction", "demo_interaction", "download"]
+EVENT_TYPES = [
+    "page_view", "docs_view", "workspace_interaction", "demo_interaction", "download",
+    "first_image_rendered", "first_slice_changed", "exercise_completed", "verified_overlay_viewed",
+    "comparison_opened", "tour_started", "step_performed", "step_skipped", "tour_exited", "tour_completed",
+]
 SURFACES = ["overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download"]
 FEEDBACK_CATEGORIES = ["feature", "scientific", "usability", "evaluation", "application", "other"]
 FEEDBACK_STATUSES = ["received", "under_review", "implemented", "declined"]
@@ -313,17 +317,105 @@ class Database:
                 campaigns[r["campaign"]] = campaigns.get(r["campaign"], 0) + 1
             sid = r["session_id"]
             if sid:
-                s = sessions.setdefault(sid, {"engaged": False, "duration_ms": 0, "events": 0, "demo_completed": False, "day": day})
+                s = sessions.setdefault(
+                    sid,
+                    {
+                        "engaged": False, "duration_ms": 0, "events": 0, "demo_completed": False,
+                        "tour_completed": False, "tour_started": False, "tour_skipped": False,
+                        "exercise_completed": False, "verified_overlay": False, "comparison_opened": False,
+                        "first_slice": False, "first_image": False, "demo_page": False, "event_set": set(), "day": day,
+                    },
+                )
                 s["events"] += 1
+                s["event_set"].add(ev)
                 if r["engaged"]:
                     s["engaged"] = True
                 if r["duration_ms"]:
                     s["duration_ms"] += int(r["duration_ms"])
                 if ev == "demo_completed":
                     s["demo_completed"] = True
+                if ev == "tour_completed":
+                    s["tour_completed"] = True
+                if ev == "tour_started":
+                    s["tour_started"] = True
+                if ev == "step_skipped" or ev == "tour_exited":
+                    s["tour_skipped"] = True
+                if ev == "exercise_completed":
+                    s["exercise_completed"] = True
+                if ev == "verified_overlay_viewed":
+                    s["verified_overlay"] = True
+                if ev == "comparison_opened":
+                    s["comparison_opened"] = True
+                if ev == "first_slice_changed":
+                    s["first_slice"] = True
+                if ev == "first_image_rendered":
+                    s["first_image"] = True
+                if ev == "page_view" and (r["surface"] in ("overview", "workspace") or r["path"] in ("/", "/workspace")):
+                    s["demo_page"] = True
                 d["sessions"].add(sid)
         engaged_sessions = sum(1 for s in sessions.values() if s["engaged"] or s["duration_ms"] >= 30000 or s["events"] >= 4)
-        demo_completed = sum(1 for s in sessions.values() if s["demo_completed"])
+        legacy_demo_completed = sum(1 for s in sessions.values() if s["demo_completed"])
+        tour_completed = sum(1 for s in sessions.values() if s["tour_completed"])
+        tour_started = sum(1 for s in sessions.values() if s["tour_started"])
+
+        def _with_event(event_name: str) -> int:
+            return sum(1 for s in sessions.values() if event_name in s["event_set"])
+
+        total_sessions = len(sessions)
+        funnel = [
+            {"step": "demo_opened", "label": "Opened the demo (Home or Workspace page view)", "sessions": sum(1 for s in sessions.values() if s["demo_page"])},
+            {"step": "first_image_rendered", "label": "First image rendered", "sessions": sum(1 for s in sessions.values() if s["first_image"] or "image_rendered" in s["event_set"])},
+            {"step": "first_slice_changed", "label": "First intentional slice change", "sessions": sum(1 for s in sessions.values() if s["first_slice"] or "view_changed" in s["event_set"])},
+            {"step": "exercise_completed", "label": "Completed a lesson exercise", "sessions": sum(1 for s in sessions.values() if s["exercise_completed"] or "lesson_completed" in s["event_set"])},
+            {"step": "verified_overlay_viewed", "label": "Viewed a verified overlay", "sessions": sum(1 for s in sessions.values() if s["verified_overlay"] or "overlay_rendered" in s["event_set"])},
+            {"step": "comparison_opened", "label": "Opened the model comparison", "sessions": sum(1 for s in sessions.values() if s["comparison_opened"] or "comparison_viewed" in s["event_set"])},
+            {"step": "tour_completed", "label": "Completed the hands-on guided tour", "sessions": sum(1 for s in sessions.values() if s["tour_completed"])},
+        ]
+        for step in funnel:
+            step["share_of_sessions"] = round(step["sessions"] / total_sessions, 4) if total_sessions else None
+        activity = {
+            "image_rendered": by_event.get("image_rendered", 0),
+            "view_changed": by_event.get("view_changed", 0),
+            "overlay_rendered": by_event.get("overlay_rendered", 0),
+            "comparison_viewed": by_event.get("comparison_viewed", 0),
+            "exercise_answered": by_event.get("exercise_answered", 0),
+            "lesson_completed": by_event.get("lesson_completed", 0),
+            "first_image_rendered": by_event.get("first_image_rendered", 0),
+            "first_slice_changed": by_event.get("first_slice_changed", 0),
+            "exercise_completed": by_event.get("exercise_completed", 0),
+            "verified_overlay_viewed": by_event.get("verified_overlay_viewed", 0),
+            "comparison_opened": by_event.get("comparison_opened", 0),
+            "tour_started": by_event.get("tour_started", 0),
+            "tour_completed": by_event.get("tour_completed", 0),
+            "tour_exited": by_event.get("tour_exited", 0),
+            "step_performed": by_event.get("step_performed", 0),
+            "step_skipped": by_event.get("step_skipped", 0),
+            "downloads": by_event.get("download", 0),
+            "feedback_received": fb_total,
+        }
+        definitions = {
+            "tour_completed": "A session with a hands-on tour_completed event (all required activities performed, versioned tour). Never combined with the retired eight-slide demo_completed event.",
+            "legacy_demo_completed": "Retired pre-beta eight-slide tour completion event (demo_completed). Kept only for historical rows; not combined with hands-on tour_completed.",
+            "first_image_rendered": "First decoded image frame drawn in the browser.",
+            "first_slice_changed": "First intentional user slice change (slider, arrow button or keyboard).",
+            "exercise_completed": "A lesson exercise completed on this device.",
+            "verified_overlay_viewed": "An overlay was drawn only after the image, transform and map passed verification.",
+            "comparison_opened": "The model comparison view was opened.",
+            "comparison_stage": "A session with a comparison_opened event (or a legacy comparison_viewed event).",
+            "page_view": "One page load. Reloads and back/forward navigation count as new views.",
+            "session": "An anonymous browser-tab estimate from a random id kept in sessionStorage. Not a verified person.",
+            "active_sessions_5m": "Distinct sessions with at least one accepted event in the previous five minutes.",
+            "engaged_session": "A session with an explicit engagement flag, 30 s or more of accumulated visible time, or 4 or more events.",
+            "demo_opened": "A session with a page_view event on the Overview or Workspace surface.",
+            "funnel": "Each stage counts sessions with at least one qualifying event in the selected date range. Stages are not required to happen in order; a session can reach a later stage without an earlier one.",
+            "image_rendered": "A slice or study image finished decoding and was drawn on a canvas.",
+            "view_changed": "The visitor changed the slice index, plane, view mode or study for the first time in a session.",
+            "exercise_answered": "A lesson exercise answer was submitted, right or wrong.",
+            "lesson_completed": "All required steps of one lesson were completed in this browser.",
+            "tests_excluded": "Automated browsers (navigator.webdriver) and browsers with the analytics opt-out are never counted.",
+            "counts_note": "Counts are event counts, not unique people. One visitor can create several sessions.",
+            "missing_data": "No events means the page was not instrumented, the visitor opted out, a script blocked the request or nobody visited in the date range.",
+        }
 
         def _sorted_counts(d: dict[str, int], key: str) -> list[dict]:
             return [{key: k, ("views" if key == "path" else "events"): v} for k, v in sorted(d.items(), key=lambda kv: (-kv[1], kv[0]))[:15]]
@@ -348,7 +440,9 @@ class Database:
                 "distinct_sessions": len(sessions),
                 "active_sessions_5m": int(active_row["n"]) if active_row else 0,
                 "engaged_sessions": engaged_sessions,
-                "demo_sessions_completed": demo_completed,
+                "legacy_demo_sessions_completed": legacy_demo_completed,
+                "tour_sessions_started": tour_started,
+                "tour_sessions_completed": tour_completed,
                 "downloads": by_event.get("download", 0),
                 "feedback_count": fb_total,
                 "events_total": len(rows),
@@ -363,6 +457,9 @@ class Database:
             "by_event": by_event,
             "by_surface": by_surface,
             "feedback_by_category": {r["category"]: int(r["n"]) for r in fb_rows},
+            "funnel": funnel,
+            "activity": activity,
+            "definitions": definitions,
             "note": OWNER_ANALYTICS_NOTE,
         }
 

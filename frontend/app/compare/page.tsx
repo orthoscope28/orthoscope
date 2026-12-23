@@ -17,7 +17,8 @@ import { EmptyState, ErrorPanel, LoadingBlock } from "@/components/ui/States";
 import { AXIS_LINE, AXIS_TICK, CHART_COLORS, ChartBox, ChartTooltip, GRID_PROPS, LegendChips } from "@/components/charts/ChartKit";
 import { mergeCalibrationSeries, mergePrSeries, mergeRocSeries, type ChartRow } from "@/components/charts/merge";
 import { useApi, useApiList, usePageView } from "@/lib/hooks";
-import { track } from "@/lib/analytics";
+import { track, trackOnce } from "@/lib/analytics";
+import { isStaticEducation } from "@/lib/api";
 import type {
   ComparisonResponse,
   ComparisonRow,
@@ -26,6 +27,7 @@ import type {
   ExplanationEntry,
   PairwiseResult,
 } from "@/lib/api";
+import type { CapabilitiesResponse, ComparisonPlanResponse, DisagreementResponse } from "@/lib/releaseTypes";
 import { fmtCi, fmtDuration, fmtInt, fmtMb, fmtMs, fmtNum, fmtSigned, truncate } from "@/lib/format";
 import { LABELS, SERIES_COLORS, labelName, planeName } from "@/lib/labels";
 
@@ -47,6 +49,21 @@ function shortName(row: ComparisonRow): string {
   return truncate(row.name || row.run_id, 46);
 }
 
+/** Compact, safe text for a plan factor value (never renders objects directly in React). */
+function fmtFactor(value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (Array.isArray(value)) return value.map((v) => String(v)).join(", ") || "—";
+  if (typeof value === "boolean") return value ? "yes" : "no";
+  if (typeof value === "object") {
+    try {
+      return truncate(JSON.stringify(value), 48);
+    } catch {
+      return "—";
+    }
+  }
+  return truncate(String(value), 48);
+}
+
 export default function ComparePage() {
   return (
     <Suspense fallback={<div className="p-2"><LoadingBlock rows={6} label="Loading comparison workspace" /></div>}>
@@ -57,10 +74,12 @@ export default function ComparePage() {
 
 function CompareInner() {
   usePageView("compare");
+  const staticMode = isStaticEducation();
   const searchParams = useSearchParams();
   const queryIds = searchParams.get("ids");
   const experimentsRes = useApi<{ experiments: ExperimentSummary[] }>("/api/experiments?status=completed&limit=200");
   const completed = useMemo(() => experimentsRes.data?.experiments ?? [], [experimentsRes.data]);
+  const capabilitiesRes = useApi<CapabilitiesResponse>("/api/capabilities");
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [split, setSplit] = useState<"auto" | "test" | "val">("auto");
@@ -70,6 +89,22 @@ function CompareInner() {
   const [exPlane, setExPlane] = useState<string>("sagittal");
   const initialised = useRef(false);
 
+  /* ----------------------------- reproduce this comparison (Step 5) ----------------------------- */
+  const reproduceParam = searchParams.get("reproduce") === "1";
+  const twoIds = selectedIds.length === 2 ? selectedIds : null;
+  const planPath = twoIds
+    ? `/api/comparison/plan?ids=${twoIds.map(encodeURIComponent).join(",")}${split !== "auto" ? `&split=${encodeURIComponent(split)}` : ""}`
+    : null;
+  const planRes = useApi<ComparisonPlanResponse>(planPath);
+  const [disagreeLabel, setDisagreeLabel] = useState<string>("acl");
+  const disagreementPath = twoIds
+    ? `/api/comparison/disagreement?ids=${twoIds.map(encodeURIComponent).join(",")}&label=${encodeURIComponent(disagreeLabel)}${split !== "auto" ? `&split=${encodeURIComponent(split)}` : ""}`
+    : null;
+  const disagreeRes = useApi<DisagreementResponse>(disagreementPath);
+  const disagreementKey = twoIds ? `${twoIds.join(",")}|${disagreeLabel}|${split}` : "";
+  const [revealKey, setRevealKey] = useState<string | null>(null);
+  const revealed = revealKey !== null && revealKey === disagreementKey;
+
   // Initial selection from ?ids= or a sensible default (first 4 completed runs)
   useEffect(() => {
     if (initialised.current || completed.length === 0) return;
@@ -78,12 +113,28 @@ function CompareInner() {
     if (queryIds) {
       const wanted = queryIds.split(",").map((s) => s.trim()).filter((s) => byId.has(s));
       if (wanted.length > 0) {
-        setSelectedIds(Array.from(new Set(wanted)).slice(0, MAX_SELECTION));
+        setSelectedIds(Array.from(new Set(wanted)).slice(0, staticMode ? 2 : MAX_SELECTION));
         return;
       }
     }
+    if (staticMode) {
+      const matched = (capabilitiesRes.data?.matched_comparison?.experiment_ids ?? []).filter((id) => byId.has(id));
+      setSelectedIds((matched.length === 2 ? matched : completed.slice(0, 2).map((e) => e.id)).slice(0, 2));
+      return;
+    }
     setSelectedIds(completed.slice(0, 4).map((e) => e.id));
-  }, [completed, queryIds]);
+  }, [completed, queryIds, staticMode, capabilitiesRes.data]);
+
+  // Follow later ?ids= changes on the same route (for example the "pair that disagrees" link) without remounting.
+  const lastQueryIds = useRef<string | null>(null);
+  useEffect(() => {
+    if (!queryIds || completed.length === 0) return;
+    if (lastQueryIds.current === queryIds) return;
+    lastQueryIds.current = queryIds;
+    const byId = new Map(completed.map((e) => [e.id, e]));
+    const wanted = queryIds.split(",").map((s) => s.trim()).filter((s) => byId.has(s));
+    if (wanted.length > 0) setSelectedIds(Array.from(new Set(wanted)).slice(0, MAX_SELECTION));
+  }, [queryIds, completed]);
 
   const toggle = useCallback((id: string) => {
     setSelectedIds((prev) => {
@@ -97,6 +148,25 @@ function CompareInner() {
   const comparisonRes = useApi<ComparisonResponse>(comparisonPath);
   const comparison = comparisonRes.data;
   const rows = useMemo(() => comparison?.rows ?? [], [comparison]);
+
+  // Auto-scroll to the reproduction panel once when opened with ?reproduce=1.
+  const scrolledReproduce = useRef(false);
+  useEffect(() => {
+    if (!reproduceParam || scrolledReproduce.current || !planRes.data) return;
+    scrolledReproduce.current = true;
+    document.getElementById("reproduce")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [reproduceParam, planRes.data]);
+
+  // Count a comparison view once per distinct selected set and split.
+  const viewedKeys = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!comparison || selectedIds.length === 0) return;
+    const key = `${[...selectedIds].sort().join(",")}|${comparison.split}`;
+    if (viewedKeys.current.has(key)) return;
+    viewedKeys.current.add(key);
+    track("comparison_viewed", "compare", { n_experiments: selectedIds.length, has_reproduce: Boolean(planRes.data) });
+    trackOnce("comparison_opened", "comparison_opened", "compare", { n_experiments: selectedIds.length });
+  }, [comparison, selectedIds, planRes.data]);
 
   const colorFor = useCallback(
     (runId: string) => {
@@ -173,13 +243,15 @@ function CompareInner() {
   /* ----------------------------- explainability comparison ----------------------------- */
   const explainModels = useMemo(
     () =>
-      rows
-        .filter((r) => r.has_explanations)
-        .map((r) => ({ run_id: r.run_id, name: r.name, model_id: r.model_id, version: r.version, color: colorFor(r.run_id) })),
-    [rows, colorFor],
+      staticMode
+        ? []
+        : rows
+            .filter((r) => r.has_explanations)
+            .map((r) => ({ run_id: r.run_id, name: r.name, model_id: r.model_id, version: r.version, color: colorFor(r.run_id) })),
+    [rows, colorFor, staticMode],
   );
   const explainPaths = useMemo(() => {
-    if (!comparison) return [];
+    if (!comparison || staticMode) return [];
     return explainModels.map(
       (m) =>
         `/api/models/${encodeURIComponent(m.model_id)}/explanations?version=${encodeURIComponent(m.version ?? "")}&label=${encodeURIComponent(exLabel)}&plane=${encodeURIComponent(exPlane)}&split=${encodeURIComponent(comparison.split)}`,
@@ -235,6 +307,7 @@ function CompareInner() {
         title="Model Comparison"
         subtitle="Compare completed experiments side by side: design, efficiency, discrimination, calibration, robustness, paired bootstrap tests and explanation maps. Comparisons are only valid on equivalent data splits; the alignment check is shown for every comparison."
         actions={
+          staticMode ? undefined : (
           <>
             <a
               href={exportBase ? `${exportBase}&format=csv` : "#"}
@@ -267,10 +340,18 @@ function CompareInner() {
               <Download size={14} aria-hidden /> Comparison JSON
             </a>
           </>
+          )
         }
       />
 
+      {staticMode && (
+        <p className="rounded border border-line bg-surface2/60 px-3 py-2 text-[12px] leading-relaxed text-muted">
+          Educational edition: one precomputed matched comparison is included. Downloads, the experiment registry and other run pairs are not part of the static bundle.
+        </p>
+      )}
+
       {/* Selection */}
+      {!staticMode && (
       <Panel
         title="Select experiments"
         subtitle={`Choose up to ${MAX_SELECTION} completed experiments. Comparisons are most meaningful between runs from the same suite (identical dataset version, splits, preprocessing and protocol).`}
@@ -338,6 +419,7 @@ function CompareInner() {
           </>
         )}
       </Panel>
+      )}
 
       {selectionCount === 0 && completed.length > 0 && <EmptyState title="Select at least one experiment" description="Pick completed experiments above to build the comparison table and charts." />}
 
@@ -348,6 +430,195 @@ function CompareInner() {
         </Panel>
       )}
       {selectionCount > 0 && comparisonRes.error && <ErrorPanel error={comparisonRes.error} onRetry={comparisonRes.reload} title="The comparison could not be built" />}
+
+      {selectionCount > 0 && selectionCount !== 2 && (
+        <Panel id="reproduce" title="Reproduce this comparison" subtitle="A controlled reproducibility view needs exactly two completed runs (for example the matched mean-pooling and gated-attention pair).">
+          <p className="text-[13px] leading-relaxed text-muted">Select exactly two runs to reproduce a controlled comparison. Currently selected: {selectionCount}.</p>
+        </Panel>
+      )}
+
+      {selectionCount === 2 && (
+        <Panel
+          id="reproduce"
+          title="Reproduce this comparison"
+          subtitle="What changed, what stayed fixed, what the stored runs show and what they cannot establish. Built from stored run artifacts."
+          actions={
+            planRes.data ? (
+              planRes.data.matched ? (
+                <Badge tone="teal">Matched pair</Badge>
+              ) : (
+                <Badge tone="amber">Not a matched pair</Badge>
+              )
+            ) : undefined
+          }
+        >
+          {planRes.loading && !planRes.data && <LoadingBlock rows={3} label="Loading the comparison plan" />}
+          {planRes.error && <ErrorPanel error={planRes.error} onRetry={planRes.reload} title="The reproduction plan could not be loaded" />}
+          {planRes.data &&
+            (() => {
+              const plan = planRes.data;
+              const po = plan.primary_outcome;
+              return (
+                <div className="space-y-4">
+                  <Callout tone="info" icon={<Info size={15} aria-hidden />}>
+                    <p>
+                      <span className="font-medium">Retrospective analysis plan.</span> {plan.plan_note}{" "}
+                      {plan.prospective_registration ? "" : "No preregistration is claimed."}
+                    </p>
+                  </Callout>
+
+                  {!plan.matched && plan.matched_reasons.length > 0 && (
+                    <div className="rounded-lg border border-warn/40 bg-warn-soft px-3.5 py-2.5 text-[12px] leading-relaxed">
+                      <div className="font-semibold text-ink">Why this is not a matched pair</div>
+                      <ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink/90">
+                        {plan.matched_reasons.map((r, i) => (
+                          <li key={i}>{r}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div className="rounded-lg border border-line bg-surface2 p-3.5">
+                    <div className="rule-label mb-2">Primary outcome (prespecified for this view)</div>
+                    {po ? (
+                      <>
+                        <div className="grid gap-3 sm:grid-cols-3">
+                          <div>
+                            <div className="text-[11px] text-muted">Mean pooling · {labelName(po.label)} AUROC</div>
+                            <div className="tnum font-mono text-xl font-semibold text-ink">{fmtNum(po.auroc_mean)}</div>
+                          </div>
+                          <div>
+                            <div className="text-[11px] text-muted">Gated attention · {labelName(po.label)} AUROC</div>
+                            <div className="tnum font-mono text-xl font-semibold text-ink">{fmtNum(po.auroc_attention)}</div>
+                          </div>
+                          <div>
+                            <div className="text-[11px] text-muted">Difference (attention − mean)</div>
+                            <div className="tnum font-mono text-xl font-semibold text-ink">
+                              {fmtSigned(po.observed_difference)}
+                              {po.ci && <span className="ml-1 text-[11px] font-normal text-muted">95% CI {fmtCi(po.ci)}</span>}
+                            </div>
+                          </div>
+                        </div>
+                        <p className="mt-2.5 text-[11.5px] leading-relaxed text-muted">
+                          Paired examination-level bootstrap on {po.n_common_exams ?? "—"} common exams · {po.n_boot_valid ?? "—"} of {po.n_boot ?? "—"} resamples valid · seed{" "}
+                          {po.bootstrap_seed ?? "—"} · approximate two-sided p = {po.p_value === null || po.p_value === undefined ? "—" : po.p_value.toFixed(3)}. {po.p_value_note} A confidence interval that includes 0 is compatible with no difference.
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-[12.5px] leading-relaxed text-muted">
+                        No primary outcome is available for this selection. The primary contrast needs the encoder-matched pair: one mean-pooling run and one gated-attention run of the same residual encoder.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    <div className="min-w-0">
+                      <div className="rule-label mb-2">What changed</div>
+                      <ul className="space-y-1.5 text-[12.5px]">
+                        {plan.changed_factors.map((c, i) => (
+                          <li key={i} className="rounded border border-line bg-surface px-2.5 py-2">
+                            <span className="font-medium text-ink">{c.factor}:</span> <span className="text-muted">{c.control}</span> → <span className="text-ink">{c.experiment}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="rule-label mb-1.5 mt-3">Secondary outcomes</div>
+                      <p className="text-[12px] leading-relaxed text-muted">
+                        {plan.secondary_outcomes.map((s, i) => `${s.label ? `${labelName(s.label)} · ` : ""}${s.metric}`).join("; ")}. These are secondary and are not the prespecified contrast.
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="rule-label mb-2">What stayed fixed</div>
+                      {plan.fixed_factors.length === 0 ? (
+                        <p className="text-[12.5px] text-muted">Fixed factors cannot be listed for this selection.</p>
+                      ) : (
+                        <div className="scroll-thin max-h-[320px] overflow-auto rounded border border-line">
+                          <table className="w-full border-collapse text-left text-[11.5px]">
+                            <thead className="bg-surface2 font-mono text-[10px] uppercase tracking-wide text-faint">
+                              <tr>
+                                <th scope="col" className="px-2.5 py-1.5 font-semibold">Factor</th>
+                                <th scope="col" className="px-2.5 py-1.5 font-semibold">Control</th>
+                                <th scope="col" className="px-2.5 py-1.5 font-semibold">Attention</th>
+                                <th scope="col" className="px-2.5 py-1.5 font-semibold">Check</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {plan.fixed_factors.map((f) => (
+                                <tr key={f.factor} className="border-t border-line">
+                                  <td className="px-2.5 py-1.5 font-mono text-[10.5px] text-muted">{f.factor}</td>
+                                  <td className="px-2.5 py-1.5 text-ink">{fmtFactor(f.control)}</td>
+                                  <td className="px-2.5 py-1.5 text-ink">{fmtFactor(f.experiment)}</td>
+                                  <td className={`whitespace-nowrap px-2.5 py-1.5 font-medium ${f.same ? "text-teal" : "text-warn"}`}>
+                                    <span aria-hidden>{f.same ? "✓" : "✗"}</span> {f.same ? "same" : "differs"}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    <div>
+                      <div className="rule-label mb-2">What this cannot establish</div>
+                      <ul className="list-disc space-y-1 pl-5 text-[12.5px] leading-relaxed text-ink/90">
+                        {plan.cannot_establish.map((c, i) => (
+                          <li key={i}>{c}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="space-y-2 text-[12px] leading-relaxed text-muted">
+                      <p>
+                        <span className="font-medium text-ink">Tuned hyperparameters.</span> {plan.tuned_hyperparameters}
+                      </p>
+                      <p>
+                        <span className="font-medium text-ink">Seeds.</span> {plan.seed_note}
+                      </p>
+                      {plan.evaluation.warnings.length > 0 && (
+                        <ul className="list-disc space-y-0.5 pl-5">
+                          {plan.evaluation.warnings.map((w, i) => (
+                            <li key={i}>{w}</li>
+                          ))}
+                        </ul>
+                      )}
+                      {plan.limitations.length > 0 && (
+                        <details>
+                          <summary className="cursor-pointer font-medium text-ink">Run limitations</summary>
+                          <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                            {plan.limitations.map((l, i) => (
+                              <li key={i}>{l}</li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                    </div>
+                  </div>
+
+                  {!staticMode && (
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3">
+                    <span className="rule-label">Reproducibility package</span>
+                    {plan.experiment_ids.map((id) => (
+                      <a
+                        key={id}
+                        href={`/api/experiments/${encodeURIComponent(id)}/repro-package`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => track("download", "compare", { what: "repro_package", experiment_id: id })}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink hover:bg-surface2"
+                      >
+                        <Download size={13} aria-hidden /> {id} package (JSON)
+                      </a>
+                    ))}
+                    <span className="text-[11px] text-muted">Sanitised config, environment, metrics, model card, limitations and rerun commands. No weights or private paths.</span>
+                  </div>
+                  )}
+                  <p className="text-[11px] leading-relaxed text-muted">{plan.data_disclaimer}</p>
+                </div>
+              );
+            })()}
+        </Panel>
+      )}
 
       {comparison && (
         <>
@@ -417,9 +688,13 @@ function CompareInner() {
                     <Td sticky className="min-w-[220px] bg-surface">
                       <div className="flex items-center gap-2">
                         <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: colorFor(r.run_id) }} aria-hidden />
-                        <Link href={`/experiments/${r.run_id}`} className="font-mono text-[11px] font-semibold text-accent hover:underline">
-                          {r.run_id}
-                        </Link>
+                        {staticMode ? (
+                          <span className="font-mono text-[11px] font-semibold text-ink">{r.run_id}</span>
+                        ) : (
+                          <Link href={`/experiments/${r.run_id}`} className="font-mono text-[11px] font-semibold text-accent hover:underline">
+                            {r.run_id}
+                          </Link>
+                        )}
                         <span className="rounded-full border border-line bg-surface2 px-1.5 text-[10px] font-mono text-muted">{r.version ?? "—"}</span>
                       </div>
                       <div className="mt-0.5 text-[12px] font-medium leading-snug text-ink">{truncate(r.name, 64)}</div>
@@ -756,7 +1031,8 @@ function CompareInner() {
             </Panel>
           </div>
 
-          {/* Explainability comparison */}
+          {/* Explainability comparison (hidden in the static educational edition) */}
+          {!staticMode && (
           <Panel
             title="Explainability comparison"
             subtitle="Grad-CAM overlay figures for the same output label and anatomical plane across selected models. Maps show model sensitivity for one output; they do not establish anatomical injury location or prove tissue abnormality detection."
@@ -851,6 +1127,118 @@ function CompareInner() {
               </>
             )}
           </Panel>
+          )}
+
+          {selectionCount === 2 && (
+            <Panel
+              id="disagreement"
+              title="Where the models disagree"
+              subtitle="A held-out example picked by a fixed, declared rule — not hand-picked. Both models can be wrong. A model score is not a probability of disease."
+              actions={<SegmentedTabs ariaLabel="Disagreement label" size="sm" value={disagreeLabel} onChange={(v) => setDisagreeLabel(v)} tabs={LABELS.map((l) => ({ id: l, label: labelName(l) }))} />}
+            >
+              {disagreeRes.loading && !disagreeRes.data && <LoadingBlock rows={3} label="Looking for a disagreement" />}
+              {disagreeRes.error && <ErrorPanel error={disagreeRes.error} onRetry={disagreeRes.reload} title="The disagreement activity could not be loaded" />}
+              {disagreeRes.data &&
+                (() => {
+                  const d = disagreeRes.data;
+                  return (
+                    <div className="space-y-3">
+                      <p className="text-[11.5px] leading-relaxed text-muted">{d.rule}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone="neutral">{labelName(d.label)}</Badge>
+                        <Badge tone="neutral">split {d.split}</Badge>
+                        <Badge tone="neutral">{d.n_common_exams} common exams</Badge>
+                        <Badge tone={d.n_disagreements > 0 ? "amber" : "teal"}>
+                          {d.n_disagreements} disagreement{d.n_disagreements === 1 ? "" : "s"} at thresholds
+                        </Badge>
+                        {d.synthetic && <SyntheticBadge synthetic />}
+                      </div>
+                      {!d.found && (
+                        <Callout tone="neutral" icon={<Info size={15} aria-hidden />}>
+                          <p>
+                            {d.note ?? `The two models agree at their validation-tuned thresholds on every common labelled examination for ${labelName(d.label)} on the ${d.split} split.`} Try another label above; this activity reports that honestly instead of inventing an example.
+                          </p>
+                          {capabilitiesRes.data?.disagreement_example?.available &&
+                            capabilitiesRes.data.disagreement_example.url &&
+                            !capabilitiesRes.data.disagreement_example.experiment_ids.every((id) => twoIds?.includes(id)) && (
+                              <p className="mt-2">
+                                <Link
+                                  href={capabilitiesRes.data.disagreement_example.url}
+                                  className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+                                >
+                                  Open a pair that disagrees ({capabilitiesRes.data.disagreement_example.experiment_ids.join(" vs ")})
+                                  <ArrowUpRight size={12} aria-hidden />
+                                </Link>
+                              </p>
+                            )}
+                        </Callout>
+                      )}
+                      {d.found && (
+                        <>
+                          <div className="grid gap-3 md:grid-cols-2">
+                            {d.experiments.map((ex, i) => (
+                              <div key={ex.id} className="rounded-lg border border-line bg-surface2 p-3">
+                                <div className="font-mono text-[11px] font-semibold text-accent">{ex.id}</div>
+                                <div className="mt-0.5 text-[12.5px] font-medium leading-snug text-ink">{ex.name ?? ex.model_id}</div>
+                                <dl className="mt-2 space-y-1 text-[12px]">
+                                  <div className="flex justify-between gap-3">
+                                    <dt className="text-muted">Model score</dt>
+                                    <dd className="tnum font-mono font-semibold text-ink">{fmtNum(d.probs?.[i], 3)}</dd>
+                                  </div>
+                                  <div className="flex justify-between gap-3">
+                                    <dt className="text-muted">Threshold</dt>
+                                    <dd className="tnum font-mono text-ink">{fmtNum(d.thresholds?.[i], 3)}</dd>
+                                  </div>
+                                  <div className="flex justify-between gap-3">
+                                    <dt className="text-muted">Decision at threshold</dt>
+                                    <dd className="font-medium text-ink">{d.predictions?.[i] ? "positive" : "negative"}</dd>
+                                  </div>
+                                </dl>
+                              </div>
+                            ))}
+                          </div>
+                          {!revealed ? (
+                            <Button variant="secondary" size="md" onClick={() => setRevealKey(disagreementKey)}>
+                              Reveal source label
+                            </Button>
+                          ) : (
+                            <div className="rounded-lg border border-line bg-surface2 p-3.5">
+                              <div className="text-[13px] font-semibold text-ink">
+                                Source label: {labelName(d.label)} {d.y_true === 1 ? "present" : "absent"}
+                                <span className="ml-2 font-normal text-muted">({d.label_source})</span>
+                              </div>
+                              <ul className="mt-2 space-y-1 text-[12.5px]">
+                                {d.experiments.map((ex, i) => {
+                                  const ok = d.correct?.[i];
+                                  return (
+                                    <li key={ex.id} className="flex flex-wrap items-center gap-1.5">
+                                      <span className={`font-medium ${ok ? "text-teal" : "text-warn"}`}>
+                                        <span aria-hidden>{ok ? "✓" : "✗"}</span> {ok ? "correct" : "incorrect"}
+                                      </span>
+                                      <span className="font-mono text-[11px] text-muted">{ex.id}</span>
+                                      <span className="text-muted">
+                                        predicted {d.predictions?.[i] ? "positive" : "negative"} at a model score of {fmtNum(d.probs?.[i], 3)}
+                                      </span>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                              <p className="mt-2 text-[11.5px] leading-relaxed text-muted">{d.teaching_note}</p>
+                              {d.workspace_url && (
+                                <Link href={d.workspace_url} className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline">
+                                  Open this case in the workspace <ArrowUpRight size={12} aria-hidden />
+                                </Link>
+                              )}
+                            </div>
+                          )}
+                          <p className="text-[11px] leading-relaxed text-muted">Model scores are thresholded with each run&apos;s validation-tuned operating point. {d.disclaimer}</p>
+                        </>
+                      )}
+                    </div>
+                  );
+                })()}
+            </Panel>
+          )}
 
           <p className="text-[11px] leading-relaxed text-muted">
             Comparison generated {comparison.generated_at ? `at ${comparison.generated_at}` : ""} on split <span className="font-mono">{comparison.split}</span>. Research and educational use only — these are experimental model comparisons, not clinical validation.{" "}

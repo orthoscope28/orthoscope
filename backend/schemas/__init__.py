@@ -13,10 +13,15 @@ EVENT_TYPES = [
     "page_view", "docs_view", "workspace_interaction", "demo_interaction", "download",
     "anatomy_view", "dataset_view", "model_view", "feedback_submit", "demo_step", "demo_completed",
     "experiment_view", "glossary_view",
+    "image_rendered", "view_changed", "exercise_answered", "lesson_viewed", "lesson_completed",
+    "overlay_rendered", "comparison_viewed",
+    # Hands-on tutorial and first-use funnel events (versioned; never combined with legacy demo_completed).
+    "first_image_rendered", "first_slice_changed", "exercise_completed", "verified_overlay_viewed",
+    "comparison_opened", "tour_started", "step_performed", "step_skipped", "tour_exited", "tour_completed",
 ]
 SURFACES = [
     "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
-    "anatomy", "registry", "feedback", "glossary", "admin",
+    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "atlas",
 ]
 FEEDBACK_CATEGORIES = ["feature", "scientific", "usability", "evaluation", "application", "other"]
 FEEDBACK_STATUSES = ["received", "under_review", "implemented", "declined"]
@@ -25,13 +30,22 @@ EventType = Literal[
     "page_view", "docs_view", "workspace_interaction", "demo_interaction", "download",
     "anatomy_view", "dataset_view", "model_view", "feedback_submit", "demo_step", "demo_completed",
     "experiment_view", "glossary_view",
+    "image_rendered", "view_changed", "exercise_answered", "lesson_viewed", "lesson_completed",
+    "overlay_rendered", "comparison_viewed",
+    "first_image_rendered", "first_slice_changed", "exercise_completed", "verified_overlay_viewed",
+    "comparison_opened", "tour_started", "step_performed", "step_skipped", "tour_exited", "tour_completed",
 ]
 EventSurface = Literal[
     "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
-    "anatomy", "registry", "feedback", "glossary", "admin",
+    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "atlas",
 ]
 
 _SAFE_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
+# Public analytics must never store answer keys, correctness, case identifiers, raw queries, referrers or credentials.
+_PRIVATE_META_KEYS = {
+    "correct", "answer", "answer_id", "answer_index", "case", "case_id", "exam_id", "patient",
+    "query", "q", "referrer", "referer", "ip", "token", "research_token", "owner_token", "email",
+}
 
 
 class FeedbackCreate(BaseModel):
@@ -85,6 +99,8 @@ class AnalyticsEventCreate(BaseModel):
             if i >= 8:
                 break
             key = str(k)[:40]
+            if key.strip().lower() in _PRIVATE_META_KEYS:
+                continue
             if isinstance(val, str):
                 out[key] = val[:200]
             elif isinstance(val, (bool, int, float)):

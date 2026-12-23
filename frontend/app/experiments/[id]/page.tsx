@@ -324,7 +324,7 @@ export default function ExperimentDetailPage() {
     return (
       <div className="space-y-4">
         <LoadingBlock rows={3} label="Loading experiment" />
-        <div className="h-48 rounded-xl border border-line bg-surface p-5 card-shadow">
+        <div className="h-48 rounded-md border border-line bg-surface p-5">
           <LoadingBlock rows={6} />
         </div>
       </div>
@@ -379,7 +379,7 @@ export default function ExperimentDetailPage() {
           }
         />
 
-        <div className="rounded-xl border border-line bg-surface px-4 py-3.5 card-shadow">
+        <div className="rounded-md border border-line bg-surface px-4 py-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={record.status} />
             <SyntheticBadge synthetic={Boolean(dataset?.synthetic)} />
@@ -692,7 +692,7 @@ export default function ExperimentDetailPage() {
                             aria-label={`Open explanation figure for exam ${entry.exam_id}, ${labelName(entry.label)}, ${planeName(entry.plane)} plane`}
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={entry.overlay_png_url} alt={`Explanation overlay for exam ${entry.exam_id}, ${labelName(entry.label)}, ${planeName(entry.plane)} plane, most influential slice ${entry.target_slice + 1} of ${entry.n_slices}`} loading="lazy" className="h-auto w-full object-contain" />
+                            <img src={entry.overlay_png_url ?? entry.heatmap_url ?? undefined} alt={`Explanation overlay for exam ${entry.exam_id}, ${labelName(entry.label)}, ${planeName(entry.plane)} plane, most influential slice ${entry.target_slice + 1} of ${entry.n_slices}`} loading="lazy" className="h-auto w-full object-contain" />
                           </a>
                           <div className="flex flex-1 flex-col p-3">
                             <div className="flex flex-wrap items-center gap-1.5">

@@ -19,7 +19,7 @@ Research access is granted when either condition holds:
 1. The request carries `X-Research-Token` equal to `ORTHOSCOPE_RESEARCH_TOKEN` (constant-time comparison), or
 2. `ORTHOSCOPE_MODE=research` and the request is a **direct** local request.
 
-**Reverse proxies.** The local bypass must not trust requests that arrive through a reverse proxy. When the request carries forwarded headers (`X-Forwarded-For`, `X-Forwarded-Host` or `Forwarded`), the backend does not grant the local bypass; a valid token is then required. Without this rule a public deployment behind a proxy could treat every visitor as local. Deploy research mode only on a machine you control, and set a strong `ORTHOSCOPE_RESEARCH_TOKEN` when the API is reachable by others.
+**Reverse proxies.** The local bypass must not trust requests that arrive through a reverse proxy. When the request carries forwarded headers (`X-Forwarded-For`, `X-Forwarded-Host` or `Forwarded`), the backend does not grant the local bypass; a valid token is then required. Without this rule a public deployment behind a proxy could treat every visitor as local. The bundled Next.js proxy (`frontend/app/api/[...path]/route.ts`) sets `X-Forwarded-For` (the caller's forwarded address, or `unknown`), `X-Forwarded-Host` and `X-Forwarded-Proto` on every request it forwards, so a browser request that arrives through the web server never qualifies for the local bypass. Deploy research mode only on a machine you control, and set a strong `ORTHOSCOPE_RESEARCH_TOKEN` when the API is reachable by others.
 
 Without research access (public demo):
 
@@ -45,7 +45,7 @@ Use a long random value (for example 32 bytes from a password manager or `openss
 | No patient uploads | There is no upload endpoint or form. |
 | No live inference | The web server never trains or runs a model on request. It serves stored artifacts. |
 | Path traversal | Figure, overlay, export and slice handlers resolve names inside known experiment, model or dataset directories only. Names with `..`, slashes or unknown patterns are refused. |
-| Rate limiting | Events: 300 per minute per client address (`ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN`). Feedback: 20 per hour (`ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR`). Exceeding a limit returns `429 rate_limited` with `Retry-After`. |
+| Rate limiting | Events: 300 per minute per client address (`ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN`). Feedback: 20 per hour (`ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR`). Exceeding a limit returns `429 rate_limited` with `Retry-After`. When the connection comes from loopback (the bundled web proxy), the first `X-Forwarded-For` entry is the client address; the header is ignored from any other peer. If the front host sends no caller address, proxied requests share one fallback bucket. |
 | Payload validation | Pydantic models cap string lengths, allow-list event names, surfaces, categories and statuses, and strip query strings and fragments from stored paths. |
 | Error messages | Public error responses use the envelope `{"error": {"code", "message", "details"}}` and do not include server file paths or stack traces. |
 | Secrets | Read from the environment only. Never written to logs, responses, the database or the repository. `.gitignore` excludes `.env` and `.env.local`. |

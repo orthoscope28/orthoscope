@@ -13,7 +13,8 @@ export interface UseApiState<T> {
 /**
  * Fetch JSON from the research API with loading/error states.
  * Passing `null` as path disables the request (useful for dependent queries).
- * Re-fetches automatically when the research token changes.
+ * Re-fetches automatically when the research token changes. Obsolete requests are
+ * aborted when the path changes or the component unmounts.
  */
 export function useApi<T>(path: string | null): UseApiState<T> {
   const [data, setData] = useState<T | null>(null);
@@ -37,18 +38,19 @@ export function useApi<T>(path: string | null): UseApiState<T> {
       return;
     }
     let active = true;
+    const controller = new AbortController();
     setLoading(true);
     setError(null);
     setData(null); // never show a previous resource while a new one loads
-    apiFetch<T>(path)
+    apiFetch<T>(path, { signal: controller.signal })
       .then((res) => {
-        if (!active) return;
+        if (!active || controller.signal.aborted) return;
         setData(res);
         setError(null);
         setLoading(false);
       })
       .catch((err: unknown) => {
-        if (!active) return;
+        if (!active || controller.signal.aborted) return;
         const apiErr = err instanceof ApiError ? err : new ApiError(0, "unknown_error", err instanceof Error ? err.message : "Unexpected error");
         setError(apiErr);
         setData(null);
@@ -56,6 +58,7 @@ export function useApi<T>(path: string | null): UseApiState<T> {
       });
     return () => {
       active = false;
+      controller.abort();
     };
   }, [path, nonce]);
 
@@ -72,6 +75,7 @@ export interface UseApiListState<T> {
 /**
  * Fetch several JSON resources in parallel (fixed list of paths).
  * Result indexes match the input paths; `null` paths resolve to `null` without a request.
+ * Obsolete requests are aborted when the list changes or the component unmounts.
  */
 export function useApiList<T>(paths: Array<string | null>): UseApiListState<T> {
   const [data, setData] = useState<Array<T | null>>([]);
@@ -97,6 +101,7 @@ export function useApiList<T>(paths: Array<string | null>): UseApiListState<T> {
       return;
     }
     let active = true;
+    const controller = new AbortController();
     setLoading(true);
     setError(null);
     setData([]);
@@ -104,7 +109,7 @@ export function useApiList<T>(paths: Array<string | null>): UseApiListState<T> {
       current.map(async (p, i) => {
         if (!p) return { index: i, value: null as T | null, error: null as ApiError | null };
         try {
-          const value = await apiFetch<T>(p);
+          const value = await apiFetch<T>(p, { signal: controller.signal });
           return { index: i, value, error: null as ApiError | null };
         } catch (err: unknown) {
           const apiErr = err instanceof ApiError ? err : new ApiError(0, "unknown_error", err instanceof Error ? err.message : "Unexpected error");
@@ -112,7 +117,7 @@ export function useApiList<T>(paths: Array<string | null>): UseApiListState<T> {
         }
       }),
     ).then((results) => {
-      if (!active) return;
+      if (!active || controller.signal.aborted) return;
       const out: Array<T | null> = current.map(() => null);
       let firstError: ApiError | null = null;
       for (const r of results) {
@@ -125,10 +130,21 @@ export function useApiList<T>(paths: Array<string | null>): UseApiListState<T> {
     });
     return () => {
       active = false;
+      controller.abort();
     };
   }, [key, nonce]);
 
   return { data, error, loading, reload };
+}
+
+/** Return `value` only after it has stayed unchanged for `delayMs` milliseconds. */
+export function useDebouncedValue<T>(value: T, delayMs = 250): T {
+  const [debounced, setDebounced] = useState<T>(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(value), Math.max(0, delayMs));
+    return () => window.clearTimeout(timer);
+  }, [value, delayMs]);
+  return debounced;
 }
 
 /** Track one page_view analytics event per mount (aggregate counter only, no identifiers). */

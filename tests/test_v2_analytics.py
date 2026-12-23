@@ -42,7 +42,7 @@ def test_owner_endpoints_require_configured_token(demo_env):
     body = r.json()
     for key in ("range", "generated_at", "totals", "daily", "weekly", "monthly", "top_pages", "top_regions", "top_datasets", "by_event", "by_surface", "feedback_by_category", "note"):
         assert key in body
-    for key in ("page_views", "distinct_sessions", "active_sessions_5m", "engaged_sessions", "demo_sessions_completed", "downloads", "feedback_count", "events_total"):
+    for key in ("page_views", "distinct_sessions", "active_sessions_5m", "engaged_sessions", "legacy_demo_sessions_completed", "tour_sessions_started", "tour_sessions_completed", "downloads", "feedback_count", "events_total"):
         assert key in body["totals"]
     assert "not verified unique people" in body["note"]
 
@@ -68,12 +68,15 @@ def test_events_dedup_sessions_and_owner_summary(demo_env):
     r = c.get("/api/owner/analytics", headers=h)
     assert r.status_code == 200
     s = r.json()
+    for key in ("funnel", "activity", "definitions"):
+        assert key in s
     t = s["totals"]
     assert t["page_views"] == 2  # duplicate evt-1 stored once; one more page_view on /workspace
     assert t["distinct_sessions"] == 3  # s1, s2, s3 (download has no session)
     assert t["active_sessions_5m"] == 3
     assert t["engaged_sessions"] == 2  # s2 flagged engaged, s3 duration 31 s
-    assert t["demo_sessions_completed"] == 1
+    assert t["legacy_demo_sessions_completed"] == 1
+    assert t["tour_sessions_completed"] == 0  # retired eight-slide demo_completed is never combined with hands-on tour_completed
     assert t["downloads"] == 1
     assert t["events_total"] == 6
     assert s["by_event"]["page_view"] == 2 and s["by_event"]["anatomy_view"] == 1
@@ -195,6 +198,35 @@ def test_rate_limits_return_429_with_envelope(demo_env):
         assert r.status_code == 201
     r = c.post("/api/feedback", json={"category": "usability", "message": "Rate limit feedback message over."})
     assert r.status_code == 429 and r.json()["error"]["code"] == "rate_limited"
+
+
+def test_rate_limits_key_on_forwarded_visitor_address_from_loopback(demo_env):
+    """Requests forwarded by the web proxy carry X-Forwarded-For; each visitor gets a separate bucket."""
+    demo_env.settings.rate_limit_events_per_min = 2
+    c = demo_env.client
+    visitor_a = {"X-Forwarded-For": "203.0.113.5, 10.0.0.2"}
+    visitor_b = {"X-Forwarded-For": "203.0.113.6"}
+    for i in range(2):
+        body = {"event": "page_view", "surface": "overview", "event_id": f"fwd-a-{i}"}
+        assert c.post("/api/analytics/events", json=body, headers=visitor_a).status_code == 202
+    r = c.post("/api/analytics/events", json={"event": "page_view", "surface": "overview", "event_id": "fwd-a-over"}, headers=visitor_a)
+    assert r.status_code == 429 and r.json()["error"]["code"] == "rate_limited"
+    # A second visitor through the same proxy is not throttled by the first visitor's limit.
+    body = {"event": "page_view", "surface": "overview", "event_id": "fwd-b-0"}
+    assert c.post("/api/analytics/events", json=body, headers=visitor_b).status_code == 202
+
+
+def test_forwarded_for_is_ignored_from_non_loopback_peer():
+    from types import SimpleNamespace
+
+    from backend.services.analytics import AnalyticsService
+
+    def req(peer, xff=None):
+        return SimpleNamespace(client=SimpleNamespace(host=peer), headers={"x-forwarded-for": xff} if xff else {})
+
+    assert AnalyticsService._client(req("127.0.0.1", "203.0.113.5, 10.0.0.2")) == "203.0.113.5"
+    assert AnalyticsService._client(req("198.51.100.7", "203.0.113.5")) == "198.51.100.7"
+    assert AnalyticsService._client(req("127.0.0.1")) == "127.0.0.1"
 
 
 # --------------------------------------------------------------------------- migration

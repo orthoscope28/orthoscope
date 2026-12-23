@@ -96,7 +96,7 @@ export default function FeedbackPage() {
       <PageHeader
         eyebrow="Review and suggestions"
         title="Feedback"
-        subtitle="OrthoScope is reviewed by students, researchers, educators and clinicians. Tell us what is unclear, wrong or missing. Anonymous responses are welcome."
+        subtitle="OrthoScope Research improves through feedback from students, researchers, educators and clinicians. Tell us what is unclear, wrong or missing. Anonymous responses are welcome."
       />
 
       <div className="grid gap-6 lg:grid-cols-12">
@@ -248,9 +248,13 @@ export default function FeedbackPage() {
             </ol>
           </Panel>
 
-          <Panel title="For owners">
+          <Panel title="What happens next">
             <p className="text-[13px] leading-relaxed text-muted">
-              Responses are reviewed in the owner console at <Link href="/admin" className="text-accent hover:underline">/admin</Link>. That page requires the server-side owner token (<code className="font-mono text-[12px]">ORTHOSCOPE_OWNER_TOKEN</code>). There is no public list of reviewers or comments.
+              Feedback is read by the project maintainer. Useful items become fixes, documentation changes or clearly stated limitations. You do not need an account, and you will not be added to any mailing list.
+            </p>
+            <p className="mt-2 text-[13px] leading-relaxed text-muted">
+              See how feedback is handled, and what usage counts are collected, on the{" "}
+              <Link href="/about" className="text-accent hover:underline">About page</Link>.
             </p>
           </Panel>
         </div>

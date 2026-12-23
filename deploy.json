@@ -1,0 +1,13 @@
+{
+  "entrypoint": "orthoscope-static-worker.mjs",
+  "compatibilityDate": "2026-12-22",
+  "modules": [
+    {
+      "name": "orthoscope-static-worker.mjs",
+      "type": "esm",
+      "path": "scripts/sites/orthoscope-static-worker.mjs"
+    }
+  ],
+  "assetsDirectory": "public-demo/education-build",
+  "spa": false
+}

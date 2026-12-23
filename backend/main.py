@@ -16,6 +16,7 @@ from backend.config import Settings
 from backend.db import Database
 from backend.errors import install_error_handlers
 from backend.services.analytics import AnalyticsService
+from backend.services.capabilities import CapabilitiesService
 from backend.services.cases import CaseService
 from backend.services.datasets import DatasetService
 from backend.services.docs import DocsService
@@ -33,12 +34,13 @@ class Services:
         self.db = Database(settings.db_path)
         self.datasets = DatasetService(settings)
         self.cases = CaseService(settings, self.datasets)
-        self.models = ModelService(settings)
+        self.models = ModelService(settings, self.datasets)
         self.experiments = ExperimentService(settings)
         self.analytics = AnalyticsService(self.db, settings)
         self.docs = DocsService(settings)
         self.overview = OverviewService(settings, self.datasets, self.models, self.experiments)
         self.registry = RegistryService(settings, self.datasets, self.models)
+        self.capabilities = CapabilitiesService(settings, self.datasets, self.models, self.experiments)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

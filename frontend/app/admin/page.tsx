@@ -19,6 +19,33 @@ import {
 } from "@/lib/api";
 import type { OwnerAnalyticsResponse, OwnerFeedbackItem, OwnerFeedbackResponse } from "@/lib/api";
 import { fmtDateTime, fmtInt } from "@/lib/format";
+import { isAnalyticsOptedOut, setAnalyticsOptOut } from "@/lib/analytics";
+
+type OwnerAnalyticsWithFunnel = OwnerAnalyticsResponse & {
+  funnel?: Array<{ step: string; label: string; sessions: number; share_of_sessions: number | null }>;
+  activity?: Record<string, number>;
+  definitions?: Record<string, string>;
+};
+
+const ACTIVITY_LABELS: Array<[string, string]> = [
+  ["image_rendered", "Images rendered"],
+  ["view_changed", "View changes"],
+  ["overlay_rendered", "Overlays rendered"],
+  ["comparison_opened", "Comparisons opened"],
+  ["exercise_answered", "Exercises answered"],
+  ["exercise_completed", "Exercises completed"],
+  ["lesson_completed", "Lessons completed"],
+  ["first_image_rendered", "First image rendered"],
+  ["first_slice_changed", "First slice changed"],
+  ["verified_overlay_viewed", "Verified overlay viewed"],
+  ["tour_started", "Tours started"],
+  ["tour_completed", "Tours completed"],
+  ["tour_exited", "Tours exited"],
+  ["step_performed", "Tour steps performed"],
+  ["step_skipped", "Tour steps skipped"],
+  ["downloads", "Exports and downloads"],
+  ["feedback_received", "Feedback received"],
+];
 
 const STATUS_OPTIONS: Array<{ value: string; label: string }> = [
   { value: "received", label: "Received" },
@@ -83,10 +110,13 @@ export default function OwnerConsolePage() {
   const [tokenInput, setTokenInput] = useState("");
   const [token, setToken] = useState<string | null>(null);
   const [tokenReady, setTokenReady] = useState(false);
+  const [excludeOwnVisits, setExcludeOwnVisits] = useState(false);
+  const [autoRefresh, setAutoRefresh] = useState(true);
 
   useEffect(() => {
     setToken(getOwnerToken());
     setTokenReady(true);
+    setExcludeOwnVisits(isAnalyticsOptedOut());
   }, []);
 
   const unlock = (e: React.FormEvent) => {
@@ -121,7 +151,7 @@ export default function OwnerConsolePage() {
   }, [fromDate, toDate]);
 
   /* ----------------------------- analytics ----------------------------- */
-  const [analytics, setAnalytics] = useState<OwnerAnalyticsResponse | null>(null);
+  const [analytics, setAnalytics] = useState<OwnerAnalyticsWithFunnel | null>(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
   const [analyticsError, setAnalyticsError] = useState<{ message: string; code: string | null } | null>(null);
   const [authBlocked, setAuthBlocked] = useState<{ message: string; code: string | null } | null>(null);
@@ -136,7 +166,7 @@ export default function OwnerConsolePage() {
     setAnalyticsError(null);
     try {
       const qs = rangeQuery ? `?${rangeQuery}` : "";
-      const res = await ownerFetch<OwnerAnalyticsResponse>(`/api/owner/analytics${qs}`, token);
+      const res = await ownerFetch<OwnerAnalyticsWithFunnel>(`/api/owner/analytics${qs}`, token);
       setAnalytics(res);
       authBlockedRef.current = false;
       setAuthBlocked(null);
@@ -155,6 +185,13 @@ export default function OwnerConsolePage() {
   useEffect(() => {
     void loadAnalytics();
   }, [loadAnalytics, reloadNonce]);
+
+  // Keep "Active sessions (5 min)" current while the owner watches the analytics tab.
+  useEffect(() => {
+    if (!token || !autoRefresh || authBlocked || tab !== "analytics") return;
+    const id = window.setInterval(() => setReloadNonce((n) => n + 1), 60_000);
+    return () => window.clearInterval(id);
+  }, [token, autoRefresh, authBlocked, tab]);
 
   /* ----------------------------- feedback ----------------------------- */
   const [statusFilter, setStatusFilter] = useState("all");
@@ -384,6 +421,28 @@ export default function OwnerConsolePage() {
                       </div>
                     </>
                   )}
+                  <label
+                    className="inline-flex cursor-pointer items-center gap-1.5 pb-1 text-[12px] text-muted"
+                    title="Reload analytics every 60 seconds while this tab is open."
+                  >
+                    <input type="checkbox" checked={autoRefresh} onChange={(e) => setAutoRefresh(e.target.checked)} className="h-3.5 w-3.5" />
+                    Auto-refresh (60 s)
+                  </label>
+                  <label
+                    className="inline-flex cursor-pointer items-center gap-1.5 pb-1 text-[12px] text-muted"
+                    title="Stops this browser from sending analytics events. Stored in this browser only."
+                  >
+                    <input
+                      type="checkbox"
+                      checked={excludeOwnVisits}
+                      onChange={(e) => {
+                        setExcludeOwnVisits(e.target.checked);
+                        setAnalyticsOptOut(e.target.checked);
+                      }}
+                      className="h-3.5 w-3.5"
+                    />
+                    Exclude my visits
+                  </label>
                   <Button size="sm" variant="ghost" onClick={signOut}>
                     Sign out
                   </Button>
@@ -426,11 +485,80 @@ export default function OwnerConsolePage() {
                         <Stat label="Anonymous sessions" value={analytics.totals.distinct_sessions} hint="One browser tab with activity. Not verified people." />
                         <Stat label="Active sessions (5 min)" value={analytics.totals.active_sessions_5m} hint="Sessions with an event in the last five minutes." />
                         <Stat label="Engaged sessions" value={analytics.totals.engaged_sessions} hint="4+ events, 30 s+ activity, or a marked engagement event." />
-                        <Stat label="Demo sessions completed" value={analytics.totals.demo_sessions_completed} hint="Sessions that finished the guided demonstration." />
+                        <Stat label="Hands-on tours started" value={analytics.totals.tour_sessions_started} hint="Sessions that started the versioned hands-on walkthrough." />
+                        <Stat label="Hands-on tours completed" value={analytics.totals.tour_sessions_completed} hint={`Sessions that performed the tour and answered its quiz. Retired pre-beta demo completions: ${fmtInt(analytics.totals.legacy_demo_sessions_completed)}.`} />
                         <Stat label="Downloads" value={analytics.totals.downloads} hint="Successful research export downloads." />
                         <Stat label="Feedback received" value={analytics.totals.feedback_count} hint="Submissions in this date range." />
                         <Stat label="Events recorded" value={analytics.totals.events_total} hint="All accepted, de-duplicated events." />
                       </dl>
+
+                      {analytics.funnel && analytics.funnel.length > 0 && (
+                        <div className="grid gap-5 xl:grid-cols-12">
+                          <Panel
+                            className="xl:col-span-7"
+                            title="Visitor funnel"
+                            subtitle="Seven stages: demo opened → first image rendered → first slice changed → lesson exercise completed → verified overlay viewed → comparison opened → hands-on tour completed. Each stage counts anonymous browser-tab sessions with at least one qualifying event in this range. Stages are not required to happen in order, and these are sessions, not verified people."
+                            padded={false}
+                          >
+                            <div className="scroll-thin overflow-x-auto">
+                              <table className="w-full min-w-[420px] border-collapse text-left text-[12.5px]">
+                                <thead className="bg-surface2 font-mono text-[10px] uppercase tracking-wide text-faint">
+                                  <tr>
+                                    <th scope="col" className="px-4 py-2 font-semibold">Stage</th>
+                                    <th scope="col" className="px-4 py-2 text-right font-semibold">Sessions</th>
+                                    <th scope="col" className="px-4 py-2 text-right font-semibold">Share of sessions</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {analytics.funnel.map((f) => (
+                                    <tr key={f.step} className="border-t border-line">
+                                      <td className="px-4 py-2">
+                                        <span className="text-ink">{f.label}</span>
+                                        <span className="ml-1.5 font-mono text-[10.5px] text-faint">{f.step}</span>
+                                      </td>
+                                      <td className="tnum px-4 py-2 text-right font-mono text-ink">{fmtInt(f.sessions)}</td>
+                                      <td className="tnum px-4 py-2 text-right font-mono text-muted">
+                                        {f.share_of_sessions === null || f.share_of_sessions === undefined ? "—" : `${Math.round(f.share_of_sessions * 100)}%`}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                            <p className="border-t border-line px-4 py-2.5 text-[11px] leading-relaxed text-muted">
+                              A session can reach a later stage without an earlier one (for example a visitor who starts with a lesson). Automated tests and opted-out browsers are never counted. No IP addresses or personal data are stored.
+                            </p>
+                          </Panel>
+                          <Panel className="xl:col-span-5" title="Feature activity" subtitle="Accepted event counts in this range. Events, not unique people.">
+                            {analytics.activity ? (
+                              <dl className="divide-y divide-line text-[12.5px]">
+                                {ACTIVITY_LABELS.map(([key, label]) => (
+                                  <div key={key} className="flex items-center justify-between gap-3 py-1.5 first:pt-0 last:pb-0">
+                                    <dt className="text-muted">{label}</dt>
+                                    <dd className="tnum font-mono font-semibold text-ink">{fmtInt(analytics.activity?.[key] ?? 0)}</dd>
+                                  </div>
+                                ))}
+                              </dl>
+                            ) : (
+                              <p className="text-[12.5px] text-muted">This server does not report feature activity counts yet.</p>
+                            )}
+                          </Panel>
+                        </div>
+                      )}
+
+                      {analytics.definitions && Object.keys(analytics.definitions).length > 0 && (
+                        <details className="rounded-md border border-line bg-surface px-4 py-3 sm:px-5">
+                          <summary className="cursor-pointer text-[13px] font-semibold text-ink">How these numbers are defined</summary>
+                          <dl className="mt-3 grid gap-x-6 gap-y-2.5 text-[12px] sm:grid-cols-2">
+                            {Object.entries(analytics.definitions).map(([key, value]) => (
+                              <div key={key}>
+                                <dt className="font-mono text-[10.5px] uppercase tracking-wide text-faint">{key}</dt>
+                                <dd className="mt-0.5 leading-relaxed text-muted">{value}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </details>
+                      )}
 
                       <div className="grid gap-5 xl:grid-cols-12">
                         <Panel

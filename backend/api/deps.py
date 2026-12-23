@@ -21,11 +21,15 @@ def is_research_access(request: Request) -> bool:
     inheriting the local research bypass.
     """
     settings = request.app.state.settings
+    # Demo isolation comes first: a demo server is read-only public mode even if a research
+    # token is present in the environment. Never evaluate research credentials in demo mode.
+    if settings.mode != "research":
+        return False
     token = settings.research_token
     header = request.headers.get("x-research-token")
     if token and header and secrets.compare_digest(str(header), str(token)):
         return True
-    if settings.mode == "research" and not any(request.headers.get(h) for h in PROXY_HEADERS):
+    if not any(request.headers.get(h) for h in PROXY_HEADERS):
         host = request.client.host if request.client else ""
         if host in LOCAL_HOSTS:
             return True
