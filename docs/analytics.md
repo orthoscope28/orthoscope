@@ -1,5 +1,8 @@
 # Analytics: definitions, privacy and owner console
 
+> **See also [analytics-access.md](analytics-access.md)** for the December 2026 owner access steps, public static limitations, new v3 metrics, five-stage funnel, retention and verification evidence. Some field counts below describe the earlier v2 payload; the v3 owner payload adds the 20 stat cards, five-stage funnel, date presets/custom range, feedback summary and error reporting.
+
+
 OrthoScope Research counts anonymous usage so the maintainer can see whether people find the platform useful. The analytics are first-party, small and documented here so that anyone can check what is measured.
 
 The data is stored in SQLite (`data/orthoscope.db`, table `usage_events`). It survives server restarts. It is gitignored.

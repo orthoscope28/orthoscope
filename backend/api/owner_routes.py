@@ -18,22 +18,39 @@ def _attachment(content: str, filename: str, media_type: str) -> Response:
 
 
 @router.get("/analytics")
-def owner_analytics(request: Request, from_: str | None = Query(default=None, alias="from"), to: str | None = None):
+def owner_analytics(
+    request: Request,
+    from_: str | None = Query(default=None, alias="from"),
+    to: str | None = None,
+    preset: str | None = None,
+):
     require_owner(request)
-    return services(request).analytics.owner_analytics(from_, to)
+    return services(request).analytics.owner_analytics(from_, to, preset=preset)
 
 
 @router.get("/analytics/export")
-def owner_analytics_export(request: Request, format: str = "csv", from_: str | None = Query(default=None, alias="from"), to: str | None = None):
+def owner_analytics_export(
+    request: Request,
+    format: str = "csv",
+    from_: str | None = Query(default=None, alias="from"),
+    to: str | None = None,
+    preset: str | None = None,
+):
     require_owner(request)
-    text, filename, media_type = services(request).analytics.owner_analytics_export(from_, to, format)
+    text, filename, media_type = services(request).analytics.owner_analytics_export(from_, to, format, preset=preset)
     return _attachment(text, filename, media_type)
 
 
 @router.get("/events/export")
-def owner_events_export(request: Request, format: str = "csv", from_: str | None = Query(default=None, alias="from"), to: str | None = None):
+def owner_events_export(
+    request: Request,
+    format: str = "csv",
+    from_: str | None = Query(default=None, alias="from"),
+    to: str | None = None,
+    preset: str | None = None,
+):
     require_owner(request)
-    text, filename, media_type = services(request).analytics.owner_events_export(from_, to, format)
+    text, filename, media_type = services(request).analytics.owner_events_export(from_, to, format, preset=preset)
     return _attachment(text, filename, media_type)
 
 

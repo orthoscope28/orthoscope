@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ZoomIn, ZoomOut } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Panel } from "@/components/ui/Panel";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
@@ -26,6 +26,7 @@ import { fmtInt } from "@/lib/format";
 import { atlasKindText } from "@/lib/atlas";
 import { chooseStructure, digit, scoreStructure, type AtlasLinkEntry } from "@/lib/atlasLinks";
 import { viewsForStructure, type StructureViews } from "@/lib/anatomyViews";
+import { ANATOMY_EDUCATION_DISCLAIMER, educationFor } from "@/lib/anatomyEducation";
 
 // Inlined at build time: false in the default public static build, so atlas
 // loading and atlas-only copy are removed from that build.
@@ -84,7 +85,15 @@ export default function AnatomyExplorerPage() {
   usePageView("anatomy");
   const { data, error, loading, reload } = useApi<AnatomyResponse>("/api/anatomy");
 
-  const structures = useMemo(() => data?.structures ?? [], [data]);
+  const structures = useMemo(() => {
+    const raw = data?.structures ?? [];
+    // Add each structure's common name (from the education notes) to its search aliases.
+    return raw.map((s) => {
+      const common = educationFor(s.id)?.common_name;
+      if (!common || s.aliases.includes(common)) return s;
+      return { ...s, aliases: [...s.aliases, common] };
+    });
+  }, [data]);
   const regions = useMemo(() => data?.regions ?? [], [data]);
   const statuses = data?.coverage_statuses ?? [];
   const byId = useMemo(() => new Map(structures.map((s) => [s.id, s])), [structures]);
@@ -118,6 +127,7 @@ export default function AnatomyExplorerPage() {
 
   const [explicitId, setExplicitId] = useState<string | null>(null);
   const [view, setView] = useState<BodyView>("anterior");
+  const [mapZoom, setMapZoom] = useState(1);
   const [query, setQuery] = useState("");
   const [regionFilter, setRegionFilter] = useState<string>("all");
   const [hasViewOnly, setHasViewOnly] = useState(false);
@@ -263,6 +273,7 @@ export default function AnatomyExplorerPage() {
     return counts;
   }, [structures]);
 
+  const selectedEducation = selected ? educationFor(selected.id) : null;
   const selectedViews = selected ? viewsById.get(selected.id) : undefined;
   const atlasViews = selectedViews?.atlas ?? [];
   const kneeViews = selected?.example_cases ?? [];
@@ -273,12 +284,12 @@ export default function AnatomyExplorerPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Anatomical registry"
-        title="Anatomy Explorer"
+        eyebrow="Anatomy explorer"
+        title="Explore bones, joints and soft tissues"
         subtitle={
-          ATLAS_ENABLED
-            ? "Explore musculoskeletal anatomy and see which structures have a viewable example in this edition: CT reference slices, bone models, or the simulated knee MRI. Dataset and model counts stay under Research details. Coverage is computed from installed data and registered models, never assumed."
-            : "Explore musculoskeletal anatomy and see, for each structure, which research datasets and registered models actually cover it in this deployment. Coverage is computed from installed data and registered models, never assumed."
+          structures.length > 0
+            ? `${structures.length} structures across ${regions.length} body regions. ${withViewCount} of ${structures.length} have viewable imaging in this edition (simulated knee MRI only). Use the body map, search by common or scientific name, or turn on the Available imaging filter. Research registry details stay folded under Research details.`
+            : "Search musculoskeletal structures by common or scientific name, use the body map and see which structures have viewable imaging. Coverage comes from installed data, never assumed."
         }
       />
 
@@ -300,6 +311,36 @@ export default function AnatomyExplorerPage() {
             <Callout tone="neutral" title="Research and education only">
               <p>{data.disclaimer}</p>
             </Callout>
+          )}
+
+          {structures.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-teal/40 bg-teal-soft/40 px-3.5 py-2.5">
+              <p className="text-[12.5px] leading-relaxed text-ink">
+                <span className="font-semibold">{withViewCount} of {structures.length} structures</span> have viewable imaging in this edition. Every
+                viewable example is a simulated knee MRI phantom.
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={showViewableExamples}
+                  aria-pressed={hasViewOnly}
+                  id="anatomy-available-banner"
+                  className={clsx(
+                    "inline-flex min-h-10 items-center gap-1.5 rounded border px-3 text-[12.5px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                    hasViewOnly ? "border-ink bg-ink text-bg" : "border-teal bg-surface text-ink hover:border-ink",
+                  )}
+                >
+                  Available imaging ({withViewCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="inline-flex min-h-10 items-center rounded border border-line bg-surface px-3 text-[12.5px] font-medium text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                >
+                  Show all structures
+                </button>
+              </div>
+            </div>
           )}
 
           {structures.length === 0 ? (
@@ -370,7 +411,41 @@ export default function AnatomyExplorerPage() {
                         <span className="text-[11px] text-muted">Select a marker</span>
                       </div>
 
-                      <BodyMap structures={structures} selectedId={selectedId} onSelect={selectFromMap} view={view} regionFilter={regionFilter} />
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setMapZoom((z) => Math.max(1, Number((z - 0.2).toFixed(1))))}
+                          disabled={mapZoom <= 1}
+                          aria-label="Zoom body map out"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded border border-line bg-surface text-ink hover:bg-surface2 disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                        >
+                          <ZoomOut size={15} aria-hidden />
+                        </button>
+                        <span className="w-10 text-center font-mono text-[10.5px] text-muted">{Math.round(mapZoom * 100)}%</span>
+                        <button
+                          type="button"
+                          onClick={() => setMapZoom((z) => Math.min(1.8, Number((z + 0.2).toFixed(1))))}
+                          disabled={mapZoom >= 1.8}
+                          aria-label="Zoom body map in"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded border border-line bg-surface text-ink hover:bg-surface2 disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                        >
+                          <ZoomIn size={15} aria-hidden />
+                        </button>
+                        {mapZoom !== 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setMapZoom(1)}
+                            className="h-9 rounded border border-line bg-surface px-2 text-[11px] text-muted hover:text-ink"
+                          >
+                            Reset
+                          </button>
+                        )}
+                      </div>
+                      <div className={clsx("overflow-auto", mapZoom > 1 && "max-h-[560px] rounded border border-line bg-surface2/40 p-2")}>
+                        <div style={{ transform: `scale(${mapZoom})`, transformOrigin: "top center" }}>
+                          <BodyMap structures={structures} selectedId={selectedId} onSelect={selectFromMap} view={view} regionFilter={regionFilter} />
+                        </div>
+                      </div>
 
                       <div>
                         <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Region filter</div>
@@ -457,7 +532,7 @@ export default function AnatomyExplorerPage() {
                           hasViewOnly ? "border-teal bg-teal-soft text-ink" : "border-line-strong bg-surface text-muted hover:border-ink hover:text-ink",
                         )}
                       >
-                        Has a view <span className="tnum font-mono text-[10px] text-faint">{withViewCount}</span>
+                        Available imaging <span className="tnum font-mono text-[10px] text-faint">{withViewCount}</span>
                       </button>
                     </div>
                     {grouped.length === 0 ? (
@@ -668,6 +743,55 @@ export default function AnatomyExplorerPage() {
                         </section>
 
                         {selected.description && <p className="text-sm leading-relaxed text-ink">{selected.description}</p>}
+
+                        {selectedEducation && (
+                          <section aria-labelledby="anatomy-education-heading" className="rounded border border-line bg-surface2/40 px-3.5 py-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <h3 id="anatomy-education-heading" className="text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">
+                                Anatomy notes
+                              </h3>
+                              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted">Educational summary · not medically reviewed</span>
+                            </div>
+                            <dl className="mt-2.5 grid gap-x-4 gap-y-2 text-[13px] leading-relaxed sm:grid-cols-[130px_minmax(0,1fr)]">
+                              {[
+                                { label: "Common name", value: selectedEducation.common_name ?? "Not listed" },
+                                { label: "Location", value: selectedEducation.location },
+                                { label: "Function", value: selectedEducation.function },
+                                {
+                                  label: "Articulates with",
+                                  value: selectedEducation.articulations.length > 0 ? selectedEducation.articulations.join(", ").replace(/_/g, " ") : "Not listed",
+                                },
+                                { label: "Biomechanics", value: selectedEducation.biomechanics },
+                                { label: "Imaging examples", value: selectedEducation.imaging_examples },
+                                { label: "Learning activity", value: selectedEducation.learning_activities },
+                              ].map((row) => (
+                                <div key={row.label} className="contents">
+                                  <dt className="text-[11.5px] font-semibold text-muted sm:pt-0.5">{row.label}</dt>
+                                  <dd className="text-ink/90">{row.value ?? "Not listed"}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                            {selectedEducation.references.length > 0 && (
+                              <div className="mt-3 border-t border-line pt-2.5">
+                                <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-faint">References</p>
+                                <ul className="mt-1 space-y-1 text-[11.5px] leading-relaxed text-muted">
+                                  {selectedEducation.references.map((ref) => (
+                                    <li key={ref.label}>
+                                      {ref.url ? (
+                                        <a href={ref.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                                          {ref.label}
+                                        </a>
+                                      ) : (
+                                        ref.label
+                                      )}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                            <p className="mt-2 text-[10.5px] leading-relaxed text-muted">{ANATOMY_EDUCATION_DISCLAIMER}</p>
+                          </section>
+                        )}
 
                         <details className="rounded border border-line bg-surface" id="structure-research-details">
                           <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3.5 py-2.5 text-[12.5px] font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">

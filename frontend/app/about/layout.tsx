@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "About",
-  description: "About OrthoScope Research: purpose, what exists now, data licences, privacy, how to cite, safeguards and AI-assistance disclosure.",
+  description: "About OrthoScope, an independent musculoskeletal imaging education and research project by Cole Kim: purpose, current capabilities, limits, privacy, AI disclosure and contact.",
   path: "/about",
 });
 

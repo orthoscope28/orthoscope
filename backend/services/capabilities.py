@@ -24,9 +24,18 @@ SPLIT_ORDER = ["test", "val", "train"]
 SIX_PLANES = ["axial", "coronal", "sagittal"]
 
 LESSONS = [
-    {"id": "slices", "title": "What changes between slices?", "url": "/learn#slices", "minutes": 3},
-    {"id": "preprocessing", "title": "What did preprocessing change?", "url": "/learn#preprocessing", "minutes": 4},
-    {"id": "overlay", "title": "What does the overlay tell you?", "url": "/learn#overlay", "minutes": 4},
+    {"id": "mri_basics", "title": "What is an MRI?", "url": "/learn#mri_basics", "minutes": 4},
+    {"id": "planes", "title": "Understanding anatomical planes", "url": "/learn#planes", "minutes": 5},
+    {"id": "slices", "title": "What changes between slices?", "url": "/learn#slices", "minutes": 5},
+    {"id": "modalities", "title": "CT, MRI and X-ray: what is different?", "url": "/learn#modalities", "minutes": 5},
+    {"id": "anatomy_basics", "title": "Identifying anatomical structures", "url": "/learn#anatomy_basics", "minutes": 6},
+    {"id": "joints", "title": "Understanding joints and surrounding tissues", "url": "/learn#joints", "minutes": 6},
+    {"id": "perspectives", "title": "Comparing imaging perspectives", "url": "/learn#perspectives", "minutes": 5},
+    {"id": "preprocessing", "title": "What did preprocessing change?", "url": "/learn#preprocessing", "minutes": 6},
+    {"id": "model_basics", "title": "How imaging classification models work", "url": "/learn#model_basics", "minutes": 6},
+    {"id": "aggregation", "title": "Understanding attention and aggregation", "url": "/learn#aggregation", "minutes": 6},
+    {"id": "overlay", "title": "What does the overlay tell you?", "url": "/learn#overlay", "minutes": 6},
+    {"id": "validation", "title": "Understanding validation, bias and limitations", "url": "/learn#validation", "minutes": 6},
 ]
 
 AUTHENTIC_NOTE = (

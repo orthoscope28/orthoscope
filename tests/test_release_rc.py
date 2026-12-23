@@ -28,8 +28,8 @@ def test_capabilities_are_server_side_and_public_only(demo_env):
     assert cap["series_viewer"] is True and cap["supported_views"] == ["raw", "preprocessed"]
     assert cap["explorations"]["sample_scan_label"] == "Explore a simulated knee MRI"
     assert cap["explorations"]["sample_scan_url"].startswith("/workspace?case=")
-    assert cap["lessons"]["available"] is True and cap["lessons"]["count"] == 3
-    assert [i["id"] for i in cap["lessons"]["items"]] == ["slices", "preprocessing", "overlay"]
+    assert cap["lessons"]["available"] is True and cap["lessons"]["count"] == 12
+    assert [i["id"] for i in cap["lessons"]["items"]][:3] == ["mri_basics", "planes", "slices"] and "validation" in [i["id"] for i in cap["lessons"]["items"]]
     assert cap["authentic_images"]["available"] is False and cap["authentic_images"]["cleared"] == 0
     assert cap["radiographs"]["available"] is False
     # Restricted dataset availability is never revealed in the capability record.
@@ -358,7 +358,8 @@ def test_owner_analytics_funnel_definitions_and_dedupe(demo_env):
         ("page_view", "overview", None),
         ("first_image_rendered", "workspace", None),
         ("first_slice_changed", "workspace", None),
-        ("exercise_completed", "learn", {"lesson": "slices"}),
+        ("lesson_viewed", "learn", {"lesson": "slices"}),
+        ("lesson_completed", "learn", {"lesson": "slices"}),
         ("verified_overlay_viewed", "workspace", None),
         ("comparison_opened", "compare", None),
         ("tour_started", "workspace", None),
@@ -378,11 +379,10 @@ def test_owner_analytics_funnel_definitions_and_dedupe(demo_env):
     data = client.app.state.services.analytics.owner_analytics(None, None)
     funnel = {f["step"]: f for f in data["funnel"]}
     assert list(funnel) == [
-        "demo_opened", "first_image_rendered", "first_slice_changed", "exercise_completed",
-        "verified_overlay_viewed", "comparison_opened", "tour_completed",
+        "homepage_visit", "first_image_rendered", "first_imaging_interaction", "lesson_started", "lesson_completed",
     ]
-    assert funnel["demo_opened"]["sessions"] == 1 and funnel["tour_completed"]["sessions"] == 1
-    assert funnel["first_image_rendered"]["share_of_sessions"] == 1.0
+    assert all(step["sessions"] == 1 for step in funnel.values())
+    assert funnel["first_image_rendered"]["share_of_homepage"] == 1.0
     assert data["activity"]["verified_overlay_viewed"] == 1 and data["activity"]["comparison_opened"] == 1
     assert data["activity"]["tour_started"] == 1 and data["activity"]["tour_completed"] == 1
     assert data["totals"]["tour_sessions_completed"] == 1
@@ -390,4 +390,4 @@ def test_owner_analytics_funnel_definitions_and_dedupe(demo_env):
     assert data["definitions"]["funnel"] and data["definitions"]["engaged_session"] and data["definitions"]["tests_excluded"]
     # CSV export includes the funnel rows.
     csv_text, _, _ = client.app.state.services.analytics.owner_analytics_export(None, None, "csv")
-    assert "funnel,tour_completed,1" in csv_text
+    assert "funnel,lesson_completed,1" in csv_text

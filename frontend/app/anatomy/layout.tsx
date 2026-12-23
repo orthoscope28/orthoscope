@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Anatomy Explorer",
-  description: "Explore musculoskeletal anatomy and see which research datasets, adapters and models cover each bone, joint or soft-tissue structure. Coverage is computed from installed data.",
+  description: "Search musculoskeletal bones, joints and soft tissues by common or scientific name. See which structures have viewable imaging and open available studies directly.",
   path: "/anatomy",
 });
 

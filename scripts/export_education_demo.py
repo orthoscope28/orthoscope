@@ -42,12 +42,21 @@ SCHEMA = "orthoscope-education-manifest/1"
 MANIFEST_VERSION = 1
 QUICK_CONFIG = REPO_ROOT / "configs" / "synthetic_mrnet_quick.yaml"
 DEFAULT_OUT = REPO_ROOT / "public-demo" / "education"
-STATIC_LESSON = {
-    "id": "overlay",
-    "title": "What does the overlay tell you?",
-    "url": "/learn#overlay",
-    "minutes": 4,
-}
+STATIC_LESSONS = [
+    {"id": "mri_basics", "order": 1, "title": "What is an MRI?", "short_title": "MRI basics", "level": "Beginner", "minutes": 4, "url": "/learn#mri_basics"},
+    {"id": "planes", "order": 2, "title": "Understanding anatomical planes", "short_title": "Planes", "level": "Beginner", "minutes": 5, "url": "/learn#planes"},
+    {"id": "slices", "order": 3, "title": "What changes between slices?", "short_title": "Slices", "level": "Beginner", "minutes": 5, "url": "/learn#slices"},
+    {"id": "modalities", "order": 4, "title": "CT, MRI and X-ray: what is different?", "short_title": "CT, MRI, X-ray", "level": "Beginner", "minutes": 5, "url": "/learn#modalities"},
+    {"id": "anatomy_basics", "order": 5, "title": "Identifying anatomical structures", "short_title": "Anatomy basics", "level": "Intermediate", "minutes": 6, "url": "/learn#anatomy_basics"},
+    {"id": "joints", "order": 6, "title": "Understanding joints and surrounding tissues", "short_title": "Joints", "level": "Intermediate", "minutes": 6, "url": "/learn#joints"},
+    {"id": "perspectives", "order": 7, "title": "Comparing imaging perspectives", "short_title": "Perspectives", "level": "Intermediate", "minutes": 5, "url": "/learn#perspectives"},
+    {"id": "preprocessing", "order": 8, "title": "What did preprocessing change?", "short_title": "Preprocessing", "level": "Intermediate", "minutes": 6, "url": "/learn#preprocessing"},
+    {"id": "model_basics", "order": 9, "title": "How imaging classification models work", "short_title": "Model basics", "level": "Advanced", "minutes": 6, "url": "/learn#model_basics"},
+    {"id": "aggregation", "order": 10, "title": "Understanding attention and aggregation", "short_title": "Aggregation", "level": "Advanced", "minutes": 6, "url": "/learn#aggregation"},
+    {"id": "overlay", "order": 11, "title": "What does the overlay tell you?", "short_title": "Heatmap", "level": "Advanced", "minutes": 6, "url": "/learn#overlay"},
+    {"id": "validation", "order": 12, "title": "Understanding validation, bias and limitations", "short_title": "Validation", "level": "Advanced", "minutes": 6, "url": "/learn#validation"},
+]
+STATIC_LESSON = next(item for item in STATIC_LESSONS if item["id"] == "overlay")
 MAX_SINGLE_BYTES = 8_000_000
 MAX_TOTAL_BYTES = 15_000_000
 FREEBUFF_SINGLE_ASSET_LIMIT = 9_512_842
@@ -721,10 +730,10 @@ def export_to(out_dir: Path, *, force: bool = False) -> dict[str, Any]:
         }
         cap["lessons"] = {
             "available": True,
-            "count": 1,
-            "items": [STATIC_LESSON],
-            "url": "/learn#overlay",
-            "note": "Educational edition includes one lesson: what a model heatmap can and cannot tell you. Progress stays in this browser.",
+            "count": len(STATIC_LESSONS),
+            "items": STATIC_LESSONS,
+            "url": "/learn#mri_basics",
+            "note": "Educational edition includes 12 interactive lessons across beginner, intermediate and advanced levels. Progress stays in this browser.",
         }
         cap["radiographs"] = {
             "available": False,
@@ -780,6 +789,7 @@ def export_to(out_dir: Path, *, force: bool = False) -> dict[str, Any]:
                 "models": [f"{m}@{v}" for m, v in model_keys],
                 "comparison_experiment_ids": exp_ids,
                 "lesson": STATIC_LESSON["id"],
+                "lessons": len(STATIC_LESSONS),
                 "exported_cases": len(case_ids),
                 "exported_models": len(model_keys),
                 "verified_explanations": total_entries,
@@ -790,6 +800,7 @@ def export_to(out_dir: Path, *, force: bool = False) -> dict[str, Any]:
                 "data_origin": "computer-generated synthetic MRNet-format knee MRI phantom; no real patient images",
                 "comparison_pair": exp_ids,
                 "lesson": STATIC_LESSON,
+                "lesson_ids": [item["id"] for item in STATIC_LESSONS],
                 "case_count": len(case_ids),
             },
             "limitations": [
@@ -797,13 +808,14 @@ def export_to(out_dir: Path, *, force: bool = False) -> dict[str, Any]:
                 "Metrics and heatmaps describe synthetic data only and are not clinical evidence or external validation.",
                 "A heatmap shows which image regions most influenced a model score for one label; it does not confirm an injury.",
                 "This read-only educational edition has no accounts, feedback, analytics writes, uploads or diagnosis.",
-                "Only three synthetic cases, two quick-profile models, one lesson and one matched comparison are included.",
+                "Only three synthetic cases, two quick-profile models, one matched comparison and twelve interactive lessons are included.",
             ],
             "lesson": {
                 "id": STATIC_LESSON["id"],
                 "title": STATIC_LESSON["title"],
                 "note": "One active exercise per lesson; progress is stored in this browser only.",
             },
+            "lessons": STATIC_LESSONS,
             "files": sorted(writer.files, key=lambda f: f["path"]),
             "content": {
                 "health": health_path,

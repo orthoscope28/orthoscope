@@ -25,9 +25,12 @@ from backend.services.csvsafe import sanitize_csv_cell
 
 EVENT_EXPORT_COLUMNS = [
     "event", "surface", "session_id", "event_id", "path", "region", "dataset_id", "campaign",
-    "engaged", "duration_ms", "created_at",
+    "engaged", "duration_ms", "case_key", "device", "created_at",
 ]
-FEEDBACK_EXPORT_COLUMNS = ["id", "category", "status", "role", "background", "message", "contact", "created_at", "updated_at"]
+FEEDBACK_EXPORT_COLUMNS = [
+    "id", "category", "status", "role", "background", "goal", "ease", "helpful", "confusing",
+    "want_added", "again", "technical_issue", "page_path", "message", "contact", "created_at", "updated_at",
+]
 
 
 LOCAL_PEERS = {"127.0.0.1", "::1", "testclient"}
@@ -71,6 +74,13 @@ class AnalyticsService:
         self.db = db
         self.settings = settings
         self._limiter = _RateLimiter()
+        # Data retention limit: anonymous usage events older than the window are removed
+        # when the service starts. Feedback is never removed automatically.
+        retention_days = int(getattr(settings, "analytics_retention_days", 180) or 180)
+        try:
+            self.db.purge_old_events(retention_days)
+        except Exception:
+            pass
 
     # ------------------------------------------------------------------ public
     @staticmethod
@@ -94,8 +104,38 @@ class AnalyticsService:
             self._limiter.check(
                 self._client(request), "feedback", int(self.settings.rate_limit_feedback_per_hour), 3600
             )
+        # Honeypot: a filled hidden field means a bot. Accept without storing so the
+        # response does not tell the bot what happened.
+        if body.website and body.website.strip():
+            return {
+                "ok": True,
+                "id": None,
+                "status": "received",
+                "message": "Thank you. Your feedback was received.",
+            }
+        # Minimum time on form: a genuine visitor cannot read and answer in under 1.2 s.
+        if body.elapsed_ms is not None and body.elapsed_ms < 1200:
+            raise APIError(
+                400,
+                "submitted_too_fast",
+                "The form was submitted too quickly. Please check your answers and submit again.",
+                {"min_elapsed_ms": 1200},
+            )
         fid = self.db.add_feedback(
-            category=body.category, message=body.message, role=body.role, contact=body.contact, background=body.background
+            category=body.category,
+            message=body.message,
+            role=body.role,
+            contact=body.contact,
+            background=body.background,
+            goal=body.goal,
+            ease=body.ease,
+            helpful=body.helpful,
+            confusing=body.confusing,
+            want_added=body.want_added,
+            again=body.again,
+            technical_issue=bool(body.technical_issue),
+            page_path=body.page_path,
+            elapsed_ms=body.elapsed_ms,
         )
         return {
             "ok": True,
@@ -119,6 +159,8 @@ class AnalyticsService:
             campaign=body.campaign,
             engaged=bool(body.engaged),
             duration_ms=body.duration_ms,
+            case_key=body.case_key,
+            device=body.device,
         )
         return {"ok": True, "deduplicated": not stored}
 
@@ -126,12 +168,12 @@ class AnalyticsService:
         return self.db.analytics_summary(self.settings.github_url)
 
     # ------------------------------------------------------------------ owner
-    def owner_analytics(self, from_date: str | None, to_date: str | None) -> dict:
-        return self.db.owner_analytics(from_date, to_date)
+    def owner_analytics(self, from_date: str | None, to_date: str | None, preset: str | None = None) -> dict:
+        return self.db.owner_analytics(from_date, to_date, preset=preset)
 
-    def owner_analytics_export(self, from_date: str | None, to_date: str | None, fmt: str) -> tuple[str, str, str]:
+    def owner_analytics_export(self, from_date: str | None, to_date: str | None, fmt: str, preset: str | None = None) -> tuple[str, str, str]:
         fmt = (fmt or "csv").lower()
-        data = self.db.owner_analytics(from_date, to_date)
+        data = self.db.owner_analytics(from_date, to_date, preset=preset)
         rng = data["range"]
         if fmt == "json":
             import json
@@ -153,20 +195,40 @@ class AnalyticsService:
         for step in data.get("funnel", []):
             w.writerow(["funnel", sanitize_csv_cell(step.get("step")), sanitize_csv_cell(step.get("sessions"))])
         for row in data["daily"]:
-            w.writerow(["daily", sanitize_csv_cell(row["date"]), f"page_views={row['page_views']}; sessions={row['sessions']}"])
+            w.writerow(["daily", sanitize_csv_cell(row["date"]), f"page_views={row['page_views']}; sessions={row['sessions']}; active_sessions={row.get('active_sessions', row['sessions'])}"])
+        for row in data["weekly"]:
+            w.writerow(["weekly", sanitize_csv_cell(row["week_start"]), f"page_views={row['page_views']}; sessions={row['sessions']}"])
+        for row in data["monthly"]:
+            w.writerow(["monthly", sanitize_csv_cell(row["month"]), f"page_views={row['page_views']}; sessions={row['sessions']}"])
         for row in data["top_pages"]:
             w.writerow(["top_page", sanitize_csv_cell(row["path"]), sanitize_csv_cell(row["views"])])
         for row in data["top_regions"]:
             w.writerow(["top_region", sanitize_csv_cell(row["region"]), sanitize_csv_cell(row["events"])])
+        for row in data["top_cases"]:
+            w.writerow(["top_case", sanitize_csv_cell(row["case_key"]), sanitize_csv_cell(row["events"])])
+        for row in data["top_devices"]:
+            w.writerow(["top_device", sanitize_csv_cell(row["device"]), sanitize_csv_cell(row["events"])])
+        for row in data["referral_sources"]:
+            w.writerow(["referral_source", sanitize_csv_cell(row["campaign"]), sanitize_csv_cell(row["events"])])
         for row in data["top_datasets"]:
             w.writerow(["top_dataset", sanitize_csv_cell(row["dataset_id"]), sanitize_csv_cell(row["events"])])
+        for k, v in data["lessons"].items():
+            w.writerow(["lessons", sanitize_csv_cell(k), sanitize_csv_cell(v)])
+        for k, v in data["tutorial"].items():
+            w.writerow(["tutorial", sanitize_csv_cell(k), sanitize_csv_cell(v)])
+        for k, v in data["errors"].items():
+            w.writerow(["errors", sanitize_csv_cell(k), sanitize_csv_cell(v)])
         for k, v in data["feedback_by_category"].items():
             w.writerow(["feedback_by_category", sanitize_csv_cell(k), sanitize_csv_cell(v)])
+        for k, v in data["feedback_summary"]["ease"].items():
+            w.writerow(["feedback_ease", sanitize_csv_cell(k), sanitize_csv_cell(v)])
+        for k, v in data["feedback_summary"]["again"].items():
+            w.writerow(["feedback_again", sanitize_csv_cell(k), sanitize_csv_cell(v)])
         return buf.getvalue(), f"orthoscope_analytics_{rng['from']}_{rng['to']}.csv", "text/csv; charset=utf-8"
 
-    def owner_events_export(self, from_date: str | None, to_date: str | None, fmt: str) -> tuple[str, str, str]:
+    def owner_events_export(self, from_date: str | None, to_date: str | None, fmt: str, preset: str | None = None) -> tuple[str, str, str]:
         fmt = (fmt or "csv").lower()
-        rows = self.db.owner_events(from_date, to_date)
+        rows = self.db.owner_events(from_date, to_date, preset=preset)
         if fmt == "json":
             import json
 
@@ -206,5 +268,7 @@ class AnalyticsService:
         w = csv.DictWriter(buf, fieldnames=FEEDBACK_EXPORT_COLUMNS)
         w.writeheader()
         for r in items:
-            w.writerow({k: sanitize_csv_cell(r.get(k)) for k in FEEDBACK_EXPORT_COLUMNS})
+            row = {k: sanitize_csv_cell(r.get(k)) for k in FEEDBACK_EXPORT_COLUMNS}
+            row["technical_issue"] = sanitize_csv_cell(1 if r.get("technical_issue") else 0)
+            w.writerow(row)
         return buf.getvalue(), "orthoscope_feedback.csv", "text/csv; charset=utf-8"

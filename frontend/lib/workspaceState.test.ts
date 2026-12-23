@@ -60,6 +60,11 @@ describe("buildWorkspaceShareQuery", () => {
     label: "abnormal",
   };
 
+  test("slice index is kept when above zero and omitted at zero", () => {
+    expect(buildWorkspaceShareQuery({ ...base, slice: 5 })).toContain("slice=5");
+    expect(buildWorkspaceShareQuery({ ...base, overlayOn: false, viewMode: "raw", slice: 0 })).not.toContain("slice=");
+  });
+
   test("overlay links carry the exact model version", () => {
     const q = buildWorkspaceShareQuery(base);
     expect(q).toBe(

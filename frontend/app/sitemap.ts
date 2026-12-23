@@ -2,32 +2,39 @@ import type { MetadataRoute } from "next";
 import { SITE_LAST_UPDATED } from "@/lib/site";
 import { resolveSiteUrl } from "@/lib/siteUrl";
 
-/** Generated per request so URLs match the public host. */
-export const dynamic = "force-dynamic";
+/** Generated once at build time; the static export needs a static metadata route. */
+export const dynamic = "force-static";
 
-const PUBLIC_PAGES: Array<{ path: string; priority: number }> = [
-  { path: "/", priority: 1.0 },
-  { path: "/workspace", priority: 0.9 },
-  { path: "/learn", priority: 0.8 },
-  { path: "/anatomy", priority: 0.9 },
-  { path: "/datasets", priority: 0.8 },
-  { path: "/compare", priority: 0.8 },
-  { path: "/experiments", priority: 0.7 },
-  { path: "/docs", priority: 0.7 },
-  { path: "/validation", priority: 0.6 },
-  { path: "/registry", priority: 0.6 },
-  { path: "/glossary", priority: 0.6 },
-  { path: "/about", priority: 0.6 },
-  { path: "/feedback", priority: 0.4 },
+const STATIC_EDITION = process.env.NEXT_PUBLIC_EDUCATION_STATIC === "1";
+
+const PUBLIC_PAGES: Array<{ path: string; priority: number; changeFrequency: "weekly" | "monthly" }> = [
+  { path: "/", priority: 1.0, changeFrequency: "weekly" },
+  { path: "/workspace", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/anatomy", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/learn", priority: 0.85, changeFrequency: "monthly" },
+  { path: "/compare", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/about", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/feedback", priority: 0.4, changeFrequency: "yearly" as "monthly" },
 ];
 
+const FULL_APP_PAGES: Array<{ path: string; priority: number; changeFrequency: "weekly" | "monthly" }> = [
+  { path: "/datasets", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/experiments", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/docs", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/validation", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/registry", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/glossary", priority: 0.5, changeFrequency: "monthly" },
+];
+
+/** Generated at build time; the public static build includes only the routes it exports. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = await resolveSiteUrl();
   const lastModified = new Date(`${SITE_LAST_UPDATED}T00:00:00Z`);
-  return PUBLIC_PAGES.map((page) => ({
+  const pages = STATIC_EDITION ? PUBLIC_PAGES : [...PUBLIC_PAGES, ...FULL_APP_PAGES];
+  return pages.map((page) => ({
     url: `${siteUrl}${page.path === "/" ? "/" : page.path}`,
     lastModified,
-    changeFrequency: page.path === "/" ? ("weekly" as const) : ("monthly" as const),
+    changeFrequency: page.changeFrequency,
     priority: page.priority,
   }));
 }

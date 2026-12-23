@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Model Comparison",
-  description: "Compare experiments under identical conditions: AUROC, AUPRC, calibration, paired bootstrap differences and the attention-versus-pooling analysis.",
+  description: "Compare two matched knee MRI experiments on the synthetic fixture: AUROC, AUPRC, calibration, paired bootstrap differences and slice aggregation methods. Synthetic data only.",
   path: "/compare",
 });
 

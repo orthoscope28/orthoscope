@@ -1,6 +1,12 @@
-# OrthoScope Research
+# OrthoScope — Interactive Musculoskeletal Imaging
 
-**An open research platform for musculoskeletal imaging and computational orthopedics.**
+> **December 2026 improvement cycle (prepared for owner review, not yet deployed).** The public educational edition at `https://orthoscope-education-y65uyy.freebuff.site` still serves the pre-cycle build; the new build is in `public-demo/education-build`. Start with [docs/improvement-cycle-2026-12.md](docs/improvement-cycle-2026-12.md) and [docs/feature-status.md](docs/feature-status.md).
+>
+> **Public reality in the new static build:** 1 viewable region (knee, simulated MRI), 3 synthetic MRI exams, 54 anatomy entries with 3 viewable examples, 12 interactive lessons, 0 real CT/MRI/X-ray images, 0 bone models. About and Feedback pages now export; static feedback uses an email/copy fallback because the static host has no database. Owner analytics and the stored feedback inbox work in the full FastAPI app only; public static collection needs an external collector ([docs/analytics-access.md](docs/analytics-access.md)).
+
+**An open education and research platform for musculoskeletal imaging and computational orthopedics.**
+
+The sections below describe the full research workstation and API. The public static educational edition (`/`, `/workspace/`, `/learn/`, `/anatomy/`, `/compare/`, `/about/`, `/feedback/`) is a read-only subset built by `scripts/build_static_education.py` for the Freebuff Sites host (`scripts/sites/orthoscope-static-worker.mjs` adds CSP, security headers and caching).
 
 > **For research and educational purposes only. This experimental platform is not intended for medical diagnosis, clinical decision-making, or treatment recommendations.**
 
@@ -38,7 +44,7 @@ No external validation and no demographic fairness analysis have been performed.
 - **Experiments and Model Comparison**: stored metrics, calibration, robustness, paired differences and exports.
 - **Model Registry** (`/registry`): every registered model version with architecture, task, modality, dataset and compatibility note.
 - **Validation** (`/validation`): TRIPOD+AI-oriented transparency checklist computed from stored runs.
-- **Owner console** (`/admin`): private analytics and feedback review, protected by `ORTHOSCOPE_OWNER_TOKEN`. Shows page views, anonymous sessions, active sessions in the last 5 minutes, engaged sessions, top pages, regions and datasets, campaigns, feedback and exports, and refreshes every 60 s while open. See [docs/analytics.md](docs/analytics.md).
+- **Owner console** (`/admin`): private analytics and feedback review, protected by `ORTHOSCOPE_OWNER_TOKEN`. Shows 20 stat cards, the five-stage funnel, date presets and custom range, daily/weekly/monthly trends, top pages, regions, cases, devices and referrals, lessons, tutorial completion, errors, feedback summary/inbox and CSV/JSON exports. See [docs/analytics-access.md](docs/analytics-access.md) and [docs/analytics.md](docs/analytics.md).
 - **Feedback** (`/feedback`): anonymous review form with private owner-only handling. See [docs/feedback.md](docs/feedback.md).
 - **Glossary** (`/glossary`) and **Research Documentation** (`/docs`).
 

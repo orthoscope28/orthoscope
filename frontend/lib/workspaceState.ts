@@ -40,6 +40,8 @@ export interface WorkspaceShareState {
   modelId: string;
   version: string;
   label: string;
+  /** Original-stack slice index; keeps deep links and refresh on the same slice. */
+  slice?: number;
 }
 
 /** Build the shareable workspace query string, including the overlay model version. */
@@ -48,6 +50,7 @@ export function buildWorkspaceShareQuery(state: WorkspaceShareState): string {
   const p = new URLSearchParams();
   p.set("case", state.caseId);
   if (state.plane) p.set("plane", state.plane);
+  if (typeof state.slice === "number" && Number.isFinite(state.slice) && state.slice > 0) p.set("slice", String(Math.floor(state.slice)));
   if (state.viewMode === "preprocessed") p.set("view", "preprocessed");
   if (state.viewMode === "model") p.set("view", "model");
   if (state.overlayOn) {

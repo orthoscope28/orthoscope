@@ -48,7 +48,18 @@ The owner controls the SQLite file. Delete a feedback row when a reviewer asks. 
 
 ## Public transparency
 
-The About page shows aggregate public counters (page views, documentation views, workspace and demo interactions, downloads, feedback count, events by area) and explains in plain words what is counted, what is never collected and who can see the data. Session counts, active sessions, top pages and feedback text are visible only in the token-protected owner console. Nothing in the analytics identifies a person.
+The December 2026 public edition no longer shows a public aggregate counter on the About page; aggregate usage stays in the owner-only console. The About page explains in plain words that the site is an education and research project, that images are simulated, that the public static edition does not collect visitor analytics unless an owner-configured collector is active, and how to opt out. Session counts, active sessions, top pages, regions and cases and feedback text are visible only in the token-protected owner console. Nothing in analytics identifies a person.
+
+### December 2026 update — static edition and analytics v3
+
+- **No cookies, no persistent IDs, no fingerprinting, no session recordings.** A random per-tab session id lives in `sessionStorage` and is cleared when the tab closes. Events carry a random event id for dedupe.
+- **Context limited to:** page path without query string, coarse device class from viewport width (mobile / tablet / desktop), campaign tag from `?ref=` or `?utm_source=` or a coarse referral category (direct, internal, search, social, external), synthetic case key, anatomical region, lesson id, event timing and an engagement flag. Full referrer URLs and search terms are not stored.
+- **Returning visitors is "Not measured".** The project does not keep a persistent identifier, so it does not estimate returning people.
+- **Retention:** anonymous usage events are purged after 180 days by default (`ORTHOSCOPE_ANALYTICS_RETENTION_DAYS`). Feedback stays until the owner deletes a row.
+- **Exclusions:** automated browsers (`navigator.webdriver`), browsers that enabled **Do not count my visits** / **Exclude my visits**, and owner browsers that unlocked `/admin` in that tab. Verified that an automated Chromium visit created zero events.
+- **Static Freebuff edition:** no analytics events and no feedback are transmitted unless the owner builds with an external collector (`NEXT_PUBLIC_ANALYTICS_ENDPOINT`, `NEXT_PUBLIC_FEEDBACK_ENDPOINT`). Until then the public site truthfully has no visitor counts or server inbox. See [analytics-access.md](analytics-access.md).
+- **Consent:** because the system stores no personal data, identifiers or cookies and only aggregates anonymous education-usage events, the current build relies on notice plus opt-out rather than a consent wall. Confirm local legal requirements (for example GDPR/ePrivacy or school policies) with a qualified adviser before outreach; add a consent gate if required.
+- **Feedback:** ask only optional structured fields and free text; do not request medical information, patient images or identifiable medical details. Never add a telephone number, home address, school schedule or private contact information.
 
 ## Feedback privacy
 

@@ -5,7 +5,7 @@ Only two tables are stored: feedback submissions and anonymous usage events
 No IP addresses, cookies, browser fingerprints, user identifiers or medical
 information are collected or stored.
 
-Schema versioning: ``PRAGMA user_version`` records the schema version (2 = v2
+Schema versioning: ``PRAGMA user_version`` records the schema version (3 = v3
 analytics). Opening an older database migrates it in place with additive
 ALTER/CREATE statements only; existing feedback and event rows are preserved.
 """
@@ -19,14 +19,19 @@ from pathlib import Path
 
 from research.utils import utc_now
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 EVENT_TYPES = [
     "page_view", "docs_view", "workspace_interaction", "demo_interaction", "download",
     "first_image_rendered", "first_slice_changed", "exercise_completed", "verified_overlay_viewed",
     "comparison_opened", "tour_started", "step_performed", "step_skipped", "tour_exited", "tour_completed",
+    "feedback_view", "lesson_bookmarked", "practice_answered", "worksheet_printed", "mode_changed",
+    "session_end", "app_error",
 ]
-SURFACES = ["overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download"]
+SURFACES = [
+    "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
+    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "atlas",
+]
 FEEDBACK_CATEGORIES = ["feature", "scientific", "usability", "evaluation", "application", "other"]
 FEEDBACK_STATUSES = ["received", "under_review", "implemented", "declined"]
 
@@ -57,6 +62,24 @@ _FEEDBACK_COLUMNS_V2 = [
     ("updated_at", "TEXT"),
 ]
 
+# Columns added in v3: case/device breakdown, structured feedback questions, retention.
+_EVENT_COLUMNS_V3 = [
+    ("case_key", "TEXT"),
+    ("device", "TEXT"),
+]
+_FEEDBACK_COLUMNS_V3 = [
+    ("goal", "TEXT"),
+    ("ease", "INTEGER"),
+    ("helpful", "TEXT"),
+    ("confusing", "TEXT"),
+    ("want_added", "TEXT"),
+    ("again", "TEXT"),
+    ("technical_issue", "INTEGER NOT NULL DEFAULT 0"),
+    ("page_path", "TEXT"),
+    ("elapsed_ms", "INTEGER"),
+]
+ANALYTICS_RETENTION_DAYS = 180
+
 
 def _day_bounds(from_date: str | None, to_date: str | None) -> tuple[str, str]:
     """Return inclusive ISO timestamp bounds for a YYYY-MM-DD date range (default: last 30 days)."""
@@ -72,6 +95,26 @@ def _day_bounds(from_date: str | None, to_date: str | None) -> tuple[str, str]:
     if start_day > end_day:
         start_day, end_day = end_day, start_day
     return f"{start_day.isoformat()}T00:00:00Z", f"{end_day.isoformat()}T23:59:59Z"
+
+
+def _resolve_range(preset: str | None, from_date: str | None, to_date: str | None) -> tuple[str, str]:
+    """Resolve an owner date filter. Presets: today, 7d, 30d, 90d, all, custom.
+
+    Without a preset, falls back to explicit dates or the last 30 days (v2 behaviour).
+    """
+    today = datetime.now(timezone.utc).date()
+    p = (preset or "").strip().lower()
+    if p in ("today", "1d"):
+        return _day_bounds(today.isoformat(), today.isoformat())
+    if p in ("7d", "7", "last7"):
+        return _day_bounds((today - timedelta(days=6)).isoformat(), today.isoformat())
+    if p in ("30d", "30", "last30"):
+        return _day_bounds((today - timedelta(days=29)).isoformat(), today.isoformat())
+    if p in ("90d", "90", "last90"):
+        return _day_bounds((today - timedelta(days=89)).isoformat(), today.isoformat())
+    if p == "all":
+        return "1970-01-01T00:00:00Z", f"{today.isoformat()}T23:59:59Z"
+    return _day_bounds(from_date, to_date)
 
 
 def _week_start(day: str) -> str:
@@ -134,9 +177,12 @@ class Database:
                 if name not in fb_cols:
                     con.execute(f"ALTER TABLE feedback ADD COLUMN {name} {ddl}")
             ev_cols = {r["name"] for r in con.execute("PRAGMA table_info(usage_events)")}
-            for name, ddl in _EVENT_COLUMNS_V2:
+            for name, ddl in _EVENT_COLUMNS_V2 + _EVENT_COLUMNS_V3:
                 if name not in ev_cols:
                     con.execute(f"ALTER TABLE usage_events ADD COLUMN {name} {ddl}")
+            for name, ddl in _FEEDBACK_COLUMNS_V3:
+                if name not in fb_cols:
+                    con.execute(f"ALTER TABLE feedback ADD COLUMN {name} {ddl}")
             con.execute("CREATE INDEX IF NOT EXISTS idx_usage_event ON usage_events(event)")
             con.execute("CREATE INDEX IF NOT EXISTS idx_usage_created ON usage_events(created_at)")
             con.execute("CREATE INDEX IF NOT EXISTS idx_usage_session ON usage_events(session_id)")
@@ -158,12 +204,26 @@ class Database:
         role: str | None = None,
         contact: str | None = None,
         background: str | None = None,
+        *,
+        goal: str | None = None,
+        ease: int | None = None,
+        helpful: str | None = None,
+        confusing: str | None = None,
+        want_added: str | None = None,
+        again: str | None = None,
+        technical_issue: bool = False,
+        page_path: str | None = None,
+        elapsed_ms: int | None = None,
     ) -> int:
         now = utc_now()
         with self._lock, self._connect() as con:
             cur = con.execute(
-                "INSERT INTO feedback (category, message, role, contact, background, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'received', ?, ?)",
-                (category, message, role, contact, background, now, now),
+                "INSERT INTO feedback (category, message, role, contact, background, goal, ease, helpful, confusing, want_added, again, technical_issue, page_path, elapsed_ms, status, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'received', ?, ?)",
+                (
+                    category, message, role, contact, background, goal, ease, helpful, confusing, want_added, again,
+                    1 if technical_issue else 0, page_path, elapsed_ms, now, now,
+                ),
             )
             return int(cur.lastrowid)
 
@@ -181,22 +241,32 @@ class Database:
         campaign: str | None = None,
         engaged: bool = False,
         duration_ms: int | None = None,
+        case_key: str | None = None,
+        device: str | None = None,
     ) -> bool:
         """Store one anonymous event. Returns False when ``event_id`` was already recorded (deduplicated)."""
         payload = json.dumps(meta, ensure_ascii=False) if meta else None
         try:
             with self._lock, self._connect() as con:
                 con.execute(
-                    "INSERT INTO usage_events (event, surface, meta, session_id, event_id, path, region, dataset_id, campaign, engaged, duration_ms, created_at) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "INSERT INTO usage_events (event, surface, meta, session_id, event_id, path, region, dataset_id, campaign, engaged, duration_ms, case_key, device, created_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (
                         event, surface, payload, session_id, event_id, path, region, dataset_id, campaign,
-                        1 if engaged else 0, duration_ms, utc_now(),
+                        1 if engaged else 0, duration_ms, case_key, device, utc_now(),
                     ),
                 )
             return True
         except sqlite3.IntegrityError:
             return False
+
+    def purge_old_events(self, days: int = ANALYTICS_RETENTION_DAYS) -> int:
+        """Delete anonymous usage events older than the retention window. Feedback is kept."""
+        keep_days = max(1, int(days))
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=keep_days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        with self._lock, self._connect() as con:
+            cur = con.execute("DELETE FROM usage_events WHERE created_at < ?", (cutoff,))
+            return int(cur.rowcount or 0)
 
     def update_feedback_status(self, feedback_id: int, status: str) -> dict | None:
         now = utc_now()
@@ -221,6 +291,14 @@ class Database:
             "role": row["role"],
             "background": row["background"],
             "contact": row["contact"],
+            "goal": row["goal"],
+            "ease": row["ease"],
+            "helpful": row["helpful"],
+            "confusing": row["confusing"],
+            "want_added": row["want_added"],
+            "again": row["again"],
+            "technical_issue": bool(row["technical_issue"]),
+            "page_path": row["page_path"],
             "status": row["status"] or "received",
             "created_at": row["created_at"],
             "updated_at": row["updated_at"],
@@ -272,15 +350,19 @@ class Database:
             "github": {"url": github_url, "note": "GitHub contributions are tracked on GitHub, not here."},
         }
 
-    def owner_analytics(self, from_date: str | None = None, to_date: str | None = None, active_window_minutes: int = 5) -> dict:
-        """Owner-only analytics summary for a date range (inclusive, UTC dates)."""
-        lo, hi = _day_bounds(from_date, to_date)
+    def owner_analytics(self, from_date: str | None = None, to_date: str | None = None, active_window_minutes: int = 5, preset: str | None = None) -> dict:
+        """Owner-only analytics summary for a date range (inclusive, UTC dates).
+
+        Distinguishes page views, anonymous sessions and interactions. Never reports a
+        visitor as a verified person and never invents a returning-visitor number.
+        """
+        lo, hi = _resolve_range(preset, from_date, to_date)
         now = datetime.now(timezone.utc)
         cutoff = (now - timedelta(minutes=active_window_minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
         with self._connect() as con:
             rows = con.execute(
-                "SELECT event, surface, session_id, path, region, dataset_id, campaign, engaged, duration_ms, created_at "
-                "FROM usage_events WHERE created_at >= ? AND created_at <= ? ORDER BY created_at ASC",
+                "SELECT event, surface, session_id, path, region, dataset_id, campaign, engaged, duration_ms, "
+                "case_key, device, created_at FROM usage_events WHERE created_at >= ? AND created_at <= ? ORDER BY created_at ASC, id ASC",
                 (lo, hi),
             ).fetchall()
             active_row = con.execute(
@@ -291,6 +373,16 @@ class Database:
             fb_rows = con.execute(
                 "SELECT category, COUNT(*) AS n FROM feedback WHERE created_at >= ? AND created_at <= ? GROUP BY category", (lo, hi)
             ).fetchall()
+            fb_ease = con.execute(
+                "SELECT ease, COUNT(*) AS n FROM feedback WHERE ease IS NOT NULL AND created_at >= ? AND created_at <= ? GROUP BY ease", (lo, hi)
+            ).fetchall()
+            fb_again = con.execute(
+                "SELECT again, COUNT(*) AS n FROM feedback WHERE again IS NOT NULL AND created_at >= ? AND created_at <= ? GROUP BY again", (lo, hi)
+            ).fetchall()
+            fb_technical = int(con.execute(
+                "SELECT COUNT(*) AS n FROM feedback WHERE technical_issue = 1 AND created_at >= ? AND created_at <= ?", (lo, hi)
+            ).fetchone()["n"])
+
         by_event: dict[str, int] = {}
         by_surface: dict[str, int] = {}
         sessions: dict[str, dict] = {}
@@ -298,7 +390,11 @@ class Database:
         regions: dict[str, int] = {}
         datasets: dict[str, int] = {}
         campaigns: dict[str, int] = {}
+        cases: dict[str, int] = {}
+        devices: dict[str, int] = {}
         daily: dict[str, dict] = {}
+        error_sessions: set[str] = set()
+
         for r in rows:
             ev = r["event"]
             by_event[ev] = by_event.get(ev, 0) + 1
@@ -315,19 +411,25 @@ class Database:
                 datasets[r["dataset_id"]] = datasets.get(r["dataset_id"], 0) + 1
             if r["campaign"]:
                 campaigns[r["campaign"]] = campaigns.get(r["campaign"], 0) + 1
+            if r["case_key"]:
+                cases[r["case_key"]] = cases.get(r["case_key"], 0) + 1
+            devices[r["device"] or "unknown"] = devices.get(r["device"] or "unknown", 0) + 1
             sid = r["session_id"]
             if sid:
                 s = sessions.setdefault(
                     sid,
                     {
-                        "engaged": False, "duration_ms": 0, "events": 0, "demo_completed": False,
-                        "tour_completed": False, "tour_started": False, "tour_skipped": False,
+                        "engaged": False, "duration_ms": 0, "events": 0, "event_set": set(), "days": set(),
+                        "demo_completed": False, "tour_completed": False, "tour_started": False,
                         "exercise_completed": False, "verified_overlay": False, "comparison_opened": False,
-                        "first_slice": False, "first_image": False, "demo_page": False, "event_set": set(), "day": day,
+                        "first_slice": False, "first_image": False, "demo_page": False,
+                        "homepage": False, "first_interaction": False, "lesson_started": False,
+                        "lesson_completed": False, "quiz": False,
                     },
                 )
                 s["events"] += 1
                 s["event_set"].add(ev)
+                s["days"].add(day)
                 if r["engaged"]:
                     s["engaged"] = True
                 if r["duration_ms"]:
@@ -338,48 +440,79 @@ class Database:
                     s["tour_completed"] = True
                 if ev == "tour_started":
                     s["tour_started"] = True
-                if ev == "step_skipped" or ev == "tour_exited":
-                    s["tour_skipped"] = True
                 if ev == "exercise_completed":
                     s["exercise_completed"] = True
-                if ev == "verified_overlay_viewed":
+                if ev == "verified_overlay_viewed" or ev == "overlay_rendered":
                     s["verified_overlay"] = True
-                if ev == "comparison_opened":
+                if ev == "comparison_opened" or ev == "comparison_viewed":
                     s["comparison_opened"] = True
                 if ev == "first_slice_changed":
                     s["first_slice"] = True
-                if ev == "first_image_rendered":
+                if ev == "first_image_rendered" or ev == "image_rendered":
                     s["first_image"] = True
+                if ev in ("first_slice_changed", "view_changed", "workspace_interaction"):
+                    s["first_interaction"] = True
                 if ev == "page_view" and (r["surface"] in ("overview", "workspace") or r["path"] in ("/", "/workspace")):
                     s["demo_page"] = True
+                if ev == "page_view" and (r["surface"] == "overview" or str(r["path"] or "") in ("/", "/index.html")):
+                    s["homepage"] = True
+                if ev in ("lesson_viewed", "exercise_answered", "practice_answered"):
+                    s["lesson_started"] = True
+                if ev in ("lesson_completed", "exercise_completed"):
+                    s["lesson_completed"] = True
+                if ev in ("exercise_answered", "practice_answered"):
+                    s["quiz"] = True
+                if ev == "app_error":
+                    error_sessions.add(sid)
                 d["sessions"].add(sid)
+
+        total_sessions = len(sessions)
         engaged_sessions = sum(1 for s in sessions.values() if s["engaged"] or s["duration_ms"] >= 30000 or s["events"] >= 4)
         legacy_demo_completed = sum(1 for s in sessions.values() if s["demo_completed"])
         tour_completed = sum(1 for s in sessions.values() if s["tour_completed"])
         tour_started = sum(1 for s in sessions.values() if s["tour_started"])
+        lessons_started_sessions = sum(1 for s in sessions.values() if s["lesson_started"])
+        lessons_completed_sessions = sum(1 for s in sessions.values() if s["lesson_completed"])
+        quiz_sessions = sum(1 for s in sessions.values() if s["quiz"])
+        durations = [s["duration_ms"] for s in sessions.values() if s["duration_ms"] > 0]
+        engaged_durations = [s["duration_ms"] for s in sessions.values() if s["engaged"] and s["duration_ms"] > 0] or durations
+        avg_engaged_seconds = round(sum(engaged_durations) / len(engaged_durations) / 1000, 1) if engaged_durations else None
+        engagement_rate = round(engaged_sessions / total_sessions, 4) if total_sessions else None
+        tutorial_completion_rate = round(tour_completed / tour_started, 4) if tour_started else None
 
-        def _with_event(event_name: str) -> int:
-            return sum(1 for s in sessions.values() if event_name in s["event_set"])
+        def _count_with(pred) -> int:
+            return sum(1 for s in sessions.values() if pred(s))
 
-        total_sessions = len(sessions)
         funnel = [
-            {"step": "demo_opened", "label": "Opened the demo (Home or Workspace page view)", "sessions": sum(1 for s in sessions.values() if s["demo_page"])},
-            {"step": "first_image_rendered", "label": "First image rendered", "sessions": sum(1 for s in sessions.values() if s["first_image"] or "image_rendered" in s["event_set"])},
-            {"step": "first_slice_changed", "label": "First intentional slice change", "sessions": sum(1 for s in sessions.values() if s["first_slice"] or "view_changed" in s["event_set"])},
-            {"step": "exercise_completed", "label": "Completed a lesson exercise", "sessions": sum(1 for s in sessions.values() if s["exercise_completed"] or "lesson_completed" in s["event_set"])},
-            {"step": "verified_overlay_viewed", "label": "Viewed a verified overlay", "sessions": sum(1 for s in sessions.values() if s["verified_overlay"] or "overlay_rendered" in s["event_set"])},
-            {"step": "comparison_opened", "label": "Opened the model comparison", "sessions": sum(1 for s in sessions.values() if s["comparison_opened"] or "comparison_viewed" in s["event_set"])},
-            {"step": "tour_completed", "label": "Completed the hands-on guided tour", "sessions": sum(1 for s in sessions.values() if s["tour_completed"])},
+            {"step": "homepage_visit", "label": "Homepage visit", "sessions": _count_with(lambda s: s["homepage"])},
+            {"step": "first_image_rendered", "label": "First image rendered", "sessions": _count_with(lambda s: s["first_image"])},
+            {"step": "first_imaging_interaction", "label": "First intentional imaging interaction", "sessions": _count_with(lambda s: s["first_interaction"])},
+            {"step": "lesson_started", "label": "First lesson started", "sessions": _count_with(lambda s: s["lesson_started"])},
+            {"step": "lesson_completed", "label": "First lesson completed", "sessions": _count_with(lambda s: s["lesson_completed"])},
         ]
         for step in funnel:
             step["share_of_sessions"] = round(step["sessions"] / total_sessions, 4) if total_sessions else None
+        for step in funnel:
+            step["share_of_homepage"] = round(step["sessions"] / funnel[0]["sessions"], 4) if funnel[0]["sessions"] else None
+
+        imaging_interactions = (
+            by_event.get("view_changed", 0) + by_event.get("overlay_rendered", 0)
+            + by_event.get("workspace_interaction", 0) + by_event.get("image_rendered", 0)
+            + by_event.get("first_slice_changed", 0) + by_event.get("verified_overlay_viewed", 0)
+        )
         activity = {
             "image_rendered": by_event.get("image_rendered", 0),
             "view_changed": by_event.get("view_changed", 0),
             "overlay_rendered": by_event.get("overlay_rendered", 0),
             "comparison_viewed": by_event.get("comparison_viewed", 0),
             "exercise_answered": by_event.get("exercise_answered", 0),
+            "practice_answered": by_event.get("practice_answered", 0),
+            "lesson_viewed": by_event.get("lesson_viewed", 0),
             "lesson_completed": by_event.get("lesson_completed", 0),
+            "lesson_bookmarked": by_event.get("lesson_bookmarked", 0),
+            "worksheet_printed": by_event.get("worksheet_printed", 0),
+            "mode_changed": by_event.get("mode_changed", 0),
+            "feedback_view": by_event.get("feedback_view", 0),
             "first_image_rendered": by_event.get("first_image_rendered", 0),
             "first_slice_changed": by_event.get("first_slice_changed", 0),
             "exercise_completed": by_event.get("exercise_completed", 0),
@@ -392,54 +525,92 @@ class Database:
             "step_skipped": by_event.get("step_skipped", 0),
             "downloads": by_event.get("download", 0),
             "feedback_received": fb_total,
+            "app_error": by_event.get("app_error", 0),
+            "session_end": by_event.get("session_end", 0),
         }
         definitions = {
-            "tour_completed": "A session with a hands-on tour_completed event (all required activities performed, versioned tour). Never combined with the retired eight-slide demo_completed event.",
-            "legacy_demo_completed": "Retired pre-beta eight-slide tour completion event (demo_completed). Kept only for historical rows; not combined with hands-on tour_completed.",
-            "first_image_rendered": "First decoded image frame drawn in the browser.",
-            "first_slice_changed": "First intentional user slice change (slider, arrow button or keyboard).",
-            "exercise_completed": "A lesson exercise completed on this device.",
-            "verified_overlay_viewed": "An overlay was drawn only after the image, transform and map passed verification.",
-            "comparison_opened": "The model comparison view was opened.",
-            "comparison_stage": "A session with a comparison_opened event (or a legacy comparison_viewed event).",
             "page_view": "One page load. Reloads and back/forward navigation count as new views.",
             "session": "An anonymous browser-tab estimate from a random id kept in sessionStorage. Not a verified person.",
+            "unique_visitors_estimate": "Count of distinct anonymous session ids in the range. An estimate only: the same person in two tabs or browsers counts twice, and a cleared tab counts again. No persistent identifier is used.",
+            "returning_visitors_estimate": "Not measured. Returning visitors cannot be estimated responsibly without a persistent identifier or account, which OrthoScope does not use.",
             "active_sessions_5m": "Distinct sessions with at least one accepted event in the previous five minutes.",
+            "daily_active_sessions": "Distinct anonymous sessions with at least one event on that UTC day.",
+            "weekly_active_sessions": "Distinct anonymous sessions with at least one event in that Monday-to-Sunday UTC week.",
+            "monthly_active_sessions": "Distinct anonymous sessions with at least one event in that UTC month.",
             "engaged_session": "A session with an explicit engagement flag, 30 s or more of accumulated visible time, or 4 or more events.",
-            "demo_opened": "A session with a page_view event on the Overview or Workspace surface.",
-            "funnel": "Each stage counts sessions with at least one qualifying event in the selected date range. Stages are not required to happen in order; a session can reach a later stage without an earlier one.",
-            "image_rendered": "A slice or study image finished decoding and was drawn on a canvas.",
-            "view_changed": "The visitor changed the slice index, plane, view mode or study for the first time in a session.",
-            "exercise_answered": "A lesson exercise answer was submitted, right or wrong.",
-            "lesson_completed": "All required steps of one lesson were completed in this browser.",
-            "tests_excluded": "Automated browsers (navigator.webdriver) and browsers with the analytics opt-out are never counted.",
-            "counts_note": "Counts are event counts, not unique people. One visitor can create several sessions.",
-            "missing_data": "No events means the page was not instrumented, the visitor opted out, a script blocked the request or nobody visited in the date range.",
+            "engagement_rate": "Engaged sessions divided by all anonymous sessions in the range.",
+            "avg_engaged_session_seconds": "Average accumulated visible seconds per engaged session with a session_end duration report. Sessions that never sent a duration are excluded.",
+            "tutorial_completion_rate": "Sessions with a hands-on tour_completed event divided by sessions with a tour_started event in the range.",
+            "imaging_interactions": "Sum of slice/plane/view changes, rendered images, verified overlays and workspace interactions. Each counts as an interaction, not a visit.",
+            "funnel": "Five stages: homepage visit, first image rendered, first intentional imaging interaction, first lesson started, first lesson completed. Each stage counts sessions with at least one qualifying event; stages need not happen in order.",
+            "lessons_started": "Sessions with at least one lesson_viewed, exercise_answered or practice_answered event.",
+            "lessons_completed": "Sessions with at least one lesson_completed or exercise_completed event.",
+            "quiz_participation": "Sessions with at least one lesson knowledge check or randomized practice answer.",
+            "first_image_rendered": "First decoded image frame drawn in the browser.",
+            "first_slice_changed": "First intentional user slice change (slider, arrow button or keyboard).",
+            "verified_overlay_viewed": "An overlay was drawn only after the image, transform and map passed verification.",
+            "top_cases": "Synthetic exam identifiers sent with imaging events. These are fixture ids, never patient data.",
+            "device": "Coarse category from viewport width only (mobile below 640 px, tablet below 1024 px). Not a fingerprint.",
+            "referral_sources": "Campaign tag from ?ref= or ?utm_source=, otherwise a coarse category derived from the referring page type (direct, internal, search, social, external). The full referrer URL is never stored.",
+            "tests_excluded": "Automated browsers (navigator.webdriver), opted-out browsers and browsers marked as owner are never counted.",
+            "retention": "Anonymous usage events are deleted after 180 days. Feedback is kept until the owner deletes it.",
+            "missing_data": "No events means the page was not instrumented, a collector endpoint is not configured, the visitor opted out, a script blocked the request or nobody visited in the date range.",
+            "counts_note": "Counts are events unless labelled sessions. One visitor can create several sessions.",
         }
 
         def _sorted_counts(d: dict[str, int], key: str) -> list[dict]:
-            return [{key: k, ("views" if key == "path" else "events"): v} for k, v in sorted(d.items(), key=lambda kv: (-kv[1], kv[0]))[:15]]
+            value_key = "views" if key == "path" else "events"
+            return [{key: k, value_key: v} for k, v in sorted(d.items(), key=lambda kv: (-kv[1], kv[0]))[:15]]
 
-        daily_out = [{"date": d["date"], "page_views": d["page_views"], "sessions": len(d["sessions"])} for _, d in sorted(daily.items())]
+        daily_out = [
+            {"date": d["date"], "page_views": d["page_views"], "sessions": len(d["sessions"]), "active_sessions": len(d["sessions"])}
+            for _, d in sorted(daily.items())
+        ]
+        # Distinct sessions per week/month from the days on which each session was active.
+        week_sessions: dict[str, set[str]] = {}
+        month_sessions: dict[str, set[str]] = {}
+        for sid, s in sessions.items():
+            for day in s["days"]:
+                week_sessions.setdefault(_week_start(day), set()).add(sid)
+                month_sessions.setdefault(day[:7], set()).add(sid)
         weekly: dict[str, dict] = {}
         monthly: dict[str, dict] = {}
         for d in daily_out:
             wk = _week_start(d["date"])
-            w = weekly.setdefault(wk, {"week_start": wk, "page_views": 0, "sessions": 0})
+            w = weekly.setdefault(wk, {"week_start": wk, "page_views": 0, "sessions": 0, "active_sessions": 0})
             w["page_views"] += d["page_views"]
-            w["sessions"] += d["sessions"]
             mo = d["date"][:7]
-            m = monthly.setdefault(mo, {"month": mo, "page_views": 0, "sessions": 0})
+            m = monthly.setdefault(mo, {"month": mo, "page_views": 0, "sessions": 0, "active_sessions": 0})
             m["page_views"] += d["page_views"]
-            m["sessions"] += d["sessions"]
+        for wk, w in weekly.items():
+            w["sessions"] = len(week_sessions.get(wk, set()))
+            w["active_sessions"] = w["sessions"]
+        for mo, m in monthly.items():
+            m["sessions"] = len(month_sessions.get(mo, set()))
+            m["active_sessions"] = m["sessions"]
+
+        campaigns_out = _sorted_counts(campaigns, "campaign")
+        today_iso = now.date().isoformat()
         return {
-            "range": {"from": lo[:10], "to": hi[:10]},
+            "range": {"from": lo[:10], "to": hi[:10], "preset": (preset or "custom").lower()},
             "generated_at": utc_now(),
             "totals": {
                 "page_views": by_event.get("page_view", 0),
-                "distinct_sessions": len(sessions),
+                "distinct_sessions": total_sessions,
+                "unique_visitors_estimate": total_sessions,
+                "returning_visitors_estimate": None,
                 "active_sessions_5m": int(active_row["n"]) if active_row else 0,
+                "active_sessions_today": len(daily.get(today_iso, {}).get("sessions", set())),
                 "engaged_sessions": engaged_sessions,
+                "engagement_rate": engagement_rate,
+                "avg_engaged_session_seconds": avg_engaged_seconds,
+                "tutorial_completion_rate": tutorial_completion_rate,
+                "lessons_started_sessions": lessons_started_sessions,
+                "lessons_completed_sessions": lessons_completed_sessions,
+                "quiz_participation_sessions": quiz_sessions,
+                "imaging_interactions": imaging_interactions,
+                "application_errors": by_event.get("app_error", 0),
+                "feedback_technical_reports": fb_technical,
                 "legacy_demo_sessions_completed": legacy_demo_completed,
                 "tour_sessions_started": tour_started,
                 "tour_sessions_completed": tour_completed,
@@ -453,7 +624,32 @@ class Database:
             "top_pages": _sorted_counts(pages, "path"),
             "top_regions": _sorted_counts(regions, "region"),
             "top_datasets": _sorted_counts(datasets, "dataset_id"),
-            "campaigns": _sorted_counts(campaigns, "campaign"),
+            "top_cases": _sorted_counts(cases, "case_key"),
+            "top_devices": _sorted_counts(devices, "device"),
+            "campaigns": campaigns_out,
+            "referral_sources": campaigns_out,
+            "lessons": {
+                "started_events": by_event.get("lesson_viewed", 0),
+                "completed_events": by_event.get("lesson_completed", 0),
+                "started_sessions": lessons_started_sessions,
+                "completed_sessions": lessons_completed_sessions,
+                "quiz_participation_sessions": quiz_sessions,
+                "quiz_answer_events": by_event.get("exercise_answered", 0) + by_event.get("practice_answered", 0),
+                "bookmark_events": by_event.get("lesson_bookmarked", 0),
+                "worksheet_prints": by_event.get("worksheet_printed", 0),
+            },
+            "tutorial": {
+                "started_sessions": tour_started,
+                "completed_sessions": tour_completed,
+                "completion_rate": tutorial_completion_rate,
+            },
+            "errors": {"events": by_event.get("app_error", 0), "sessions": len(error_sessions)},
+            "feedback_summary": {
+                "by_category": {r["category"]: int(r["n"]) for r in fb_rows},
+                "ease": {str(r["ease"]): int(r["n"]) for r in fb_ease},
+                "again": {str(r["again"]): int(r["n"]) for r in fb_again},
+                "technical_issue_reports": fb_technical,
+            },
             "by_event": by_event,
             "by_surface": by_surface,
             "feedback_by_category": {r["category"]: int(r["n"]) for r in fb_rows},
@@ -463,11 +659,11 @@ class Database:
             "note": OWNER_ANALYTICS_NOTE,
         }
 
-    def owner_events(self, from_date: str | None = None, to_date: str | None = None) -> list[dict]:
-        lo, hi = _day_bounds(from_date, to_date)
+    def owner_events(self, from_date: str | None = None, to_date: str | None = None, preset: str | None = None) -> list[dict]:
+        lo, hi = _resolve_range(preset, from_date, to_date)
         with self._connect() as con:
             rows = con.execute(
-                "SELECT event, surface, session_id, event_id, path, region, dataset_id, campaign, engaged, duration_ms, created_at "
+                "SELECT event, surface, session_id, event_id, path, region, dataset_id, campaign, engaged, duration_ms, case_key, device, created_at "
                 "FROM usage_events WHERE created_at >= ? AND created_at <= ? ORDER BY created_at ASC, id ASC",
                 (lo, hi),
             ).fetchall()
@@ -475,7 +671,8 @@ class Database:
             {
                 "event": r["event"], "surface": r["surface"], "session_id": r["session_id"], "event_id": r["event_id"],
                 "path": r["path"], "region": r["region"], "dataset_id": r["dataset_id"], "campaign": r["campaign"],
-                "engaged": bool(r["engaged"]), "duration_ms": r["duration_ms"], "created_at": r["created_at"],
+                "engaged": bool(r["engaged"]), "duration_ms": r["duration_ms"], "case_key": r["case_key"],
+                "device": r["device"], "created_at": r["created_at"],
             }
             for r in rows
         ]

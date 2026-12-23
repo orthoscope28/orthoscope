@@ -26,6 +26,7 @@ import type {
 import { isStaticEducation } from "@/lib/api";
 import type { CapabilitiesResponse } from "@/lib/releaseTypes";
 import { useApi, useDebouncedValue, usePageView } from "@/lib/hooks";
+import { useUiMode } from "@/lib/uiMode";
 import { decodeOverlay, type DecodedOverlay } from "@/lib/decode";
 import { LABELS, labelName, planeName } from "@/lib/labels";
 import { track, trackOnce } from "@/lib/analytics";
@@ -297,6 +298,8 @@ function CaseBrowserPanel({
 
 function WorkspaceInner() {
   usePageView("workspace");
+  const [uiMode] = useUiMode();
+  const technical = uiMode === "research";
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialCase = searchParams.get("case");
@@ -1051,15 +1054,15 @@ function WorkspaceInner() {
         }
       }
       const ds = frame.caseId.split(":")[0] || undefined;
-      trackOnce("first_image", "first_image_rendered", "workspace", { plane: frame.plane, view: frame.view }, { dataset_id: ds });
+      trackOnce("first_image", "first_image_rendered", "workspace", { plane: frame.plane, view: frame.view }, { dataset_id: ds, case_key: frame.caseId });
       const drawKey = `${frame.caseId}|${frame.plane}|${frame.view}|${frame.modelId ?? ""}|${frame.version ?? ""}|${frame.explainId ?? ""}|${frame.overlay ? "overlay" : "plain"}`;
       if (!drawnKeysRef.current.has(drawKey)) {
         drawnKeysRef.current.add(drawKey);
         if (frame.overlay) {
-          trackOnce("verified_overlay", "verified_overlay_viewed", "workspace", { plane: frame.plane, view: frame.view }, { dataset_id: ds });
-          track("overlay_rendered", "workspace", { plane: frame.plane });
+          trackOnce("verified_overlay", "verified_overlay_viewed", "workspace", { plane: frame.plane, view: frame.view }, { dataset_id: ds, case_key: frame.caseId });
+          track("overlay_rendered", "workspace", { plane: frame.plane }, { case_key: frame.caseId });
         } else {
-          track("image_rendered", "workspace", { plane: frame.plane, view: frame.view });
+          track("image_rendered", "workspace", { plane: frame.plane, view: frame.view }, { case_key: frame.caseId });
         }
       }
     },
@@ -1368,6 +1371,7 @@ function WorkspaceInner() {
       modelId: ovModelId,
       version: ovVersion,
       label: modelLabel,
+      slice: rawSliceAnchor,
     });
     const timer = window.setTimeout(() => {
       const next = `${window.location.pathname}${q ? `?${q}` : ""}`;
@@ -1376,7 +1380,7 @@ function WorkspaceInner() {
       }
     }, 150);
     return () => window.clearTimeout(timer);
-  }, [selectedCase, planeA, viewMode, overlayOn, ovModelId, ovVersion, modelLabel, tourPreparing, tourLive, deepLinkNotice, initialTourParam]);
+  }, [selectedCase, planeA, viewMode, overlayOn, ovModelId, ovVersion, modelLabel, rawSliceAnchor, tourPreparing, tourLive, deepLinkNotice, initialTourParam]);
 
   // Mobile case drawer: Escape closes and focus returns to the case selector.
   useEffect(() => {
@@ -1555,7 +1559,8 @@ function WorkspaceInner() {
       )}
       {overlayOn && viewMode === "model" && ovModelId && (
         <span className="hidden min-w-0 truncate font-mono text-[10px] text-faint sm:inline">
-          {ovModelId} {ovVersion} · {labelName(modelLabel)}
+          {technical ? `${ovModelId} ${ovVersion} · ` : ""}
+          {labelName(modelLabel)}
         </span>
       )}
     </div>
@@ -1592,6 +1597,18 @@ function WorkspaceInner() {
 
   return (
     <div className="mx-auto max-w-[1500px]">
+      <div className="mb-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+        <div>
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-teal">Workspace · simulated knee MRI · education only</p>
+          <h1 className="mt-0.5 font-display text-[22px] font-semibold leading-tight tracking-tight text-ink sm:text-[25px]">
+            Explore a scan slice by slice
+          </h1>
+        </div>
+        <p className="text-[11.5px] text-muted">
+          Mode: <span className="font-medium text-ink">{technical ? "Research" : "Explore"}</span>
+          {technical ? " — model, preprocessing and dataset details are shown." : " — switch to Research mode for model versions, opacity and metadata."}
+        </p>
+      </div>
       <div className="grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)] xl:items-start">
         {/* Desktop case browser sidebar; mobile uses the drawer. */}
         <aside
@@ -1608,6 +1625,14 @@ function WorkspaceInner() {
           {topRow}
           {viewTabs}
           {viewer}
+
+          {!technical && !tourLive && (
+            <div className="mt-2 rounded-md border border-line bg-surface px-3 py-2 text-[12px] leading-relaxed text-muted">
+              <span className="font-medium text-ink">How to read this:</span> <span className="font-medium text-ink">Original</span> shows the stored
+              slices. <span className="font-medium text-ink">Processed</span> shows a resized preview. <span className="font-medium text-ink">Model input</span>{" "}
+              shows the exact slices the model received. Choose a plane, then move the slice slider or use the arrow keys. Open Help for a guided tour.
+            </div>
+          )}
 
           {showTourPanel && (
             <div className="mt-3">
@@ -1680,7 +1705,7 @@ function WorkspaceInner() {
           {!tourLive && (
             <>
               <div className="mt-3 grid gap-2 lg:grid-cols-2">
-                <details className="rounded-md border border-line bg-surface px-3 py-2 text-[12px]" data-tour="details">
+                <details className={clsx("rounded-md border border-line bg-surface px-3 py-2 text-[12px]", !technical && "hidden")} data-tour="details">
                   <summary className="cursor-pointer select-none font-medium text-ink">Details</summary>
                   <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11.5px]">
                     <dt className="text-muted">Case</dt>
@@ -1717,7 +1742,7 @@ function WorkspaceInner() {
                   ) : (
                     <>
                       <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                        <label className="block">
+                        <label className={clsx("block", !technical && "hidden")}>
                           <span className="mb-0.5 block text-[10.5px] font-medium uppercase tracking-[0.08em] text-faint">Model version</span>
                           <select
                             value={overlaySel}

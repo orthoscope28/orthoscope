@@ -1318,8 +1318,20 @@ export function setOwnerToken(token: string | null): void {
 export interface OwnerAnalyticsTotals {
   page_views: number;
   distinct_sessions: number;
+  unique_visitors_estimate?: number;
+  returning_visitors_estimate?: number | null;
   active_sessions_5m: number;
+  active_sessions_today?: number;
   engaged_sessions: number;
+  engagement_rate?: number | null;
+  avg_engaged_session_seconds?: number | null;
+  tutorial_completion_rate?: number | null;
+  lessons_started_sessions?: number;
+  lessons_completed_sessions?: number;
+  quiz_participation_sessions?: number;
+  imaging_interactions?: number;
+  application_errors?: number;
+  feedback_technical_reports?: number;
   legacy_demo_sessions_completed: number;
   tour_sessions_started: number;
   tour_sessions_completed: number;
@@ -1339,19 +1351,32 @@ export interface OwnerDailyPoint {
   date: string;
   page_views: number;
   sessions: number;
+  active_sessions?: number;
 }
 
 export interface OwnerAnalyticsResponse {
-  range: { from: string; to: string };
+  range: { from: string; to: string; preset?: string };
   generated_at: string;
   totals: OwnerAnalyticsTotals;
   daily: OwnerDailyPoint[];
-  weekly: Array<{ week_start: string; page_views: number; sessions: number }>;
-  monthly: Array<{ month: string; page_views: number; sessions: number }>;
+  weekly: Array<{ week_start: string; page_views: number; sessions: number; active_sessions?: number }>;
+  monthly: Array<{ month: string; page_views: number; sessions: number; active_sessions?: number }>;
   top_pages: Array<{ path: string; views: number }>;
   top_regions: Array<{ region: string; events: number }>;
   top_datasets: Array<{ dataset_id: string; events: number }>;
+  top_cases?: Array<{ case_key: string; events: number }>;
+  top_devices?: Array<{ device: string; events: number }>;
   campaigns?: Array<{ campaign: string; events: number }>;
+  referral_sources?: Array<{ campaign: string; events: number }>;
+  lessons?: Record<string, number>;
+  tutorial?: Record<string, number | null>;
+  errors?: { events: number; sessions: number };
+  feedback_summary?: {
+    by_category: Record<string, number>;
+    ease: Record<string, number>;
+    again: Record<string, number>;
+    technical_issue_reports: number;
+  };
   by_event: Record<string, number>;
   by_surface: Record<string, number>;
   feedback_by_category: Record<string, number>;
@@ -1370,6 +1395,14 @@ export interface OwnerFeedbackItem {
   role?: string | null;
   background?: string | null;
   contact?: string | null;
+  goal?: string | null;
+  ease?: number | null;
+  helpful?: string | null;
+  confusing?: string | null;
+  want_added?: string | null;
+  again?: string | null;
+  technical_issue?: boolean;
+  page_path?: string | null;
   status: FeedbackStatus | string;
   created_at: string;
   updated_at?: string | null;

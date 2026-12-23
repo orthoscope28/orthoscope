@@ -70,6 +70,10 @@ KEEP_APP_ENTRIES = {
     "learn",
     "anatomy",
     "compare",
+    "about",
+    "feedback",
+    "sitemap.ts",
+    "robots.ts",
 }
 EXPECTED_ROUTES = [
     "/",
@@ -77,21 +81,22 @@ EXPECTED_ROUTES = [
     "/learn/",
     "/anatomy/",
     "/compare/",
+    "/about/",
+    "/feedback/",
 ]
-ALLOWED_ROUTE_PREFIXES = ("/workspace/", "/learn/", "/anatomy/", "/compare/")
+REQUIRED_ROOT_FILES = ("sitemap.xml", "robots.txt", "version.json")
+ALLOWED_ROUTE_PREFIXES = ("/workspace/", "/learn/", "/anatomy/", "/compare/", "/about/", "/feedback/")
 FORBIDDEN_OUT_PATHS = (
     "api",
     "admin",
-    "feedback",
     "docs",
-    "about",
     "datasets",
     "glossary",
     "registry",
     "validation",
     "experiments",
-    "sitemap.xml",
-    "robots.txt",
+    "atlas",
+    "atlas-data",
 )
 ATLAS_APP_ENTRY = "atlas"
 ATLAS_ROUTE = "/atlas/"
@@ -248,9 +253,17 @@ def verify_manifest(export_dir: Path) -> dict[str, Any]:
         fail("educational bundle must contain 2-3 cases")
     lesson = manifest.get("lesson")
     if not isinstance(lesson, dict) or not lesson.get("id"):
-        fail("educational bundle must contain exactly one lesson definition")
+        fail("educational bundle must contain a lesson definition")
     if (manifest.get("profile") or {}).get("lesson") != lesson.get("id"):
         fail("manifest lesson does not match the profile")
+    lessons = manifest.get("lessons")
+    if not isinstance(lessons, list) or len(lessons) != 12:
+        fail("educational bundle must contain twelve lesson definitions")
+    ids = [item.get("id") for item in lessons if isinstance(item, dict)]
+    if len(set(ids)) != 12 or any(not isinstance(i, str) or not i for i in ids):
+        fail("lesson definitions must have twelve unique ids")
+    if lesson.get("id") not in ids:
+        fail("the featured lesson is not in the lesson list")
     return manifest
 
 
@@ -271,6 +284,8 @@ def run_static_build(site_url: str = "", atlas_preview: bool = False) -> None:
         shutil.rmtree(NEXT_OUT)
     env = dict(os.environ)
     env["NEXT_PUBLIC_EDUCATION_STATIC"] = "1"
+    build_id = sha256_file(EXPORT_DIR / "manifest.json")[:12] if (EXPORT_DIR / "manifest.json").is_file() else "dev"
+    env["NEXT_PUBLIC_BUILD_ID"] = build_id
     if atlas_preview:
         env["NEXT_PUBLIC_ATLAS_PREVIEW"] = "1"
     else:
@@ -288,6 +303,14 @@ def run_static_build(site_url: str = "", atlas_preview: bool = False) -> None:
         fail(f"static Next.js build failed with exit code {proc.returncode}")
     if not (NEXT_OUT / "index.html").is_file():
         fail("static build did not produce out/index.html")
+    # Version manifest for the client version check and for operator verification.
+    version_payload = {
+        "site": "OrthoScope",
+        "build_id": build_id,
+        "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "static_edition": True,
+    }
+    (NEXT_OUT / "version.json").write_text(json.dumps(version_payload, indent=2) + "\n", encoding="utf-8")
 
 
 def inventory_routes(
@@ -320,6 +343,19 @@ def inventory_routes(
     for rel in FORBIDDEN_OUT_PATHS:
         if (out_dir / rel).exists():
             fail(f"forbidden runtime/private path was exported: {rel}")
+    for rel in REQUIRED_ROOT_FILES:
+        if not (out_dir / rel).is_file():
+            fail(f"required static output file is missing: {rel}")
+    robots_text = (out_dir / "robots.txt").read_text(encoding="utf-8", errors="ignore")
+    if "Sitemap:" not in robots_text or "/sitemap.xml" not in robots_text:
+        fail("robots.txt does not reference sitemap.xml")
+    for private in ("/admin", "/api/", "/atlas"):
+        if private not in robots_text:
+            fail(f"robots.txt does not disallow {private}")
+    sitemap_text = (out_dir / "sitemap.xml").read_text(encoding="utf-8", errors="ignore")
+    for route in ("/workspace", "/learn", "/anatomy", "/compare", "/about", "/feedback"):
+        if route not in sitemap_text:
+            fail(f"sitemap.xml is missing {route}")
     extra_routes = sorted(found - set(expected_routes) - {"/404.html", "/404/"})
     if extra_routes:
         fail(f"unexpected static routes were exported: {extra_routes}")
@@ -452,6 +488,7 @@ def main(argv: list[str] | None = None) -> int:
                 "models": (manifest.get("profile") or {}).get("models"),
                 "comparison_experiment_ids": (manifest.get("profile") or {}).get("comparison_experiment_ids"),
                 "lesson": manifest.get("lesson"),
+                "lessons": (manifest.get("profile") or {}).get("lessons"),
                 "verified_explanations": (manifest.get("profile") or {}).get("verified_explanations"),
                 "bundle_files": data_stats["files"],
                 "bundle_bytes": data_stats["bytes"],
@@ -459,9 +496,10 @@ def main(argv: list[str] | None = None) -> int:
             },
             "exported_routes": routes,
             "excluded_runtime_routes": sorted(
-                {"api", "admin", "feedback", "docs", "about", "datasets", "glossary", "registry", "validation", "experiments", "sitemap.xml", "robots.txt"}
+                {"api", "admin", "docs", "datasets", "glossary", "registry", "validation", "experiments"}
                 | ({"atlas", "atlas-data"} if not atlas_preview else set())
             ),
+            "build_id": sha256_file(EXPORT_DIR / "manifest.json")[:12] if (EXPORT_DIR / "manifest.json").is_file() else "dev",
             "atlas": atlas_info,
             "output": {
                 "directory": out_dir.relative_to(REPO_ROOT).as_posix() if out_dir.is_relative_to(REPO_ROOT) else str(out_dir),

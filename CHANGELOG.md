@@ -2,6 +2,44 @@
 
 All notable changes to OrthoScope Research are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org/).
 
+## [Unreleased] — 2026-12-23 improvement cycle
+
+Prepared for owner review. Not deployed and not pushed. The live public site still serves the 2026-12-22 build.
+
+### Added
+
+- **General musculoskeletal branding:** title `OrthoScope | Interactive Musculoskeletal Imaging`, headline `Explore anatomy, one slice at a time.`, general description, neutral navigation/footer/loading/empty/help text, honest dynamic counts. Knee-specific descriptions remain only where scientifically appropriate.
+- **Anatomy Explorer redesign:** anterior/posterior schematic body map with zoom, clickable structures, common and scientific-name search, region filters, prominent **Available imaging (3)** filter, visible availability per structure, direct study links, related structures, anatomy notes (name, common name, location, function, articulations, biomechanics, imaging example, learning activity, references), medical-review notice and collapsible research details.
+- **Explore and Research modes:** context-preserving switch across the workspace and comparison; Explore simplifies terms and controls, Research retains model, preprocessing, architecture, comparison, validation and provenance detail.
+- **Twelve public lessons:** `mri_basics`, `planes`, `slices`, `modalities`, `anatomy_basics`, `joints`, `perspectives`, `preprocessing`, `model_basics`, `aggregation`, `overlay`, `validation`. Each has an objective, accessible explanation, hands-on activity, knowledge check, answer explanation, references, time estimate, completion tracking and next lesson. Added anatomy quiz, randomized practice, missed-question review, bookmarks, printable worksheet, lesson hash links and progress migration from v1/v2.
+- **Public About and Feedback pages** in the static build. About discloses AI-assisted development, names Cole Kim as creator and invents no credentials. Feedback adds optional structured questions and a technical-problem flag; the static build offers an honest email/copy fallback.
+- **Owner analytics v3:** 20 stat cards, five-stage visitor funnel, presets Today/Last 7 days/Last 30 days/Last 90 days/All time/Custom, daily/weekly/monthly trends, top pages, regions, cases, devices and referral categories, lessons started/completed, tutorial completion, quiz participation, engagement metrics, application errors, feedback summary and inbox, aggregate CSV/JSON exports and event exports. Returning visitors is **Not measured** rather than fabricated.
+- **Static platform features:** `scripts/sites/orthoscope-static-worker.mjs` adds CSP, Referrer-Policy, Permissions-Policy, X-Content-Type-Options, X-Frame-Options, COOP, immutable caching for hashed assets, no-cache HTML/manifest, no-store `version.json`/404s, HTML 404 fallback and raw-asset 404 passthrough; `wrangler.jsonc` enables `run_worker_first`. Added `/version.json`, client version-mismatch handling, sitemap, robots, canonicals, Open Graph/Twitter, JSON-LD and a new 1200×630 `og.png`.
+- **Multi-region availability and licensing preparation:** `configs/imaging_availability.json` (15 regions, 6 categories), `configs/dataset_permissions.json` (16 entries: 8 ready, 4 needs_review, 4 permission_required) and `docs/dataset-permissions.md`.
+- **Tools and docs:** `scripts/check_links.py`, `scripts/uptime_check.py`, `docs/uptime-monitoring.md`, `docs/analytics-access.md`, `docs/improvement-cycle-2026-12.md`, rewritten `docs/feature-status.md` and `docs/pilot-kit.md` v2.0.
+
+### Changed
+
+- Deep links and browser refresh now keep the workspace slice (`slice` query parameter; unit test added).
+- Static capabilities and export manifest list all 12 lessons; static allowlist now includes `/about/` and `/feedback/`.
+- Static homepage initial transfer fell from 1,379,101 to 691,716 bytes in local before/after measurement (−49.8%); JS bytes 1,097,768 → 514,535 (−53.2%). Local load timing was slower in dev-server measurement; no speedup is claimed.
+- `RELEASE_REPORT.md`, README, deployment, security, privacy and feature-status docs updated for the new edition.
+
+### Fixed
+
+- Analytics `case_key` was sent in the metadata argument instead of the `extra` argument in four workspace calls and eight lesson calls, so top cases were not recorded; it now lands in `extra` and is also stripped from free-form meta. Verified end-to-end.
+- Static export failed validation on the new general headline; `scripts/verify_atlas.py` forbidden-substring list updated. `sitemap.ts` and `robots.ts` now force static output.
+- Workspace shared links and refreshes lost the slice index; fixed and tested.
+
+### Security
+
+- Static Worker security headers and CSP verified with Wrangler; hashed assets cached immutably, HTML/manifest revalidate, version/404 no-store.
+- Feedback keeps honeypot, minimum fill time, server-side schema validation and rate limits; analytics keeps webdriver exclusion, owner opt-out and 180-day retention. No owner token or secret enters the static bundle.
+
+### Limits (unchanged public reality)
+
+- Still **1 viewable region** (knee, simulated MRI), **3 synthetic MRI exams** in the public build, **0 real CT/MRI/X-ray**, **0 bone models**, **54 anatomy entries with 3 viewable**, **12 lessons**. Public persistent analytics and stored feedback remain unavailable on Freebuff Sites without an external collector; no medical review, human accessibility audit, real pilot, Firefox/WebKit run or deployment was done.
+
 ## [2.0.0] — 2026-12-21
 
 Version 2 expands OrthoScope from a knee MRI experiment demo into a full-body musculoskeletal imaging research platform. The research pipeline, the 15-run attention-versus-pooling suite and the existing imaging tools are preserved.

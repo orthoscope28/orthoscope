@@ -17,6 +17,7 @@ import { EmptyState, ErrorPanel, LoadingBlock } from "@/components/ui/States";
 import { AXIS_LINE, AXIS_TICK, CHART_COLORS, ChartBox, ChartTooltip, GRID_PROPS, LegendChips } from "@/components/charts/ChartKit";
 import { mergeCalibrationSeries, mergePrSeries, mergeRocSeries, type ChartRow } from "@/components/charts/merge";
 import { useApi, useApiList, usePageView } from "@/lib/hooks";
+import { useUiMode } from "@/lib/uiMode";
 import { track, trackOnce } from "@/lib/analytics";
 import { isStaticEducation } from "@/lib/api";
 import type {
@@ -74,6 +75,8 @@ export default function ComparePage() {
 
 function CompareInner() {
   usePageView("compare");
+  const [uiMode] = useUiMode();
+  const technical = uiMode === "research";
   const staticMode = isStaticEducation();
   const searchParams = useSearchParams();
   const queryIds = searchParams.get("ids");
@@ -299,6 +302,88 @@ function CompareInner() {
 
   /* ----------------------------- render ----------------------------- */
   const selectionCount = selectedIds.length;
+
+  if (!technical) {
+    const rows = comparison?.rows ?? [];
+    const labels = rows[0]?.per_label ? Object.keys(rows[0].per_label) : [];
+    const first = rows[0];
+    const second = rows[1];
+    const aurocFor = (row: ComparisonRow | undefined, label: string): string => {
+      const m = row?.per_label?.[label];
+      return typeof m?.auroc === "number" ? m.auroc.toFixed(3) : "—";
+    };
+    return (
+      <div className="mx-auto max-w-[1040px] space-y-4">
+        <PageHeader
+          eyebrow="Compare · synthetic data only"
+          title="How do two models compare?"
+          subtitle="Compare two ways of combining slice predictions into one exam score on 12 synthetic knee exams. The scores come from a real software run on computer-generated data. They are not clinical evidence."
+        />
+        {selectionCount === 0 && completed.length > 0 && <EmptyState title="No experiments selected" description="Switch to Research mode to choose experiments to compare." />}
+        {selectionCount > 0 && comparisonRes.loading && !comparison && (
+          <Panel title="Loading comparison">
+            <LoadingBlock rows={4} label="Loading the stored comparison" />
+          </Panel>
+        )}
+        {selectionCount > 0 && comparisonRes.error && <ErrorPanel error={comparisonRes.error} onRetry={comparisonRes.reload} title="The comparison could not be loaded" />}
+        {first && second && (
+          <Panel title="Stored results on the synthetic fixture" subtitle={`${first.n_eval_exams ?? 12} synthetic exams · same data, split, encoder and seed`}>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[460px] border-collapse text-left text-[13px]">
+                <caption className="sr-only">AUROC by label for mean pooling and gated attention</caption>
+                <thead>
+                  <tr className="border-b border-line text-[11px] uppercase tracking-wide text-muted">
+                    <th scope="col" className="py-2 pr-2 font-semibold">How slices are combined</th>
+                    {labels.map((l) => (
+                      <th key={l} scope="col" className="py-2 pr-2 font-semibold">{labelName(l)} AUROC</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[first, second].map((r) => (
+                    <tr key={r.run_id} className="border-b border-line/70">
+                      <td className="py-2.5 pr-2">
+                        <span className="font-medium text-ink">{r.aggregation === "attention" || r.fusion === "gated" ? "Gated attention" : "Mean pooling"}</span>
+                        <span className="block font-mono text-[10.5px] text-muted">{r.name}</span>
+                      </td>
+                      {labels.map((l) => (
+                        <td key={l} className="py-2.5 pr-2 font-mono text-ink">{aurocFor(r, l)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mt-3 space-y-2 text-[13px] leading-relaxed text-ink/90">
+              <p>
+                <span className="font-semibold text-ink">How to read AUROC:</span> 0.5 means the model ranks a positive exam no better than chance. 1.0
+                means every positive exam is ranked above every negative exam. Values below 0.5 mean the ranking works in the wrong direction.
+              </p>
+              <p>
+                On this very small synthetic set, the two methods score differently on each label. With one seed and {first.n_eval_exams ?? 12} exams,
+                those differences are unstable. They show that the software runs end to end, not that one method is better or that either is ready for
+                real patients.
+              </p>
+            </div>
+          </Panel>
+        )}
+        <Callout tone="info" title="Want the full analysis?">
+          <p>
+            Switch to <span className="font-medium text-ink">Research mode</span> in the top bar to see experiment configuration, calibration, the
+            reproduction plan, paired bootstrap tests and provenance. Switch back at any time; your selected experiments stay as they are.
+          </p>
+        </Callout>
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px]">
+          <Link href="/learn#aggregation" className="font-medium text-accent hover:underline">
+            Lesson: Understanding attention and aggregation
+          </Link>
+          <Link href="/workspace" className="font-medium text-accent hover:underline">
+            Open the imaging workspace
+          </Link>
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

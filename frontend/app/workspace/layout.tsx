@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Imaging Workspace",
-  description: "Inspect research image series slice by slice, compare planes, view raw and preprocessed images and overlay Grad-CAM explanations. Research visualization only.",
+  description: "Inspect simulated knee MRI series slice by slice, compare anatomical planes, view original, processed and model input images, and overlay verified Grad-CAM heatmaps. Research and education only.",
   path: "/workspace",
 });
 

@@ -160,7 +160,7 @@ def test_public_output_clean_requires_no_atlas_copy_in_bundles(tmp_path):
     out_copy = tmp_path / "js-hero"
     (out_copy / "_next" / "static").mkdir(parents=True)
     (out_copy / "index.html").write_text("<html>home</html>", encoding="utf-8")
-    (out_copy / "_next" / "static" / "app.js").write_text('const title = "Explore anatomy, one slice at a time."; export {};', encoding="utf-8")
+    (out_copy / "_next" / "static" / "app.js").write_text('const cta = "Open the Slice atlas"; export {};', encoding="utf-8")
     with pytest.raises(va.AtlasError, match="atlas copy"):
         va.assert_public_output_clean(out_copy)
 

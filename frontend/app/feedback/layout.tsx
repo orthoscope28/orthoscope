@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Feedback",
-  description: "Send private feedback on OrthoScope Research: usability, scientific concerns, missing functionality or potential research uses. Anonymous participation is allowed.",
+  description: "Share optional feedback on OrthoScope: what you tried, ease of use, confusing parts and ideas for improvement. No medical information is needed.",
   path: "/feedback",
 });
 

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
-import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { OG_IMAGE, SITE_CREATOR, SITE_DESCRIPTION, SITE_LAST_UPDATED, SITE_NAME, SITE_TAGLINE, SITE_TITLE } from "@/lib/site";
 import { resolveSiteUrl } from "@/lib/siteUrl";
 
 const staticEducationBuild = process.env.NEXT_PUBLIC_EDUCATION_STATIC === "1";
@@ -21,47 +21,48 @@ async function siteUrlForMetadata(): Promise<string | null> {
 
 const atlasEnabledForMetadata = process.env.NEXT_PUBLIC_ATLAS_PREVIEW === "1" || !staticEducationBuild;
 
-const ATLAS_DESCRIPTION_STATIC =
-  "Explore anatomy, one slice at a time: public reference CT volumes, bone shape models and a simulated knee MRI lesson with verified heatmaps. Education only; not a medical device.";
-const ATLAS_DESCRIPTION_FULL =
-  "An open research and education platform for musculoskeletal imaging: explore a slice atlas of public reference CT volumes and bone shape models, inspect a synthetic knee MRI exercise, and read reproducible model comparisons. Not a medical device.";
+const DESCRIPTION_STATIC =
+  "Explore musculoskeletal imaging, discover anatomical structures and understand how medical imaging models work through interactive visualization. Includes a simulated knee MRI workspace, 12 interactive lessons and a 54-structure anatomy explorer. Education only; not a medical device.";
+const DESCRIPTION_FULL =
+  "Explore musculoskeletal imaging, discover anatomical structures and understand how medical imaging models work through interactive visualization. Research tools, dataset and model registries, and an owner-preview atlas; education and research only, not a medical device.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = await siteUrlForMetadata();
-  const description = atlasEnabledForMetadata ? (staticEducationBuild ? ATLAS_DESCRIPTION_STATIC : ATLAS_DESCRIPTION_FULL) : SITE_DESCRIPTION;
-  const title = staticEducationBuild
-    ? "OrthoScope — Musculoskeletal imaging research and education"
-    : "OrthoScope Research — Musculoskeletal imaging research and education";
-  const template = staticEducationBuild ? "%s · OrthoScope" : "%s · OrthoScope Research";
-  const siteName = staticEducationBuild ? "OrthoScope" : SITE_NAME;
+  const description = staticEducationBuild ? DESCRIPTION_STATIC : DESCRIPTION_FULL;
+  const title = SITE_TITLE;
+  const template = `%s | ${SITE_NAME}`;
   const metadata: Metadata = {
     title: { default: title, template },
     description,
-    applicationName: siteName,
+    applicationName: SITE_NAME,
+    authors: [{ name: SITE_CREATOR }],
+    creator: SITE_CREATOR,
     keywords: [
       "musculoskeletal imaging",
-      "orthopedic research",
-      "MRI",
-      "X-ray",
-      "CT",
-      ...(atlasEnabledForMetadata ? ["slice atlas", "CT atlas"] : []),
-      "reproducible research",
-      "model evaluation",
-      "open science",
       "anatomy explorer",
+      "medical imaging education",
+      "MRI",
+      "CT",
+      "X-ray",
+      "radiology education",
+      "interactive anatomy",
+      ...(atlasEnabledForMetadata ? ["slice atlas", "CT atlas"] : []),
+      "model evaluation",
+      "open education",
     ],
     openGraph: {
       type: "website",
-      siteName,
-      title,
-      description,
+      siteName: SITE_NAME,
+      title: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      locale: "en",
       ...(siteUrl ? { url: "/", images: [OG_IMAGE] } : {}),
     },
     twitter: {
       card: "summary_large_image",
-      title: siteName,
-      description,
-      ...(siteUrl ? { images: ["/og.png"] } : {}),
+      title: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      ...(siteUrl ? { images: [OG_IMAGE] } : {}),
     },
     robots: { index: true, follow: true },
     icons: { icon: "/icon.svg" },
@@ -85,7 +86,7 @@ export const viewport: Viewport = {
  */
 const themeInitScript = `(function(){try{var t=window.localStorage.getItem('orthoscope-theme');if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`;
 
-/** Truthful structured data: the website, the research project, and the browser-based workspace. */
+/** Truthful structured data: the website, the project and the browser application. */
 function structuredData(siteUrl: string, atlasEnabled: boolean) {
   return {
     "@context": "https://schema.org",
@@ -95,30 +96,33 @@ function structuredData(siteUrl: string, atlasEnabled: boolean) {
         "@id": `${siteUrl}/#website`,
         url: `${siteUrl}/`,
         name: SITE_NAME,
+        alternateName: SITE_TITLE,
         description: SITE_DESCRIPTION,
         inLanguage: "en",
+        dateModified: SITE_LAST_UPDATED,
+        publisher: { "@type": "Person", name: SITE_CREATOR },
       },
       {
         "@type": "ResearchProject",
         "@id": `${siteUrl}/#project`,
-        name: SITE_NAME,
+        name: "OrthoScope",
         url: `${siteUrl}/`,
         description:
-          "An open research and education project that studies attention-based slice aggregation for musculoskeletal MRI classification under controlled conditions, alongside a full-body anatomy registry and dataset registry.",
+          "An independent education and research initiative for musculoskeletal imaging: interactive anatomy exploration, imaging education with synthetic test data, and reproducible model comparison. Not a medical device.",
+        founder: { "@type": "Person", name: SITE_CREATOR },
       },
       {
-        "@type": "WebApplication",
-        "@id": `${siteUrl}/#workspace`,
-        name: "OrthoScope Imaging Workspace",
-        url: `${siteUrl}/workspace`,
+        "@type": "EducationalApplication",
+        "@id": `${siteUrl}/#application`,
+        name: "OrthoScope — Interactive Musculoskeletal Imaging",
+        url: `${siteUrl}/learn/`,
         applicationCategory: "EducationalApplication",
         operatingSystem: "Any modern web browser",
         isAccessibleForFree: true,
-        description:
-          "Browser-based research viewer for synthetic demonstration MRI series with slice navigation, preprocessing comparison, anatomy explorer and model comparison." +
-          (atlasEnabled
-            ? " Includes a separate owner-preview slice atlas of public reference CT volumes and bone shape models. For research and education only; not a medical device."
-            : " For research and education only; not a medical device."),
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        creator: { "@type": "Person", name: SITE_CREATOR },
+        description: `${SITE_TAGLINE} ${SITE_DESCRIPTION} Simulated imaging only; for education and research, not diagnosis.` +
+          (atlasEnabled ? " Includes a separate owner-preview slice atlas." : ""),
       },
     ],
   };

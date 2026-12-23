@@ -1,127 +1,185 @@
-# Pilot review kit (anonymous, local)
+# Pilot testing kit — students and educators
 
-This kit prepares independent usability review of the OrthoScope Research synthetic educational beta. It is for **usability and clarity** review only. It is **not** scientific validation, clinical evaluation, peer review or an endorsement. Do not contact people, quote comments or imply endorsement without the owner's permission.
+Prepared 2026-12-23 for the OrthoScope public educational edition.
 
-Everything here runs locally. No outside service receives responses. No health information, patient details, contact details or unnecessary demographics are requested.
+**Purpose:** usability and learning-clarity review by real students, educators and other visitors. This is **not** clinical validation, scientific peer review, medical-content review or an endorsement. Keep usability findings separate from clinical validation. No pilot has been run yet; no participants, feedback, outcomes or quotes exist in this repository. Do not invent them or contact anyone without the owner's approval.
 
-## Ground rules for the owner
+**Materials needed:** one computer or tablet per participant, a modern browser, the reviewed site URL, a timer, a copy of this kit, and a private place to store notes. No account or participant email is required.
 
-- Ask people only after you decide outreach is appropriate. This kit does not authorize contact.
-- Do not ask for medical records, images of patients or confidential research data.
-- Keep responses private (they are stored in the owner-only feedback panel/console).
-- Do not attribute a comment to a reviewer without separate permission.
-- Delete a response on request (see "Deletion" below).
-- Record real reviewer evidence only after a real person takes part. Leave the human-evidence columns in `docs/feedback-log.md` empty until then. Never invent reviews.
-- Automated checks (test scripts, Playwright runs) are labeled as tests and are excluded from visitor analytics. They are not reviewer evidence.
+## 1. Five-minute introduction (read aloud or adapt)
 
-## Short privacy notice (show or read to a reviewer)
+> Thank you for helping test OrthoScope. It is an independent educational website by Cole Kim that shows musculoskeletal imaging, anatomy and how medical imaging models work. It uses computer-generated knee MRI phantoms for teaching; it is not a diagnostic tool and gives no medical advice.
+>
+> Today I will ask you to try five short tasks and think aloud. There are no wrong answers about you. I am testing the website, not you. Please do not enter patient information, medical records or personal health details anywhere. The feedback form is anonymous unless you choose to add a contact.
+>
+> The session takes about 15–20 minutes. You can stop at any time. Please ask questions only after a task ends, so I can see what the site explains on its own. Do not look at the code, documentation or test files during tasks.
+>
+> First, open the site and tell me in your own words what you think it is for and who it is for. Then I will give you the first task. Explore mode is the default; Research mode adds technical detail.
 
-> You are reviewing a research and education website. Your comments are stored privately on this server for the owner. Do not include patient information, health information or confidential data. Do not write your name or email unless you choose to and agree to be contacted. You can ask the owner to delete your comment at any time. Comments are used to improve the site and are not published with your name.
+Say this only if the owner has approved recording or notes; otherwise take handwritten notes with no names. Do not record audio or video without separate consent.
 
-## Where responses go
+## 2. Five realistic user tasks
 
-- **Preferred:** the anonymous form at `/feedback` (see `docs/feedback-form.md`). Category suggestions: "Usability" for the tasks below, or "Scientific or technical concern" for a wrong statement or confusing label.
-- **Owner-only review:** `/admin` with `ORTHOSCOPE_OWNER_TOKEN` (Feedback tab, CSV/JSON export).
-- No account is needed. Contact information is optional and never required.
+Give one task at a time. Record the time, whether it was completed without help, what the participant said and any visible confusion. Stop a task after 5 minutes and note it as not completed.
 
-## Common questions for every audience
+| # | Task | Success looks like | Watch for |
+| --- | --- | --- | --- |
+| 1 | **Find anatomy with viewable imaging.** Open the Anatomy Explorer and find a structure that has a viewable image. Then open that image. | Uses the body map, search or **Available imaging (3)** filter, reads that only 3 of 54 structures have viewable imaging, and reaches the workspace. | Confusing the schematic body map with real imaging; expecting every bone to have an image. |
+| 2 | **Explore a scan slice by slice.** In the workspace, switch to a different plane, move through slices, and turn on the verified heatmap. Explain what the heatmap shows and does not show. | Changes plane, moves the slice slider or arrow keys, turns on **Show heatmap** when available, and says it reflects model influence, not a diagnosis. | Looking for a diagnosis or injury marker; not finding the plane tabs or slice controls. |
+| 3 | **Start learning about planes and slices.** Open Learn and complete one knowledge check from the first three lessons. Then name one thing learned. | Opens a lesson, uses the hands-on activity, answers a knowledge check, reads the feedback and can explain one idea. | Thinking progress is saved to an account; missing the lesson list on a small screen; too much text. |
+| 4 | **Understand the model comparison responsibly.** Open Model Comparison and explain in plain words what is being compared and what the result does not prove. | Reads the Explore summary or switches to Research, identifies mean pooling versus attention over the same slices, and says this is a synthetic teaching fixture, not clinical evidence. | Reading AUROC as diagnosis accuracy; not finding the mode switch. |
+| 5 | **Give feedback about a problem or idea.** Open the Feedback page and describe one confusing part. Check whether the form says how the response is sent and what not to include. | Finds Feedback, sees the privacy/no-medical-data notice, and understands whether the response is stored, emailed or copied on this edition. | Trying to include personal or medical data; thinking a static edition has a server inbox when it does not. |
 
-Ask these neutral questions after the task:
+Optional sixth task for educators: find a printable worksheet or lesson link in Learn and say how you would use it in a class.
 
-1. Where did you get stuck?
-2. What did you think the overlay was showing? (when an overlay was seen)
-3. What would you use this for again?
-4. Ease rating (optional): 1 = very hard … 5 = very easy, plus **Could not complete**.
-5. Anything that looked wrong, overstated or missing?
+## 3. Short usability questionnaire
 
-Do not ask "Did you like it?" or "Would you recommend it to patients?".
+After the tasks, ask each question aloud and tick or write the answer. Five-point scales are optional; the free comment matters more.
 
-## Audience tasks
+1. In one sentence, what is OrthoScope for?
+2. Who do you think it is for? (student / educator / researcher / other)
+3. How easy was it to navigate? (1 = very hard … 5 = very easy)
+4. Which feature was most helpful? (anatomy explorer / workspace / lessons / model comparison / other)
+5. What was confusing or slow? (record exact words)
+6. What would you like added or changed?
+7. Would you use it again? (yes / maybe / no) Why?
+8. Did anything look or sound like medical advice or a diagnosis? If yes, where?
+9. Did the site make it clear that images are simulated, that only one region has viewable images, and that it is not a medical device?
+10. Any other comments?
 
-Each task has an observable outcome the reviewer can report, plus a suggested feedback category. Times are approximate.
+## 4. Optional knowledge assessment (before and after)
 
-### 1. Student (medical, bioengineering or computing) — 5–8 minutes
+Use only if the owner or educator wants a light learning check. It is not a validated test and must not be reported as an educational outcome without a proper study.
 
-**Task:** Open the Imaging Workspace (`/workspace`). Look at one synthetic knee examination. Change the view (plane) or move through slices. Then answer: is this image a real patient scan or computer-generated? Explain how you can tell from the page.
+Ask the participant to write one or two sentences before starting and again after the tasks:
 
-- **Observable outcome:** the reviewer opens a series, changes the view or slice, and states correctly that the images are synthetic (for example from the visible "Synthetic" label or the simulated-knee wording).
-- **Suggested category:** Usability.
-- **If it is unclear:** note the exact page and wording.
+1. What does an MRI scanner measure to form an image?
+2. What is the difference between an axial, sagittal and coronal plane?
+3. What does a model heatmap show, and what does it not prove?
+4. Why can a low AUROC comparison on a synthetic fixture not prove clinical performance?
 
-### 2. Medical educator or clinician — 8–12 minutes
+Short reference answers (for the facilitator, not to read before the tasks):
 
-**Task:** Open one synthetic example in `/workspace` (with an explanation overlay if available), and inspect the Dataset Library (`/datasets`). Find the source and annotation status of the data you are looking at. Then flag **one** confusing label or inaccurate-sounding statement, and say whether this could support teaching and under what limits.
+1. Radio signals from hydrogen nuclei after a magnetic field and radiofrequency pulses (not X-ray absorption or sound echoes).
+2. Axial = horizontal cross-section; sagittal = side view dividing left/right; coronal = front view dividing front/back.
+3. Which image regions most influenced a model's score for one label; it does not locate a tear, prove a diagnosis or predict a radiologist's report.
+4. The data are computer-generated and small; it tests the software and teaching, not clinical performance on real patients.
 
-- **Observable outcome:** the reviewer finds the dataset source and status, flags one label or statement (or confirms none found), and gives a teaching-use judgement with a limit.
-- **Suggested category:** Scientific or technical concern, or Usability.
-- **Reminder:** do not ask for or accept patient data or clinical advice.
+Record only anonymous before/after text and whether the participant is a student or educator. Do not record names, schools, ages or health information.
 
-### 3. Researcher — 10–15 minutes
+## 5. Feedback recording template
 
-**Task:** On the Model Comparison page (`/compare`), reconstruct the matched comparison between mean pooling and gated attention (same residual encoder, seed 42). Identify which evaluation split is reported, retrieve the resolved configuration or model card for one run, and name **one** reason the result might not generalize.
+Copy one row per participant into a private local or owner-only document. Use codes P01, P02, … and keep the key (if any) separate and private.
 
-- **Observable outcome:** the reviewer identifies the two matched runs, the evaluation split, where the config/model card is, and names at least one valid generalization limit (for example synthetic fixture, small evaluation set, single seed, single site, no external validation).
-- **Suggested category:** Scientific or technical concern / Research or educational use.
-- **Reminder:** if the page gives a different answer than the reviewer expects, record it as an issue; do not coach.
+| Field | Entry |
+| --- | --- |
+| Participant code / date / edition build_id | P__ / YYYY-MM-DD / build_id from `/version.json` |
+| Role group (student / educator / researcher / other / prefer not to say) | |
+| Audience band (high school / undergraduate / graduate / educator / other) | |
+| Mode used (Explore / Research / both) | |
+| Device (laptop / desktop / tablet / phone) and browser | |
+| Task 1–5: completed (yes / no / partial), time, help needed (yes / no) | |
+| Most positive comment (exact words, optional) | |
+| Main confusion or friction (exact words, no identifying details) | |
+| Medical-advice or accuracy concern? (yes / no, detail) | |
+| Ease rating (1–5) | |
+| Would use again (yes / maybe / no) | |
+| Wanted features | |
+| Optional before/after knowledge answers | |
+| Technical issue ids (link to issue log) | |
+| Permission to quote anonymously? (yes / no / not asked) | |
+| Follow-up needed? | |
 
-### 4. Accessibility reviewer — 10–15 minutes
+Do not publish or quote a participant's words without explicit permission. Never invent a participant, quote, rating or outcome.
 
-**Task:** Complete one lesson or the workspace slice change using **only the keyboard** (no mouse, no trackpad). Check visible focus, slider or button operation, and Escape/focus return where panels open. Identify where focus is lost or where an action is impossible without dragging.
+## 6. Technical issue log template
 
-- **Observable outcome:** the reviewer reaches the image, changes slice/view by keyboard (or documents the blocker), and lists focus/keyboard issues.
-- **Suggested category:** Usability, with "(keyboard)" in the text.
-- **Also useful:** 200% zoom, reduced-motion setting, and a screen-reader pass over the lesson or workspace controls.
+Record issues separately from opinions. Use the same participant code.
 
-## Optional structured record (keep privately)
+| Issue id | Date | Build_id | Page / URL | Device + browser + viewport | What the participant did (steps) | Expected | Actual | Screenshot or console note (no personal data) | Severity (blocker / major / minor / cosmetic) | Affects navigation, imaging, lessons, feedback or analytics? | Status (open / fixed / verified / won't fix) | Fix commit / note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T01 | | | | | | | | | | | | |
 
-Reviewers may include these lines in their feedback message if they wish:
+Severity guide: **blocker** = task impossible; **major** = task completed only with help or wrong information shown; **minor** = task done with extra effort; **cosmetic** = visual only. Never include patient data, tokens, email addresses or passwords in the log. For a broken image or load error, note the page path, what you saw and whether reload helped. Do not open browser developer tools if it would reveal secrets; otherwise copy only the error family or status code.
 
+## 7. Summary report template
+
+Complete after every pilot session and after the whole pilot round. Keep real numbers only.
+
+```markdown
+# OrthoScope pilot summary — <date>
+
+- Build tested: <build_id from /version.json>; edition: public static / full app
+- Facilitator:
+- Number of participants: <n> (students: <n>, educators: <n>, other: <n>)
+- Recruitment note: how invited, no personal details
+- Consent/recording note:
+- Scope: usability and clarity only; not clinical validation and not a learning-outcome study
+
+## Task completion
+
+| Task | Completed without help | Completed with help | Not completed | Median time | Main friction |
+| --- | --- | --- | --- | --- | --- |
+| 1. Find viewable anatomy | | | | | |
+| 2. Explore slices + heatmap | | | | | |
+| 3. Complete a lesson check | | | | | |
+| 4. Explain model comparison | | | | | |
+| 5. Give feedback | | | | | |
+
+## Ratings
+
+- Ease of navigation (mean of valid 1–5 answers, n=): 
+- Would use again: yes <n>, maybe <n>, no <n>
+- Most helpful feature counts:
+
+## What worked (with evidence)
+
+## Top problems (ranked, each with participant codes and issue ids)
+
+1.
+
+## Medical-advice / accuracy concerns raised
+
+## Technical issues
+
+- Blockers: <n>; major: <n>; minor: <n>; fixed and verified: <n>; open: <n>
+
+## Optional knowledge check (anonymous, not a validated outcome)
+
+- Participants who answered before/after: <n>
+- Plain description of changes (no causal claims):
+
+## Changes made because of this round
+
+| Change | Issue ids | Build after fix | Verified by |
+| --- | --- | --- | --- |
+
+## What remains / needs expert review
+
+- Medical or anatomical content review: not done / requested
+- Accessibility human review: not done / requested
+- Unresolved limitations:
+
+## Honest limits
+
+- Small convenience sample, <date>, one edition; findings do not generalize.
+- No clinical validation, no patient data, no diagnostic claim.
+- Do not publish quotes without permission.
 ```
-Audience: student | educator/clinician | researcher | accessibility
-Task: workspace-view | source-status | reproduce-comparison | keyboard
-Outcome: completed | completed-with-help | could-not-complete
-Ease (1-5, optional):
-Where I got stuck:
-What I thought the overlay was showing:
-One thing that looked wrong or missing:
-What I would use this for again:
-```
 
-No names, email addresses, patient information or demographic details are required. If a reviewer wants a reply, they can optionally use the contact field on `/feedback` and say so.
+## 8. Version history of the pilot materials
 
-## Local owner checklist
+| Version | Date | Change |
+| --- | --- | --- |
+| 1.0 | 2026-12-22 | First pilot kit for the synthetic educational beta. |
+| 2.0 | 2026-12-23 | Reworked for the public educational edition: 12 lessons, Explore/Research modes, Anatomy Explorer with availability filter, public About and Feedback pages, five tasks, structured feedback fields, knowledge-check section, issue log and summary template. No pilot participants yet. |
 
-Use `docs/review-checklist.md` during or right after each session. Keep the completed checklist and the reviewer's response ID (not their name) in your private records.
+## 9. Process for recording improvements
 
-## Turning responses into changes
-
-Record each issue in `docs/feedback-log.md` with the evidence (response ID or test name), affected audience, severity, proposed change, before/after measure, retest result and remaining concern. Automated test findings go in the same log but are labeled "automated test", not "reviewer". Group new owner feedback without external tools:
-
-```bash
-# Owner-only: list feedback by status and category for your own triage (no data leaves the machine)
-python - <<'PY'
-import json, urllib.request, os
-base = "http://127.0.0.1:8000"
-token = os.environ["ORTHOSCOPE_OWNER_TOKEN"]
-for status in ("received", "under_review", "implemented", "declined"):
-    req = urllib.request.Request(f"{base}/api/owner/feedback?status={status}&limit=500", headers={"X-Owner-Token": token})
-    data = json.load(urllib.request.urlopen(req))
-    print(f"== {status}: {data.get('total', len(data.get('items', [])))} ==")
-    for item in data.get("items", []):
-        print(f"  #{item['id']} [{item.get('category')}] {item.get('role') or 'anonymous'}: {item['message'][:120].replace(chr(10), ' ')}")
-PY
-```
-
-This command reads the local API only. It sends nothing to an external service.
-
-## Deletion and retention
-
-- A reviewer can ask the owner to delete their response at any time. Delete it from `data/orthoscope.db` (table `feedback`) or overwrite/remove the row with the owner's own SQLite tooling, then note the deletion date in private records.
-- Do not keep reviewer names or contact details longer than needed to reply.
-- Back up `data/orthoscope.db` before deleting anything (see `docs/owner-guide.md`).
-
-## What this kit does not do
-
-- It does not establish clinical validity, diagnostic accuracy or educational effectiveness.
-- It does not replace research ethics review, dataset agreements or independent scientific peer review.
-- It does not authorize contacting reviewers, publishing their comments or claiming endorsement.
+1. After each session, enter anonymous notes in the feedback recording template and technical issues in the issue log within 24 hours. Delete accidental personal or medical data immediately.
+2. Group findings by theme (navigation, imaging controls, lessons, wording, accessibility, technical). Mark how many participants hit each theme and the worst severity.
+3. Pick fixes by impact on learning and task completion, not by visual polish alone. Record each accepted fix in the "Changes made" table with its issue ids and new build id.
+4. For every fix, rerun the relevant automated checks (`bun run typecheck`, `bun test`, `pytest`, static build, `scripts/check_links.py`, `scripts/uptime_check.py`, and the browser suite), then verify the specific task with at least one new participant if possible.
+5. Keep an append-only change log in `CHANGELOG.md` and update `docs/pilot-writeup.md` only with real, dated evidence. Leave human-evidence fields empty until a real person takes part.
+6. Medical, anatomical or clinical accuracy comments go to a separate list for qualified review. Do not change medical claims based on a single comment; do not present the platform as medically verified.
+7. At the end of the pilot round, write the summary report, state the limits, and decide with the owner whether a second round is warranted. Archive raw anonymous notes privately; keep nothing in the public repository.

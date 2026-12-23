@@ -1,6 +1,6 @@
 {
   "schema": "orthoscope-education-build-report/1",
-  "generated_at": "2026-12-22T20:49:23Z",
+  "generated_at": "2026-12-23T04:16:21Z",
   "build_command": "NEXT_PUBLIC_EDUCATION_STATIC=1 bun run build",
   "static_env": "NEXT_PUBLIC_EDUCATION_STATIC=1",
   "site_url": "https://orthoscope-education-y65uyy.freebuff.site",
@@ -26,14 +26,15 @@
       "title": "What does the overlay tell you?",
       "note": "One active exercise per lesson; progress is stored in this browser only."
     },
+    "lessons": 12,
     "verified_explanations": 12,
     "bundle_files": 74,
-    "bundle_bytes": 4936291,
+    "bundle_bytes": 4941236,
     "size_report": {
       "schema": "orthoscope-education-size-report/1",
-      "generated_at": "2026-12-22T18:58:28Z",
+      "generated_at": "2026-12-23T03:18:01Z",
       "total_files": 72,
-      "total_bytes": 4906124,
+      "total_bytes": 4907966,
       "by_kind": {
         "anatomy": {
           "files": 1,
@@ -41,7 +42,7 @@
         },
         "capabilities": {
           "files": 1,
-          "bytes": 5207
+          "bytes": 7049
         },
         "cases": {
           "files": 1,
@@ -108,41 +109,50 @@
     {
       "path": "/404/",
       "file": "404/index.html",
-      "bytes": 28901
+      "bytes": 38247
     },
     {
       "path": "/404.html",
       "file": "404.html",
-      "bytes": 28901
+      "bytes": 38247
+    },
+    {
+      "path": "/about/",
+      "file": "about/index.html",
+      "bytes": 77387
     },
     {
       "path": "/anatomy/",
       "file": "anatomy/index.html",
-      "bytes": 28497
+      "bytes": 37324
     },
     {
       "path": "/compare/",
       "file": "compare/index.html",
-      "bytes": 27460
+      "bytes": 36349
+    },
+    {
+      "path": "/feedback/",
+      "file": "feedback/index.html",
+      "bytes": 51052
     },
     {
       "path": "/",
       "file": "index.html",
-      "bytes": 40215
+      "bytes": 69926
     },
     {
       "path": "/learn/",
       "file": "learn/index.html",
-      "bytes": 28830
+      "bytes": 38587
     },
     {
       "path": "/workspace/",
       "file": "workspace/index.html",
-      "bytes": 27582
+      "bytes": 36392
     }
   ],
   "excluded_runtime_routes": [
-    "about",
     "admin",
     "api",
     "atlas",
@@ -150,13 +160,11 @@
     "datasets",
     "docs",
     "experiments",
-    "feedback",
     "glossary",
     "registry",
-    "robots.txt",
-    "sitemap.xml",
     "validation"
   ],
+  "build_id": "25a321e89c8d",
   "atlas": {
     "atlas_enabled": false,
     "atlas_routes": 0,
@@ -165,13 +173,13 @@
   },
   "output": {
     "directory": "public-demo/education-build",
-    "files": 120,
-    "total_bytes": 6829316,
+    "files": 135,
+    "total_bytes": 7323783,
     "largest_file": {
       "path": "_next/static/chunks/349-17da4b83020290eb.js",
       "bytes": 408549
     },
-    "education_data_manifest_sha256": "8bd61e050dbbe4acab23fc7054c466727b36a703602255b6371bdeadb1f6bb3f",
+    "education_data_manifest_sha256": "25a321e89c8d1616e6f25b3ea94f77a6feecb921d596f9e6dff825cb06630150",
     "runtime_or_private_reference_scan": "pass",
     "route_allowlist_check": "pass",
     "atlas_check": "absent_verified"

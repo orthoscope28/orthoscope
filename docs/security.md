@@ -61,6 +61,16 @@ Use a long random value (for example 32 bytes from a password manager or `openss
 - The in-memory rate limiter resets on restart and is per process. Run a single worker behind a reverse proxy, or add per-address limits at the proxy.
 - The demo has no user accounts. Anyone can post anonymous feedback and events; this is intended, and it is rate-limited.
 
+## December 2026 update — static edition and browser hardening
+
+- **Static Worker headers** (`scripts/sites/orthoscope-static-worker.mjs`, verified with Wrangler on port 8799): Content-Security-Policy with `default-src 'self'`, inline styles/scripts permitted for the static Next export, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, optional `connect-src` extension only from the server-side `ANALYTICS_ORIGIN` variable; `Referrer-Policy: strict-origin-when-cross-origin`; `X-Content-Type-Options: nosniff`; `X-Frame-Options: DENY`; `Cross-Origin-Opener-Policy: same-origin`; `Permissions-Policy` disabling camera, microphone, geolocation, payment and USB. `Strict-Transport-Security` is set by the HTTPS host when applicable.
+- **Caching and 404 safety:** hashed `/_next/static/*` and `/education-data/assets/*` are immutable for one year; HTML and manifest must revalidate; `/version.json`, 404s and Worker errors are `no-store`; private routes return 404 HTML with the same security headers.
+- **Build-time secret scan:** the static build fails if it finds localhost/dev ports, owner API paths, owner-token headers or runtime routes; `.env`, SQLite databases, checkpoints and restricted datasets are excluded from the build and source archive. No owner credential exists in frontend code.
+- **Feedback hardening:** server-side Pydantic validation and length caps, honeypot field, minimum completion time (under 1.2 s rejected by the API), optional structured fields allow-list, per-address rate limit (default 20 per hour), no medical-data prompt, and honest static fallback. Reject responses use the generic error envelope.
+- **Analytics hardening:** allow-listed events, server-side dedupe, 20-character campaign tags, stripped query strings, no stored IP addresses, 180-day purge (`ORTHOSCOPE_ANALYTICS_RETENTION_DAYS`), automated-browser exclusion and owner/local opt-out.
+- **Dependency maintenance:** no packages were upgraded in this cycle. Run `pip list --outdated`, `bun outdated` and the lockfile checks before a release; `bun install --frozen-lockfile` keeps the tested lockfile.
+- **Still requires human review:** screen-reader use, keyboard-only full pass, 200% text resize, contrast measurement with a dedicated tool and a qualified security review. No penetration test was run.
+
 ## Reporting a problem
 
 Do not open a public issue that contains restricted data or a live secret. Use the feedback form for general reports and contact the maintainer privately for vulnerabilities.

@@ -261,7 +261,7 @@ def test_schema_migration_preserves_existing_rows(tmp_path):
     con.close()
 
     db = Database(path)
-    assert db.schema_version() == 2
+    assert db.schema_version() == 3
     items = db.list_feedback()["items"]
     assert len(items) == 1
     assert items[0]["message"] == "Legacy feedback message that must survive."
@@ -277,10 +277,12 @@ def test_schema_migration_preserves_existing_rows(tmp_path):
 
     # Re-opening the database is idempotent and keeps all data.
     db2 = Database(path)
-    assert db2.schema_version() == 2
+    assert db2.schema_version() == 3
     assert db2.count_feedback() == 2
     # The legacy event is from January 2026, outside the default last-30-days window; the new deduplicated event is today.
     assert db2.owner_analytics()["totals"]["events_total"] == 1
     assert db2.owner_analytics("2026-01-01", "2026-12-31")["totals"]["events_total"] == 2
     cols = {r[1] for r in sqlite3.connect(str(path)).execute("PRAGMA table_info(usage_events)")}
-    assert {"session_id", "event_id", "path", "region", "dataset_id", "campaign", "engaged", "duration_ms"} <= cols
+    assert {"session_id", "event_id", "path", "region", "dataset_id", "campaign", "engaged", "duration_ms", "case_key", "device"} <= cols
+    fb_cols = {r[1] for r in sqlite3.connect(str(path)).execute("PRAGMA table_info(feedback)")}
+    assert {"background", "status", "updated_at", "goal", "ease", "again", "technical_issue", "page_path"} <= fb_cols

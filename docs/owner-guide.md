@@ -1,5 +1,8 @@
 # Owner guide (one page, plain English)
 
+> **See [analytics-access.md](analytics-access.md)** for the December 2026 owner-token steps, date filters, CSV exports and what is/is not active on the public static site.
+
+
 *For research and educational purposes only. This experimental platform is not intended for medical diagnosis, clinical decision-making, or treatment recommendations.*
 
 ## What the site is

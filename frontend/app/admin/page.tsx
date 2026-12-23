@@ -35,6 +35,13 @@ const ACTIVITY_LABELS: Array<[string, string]> = [
   ["exercise_answered", "Exercises answered"],
   ["exercise_completed", "Exercises completed"],
   ["lesson_completed", "Lessons completed"],
+  ["lesson_viewed", "Lesson views"],
+  ["lesson_bookmarked", "Lesson bookmarks"],
+  ["practice_answered", "Practice answers"],
+  ["worksheet_printed", "Worksheet prints"],
+  ["feedback_view", "Feedback page views"],
+  ["mode_changed", "Mode switches"],
+  ["app_error", "Application errors"],
   ["first_image_rendered", "First image rendered"],
   ["first_slice_changed", "First slice changed"],
   ["verified_overlay_viewed", "Verified overlay viewed"],
@@ -126,6 +133,9 @@ export default function OwnerConsolePage() {
     setOwnerToken(t);
     setToken(t);
     setTokenInput("");
+    // Owner visits are excluded from analytics by default in this browser.
+    setAnalyticsOptOut(true);
+    setExcludeOwnVisits(true);
   };
 
   const signOut = () => {
@@ -140,15 +150,20 @@ export default function OwnerConsolePage() {
 
   /* ----------------------------- shared state ----------------------------- */
   const [tab, setTab] = useState("analytics");
+  const [rangePreset, setRangePreset] = useState("30d");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
 
   const rangeQuery = useMemo(() => {
     const p = new URLSearchParams();
-    if (fromDate) p.set("from", fromDate);
-    if (toDate) p.set("to", toDate);
+    if (rangePreset === "custom") {
+      if (fromDate) p.set("from", fromDate);
+      if (toDate) p.set("to", toDate);
+    } else {
+      p.set("preset", rangePreset);
+    }
     return p.toString();
-  }, [fromDate, toDate]);
+  }, [rangePreset, fromDate, toDate]);
 
   /* ----------------------------- analytics ----------------------------- */
   const [analytics, setAnalytics] = useState<OwnerAnalyticsWithFunnel | null>(null);
@@ -293,18 +308,19 @@ export default function OwnerConsolePage() {
     }
   };
 
-  /* ----------------------------- range shortcuts ----------------------------- */
-  const setRange = (days: number | null) => {
-    if (days === null) {
-      setFromDate("");
-      setToDate("");
-      return;
-    }
-    const now = new Date();
-    const start = new Date(now.getTime() - (days - 1) * 86400000);
-    setFromDate(isoDate(start));
-    setToDate(isoDate(now));
-  };
+  /* ----------------------------- range helpers ----------------------------- */
+  const fmtRate = (v: number | null | undefined): string => (v === null || v === undefined ? "—" : `${Math.round(v * 1000) / 10}%`);
+  const fmtSeconds = (v: number | null | undefined): string => (v === null || v === undefined ? "—" : `${v.toFixed(1)} s`);
+  const latestWeekly = analytics?.weekly?.length ? analytics.weekly[analytics.weekly.length - 1] : null;
+  const latestMonthly = analytics?.monthly?.length ? analytics.monthly[analytics.monthly.length - 1] : null;
+  const PRESETS: Array<{ id: string; label: string }> = [
+    { id: "today", label: "Today" },
+    { id: "7d", label: "Last 7 days" },
+    { id: "30d", label: "Last 30 days" },
+    { id: "90d", label: "Last 90 days" },
+    { id: "all", label: "All time" },
+    { id: "custom", label: "Custom" },
+  ];
 
   const dailyData = useMemo(
     () => (analytics?.daily ?? []).map((d) => ({ date: d.date.slice(5), full: d.date, page_views: d.page_views, sessions: d.sessions })),
@@ -405,18 +421,38 @@ export default function OwnerConsolePage() {
                 <div className="flex flex-wrap items-end gap-2">
                   {tab === "analytics" && (
                     <>
-                      <div>
-                        <label htmlFor="range-from" className="block text-[11px] font-semibold text-muted">From</label>
-                        <TextInput id="range-from" type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="w-[150px]" />
-                      </div>
-                      <div>
-                        <label htmlFor="range-to" className="block text-[11px] font-semibold text-muted">To</label>
-                        <TextInput id="range-to" type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="w-[150px]" />
-                      </div>
-                      <div className="flex flex-wrap gap-1.5 pb-0.5">
-                        <button type="button" onClick={() => setRange(7)} className="rounded border border-line px-2 py-1 text-xs text-muted hover:text-ink">7 days</button>
-                        <button type="button" onClick={() => setRange(30)} className="rounded border border-line px-2 py-1 text-xs text-muted hover:text-ink">30 days</button>
-                        <button type="button" onClick={() => setRange(null)} className="rounded border border-line px-2 py-1 text-xs text-muted hover:text-ink">All time</button>
+                      {rangePreset === "custom" && (
+                        <>
+                          <div>
+                            <label htmlFor="range-from" className="block text-[11px] font-semibold text-muted">From</label>
+                            <TextInput id="range-from" type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="w-[150px]" />
+                          </div>
+                          <div>
+                            <label htmlFor="range-to" className="block text-[11px] font-semibold text-muted">To</label>
+                            <TextInput id="range-to" type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="w-[150px]" />
+                          </div>
+                        </>
+                      )}
+                      <div className="flex flex-wrap gap-1 pb-0.5" role="group" aria-label="Date range">
+                        {PRESETS.map((pr) => (
+                          <button
+                            key={pr.id}
+                            type="button"
+                            data-range-preset={pr.id}
+                            aria-pressed={rangePreset === pr.id}
+                            onClick={() => {
+                              setRangePreset(pr.id);
+                              if (pr.id === "custom") {
+                                const now = new Date();
+                                if (!toDate) setToDate(isoDate(now));
+                                if (!fromDate) setFromDate(isoDate(new Date(now.getTime() - 29 * 86400000)));
+                              }
+                            }}
+                            className={`rounded border px-2 py-1 text-xs ${rangePreset === pr.id ? "border-ink bg-ink text-bg" : "border-line text-muted hover:text-ink"}`}
+                          >
+                            {pr.label}
+                          </button>
+                        ))}
                         <button type="button" onClick={() => setReloadNonce((n) => n + 1)} className="rounded border border-line px-2 py-1 text-xs text-muted hover:text-ink">Refresh</button>
                       </div>
                     </>
@@ -481,14 +517,25 @@ export default function OwnerConsolePage() {
                       </div>
 
                       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-4">
-                        <Stat label="Page views" value={analytics.totals.page_views} hint="One page load = one view. Includes reloads." />
+                        <Stat label="Page views" value={analytics.totals.page_views} hint="One page load = one view. Reloads count again." />
+                        <Stat label="Estimated unique visitors" value={analytics.totals.unique_visitors_estimate ?? analytics.totals.distinct_sessions} hint="Distinct anonymous browser-tab sessions. An estimate, not verified people." />
+                        <Stat label="Returning visitors" value="Not measured" hint="Cannot be estimated responsibly without a persistent identifier. None is used." />
                         <Stat label="Anonymous sessions" value={analytics.totals.distinct_sessions} hint="One browser tab with activity. Not verified people." />
                         <Stat label="Active sessions (5 min)" value={analytics.totals.active_sessions_5m} hint="Sessions with an event in the last five minutes." />
+                        <Stat label="Daily active sessions" value={analytics.totals.active_sessions_today ?? 0} hint="Distinct sessions today (UTC)." />
+                        <Stat label="Weekly active sessions" value={latestWeekly ? (latestWeekly.active_sessions ?? latestWeekly.sessions) : 0} hint={latestWeekly ? `Week starting ${latestWeekly.week_start}.` : "No sessions in range."} />
+                        <Stat label="Monthly active sessions" value={latestMonthly ? (latestMonthly.active_sessions ?? latestMonthly.sessions) : 0} hint={latestMonthly ? `Month ${latestMonthly.month}.` : "No sessions in range."} />
                         <Stat label="Engaged sessions" value={analytics.totals.engaged_sessions} hint="4+ events, 30 s+ activity, or a marked engagement event." />
-                        <Stat label="Hands-on tours started" value={analytics.totals.tour_sessions_started} hint="Sessions that started the versioned hands-on walkthrough." />
-                        <Stat label="Hands-on tours completed" value={analytics.totals.tour_sessions_completed} hint={`Sessions that performed the tour and answered its quiz. Retired pre-beta demo completions: ${fmtInt(analytics.totals.legacy_demo_sessions_completed)}.`} />
+                        <Stat label="Engagement rate" value={fmtRate(analytics.totals.engagement_rate)} hint="Engaged sessions divided by all sessions." />
+                        <Stat label="Avg engaged session" value={fmtSeconds(analytics.totals.avg_engaged_session_seconds)} hint="Mean visible time from session_end reports." />
+                        <Stat label="Imaging interactions" value={analytics.totals.imaging_interactions ?? 0} hint="Slice/plane/view changes, rendered images, overlays and workspace actions." />
+                        <Stat label="Lessons started" value={analytics.totals.lessons_started_sessions ?? 0} hint="Sessions that opened or answered a lesson." />
+                        <Stat label="Lessons completed" value={analytics.totals.lessons_completed_sessions ?? 0} hint="Sessions with a completed knowledge check." />
+                        <Stat label="Quiz participation" value={analytics.totals.quiz_participation_sessions ?? 0} hint="Sessions with a knowledge-check or practice answer." />
+                        <Stat label="Tutorial completion rate" value={fmtRate(analytics.totals.tutorial_completion_rate)} hint={`${analytics.totals.tour_sessions_completed} completed of ${analytics.totals.tour_sessions_started} started sessions.`} />
+                        <Stat label="Feedback received" value={analytics.totals.feedback_count} hint={`Technical issue reports: ${fmtInt(analytics.totals.feedback_technical_reports ?? 0)}.`} />
+                        <Stat label="Application errors" value={analytics.totals.application_errors ?? 0} hint="Privacy-safe error-family events (no messages or stacks)." />
                         <Stat label="Downloads" value={analytics.totals.downloads} hint="Successful research export downloads." />
-                        <Stat label="Feedback received" value={analytics.totals.feedback_count} hint="Submissions in this date range." />
                         <Stat label="Events recorded" value={analytics.totals.events_total} hint="All accepted, de-duplicated events." />
                       </dl>
 
@@ -497,7 +544,7 @@ export default function OwnerConsolePage() {
                           <Panel
                             className="xl:col-span-7"
                             title="Visitor funnel"
-                            subtitle="Seven stages: demo opened → first image rendered → first slice changed → lesson exercise completed → verified overlay viewed → comparison opened → hands-on tour completed. Each stage counts anonymous browser-tab sessions with at least one qualifying event in this range. Stages are not required to happen in order, and these are sessions, not verified people."
+                            subtitle="Five stages: homepage visit → first image rendered → first intentional imaging interaction → first lesson started → first lesson completed. Each stage counts anonymous browser-tab sessions with at least one qualifying event in this range. Stages are not required to happen in order, and these are sessions, not verified people."
                             padded={false}
                           >
                             <div className="scroll-thin overflow-x-auto">
@@ -507,6 +554,7 @@ export default function OwnerConsolePage() {
                                     <th scope="col" className="px-4 py-2 font-semibold">Stage</th>
                                     <th scope="col" className="px-4 py-2 text-right font-semibold">Sessions</th>
                                     <th scope="col" className="px-4 py-2 text-right font-semibold">Share of sessions</th>
+                                    <th scope="col" className="px-4 py-2 text-right font-semibold">Share of homepage</th>
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -519,6 +567,11 @@ export default function OwnerConsolePage() {
                                       <td className="tnum px-4 py-2 text-right font-mono text-ink">{fmtInt(f.sessions)}</td>
                                       <td className="tnum px-4 py-2 text-right font-mono text-muted">
                                         {f.share_of_sessions === null || f.share_of_sessions === undefined ? "—" : `${Math.round(f.share_of_sessions * 100)}%`}
+                                      </td>
+                                      <td className="tnum px-4 py-2 text-right font-mono text-muted">
+                                        {(f as { share_of_homepage?: number | null }).share_of_homepage === null || (f as { share_of_homepage?: number | null }).share_of_homepage === undefined
+                                          ? "—"
+                                          : `${Math.round(((f as { share_of_homepage?: number | null }).share_of_homepage ?? 0) * 100)}%`}
                                       </td>
                                     </tr>
                                   ))}
@@ -617,8 +670,48 @@ export default function OwnerConsolePage() {
                         <Panel title="Events by type" subtitle="All recorded event names.">
                           <HBarList rows={eventRows} empty="No events in this range." />
                         </Panel>
-                        <Panel title="Campaign referrals" subtitle="Only when a visitor arrives with ?ref= or ?utm_source=.">
-                          <HBarList rows={(analytics.campaigns ?? []).map((c) => ({ label: c.campaign, value: c.events }))} empty="No campaign-tagged visits in this range." />
+                        <Panel title="Referral sources" subtitle="Campaign tag (?ref= or ?utm_source=) or coarse category: direct, internal, search, social, external.">
+                          <HBarList rows={(analytics.referral_sources ?? analytics.campaigns ?? []).map((c) => ({ label: c.campaign, value: c.events }))} empty="No referral data in this range." />
+                        </Panel>
+                      </div>
+
+                      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+                        <Panel title="Most viewed imaging cases" subtitle="Synthetic exam ids only; fixture data, never patients.">
+                          <HBarList rows={(analytics.top_cases ?? []).map((c) => ({ label: c.case_key, value: c.events }))} empty="No case-linked imaging events in this range." />
+                        </Panel>
+                        <Panel title="Device categories" subtitle="Coarse category from viewport width only.">
+                          <HBarList rows={(analytics.top_devices ?? []).map((d) => ({ label: d.device, value: d.events }))} empty="No device data in this range." />
+                        </Panel>
+                        <Panel title="Lessons and quizzes" subtitle="Session counts and answer events.">
+                          <HBarList
+                            rows={
+                              analytics.lessons
+                                ? [
+                                    { label: "Lesson views (events)", value: analytics.lessons.started_events ?? 0 },
+                                    { label: "Lessons completed (events)", value: analytics.lessons.completed_events ?? 0 },
+                                    { label: "Lesson sessions started", value: analytics.lessons.started_sessions ?? 0 },
+                                    { label: "Lesson sessions completed", value: analytics.lessons.completed_sessions ?? 0 },
+                                    { label: "Quiz answers (events)", value: analytics.lessons.quiz_answer_events ?? 0 },
+                                    { label: "Bookmarks (events)", value: analytics.lessons.bookmark_events ?? 0 },
+                                    { label: "Worksheet prints", value: analytics.lessons.worksheet_prints ?? 0 },
+                                  ]
+                                : []
+                            }
+                            empty="No lesson events in this range."
+                          />
+                        </Panel>
+                        <Panel title="Reliability and feedback" subtitle="Error events and structured feedback answers.">
+                          <ul className="space-y-1.5 text-[13px]">
+                            <li className="flex justify-between gap-3"><span className="text-muted">Application errors (events)</span><span className="font-mono font-semibold text-ink">{fmtInt(analytics.errors?.events ?? 0)}</span></li>
+                            <li className="flex justify-between gap-3"><span className="text-muted">Sessions with an error</span><span className="font-mono font-semibold text-ink">{fmtInt(analytics.errors?.sessions ?? 0)}</span></li>
+                            <li className="flex justify-between gap-3"><span className="text-muted">Technical issue reports</span><span className="font-mono font-semibold text-ink">{fmtInt(analytics.feedback_summary?.technical_issue_reports ?? 0)}</span></li>
+                            {Object.entries(analytics.feedback_summary?.again ?? {}).map(([k, v]) => (
+                              <li key={`again-${k}`} className="flex justify-between gap-3"><span className="text-muted">Would use again: {k}</span><span className="font-mono font-semibold text-ink">{fmtInt(v)}</span></li>
+                            ))}
+                            {Object.entries(analytics.feedback_summary?.ease ?? {}).sort().map(([k, v]) => (
+                              <li key={`ease-${k}`} className="flex justify-between gap-3"><span className="text-muted">Ease rating {k} / 5</span><span className="font-mono font-semibold text-ink">{fmtInt(v)}</span></li>
+                            ))}
+                          </ul>
                         </Panel>
                       </div>
 
@@ -632,7 +725,7 @@ export default function OwnerConsolePage() {
                                   <tr>
                                     <th scope="col" className="py-1 font-semibold">Week start</th>
                                     <th scope="col" className="py-1 text-right font-semibold">Page views</th>
-                                    <th scope="col" className="py-1 text-right font-semibold">Sessions</th>
+                                    <th scope="col" className="py-1 text-right font-semibold">Active sessions</th>
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -640,7 +733,7 @@ export default function OwnerConsolePage() {
                                     <tr key={w.week_start} className="border-t border-line">
                                       <td className="py-1.5 font-mono text-xs text-ink">{w.week_start}</td>
                                       <td className="tnum py-1.5 text-right font-mono text-xs text-ink">{fmtInt(w.page_views)}</td>
-                                      <td className="tnum py-1.5 text-right font-mono text-xs text-ink">{fmtInt(w.sessions)}</td>
+                                      <td className="tnum py-1.5 text-right font-mono text-xs text-ink">{fmtInt(w.active_sessions ?? w.sessions)}</td>
                                     </tr>
                                   ))}
                                 </tbody>
@@ -653,7 +746,7 @@ export default function OwnerConsolePage() {
                                   <tr>
                                     <th scope="col" className="py-1 font-semibold">Month</th>
                                     <th scope="col" className="py-1 text-right font-semibold">Page views</th>
-                                    <th scope="col" className="py-1 text-right font-semibold">Sessions</th>
+                                    <th scope="col" className="py-1 text-right font-semibold">Active sessions</th>
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -661,7 +754,7 @@ export default function OwnerConsolePage() {
                                     <tr key={m.month} className="border-t border-line">
                                       <td className="py-1.5 font-mono text-xs text-ink">{m.month}</td>
                                       <td className="tnum py-1.5 text-right font-mono text-xs text-ink">{fmtInt(m.page_views)}</td>
-                                      <td className="tnum py-1.5 text-right font-mono text-xs text-ink">{fmtInt(m.sessions)}</td>
+                                      <td className="tnum py-1.5 text-right font-mono text-xs text-ink">{fmtInt(m.active_sessions ?? m.sessions)}</td>
                                     </tr>
                                   ))}
                                 </tbody>
@@ -783,6 +876,17 @@ export default function OwnerConsolePage() {
                                 </div>
                               </div>
                               <p className="mt-2 whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{item.message}</p>
+                              {(item.goal || item.ease || item.helpful || item.confusing || item.want_added || item.again || item.technical_issue) && (
+                                <dl className="mt-2 grid gap-x-5 gap-y-1.5 border-l-2 border-line pl-3 text-[12px] leading-relaxed sm:grid-cols-2">
+                                  {item.goal && <div><dt className="font-semibold text-muted">Trying to accomplish</dt><dd className="text-ink">{item.goal}</dd></div>}
+                                  {typeof item.ease === "number" && <div><dt className="font-semibold text-muted">Ease of navigation</dt><dd className="text-ink">{item.ease} / 5</dd></div>}
+                                  {item.helpful && <div><dt className="font-semibold text-muted">Most helpful</dt><dd className="text-ink">{item.helpful}</dd></div>}
+                                  {item.again && <div><dt className="font-semibold text-muted">Would use again</dt><dd className="text-ink">{item.again}</dd></div>}
+                                  {item.technical_issue && <div><dt className="font-semibold text-muted">Technical problem</dt><dd className="text-ink">{item.page_path || "page not given"}</dd></div>}
+                                  {item.confusing && <div className="sm:col-span-2"><dt className="font-semibold text-muted">Confusing</dt><dd className="text-ink">{item.confusing}</dd></div>}
+                                  {item.want_added && <div className="sm:col-span-2"><dt className="font-semibold text-muted">Wanted added</dt><dd className="text-ink">{item.want_added}</dd></div>}
+                                </dl>
+                              )}
                               {item.contact && <p className="mt-1.5 text-xs text-muted">Contact (private): {item.contact}</p>}
                               {item.updated_at && item.updated_at !== item.created_at && (
                                 <p className="mt-1 font-mono text-[11px] text-faint">updated {fmtDateTime(item.updated_at)}</p>
@@ -800,7 +904,7 @@ export default function OwnerConsolePage() {
 
           {authed && (
             <p className="text-[11px] leading-relaxed text-muted">
-              Privacy: usage events store an anonymous per-tab session id, a random event id, page path, event name and small context fields (region, dataset id, campaign tag). No IP addresses, cookies, browser fingerprints, names or patient data are stored.
+              Privacy: usage events store an anonymous per-tab session id, a random event id, page path, event name and small context fields (region, synthetic case key, referral category, coarse device type). No IP addresses, cookies, browser fingerprints, names or patient data are stored. Usage events are deleted after 180 days. Unlocking this console turns on “Exclude my visits” in this browser, and automated browsers never send events.
             </p>
           )}
         </div>

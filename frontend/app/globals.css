@@ -237,3 +237,32 @@
   background-size: 800px 100%;
   animation: shimmer 1.6s linear infinite;
 }
+
+
+/* Printable lesson worksheet: hide navigation and controls, show the sheet only. */
+@media print {
+  header,
+  footer,
+  nav,
+  aside,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .print-sheet {
+    display: block !important;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+  .print-sheet a {
+    color: #111111 !important;
+    text-decoration: none !important;
+  }
+}

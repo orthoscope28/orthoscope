@@ -27,6 +27,9 @@ import {
 } from "lucide-react";
 import { Logo, Wordmark } from "@/components/layout/Logo";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { ModeToggle } from "@/components/layout/ModeToggle";
+import { Reliability } from "@/components/layout/Reliability";
+import { PrivacyControls } from "@/components/PrivacyControls";
 import { useApi } from "@/lib/hooks";
 import { isStaticEducation, type HealthResponse } from "@/lib/api";
 import { DISCLAIMER } from "@/lib/labels";
@@ -71,13 +74,14 @@ const FULL_NAV: NavGroup[] = [
       { href: "/docs", label: "Research Documentation", icon: BookOpen },
       { href: "/glossary", label: "Glossary", icon: BookMarked },
       { href: "/about", label: "About", icon: Info },
+      { href: "/feedback", label: "Feedback", icon: MessageSquare },
     ],
   },
 ];
 
 /**
- * The static educational edition ships only its self-contained routes. Runtime
- * research tools, documentation, feedback and the private owner console are not
+ * The static educational edition ships its self-contained public routes only.
+ * Runtime research tools, documentation and the private owner console are not
  * part of that build and are removed from its navigation.
  */
 const STATIC_NAV: NavGroup[] = [
@@ -101,6 +105,15 @@ const STATIC_NAV: NavGroup[] = [
     items: [
       { href: "/compare", label: "Model Comparison", icon: GitCompareArrows },
       { href: "/#methods", label: "Methods & limitations", icon: BookOpen, match: "/#methods" },
+      { href: "/#regions", label: "Imaging availability", icon: Layers, match: "/#regions" },
+    ],
+  },
+  {
+    label: "Project",
+    items: [
+      { href: "/about", label: "About", icon: Info },
+      { href: "/feedback", label: "Feedback", icon: MessageSquare },
+      { href: "/about#privacy", label: "Privacy", icon: ShieldCheck, match: "/#privacy" },
     ],
   },
 ];
@@ -146,7 +159,7 @@ function SidebarContent({
   return (
     <div className="flex h-full flex-col">
       <div className={clsx("flex h-[52px] items-center border-b border-white/[0.08]", collapsed ? "justify-center px-2" : "gap-2.5 px-4")}>
-        <Link href="/" onClick={onNavigate} className="flex min-w-0 items-center gap-2.5" title="OrthoScope Research">
+        <Link href="/" onClick={onNavigate} className="flex min-w-0 items-center gap-2.5" title="OrthoScope — Interactive Musculoskeletal Imaging">
           <Logo size={collapsed ? 30 : 32} />
           {!collapsed && <Wordmark />}
         </Link>
@@ -156,7 +169,7 @@ function SidebarContent({
             onClick={onToggleCollapse}
             aria-label="Collapse navigation"
             title="Collapse navigation"
-            className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded text-sidebar-muted hover:bg-white/[0.06] hover:text-white"
+            className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded text-sidebar-muted hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
           >
             <PanelLeftClose size={15} aria-hidden />
           </button>
@@ -169,7 +182,7 @@ function SidebarContent({
           onClick={onToggleCollapse}
           aria-label="Expand navigation"
           title="Expand navigation"
-          className="mx-auto mt-2 inline-flex h-8 w-8 items-center justify-center rounded text-sidebar-muted hover:bg-white/[0.06] hover:text-white"
+          className="mx-auto mt-2 inline-flex h-9 w-9 items-center justify-center rounded text-sidebar-muted hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
         >
           <PanelLeftOpen size={15} aria-hidden />
         </button>
@@ -193,8 +206,8 @@ function SidebarContent({
                       title={collapsed ? item.label : undefined}
                       aria-current={active ? "page" : undefined}
                       className={clsx(
-                        "relative flex items-center rounded text-[13px] font-medium transition-colors",
-                        collapsed ? "h-9 justify-center" : "gap-2.5 px-2.5 py-[7px]",
+                        "relative flex items-center rounded text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal",
+                        collapsed ? "h-10 justify-center" : "gap-2.5 px-2.5 py-[7px]",
                         active ? "bg-sidebar-active text-white" : "text-sidebar-text hover:bg-white/[0.05] hover:text-white",
                       )}
                     >
@@ -214,11 +227,6 @@ function SidebarContent({
         {collapsed ? (
           <div className="flex flex-col items-center gap-2">
             <ThemeToggle variant="rail" />
-            {!staticMode && (
-              <Link href="/feedback" title="Feedback" aria-label="Feedback" className="inline-flex h-8 w-8 items-center justify-center rounded text-sidebar-muted hover:bg-white/[0.06] hover:text-white">
-                <MessageSquare size={15} aria-hidden />
-              </Link>
-            )}
             <span
               title={staticMode ? "Static education edition" : online ? staticStatus : "API offline"}
               className={clsx("mt-1 inline-block h-1.5 w-1.5 rounded-full", staticMode || online ? "bg-teal" : "bg-danger")}
@@ -245,16 +253,18 @@ function SidebarContent({
                 </div>
               )}
             </div>
+            <div className="mt-3 px-1">
+              <div className="mb-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-sidebar-muted">Interface mode</div>
+              <ModeToggle variant="sidebar" />
+            </div>
             <div className="mt-3 flex items-center gap-2">
-              {!staticMode && (
-                <Link
-                  href="/feedback"
-                  onClick={onNavigate}
-                  className="inline-flex flex-1 items-center gap-1.5 rounded border border-white/10 px-2.5 py-1.5 text-xs font-medium text-sidebar-text hover:border-white/25 hover:text-white"
-                >
-                  <MessageSquare size={13} aria-hidden /> Feedback
-                </Link>
-              )}
+              <Link
+                href="/feedback"
+                onClick={onNavigate}
+                className="inline-flex min-h-9 flex-1 items-center gap-1.5 rounded border border-white/10 px-2.5 py-1.5 text-xs font-medium text-sidebar-text hover:border-white/25 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              >
+                <MessageSquare size={13} aria-hidden /> Feedback
+              </Link>
               <ThemeToggle variant="sidebar" />
             </div>
             <div className="mt-2.5 px-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-sidebar-muted">
@@ -274,6 +284,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -319,7 +330,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [open, close]);
 
+  // Keep keyboard focus inside the open mobile drawer.
+  const trapFocus = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab") return;
+    const root = drawerRef.current;
+    if (!root) return;
+    const focusables = Array.from(
+      root.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'),
+    ).filter((el) => el.offsetParent !== null);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }, []);
+
   const asideWidth = collapsed ? "w-[60px]" : "w-[232px]";
+  const surfaceLabel = pathname === "/" ? "overview" : pathname.split("/")[1] || "overview";
 
   return (
     <div className="min-h-screen bg-bg">
@@ -337,15 +369,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Open navigation menu"
           aria-expanded={open}
           aria-controls="mobile-navigation"
-          className="inline-flex h-8 w-8 items-center justify-center rounded border border-line text-muted hover:text-ink"
+          className="inline-flex h-10 w-10 items-center justify-center rounded border border-line text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
         >
           <Menu size={17} aria-hidden />
         </button>
         <Link href="/" className="flex min-w-0 items-center gap-2">
           <Logo size={26} />
-          <span className="truncate font-display text-[15px] font-semibold text-ink">
-            {staticMode ? "OrthoScope" : "OrthoScope Research"}
-          </span>
+          <span className="truncate font-display text-[15px] font-semibold text-ink">OrthoScope</span>
         </Link>
         <div className="ml-auto">
           <ThemeToggle variant="topbar" />
@@ -354,15 +384,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile drawer */}
       {open && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu" id="mobile-navigation">
+        <div
+          className="fixed inset-0 z-50 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+          id="mobile-navigation"
+          onKeyDown={trapFocus}
+        >
           <button type="button" aria-label="Close navigation menu" onClick={close} className="absolute inset-0 h-full w-full cursor-default bg-black/55" tabIndex={-1} />
-          <div className="absolute inset-y-0 left-0 flex w-[264px] max-w-[86vw] flex-col bg-sidebar shadow-2xl">
+          <div ref={drawerRef} className="absolute inset-y-0 left-0 flex w-[280px] max-w-[88vw] flex-col bg-sidebar shadow-2xl">
             <button
               ref={closeButtonRef}
               type="button"
               onClick={close}
               aria-label="Close navigation menu"
-              className="absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded border border-white/15 text-sidebar-text hover:bg-white/10 hover:text-white"
+              className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded border border-white/15 text-sidebar-text hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
             >
               <X size={15} aria-hidden />
             </button>
@@ -372,36 +409,44 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className={clsx("transition-[padding] duration-150", collapsed ? "lg:pl-[60px]" : "lg:pl-[232px]")}>
-        {/* py-4 on phones keeps the workspace scan inside the first 200 px; roomier padding on larger screens. */}
+        {/* py-3 on phones keeps the workspace scan near the top; roomier padding on larger screens. */}
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-4 py-3 focus:outline-none sm:px-6 sm:py-4 lg:px-8 lg:py-6">
+          <Reliability />
           {children}
           <footer className="mt-12 border-t border-line pb-2 pt-4 text-[11.5px] leading-relaxed text-muted">
             <p className="max-w-4xl">
               <span className="font-semibold text-ink">{staticMode ? "Educational edition · Not a medical device." : "Research prototype · Not a medical device."}</span>{" "}
               {DISCLAIMER}
-              {ATLAS_ENABLED
-                ? " The Slice atlas shows public reference CT volumes and bone shape models, not patient scans collected for OrthoScope. The knee MRI exercise is computer-generated. None of these examples is a diagnosis."
-                : ""}
             </p>
             <nav aria-label="Footer" className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px]">
               {staticMode ? (
                 <>
-                  {ATLAS_ENABLED && (
-                    <Link href="/atlas" className="font-medium text-ink hover:text-accent hover:underline">
-                      Slice atlas
-                    </Link>
-                  )}
                   <Link href="/workspace" className="font-medium text-ink hover:text-accent hover:underline">
                     Imaging Workspace
                   </Link>
                   <Link href="/learn" className="hover:text-accent hover:underline">
                     Learn
                   </Link>
+                  <Link href="/anatomy" className="hover:text-accent hover:underline">
+                    Anatomy Explorer
+                  </Link>
                   <Link href="/compare" className="hover:text-accent hover:underline">
                     Model Comparison
                   </Link>
+                  <Link href="/#regions" className="hover:text-accent hover:underline">
+                    Imaging availability
+                  </Link>
                   <Link href="/#methods" className="hover:text-accent hover:underline">
                     Methods &amp; limitations
+                  </Link>
+                  <Link href="/about" className="hover:text-accent hover:underline">
+                    About
+                  </Link>
+                  <Link href="/feedback" className="hover:text-accent hover:underline">
+                    Feedback
+                  </Link>
+                  <Link href="/about#privacy" className="hover:text-accent hover:underline">
+                    Privacy
                   </Link>
                 </>
               ) : (
@@ -420,7 +465,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link href="/docs?doc=validation" className="hover:text-accent hover:underline">
                     Limitations
                   </Link>
-                  <Link href="/docs?doc=privacy" className="hover:text-accent hover:underline">
+                  <Link href="/about#privacy" className="hover:text-accent hover:underline">
                     Privacy
                   </Link>
                   <Link href="/glossary" className="hover:text-accent hover:underline">
@@ -432,9 +477,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </>
               )}
             </nav>
+            <details className="mt-2 max-w-3xl">
+              <summary className="inline-flex min-h-8 cursor-pointer items-center font-mono text-[10.5px] text-faint hover:text-ink">
+                Privacy &amp; analytics
+              </summary>
+              <div className="mt-1.5 rounded border border-line bg-surface px-3 py-2.5">
+                <PrivacyControls showToggle />
+              </div>
+            </details>
             <p className="mt-2 font-mono text-[10.5px] text-faint">
-              OrthoScope {staticMode ? "education edition" : "Research"}
-              {ATLAS_ENABLED ? (staticMode ? " · CT atlas & bone models · simulated knee MRI" : " · slice atlas owner preview · simulated knee MRI") : " · simulated knee MRI"} · no patient uploads · no diagnoses · no cookies or personal tracking
+              OrthoScope · interactive musculoskeletal imaging · simulated knee MRI in this edition · no patient uploads · no diagnoses · no cookies or personal tracking
             </p>
           </footer>
         </main>

@@ -43,7 +43,7 @@ next-env.d.ts
 /.public-demo.staging-*/
 
 # Local runtime state
-/.wrangler/
+.wrangler/
 *.db
 *.sqlite3
 backend/.runtime/

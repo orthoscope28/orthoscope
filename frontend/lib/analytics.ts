@@ -1,9 +1,17 @@
 /**
- * Privacy-conscious aggregate analytics. Events carry an anonymous,
- * per-tab session id (kept in sessionStorage, never linked to a person) and a
- * random event id for server-side deduplication. No cookies, IP-derived data,
- * fingerprints or medical information are sent.
+ * Privacy-conscious aggregate analytics.
+ *
+ * Events carry an anonymous per-tab session id (kept in sessionStorage, never linked
+ * to a person) and a random event id for server-side deduplication. No cookies,
+ * IP-derived identifiers, fingerprints or medical information are sent. The client
+ * adds only a coarse device category (mobile / tablet / desktop) from viewport width.
+ *
+ * The static public build sends events ONLY when NEXT_PUBLIC_ANALYTICS_ENDPOINT is
+ * configured at build time (see docs/analytics-access.md). Without it, nothing is
+ * sent. Automated browsers (navigator.webdriver) and opted-out browsers never send.
  */
+import { analyticsEndpointUrl } from "@/lib/contact";
+
 export type AnalyticsEvent =
   | "page_view"
   | "docs_view"
@@ -13,6 +21,7 @@ export type AnalyticsEvent =
   | "anatomy_view"
   | "dataset_view"
   | "model_view"
+  | "feedback_view"
   | "feedback_submit"
   | "experiment_view"
   | "glossary_view"
@@ -21,6 +30,10 @@ export type AnalyticsEvent =
   | "exercise_answered"
   | "lesson_viewed"
   | "lesson_completed"
+  | "lesson_bookmarked"
+  | "practice_answered"
+  | "worksheet_printed"
+  | "mode_changed"
   | "overlay_rendered"
   | "comparison_viewed"
   | "first_image_rendered"
@@ -32,7 +45,9 @@ export type AnalyticsEvent =
   | "step_performed"
   | "step_skipped"
   | "tour_exited"
-  | "tour_completed";
+  | "tour_completed"
+  | "session_end"
+  | "app_error";
 
 export type AnalyticsSurface =
   | "overview"
@@ -57,7 +72,9 @@ const CAMPAIGN_KEY = "orthoscope-analytics-campaign";
 const SESSION_TS_KEY = "orthoscope-analytics-session-start";
 const OPTOUT_KEY = "orthoscope-analytics-optout";
 
-/** True when this browser has been told not to send analytics events (owner console toggle). */
+let sessionInteracted = false;
+
+/** True when this browser has been told not to send analytics events (owner console toggle or privacy control). */
 export function isAnalyticsOptedOut(): boolean {
   if (typeof window === "undefined") return false;
   try {
@@ -78,23 +95,22 @@ export function setAnalyticsOptOut(on: boolean): void {
   }
 }
 
-/**
- * Automated browsers (navigator.webdriver) and opted-out browsers do not send events.
- * This keeps scripted tests and the owner's own visits out of the counts without
- * collecting any identifier: the check runs on the client before a session id exists.
- */
-function analyticsDisabled(): boolean {
-  if (typeof window === "undefined") return true;
-  // The static educational build has no write service; it relies on Freebuff visit reporting instead.
-  if (process.env.NEXT_PUBLIC_EDUCATION_STATIC === "1") return true;
-  if (isAnalyticsOptedOut()) return true;
+/** True when this build can send events (full app with API, or static build with a configured collector). */
+export function analyticsActive(): boolean {
+  if (typeof window === "undefined") return false;
+  if (!analyticsEndpointUrl()) return false;
+  if (isAnalyticsOptedOut()) return false;
   try {
     const nav = window.navigator as Navigator & { webdriver?: boolean };
-    if (nav.webdriver === true) return true;
+    if (nav.webdriver === true) return false;
   } catch {
     /* ignore */
   }
-  return false;
+  return true;
+}
+
+function analyticsDisabled(): boolean {
+  return !analyticsActive();
 }
 
 function randomId(): string {
@@ -127,7 +143,11 @@ export function getSessionId(): string | null {
   }
 }
 
-/** Optional campaign tag from `?ref=` or `?utm_source=`; kept for this tab only. */
+/**
+ * Referral source for this tab: an explicit campaign tag from `?ref=` or
+ * `?utm_source=`, otherwise a coarse category from the referring page type.
+ * The full referrer URL and hostname are never stored or sent.
+ */
 function getCampaign(): string | undefined {
   if (typeof window === "undefined") return undefined;
   try {
@@ -135,12 +155,46 @@ function getCampaign(): string | undefined {
     if (existing) return existing;
     const params = new URLSearchParams(window.location.search);
     const raw = (params.get("ref") || params.get("utm_source") || "").trim().toLowerCase();
-    if (!raw) return undefined;
-    const clean = raw.replace(/[^a-z0-9_.-]/g, "-").slice(0, 40);
-    if (clean) window.sessionStorage.setItem(CAMPAIGN_KEY, clean);
-    return clean || undefined;
+    let value = raw ? raw.replace(/[^a-z0-9_.-]/g, "-").slice(0, 40) : "";
+    if (!value) {
+      let ref = "";
+      try {
+        ref = document.referrer || "";
+      } catch {
+        ref = "";
+      }
+      if (!ref) {
+        value = "direct";
+      } else {
+        try {
+          const refUrl = new URL(ref);
+          const here = window.location.hostname;
+          if (refUrl.hostname === here) value = "internal";
+          else if (/(^|\.)(google|bing|duckduckgo|yahoo|ecosia|baidu|yandex)\./.test(refUrl.hostname)) value = "search";
+          else if (/(^|\.)(twitter|x|facebook|instagram|linkedin|reddit|mastodon|bsky|tiktok|youtube)\./.test(refUrl.hostname)) value = "social";
+          else value = "external";
+        } catch {
+          value = "external";
+        }
+      }
+    }
+    if (value) window.sessionStorage.setItem(CAMPAIGN_KEY, value);
+    return value || undefined;
   } catch {
     return undefined;
+  }
+}
+
+/** Coarse device category from viewport size only. Not a fingerprint. */
+function deviceCategory(): "mobile" | "tablet" | "desktop" {
+  if (typeof window === "undefined") return "desktop";
+  try {
+    const w = window.innerWidth || 1280;
+    if (w < 640) return "mobile";
+    if (w < 1024) return "tablet";
+    return "desktop";
+  } catch {
+    return "desktop";
   }
 }
 
@@ -150,6 +204,8 @@ export interface TrackExtra {
   dataset_id?: string;
   engaged?: boolean;
   duration_ms?: number;
+  /** Synthetic case identifier only (for example synthetic-mrnet-quick:test:151 or its exam number). Never patient data. */
+  case_key?: string;
 }
 
 function currentPath(): string {
@@ -161,11 +217,16 @@ function currentPath(): string {
   }
 }
 
+const CASE_KEY_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
+
 function send(event: AnalyticsEvent, surface: AnalyticsSurface, meta?: Record<string, string | number | boolean>, extra?: TrackExtra): void {
   if (analyticsDisabled()) return;
+  const url = analyticsEndpointUrl();
+  if (!url) return;
+  if (event !== "page_view" && event !== "session_end" && event !== "app_error") sessionInteracted = true;
   try {
     // Keep meta flat, short and free of identifiers.
-    const privateKeys = new Set(["correct", "answer", "answer_id", "answer_index", "case_id", "case", "exam_id", "query", "referrer", "ip", "token", "email"]);
+    const privateKeys = new Set(["correct", "answer", "answer_id", "answer_index", "case_id", "case", "case_key", "exam_id", "query", "referrer", "ip", "token", "email"]);
     const cleanMeta: Record<string, string | number | boolean> = {};
     if (meta) {
       for (const [k, v] of Object.entries(meta).slice(0, 8)) {
@@ -182,12 +243,14 @@ function send(event: AnalyticsEvent, surface: AnalyticsSurface, meta?: Record<st
       event_id: randomId(),
       path: (extra?.path ?? currentPath()).slice(0, 180),
       campaign: getCampaign() ?? null,
+      device: deviceCategory(),
     };
     if (extra?.region) payload.region = extra.region.slice(0, 60);
     if (extra?.dataset_id) payload.dataset_id = extra.dataset_id.slice(0, 60);
+    if (extra?.case_key && CASE_KEY_RE.test(extra.case_key)) payload.case_key = extra.case_key;
     if (typeof extra?.engaged === "boolean") payload.engaged = extra.engaged;
     if (typeof extra?.duration_ms === "number") payload.duration_ms = Math.max(0, Math.min(86_400_000, Math.round(extra.duration_ms)));
-    void fetch("/api/analytics/events", {
+    void fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -252,4 +315,16 @@ export function createThrottledTracker(event: AnalyticsEvent, surface: Analytics
       }
     }
   };
+}
+
+/** Send an engaged-session summary once when the page is hidden or unloaded. No page content is included. */
+export function trackSessionEnd(surface: AnalyticsSurface, startedAt: number): void {
+  if (analyticsDisabled()) return;
+  const duration = Math.max(0, Date.now() - startedAt);
+  send("session_end", surface, { interacted: sessionInteracted }, { engaged: sessionInteracted && duration >= 10_000, duration_ms: duration });
+}
+
+/** Send a privacy-safe application error notice (error family only, never the message or stack). */
+export function trackAppError(surface: AnalyticsSurface, kind: "script_error" | "unhandled_rejection" | "chunk_load" | "offline"): void {
+  send("app_error", surface, { kind });
 }

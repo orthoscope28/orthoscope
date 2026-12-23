@@ -71,10 +71,7 @@ PUBLIC_OUTPUT_FORBIDDEN_SUBSTRINGS = (
     '"/atlas"',
     "slice atlas",
     "ct atlas",
-    "explore anatomy, one slice at a time",
     "real public ct reference",
-    "bone model",
-    "ct slices",
 )
 PUBLIC_OUTPUT_FORBIDDEN_HTML_SUBSTRINGS = PUBLIC_OUTPUT_FORBIDDEN_SUBSTRINGS
 # JavaScript must not carry atlas copy, labels or data paths either. Generic words
@@ -82,7 +79,6 @@ PUBLIC_OUTPUT_FORBIDDEN_HTML_SUBSTRINGS = PUBLIC_OUTPUT_FORBIDDEN_SUBSTRINGS
 PUBLIC_OUTPUT_FORBIDDEN_JS_SUBSTRINGS = PUBLIC_OUTPUT_FORBIDDEN_SUBSTRINGS + (
     "bone model · cross-sections",
     "open the slice atlas",
-    "explore anatomy",
 )
 
 

@@ -2,6 +2,19 @@
 
 This guide covers running OrthoScope Research locally, in Docker, and as a public demonstration website. For day-to-day setup see [installation.md](installation.md).
 
+## December 2026 static education edition (prepared, not deployed)
+
+The reviewed public build is the static export at `public-demo/education-build`, served on Freebuff Sites by `scripts/sites/orthoscope-static-worker.mjs` (config `scripts/sites/wrangler.jsonc`). The live site was **not** changed during the improvement cycle.
+
+- Build: `.venv/bin/python scripts/build_static_education.py --site-url https://orthoscope-education-y65uyy.freebuff.site` (add `--skip-export` only when reusing the existing `public-demo/education` bundle). The build writes `version.json` with `build_id`, `built_at`, `site_url` and editions; allowed routes are `/`, `/workspace/`, `/learn/`, `/anatomy/`, `/compare/`, `/about/`, `/feedback/`, `/404/`, `/404.html`, plus `sitemap.xml`, `robots.txt`, `version.json` and `og.png`.
+- Worker headers verified with Wrangler: `Content-Security-Policy` (`default-src 'self'`; inline styles/scripts allowed for the static export; `connect-src` adds `ANALYTICS_ORIGIN` only when set), `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`.
+- Caching: `/_next/static/*` and `/education-data/assets/*` → `public, max-age=31536000, immutable`; HTML/manifest → `no-cache`; `/version.json` and Worker 404/error responses → `no-store`. HTML 404 fallback for navigations; missing raw assets still return 404. `run_worker_first: true` is set in `wrangler.jsonc`.
+- Local Worker test: `npx --yes wrangler@4.177.0 dev --config scripts/sites/wrangler.jsonc --port 8799 --ip 127.0.0.1`; restart Wrangler after rebuilding files if needed.
+- Private/full-app routes (`/admin`, `/api/*`, `/atlas*`, datasets, docs, experiments, registry, validation, glossary) are not in the static build and return 404. The static edition has no database: feedback falls back to email/copy and analytics sends nothing unless the collector variables below are set at build time.
+- Optional public analytics/feedback collector: set `NEXT_PUBLIC_ANALYTICS_ENDPOINT` and `NEXT_PUBLIC_FEEDBACK_ENDPOINT` to an HTTPS FastAPI host, set `ORTHOSCOPE_CORS_ORIGINS` on that API, and set Worker variable `ANALYTICS_ORIGIN` to the same origin before publishing. Full setup, owner `/admin` access and privacy notes: [analytics-access.md](analytics-access.md).
+- Release checks: `scripts/check_links.py`, `scripts/uptime_check.py`, `scripts/verify_release.py` and browser suites described in [uptime-monitoring.md](uptime-monitoring.md) and [improvement-cycle-2026-12.md](improvement-cycle-2026-12.md).
+- Deployment requires separate owner approval. Do not publish or overwrite the live site from this workspace without it.
+
 ## What can be deployed publicly
 
 A public deployment should run in **demo mode**. It exposes the synthetic development fixture and the stored synthetic experiment results, and nothing restricted.

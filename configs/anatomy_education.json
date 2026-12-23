@@ -1,0 +1,1051 @@
+{
+  "schema_version": 1,
+  "review_status": "not_medically_reviewed",
+  "disclaimer": "Educational reference content for OrthoScope. It is not medically reviewed and not for diagnosis or treatment. Content is simplified for learners; check a current anatomy text or a qualified teacher for clinical or exam use.",
+  "source_policy": "References are OpenStax Anatomy and Physiology 2e sections (URLs checked 2026-12-23) and standard anatomy textbooks. No invented citations.",
+  "entries": {
+    "vertebral_column": {
+      "common_name": "Spine",
+      "location": "Midline axis of the skeleton: from the base of the skull through the neck and back to the pelvis.",
+      "function": "Supports the head and trunk, protects the spinal cord and gives attachment to muscles and ribs.",
+      "articulations": [
+        "skull",
+        "ribs",
+        "sacrum",
+        "pelvis"
+      ],
+      "biomechanics": "Stacked vertebrae and discs share load while small joints guide bending, extension and rotation.",
+      "imaging_examples": "X-ray, CT and MRI answer different questions about the spine. OrthoScope has no viewable spine image yet (reference only).",
+      "learning_activities": "Select the vertebral column in the Anatomy Explorer and compare its cervical, thoracic and lumbar regions.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 7.3 The Vertebral Column",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column"
+        },
+        {
+          "label": "OpenStax A&P 2e, 9.3 Cartilaginous Joints",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-3-cartilaginous-joints"
+        }
+      ]
+    },
+    "skull": {
+      "common_name": "Skull",
+      "location": "Head; encloses the brain and forms the face and the upper part of the jaw joint.",
+      "function": "Protects the brain and sense organs and provides attachment for head and jaw muscles.",
+      "articulations": [
+        "mandible",
+        "cervical_spine"
+      ],
+      "biomechanics": "A rigid vault and facial buttresses protect soft tissue and transfer chewing forces to the cranial base.",
+      "imaging_examples": "CT shows skull bone in detail; MRI shows the brain and soft tissues. OrthoScope has no viewable skull image yet (reference only).",
+      "learning_activities": "Find the skull on the Anatomy Explorer body map and locate the mandible and upper neck below it.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 7.2 The Skull",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull"
+        }
+      ]
+    },
+    "mandible": {
+      "common_name": "Lower jaw",
+      "location": "Lower part of the face, below the upper jaw of the skull.",
+      "function": "Holds the lower teeth and moves during chewing and speech at the jaw joint.",
+      "articulations": [
+        "skull"
+      ],
+      "biomechanics": "A lever pulled by jaw-closing muscles generates bite force at the teeth.",
+      "imaging_examples": "X-ray and CT show jaw bone; MRI can show the jaw joint. OrthoScope has no viewable mandible image yet (reference only).",
+      "learning_activities": "Search 'jaw' in the Anatomy Explorer and select the mandible to see where it meets the skull.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 7.2 The Skull",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull"
+        }
+      ]
+    },
+    "cervical_spine": {
+      "common_name": "Neck spine",
+      "location": "Neck, between the skull above and the thoracic spine below.",
+      "function": "Supports the head, protects the upper spinal cord and guides neck movement.",
+      "articulations": [
+        "skull",
+        "thoracic_spine"
+      ],
+      "biomechanics": "Its joints trade stability for a wide range of head flexion, extension, bending and rotation.",
+      "imaging_examples": "X-ray and CT show alignment and bone; MRI shows discs, nerves and cord. OrthoScope has no viewable cervical image yet (reference only).",
+      "learning_activities": "In the Anatomy Explorer, compare the cervical and lumbar spine entries and their positions on the body map.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 7.3 The Vertebral Column",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column"
+        }
+      ]
+    },
+    "thoracic_spine": {
+      "common_name": "Mid-back spine",
+      "location": "Upper and middle back, between the cervical spine and the lumbar spine.",
+      "function": "Supports the trunk, protects the spinal cord and anchors the rib cage.",
+      "articulations": [
+        "cervical_spine",
+        "lumbar_spine",
+        "ribs"
+      ],
+      "biomechanics": "The rib cage restricts its motion, while the column still permits bending and rotation.",
+      "imaging_examples": "X-ray and CT are common for bone and alignment; MRI shows discs and cord. OrthoScope has no viewable thoracic image yet (reference only).",
+      "learning_activities": "Select the thoracic spine in the Anatomy Explorer and find the ribs linked to it.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 7.3 The Vertebral Column",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column"
+        },
+        {
+          "label": "OpenStax A&P 2e, 7.4 The Thoracic Cage",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-4-the-thoracic-cage"
+        }
+      ]
+    },
+    "lumbar_spine": {
+      "common_name": "Lower back spine",
+      "location": "Lower back, between the thoracic spine and the sacrum.",
+      "function": "Carries much of the upper body weight and allows the trunk to bend and twist.",
+      "articulations": [
+        "thoracic_spine",
+        "sacrum"
+      ],
+      "biomechanics": "Large vertebral bodies resist compression; discs and joints allow flexion and extension.",
+      "imaging_examples": "X-ray and CT show bone and alignment; MRI shows discs and nerves. OrthoScope has no viewable lumbar image yet (reference only).",
+      "learning_activities": "Find the lumbar spine on the body map and compare its position with the sacrum and pelvis.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 7.3 The Vertebral Column",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column"
+        }
+      ]
+    },
+    "sacrum": {
+      "common_name": "Sacrum",
+      "location": "Base of the spine, between the two hip bones at the back of the pelvis.",
+      "function": "Transfers weight from the spine to the pelvis and helps form the back of the pelvic ring.",
+      "articulations": [
+        "lumbar_spine",
+        "coccyx",
+        "ilium",
+        "pelvis"
+      ],
+      "biomechanics": "Wedge-shaped and fused segments transmit upper-body load into the two sacroiliac joints.",
+      "imaging_examples": "X-ray and CT show sacral bone; MRI shows marrow and soft tissues. OrthoScope has no viewable sacrum image yet (reference only).",
+      "learning_activities": "In the Anatomy Explorer, select the sacrum and find where it sits between the lumbar spine and pelvis.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 7.3 The Vertebral Column",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column"
+        }
+      ]
+    },
+    "coccyx": {
+      "common_name": "Tailbone",
+      "location": "Lowest end of the vertebral column, below and attached to the sacrum.",
+      "function": "Provides attachment for pelvic floor muscles and ligaments.",
+      "articulations": [
+        "sacrum"
+      ],
+      "biomechanics": "Small and largely fused; it moves slightly and bears load mostly when sitting.",
+      "imaging_examples": "X-ray and CT are used for suspected bone injury; it is usually not imaged on its own. OrthoScope has no viewable coccyx image yet (reference only).",
+      "learning_activities": "Find the coccyx at the bottom of the spine on the posterior body map.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 7.3 The Vertebral Column",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column"
+        }
+      ]
+    },
+    "ribs": {
+      "common_name": "Rib cage",
+      "location": "Chest wall, extending from the thoracic spine around to the front of the chest.",
+      "function": "Protect the heart and lungs and move during breathing.",
+      "articulations": [
+        "thoracic_spine",
+        "sternum"
+      ],
+      "biomechanics": "The ribs and sternum form a cage that expands and recoils with breathing.",
+      "imaging_examples": "Chest X-ray and CT show the ribs well; MRI is used less often. OrthoScope has no viewable rib image yet (reference only).",
+      "learning_activities": "On the anterior body map, select the ribs and compare their position with the sternum.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 7.4 The Thoracic Cage",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-4-the-thoracic-cage"
+        }
+      ]
+    },
+    "sternum": {
+      "common_name": "Breastbone",
+      "location": "Front centre of the chest, between the ribs and below the clavicles.",
+      "function": "Protects the heart and great vessels and anchors the ribs and clavicles.",
+      "articulations": [
+        "ribs",
+        "clavicle"
+      ],
+      "biomechanics": "It moves slightly with breathing and receives load from the ribs and clavicles.",
+      "imaging_examples": "Chest X-ray and CT show the sternum; ultrasound can assess its surface. OrthoScope has no viewable sternum image yet (reference only).",
+      "learning_activities": "Select the sternum on the anterior body map and find its links to the ribs and clavicles.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 7.4 The Thoracic Cage",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-4-the-thoracic-cage"
+        }
+      ]
+    },
+    "clavicle": {
+      "common_name": "Collarbone",
+      "location": "Front of the shoulder, between the sternum and the scapula.",
+      "function": "Holds the shoulder out from the trunk and transfers forces between arm and trunk.",
+      "articulations": [
+        "sternum",
+        "scapula"
+      ],
+      "biomechanics": "A strut that keeps the arm away from the chest; it can bend or break in a fall onto the shoulder.",
+      "imaging_examples": "X-ray and CT show the clavicle well. OrthoScope has no viewable clavicle image yet (reference only).",
+      "learning_activities": "Find the clavicle on the anterior body map and follow it from the sternum to the shoulder.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.1 The Pectoral Girdle",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-1-the-pectoral-girdle"
+        }
+      ]
+    },
+    "scapula": {
+      "common_name": "Shoulder blade",
+      "location": "Back of the shoulder, sliding over the rib cage.",
+      "function": "Forms the shoulder socket and gives attachment to rotator cuff and other shoulder muscles.",
+      "articulations": [
+        "humerus",
+        "clavicle"
+      ],
+      "biomechanics": "Its muscles hold the socket in place and rotate it as the arm lifts.",
+      "imaging_examples": "X-ray and CT show scapular bone; MRI shows muscles and tendons. OrthoScope has no viewable scapula image yet (reference only).",
+      "learning_activities": "Switch the Anatomy Explorer to the posterior view and select the scapula.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.1 The Pectoral Girdle",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-1-the-pectoral-girdle"
+        }
+      ]
+    },
+    "shoulder_joint": {
+      "common_name": "Shoulder",
+      "location": "Upper arm and shoulder, where the humeral head meets the scapula.",
+      "function": "A ball-and-socket joint with a wide range of motion for placing the hand in space.",
+      "articulations": [
+        "humerus",
+        "scapula",
+        "clavicle"
+      ],
+      "biomechanics": "The shallow socket favours mobility over stability, so muscles and ligaments provide most stability.",
+      "imaging_examples": "X-ray shows joint alignment; MRI or ultrasound show tendons and cartilage. OrthoScope has no viewable shoulder image yet (reference only).",
+      "learning_activities": "Select the shoulder joint on the body map, then compare it with the hip joint entry.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 9.6 Anatomy of Selected Synovial Joints",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-6-anatomy-of-selected-synovial-joints"
+        }
+      ]
+    },
+    "humerus": {
+      "common_name": "Upper arm bone",
+      "location": "Upper arm, from the shoulder above to the elbow below.",
+      "function": "Links the shoulder to the elbow and serves as a lever for arm movement.",
+      "articulations": [
+        "shoulder_joint",
+        "elbow_joint",
+        "radius",
+        "ulna"
+      ],
+      "biomechanics": "Acts as a long lever; its rounded lower end forms the elbow hinge with the forearm bones.",
+      "imaging_examples": "X-ray and CT show the humerus well; MRI shows marrow and soft tissues. OrthoScope has no viewable humerus image yet (reference only).",
+      "learning_activities": "Find the humerus on the body map and follow it from the shoulder to the elbow.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "elbow_joint": {
+      "common_name": "Elbow",
+      "location": "Arm, between the upper arm and the forearm.",
+      "function": "A hinge joint that bends and straightens the forearm and allows some rotation.",
+      "articulations": [
+        "humerus",
+        "radius",
+        "ulna"
+      ],
+      "biomechanics": "Bony hinge and ligaments guide motion while muscles drive bending and rotation.",
+      "imaging_examples": "X-ray and CT show elbow bones; MRI or ultrasound show tendons and ligaments. OrthoScope has no viewable elbow image yet (reference only).",
+      "learning_activities": "Select the elbow on the anterior body map and compare its position with the wrist below.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 9.6 Anatomy of Selected Synovial Joints",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-6-anatomy-of-selected-synovial-joints"
+        }
+      ]
+    },
+    "radius": {
+      "common_name": "Thumb-side forearm bone",
+      "location": "Forearm, on the thumb side, from the elbow to the wrist.",
+      "function": "Rotates around the ulna during forearm rotation and carries load from the hand.",
+      "articulations": [
+        "elbow_joint",
+        "ulna",
+        "scaphoid",
+        "lunate"
+      ],
+      "biomechanics": "Pivots around the ulna during pronation and supination and transfers hand loads to the elbow.",
+      "imaging_examples": "X-ray and CT show the radius; MRI shows soft tissues. OrthoScope has no viewable radius image yet (reference only).",
+      "learning_activities": "Find the radius on the body map and compare it with the ulna next to it.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "ulna": {
+      "common_name": "Little-finger-side forearm bone",
+      "location": "Forearm, on the little-finger side, from the elbow to the wrist.",
+      "function": "Forms the main hinge with the humerus and stabilises the wrist.",
+      "articulations": [
+        "elbow_joint",
+        "radius",
+        "wrist"
+      ],
+      "biomechanics": "Acts as a stable hinge at the elbow while the radius rotates around it.",
+      "imaging_examples": "X-ray and CT show the ulna; MRI shows soft tissues. OrthoScope has no viewable ulna image yet (reference only).",
+      "learning_activities": "Select the ulna in the Anatomy Explorer and compare its ends with those of the radius.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "wrist": {
+      "common_name": "Wrist",
+      "location": "Between the forearm and the hand; contains eight carpal bones.",
+      "function": "Connects the hand to the forearm and allows bending, straightening and side movement.",
+      "articulations": [
+        "radius",
+        "ulna",
+        "metacarpals",
+        "hand"
+      ],
+      "biomechanics": "Small carpal bones move together as a flexible link that transfers hand loads to the forearm.",
+      "imaging_examples": "X-ray and CT show wrist bones; MRI shows ligaments and cartilage. OrthoScope has no viewable wrist image yet (reference only).",
+      "learning_activities": "Search 'wrist' in the Anatomy Explorer and compare the wrist entry with its eight carpal bones.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "scaphoid": {
+      "common_name": "Scaphoid",
+      "location": "Wrist, on the thumb side, below the radius.",
+      "function": "Part of the wrist's flexible bridge between the forearm and the hand.",
+      "articulations": [
+        "radius",
+        "lunate",
+        "trapezium",
+        "capitate"
+      ],
+      "biomechanics": "It spans both rows of carpal bones and carries load across the wrist, especially in wrist extension.",
+      "imaging_examples": "X-ray and CT show the scaphoid; MRI can show marrow and ligaments. OrthoScope has no viewable scaphoid image yet (reference only).",
+      "learning_activities": "Find the scaphoid in the wrist list and note its position on the thumb side.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "lunate": {
+      "common_name": "Lunate",
+      "location": "Central wrist, between the radius and the capitate.",
+      "function": "Stabilises the wrist and helps transfer loads between the forearm and hand.",
+      "articulations": [
+        "radius",
+        "scaphoid",
+        "triquetrum",
+        "capitate"
+      ],
+      "biomechanics": "Acts as a keystone in the wrist's central column and moves with the carpal bones.",
+      "imaging_examples": "X-ray and CT show the lunate; MRI can show its blood supply and marrow. OrthoScope has no viewable lunate image yet (reference only).",
+      "learning_activities": "Select the lunate in the Anatomy Explorer and compare it with the scaphoid beside it.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "triquetrum": {
+      "common_name": "Triquetrum",
+      "location": "Wrist, on the little-finger side, beside the lunate.",
+      "function": "Part of the wrist's carpal row and a stable platform for wrist movement.",
+      "articulations": [
+        "lunate",
+        "pisiform",
+        "hamate"
+      ],
+      "biomechanics": "Moves as part of the carpal arch and guides the wrist toward the little-finger side.",
+      "imaging_examples": "X-ray and CT show the triquetrum; MRI shows ligaments and marrow. OrthoScope has no viewable triquetrum image yet (reference only).",
+      "learning_activities": "Find the triquetrum in the carpal list and note its position next to the pisiform.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "pisiform": {
+      "common_name": "Pisiform",
+      "location": "Wrist, on the little-finger side, at the front of the carpal group.",
+      "function": "A small pebble-shaped bone in a tendon that improves leverage for wrist bending.",
+      "articulations": [
+        "triquetrum"
+      ],
+      "biomechanics": "A sesamoid bone within a tendon that increases the pull of the wrist flexor muscle.",
+      "imaging_examples": "X-ray and CT show the pisiform; ultrasound and MRI show its tendon. OrthoScope has no viewable pisiform image yet (reference only).",
+      "learning_activities": "Select the pisiform and compare its small size with the larger carpal bones around it.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "trapezium": {
+      "common_name": "Trapezium",
+      "location": "Wrist, on the thumb side, between the scaphoid and the thumb metacarpal.",
+      "function": "Forms a saddle joint with the thumb metacarpal that permits thumb opposition.",
+      "articulations": [
+        "scaphoid",
+        "trapezoid",
+        "metacarpals",
+        "thumb"
+      ],
+      "biomechanics": "Its saddle joint lets the thumb pinch and oppose the other fingers.",
+      "imaging_examples": "X-ray and CT show the trapezium; MRI shows joint surfaces. OrthoScope has no viewable trapezium image yet (reference only).",
+      "learning_activities": "Search 'thumb' in the Anatomy Explorer and find the trapezium among the wrist bones.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "trapezoid": {
+      "common_name": "Trapezoid",
+      "location": "Wrist, between the scaphoid, trapezium, capitate and second metacarpal.",
+      "function": "Part of the wrist's carpal arch and a stable base for the index finger.",
+      "articulations": [
+        "scaphoid",
+        "trapezium",
+        "capitate",
+        "metacarpals"
+      ],
+      "biomechanics": "Small and firmly bound; it transmits forces from the index finger into the wrist.",
+      "imaging_examples": "X-ray and CT show the trapezoid; MRI shows ligaments. OrthoScope has no viewable trapezoid image yet (reference only).",
+      "learning_activities": "Find the trapezoid between the trapezium and capitate in the Anatomy Explorer list.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "capitate": {
+      "common_name": "Capitate",
+      "location": "Central wrist, below the lunate and above the third metacarpal.",
+      "function": "The largest carpal bone and the centre of the wrist's motion.",
+      "articulations": [
+        "lunate",
+        "scaphoid",
+        "hamate",
+        "metacarpals"
+      ],
+      "biomechanics": "Acts as the keystone of the carpal arch and the main load-bearing bone of the wrist.",
+      "imaging_examples": "X-ray and CT show the capitate; MRI shows marrow and ligaments. OrthoScope has no viewable capitate image yet (reference only).",
+      "learning_activities": "Select the capitate in the wrist list and compare its position with the metacarpals below.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "hamate": {
+      "common_name": "Hamate",
+      "location": "Wrist, on the little-finger side, between the capitate and fourth and fifth metacarpals.",
+      "function": "Helps form the carpal arch and provides a hook for ligaments and tendons.",
+      "articulations": [
+        "triquetrum",
+        "capitate",
+        "metacarpals"
+      ],
+      "biomechanics": "Its hook guides tendons and helps stabilise the little-finger side of the palm.",
+      "imaging_examples": "X-ray and CT show the hamate; MRI shows ligaments and tendons. OrthoScope has no viewable hamate image yet (reference only).",
+      "learning_activities": "Find the hamate at the little-finger edge of the wrist in the Anatomy Explorer list.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "hand": {
+      "common_name": "Hand",
+      "location": "End of the upper limb, from the wrist to the fingertips.",
+      "function": "Allows grasp, pinch, touch and fine movement.",
+      "articulations": [
+        "wrist",
+        "thumb",
+        "metacarpals",
+        "hand_phalanges"
+      ],
+      "biomechanics": "Many small joints work together, with the thumb's opposition enabling precision grip.",
+      "imaging_examples": "X-ray and CT show hand bones; MRI and ultrasound show tendons and soft tissues. OrthoScope has no viewable hand image yet (reference only).",
+      "learning_activities": "Select the hand on the body map and then explore the metacarpals and phalanges links.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "thumb": {
+      "common_name": "Thumb",
+      "location": "Thumb side of the hand; the first digit.",
+      "function": "Opposes the other fingers to allow pinch and secure grasp.",
+      "articulations": [
+        "trapezium",
+        "hand",
+        "metacarpals"
+      ],
+      "biomechanics": "Its saddle joint and two phalanges make the thumb highly mobile for pinch and grip.",
+      "imaging_examples": "X-ray and CT show thumb bones; MRI and ultrasound show tendons and ligaments. OrthoScope has no viewable thumb image yet (reference only).",
+      "learning_activities": "Search 'thumb' in the Anatomy Explorer and compare its two phalanges with the finger phalanges entry.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "metacarpals": {
+      "common_name": "Hand long bones",
+      "location": "Palm of the hand, between the wrist bones and finger phalanges.",
+      "function": "Form the framework of the palm and connect the fingers to the wrist.",
+      "articulations": [
+        "wrist",
+        "hand",
+        "hand_phalanges",
+        "thumb"
+      ],
+      "biomechanics": "The five shafts form the palm's arch and act as levers for finger movement.",
+      "imaging_examples": "X-ray and CT show the metacarpals; MRI and ultrasound show soft tissues. OrthoScope has no viewable metacarpal image yet (reference only).",
+      "learning_activities": "Select the metacarpals in the Anatomy Explorer and locate them between the wrist and finger phalanges.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "hand_phalanges": {
+      "common_name": "Finger bones",
+      "location": "Fingers of the hand, beyond the metacarpals.",
+      "function": "Form the fingers and allow bending, straightening and fine movement.",
+      "articulations": [
+        "metacarpals",
+        "thumb",
+        "hand"
+      ],
+      "biomechanics": "Proximal, middle and distal phalanges link as small hinges for grasp and pinch.",
+      "imaging_examples": "X-ray and CT show finger phalanges; MRI and ultrasound show tendons. OrthoScope has no viewable hand image yet (reference only).",
+      "learning_activities": "Open the Anatomy Explorer and select finger phalanges to compare their position with the hand and thumb.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.2 Bones of the Upper Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+        }
+      ]
+    },
+    "pelvis": {
+      "common_name": "Pelvis",
+      "location": "Lower trunk, between the lumbar spine and the thighs.",
+      "function": "Supports the trunk, protects pelvic organs and transfers load to the legs.",
+      "articulations": [
+        "sacrum",
+        "hip_joint",
+        "ischium",
+        "pubis"
+      ],
+      "biomechanics": "A closed ring that transfers upper-body weight through the sacrum to both hip joints.",
+      "imaging_examples": "X-ray and CT show the pelvis; MRI shows soft tissue and marrow. OrthoScope has no viewable pelvis image yet (reference only).",
+      "learning_activities": "Select the pelvis on the body map and identify its three parts: ilium, ischium and pubis.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.3 The Pelvic Girdle and Pelvis",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-3-the-pelvic-girdle-and-pelvis"
+        }
+      ]
+    },
+    "ilium": {
+      "common_name": "Upper hip bone",
+      "location": "Upper and largest part of the hip bone, forming the side of the pelvis.",
+      "function": "Forms the sacroiliac joint and supports abdominal contents and hip muscles.",
+      "articulations": [
+        "sacrum",
+        "ischium",
+        "pubis",
+        "hip_joint"
+      ],
+      "biomechanics": "Its broad wing anchors hip and trunk muscles and passes load from the spine to the hip.",
+      "imaging_examples": "X-ray and CT show the ilium; MRI shows marrow and soft tissue. OrthoScope has no viewable ilium image yet (reference only).",
+      "learning_activities": "Find the ilium on the body map and compare it with the lower ischium and pubis.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.3 The Pelvic Girdle and Pelvis",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-3-the-pelvic-girdle-and-pelvis"
+        }
+      ]
+    },
+    "ischium": {
+      "common_name": "Lower hip bone",
+      "location": "Lower and back part of the hip bone.",
+      "function": "Forms the lower part of the hip socket and supports sitting weight.",
+      "articulations": [
+        "ilium",
+        "pubis",
+        "hip_joint"
+      ],
+      "biomechanics": "Its lower part bears weight when sitting and anchors hamstring muscles.",
+      "imaging_examples": "X-ray and CT show the ischium; MRI shows marrow and soft tissue. OrthoScope has no viewable ischium image yet (reference only).",
+      "learning_activities": "Select the ischium in the Anatomy Explorer and locate it below the ilium.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.3 The Pelvic Girdle and Pelvis",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-3-the-pelvic-girdle-and-pelvis"
+        }
+      ]
+    },
+    "pubis": {
+      "common_name": "Front hip bone",
+      "location": "Front part of the hip bone, meeting the other pubis at the midline.",
+      "function": "Forms the front of the pelvic ring and part of the hip socket.",
+      "articulations": [
+        "ischium",
+        "ilium",
+        "hip_joint"
+      ],
+      "biomechanics": "The pubic symphysis joins the two hip bones and closes the pelvic ring.",
+      "imaging_examples": "X-ray, CT and MRI can show the pubis. OrthoScope has no viewable pubis image yet (reference only).",
+      "learning_activities": "Find the pubis at the front centre of the pelvis on the anterior body map.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.3 The Pelvic Girdle and Pelvis",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-3-the-pelvic-girdle-and-pelvis"
+        }
+      ]
+    },
+    "hip_joint": {
+      "common_name": "Hip",
+      "location": "Side of the pelvis, where the femoral head fits into the acetabulum.",
+      "function": "A deep ball-and-socket joint that supports weight and moves the thigh.",
+      "articulations": [
+        "femur",
+        "pelvis",
+        "ilium",
+        "ischium"
+      ],
+      "biomechanics": "Deep socket and strong ligaments give stability while allowing flexion, extension and rotation.",
+      "imaging_examples": "X-ray shows joint alignment; CT and MRI show bone and soft tissue. OrthoScope has no viewable hip image yet (reference only).",
+      "learning_activities": "Select the hip joint on the body map and compare it with the shoulder joint entry.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 9.6 Anatomy of Selected Synovial Joints",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-6-anatomy-of-selected-synovial-joints"
+        }
+      ]
+    },
+    "femur": {
+      "common_name": "Thigh bone",
+      "location": "Thigh, from the hip above to the knee below.",
+      "function": "Carries body weight and acts as a long lever for walking and running.",
+      "articulations": [
+        "hip_joint",
+        "knee_joint",
+        "patella",
+        "tibia"
+      ],
+      "biomechanics": "The body's longest bone; its angled neck and long shaft transmit hip loads to the knee.",
+      "imaging_examples": "X-ray and CT show the femur; MRI shows marrow and soft tissue. OrthoScope has no viewable femur image yet (reference only).",
+      "learning_activities": "Find the femur on the body map and follow it from the hip joint to the knee.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.4 Bones of the Lower Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"
+        }
+      ]
+    },
+    "knee_joint": {
+      "common_name": "Knee",
+      "location": "Leg, between the thigh and the lower leg.",
+      "function": "A large hinge-like joint that bends and straightens the leg and allows slight rotation.",
+      "articulations": [
+        "femur",
+        "tibia",
+        "patella"
+      ],
+      "biomechanics": "Ligaments, menisci and muscles guide rolling and gliding of the femur on the tibia.",
+      "imaging_examples": "Knee MRI shows bones, ligaments, menisci and cartilage. OrthoScope links a viewable simulated knee MRI (computer-generated phantom, not a patient scan).",
+      "learning_activities": "Open the knee joint entry and its simulated knee MRI views, then try the lesson 'Navigating a stack of slices'.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 9.6 Anatomy of Selected Synovial Joints",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-6-anatomy-of-selected-synovial-joints"
+        }
+      ]
+    },
+    "patella": {
+      "common_name": "Kneecap",
+      "location": "Front of the knee, embedded in the quadriceps tendon.",
+      "function": "Improves knee extension leverage and protects the front of the knee joint.",
+      "articulations": [
+        "femur",
+        "knee_joint"
+      ],
+      "biomechanics": "A sesamoid bone that increases the quadriceps lever arm during knee extension.",
+      "imaging_examples": "X-ray and CT show the patella; MRI shows cartilage and tendon. OrthoScope links viewable imaging only to knee joint, ligaments and menisci; this entry is reference only.",
+      "learning_activities": "Search 'kneecap' in the Anatomy Explorer and select the patella to see its position at the knee joint.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.4 Bones of the Lower Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"
+        }
+      ]
+    },
+    "tibia": {
+      "common_name": "Shin bone",
+      "location": "Lower leg, on the medial side, from the knee to the ankle.",
+      "function": "Carries weight from the femur to the foot and forms parts of the knee and ankle joints.",
+      "articulations": [
+        "knee_joint",
+        "femur",
+        "fibula",
+        "ankle_joint"
+      ],
+      "biomechanics": "The larger lower-leg bone bears most weight between knee and ankle.",
+      "imaging_examples": "X-ray and CT show the tibia; MRI shows marrow and soft tissue. OrthoScope links viewable imaging only to knee joint, ligaments and menisci; this entry is reference only.",
+      "learning_activities": "Select the tibia on the body map and compare it with the thinner fibula beside it.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.4 Bones of the Lower Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"
+        }
+      ]
+    },
+    "fibula": {
+      "common_name": "Calf bone",
+      "location": "Lower leg, on the lateral side, from below the knee to the ankle.",
+      "function": "Stabilises the ankle and serves as an attachment for leg muscles.",
+      "articulations": [
+        "tibia",
+        "ankle_joint",
+        "talus"
+      ],
+      "biomechanics": "It bears little weight; it acts mainly as a muscle anchor and lateral brace for the ankle.",
+      "imaging_examples": "X-ray and CT show the fibula; MRI shows soft tissue. OrthoScope has no viewable fibula image yet (reference only).",
+      "learning_activities": "Find the fibula on the body map and follow it down to the ankle joint.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.4 Bones of the Lower Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"
+        }
+      ]
+    },
+    "ankle_joint": {
+      "common_name": "Ankle",
+      "location": "Between the lower leg and the foot, where the talus meets the tibia and fibula.",
+      "function": "A hinge joint that allows the foot to point down and up for walking.",
+      "articulations": [
+        "tibia",
+        "fibula",
+        "talus",
+        "foot"
+      ],
+      "biomechanics": "The ankle's bony mortise guides the talus while ligaments limit side-to-side motion.",
+      "imaging_examples": "X-ray and CT show ankle bones; MRI and ultrasound show ligaments and tendons. OrthoScope has no viewable ankle image yet (reference only).",
+      "learning_activities": "Select the ankle joint on the body map and compare it with the knee and hip joints.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 9.6 Anatomy of Selected Synovial Joints",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-6-anatomy-of-selected-synovial-joints"
+        }
+      ]
+    },
+    "foot": {
+      "common_name": "Foot",
+      "location": "End of the lower limb, below the ankle joint.",
+      "function": "Supports body weight, absorbs impact and lets the body push off during walking.",
+      "articulations": [
+        "ankle_joint",
+        "talus",
+        "calcaneus",
+        "metatarsals"
+      ],
+      "biomechanics": "Bones and ligaments form arches that spring back during each step.",
+      "imaging_examples": "X-ray and CT show foot bones; MRI shows soft tissues. OrthoScope has no viewable foot image yet (reference only).",
+      "learning_activities": "Explore the foot entry, then select the talus, calcaneus and metatarsals from its related links.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.4 Bones of the Lower Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"
+        }
+      ]
+    },
+    "talus": {
+      "common_name": "Ankle bone",
+      "location": "Between the lower leg and the calcaneus; forms the ankle joint.",
+      "function": "Transfers body weight from the lower leg into the foot.",
+      "articulations": [
+        "ankle_joint",
+        "tibia",
+        "fibula",
+        "calcaneus"
+      ],
+      "biomechanics": "It has no muscle attachments and rolls within the ankle mortise to transfer load.",
+      "imaging_examples": "X-ray and CT show the talus; MRI shows marrow and cartilage. OrthoScope has no viewable talus image yet (reference only).",
+      "learning_activities": "Find the talus on the body map and compare its position above the calcaneus.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.4 Bones of the Lower Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"
+        }
+      ]
+    },
+    "calcaneus": {
+      "common_name": "Heel bone",
+      "location": "Back of the foot, below the talus, forming the heel.",
+      "function": "Supports the heel and anchors the Achilles tendon for push-off.",
+      "articulations": [
+        "talus",
+        "cuboid",
+        "foot"
+      ],
+      "biomechanics": "It forms the heel lever for the calf muscles and carries impact at heel strike.",
+      "imaging_examples": "X-ray and CT show the calcaneus; MRI shows marrow and soft tissue. OrthoScope has no viewable calcaneus image yet (reference only).",
+      "learning_activities": "Select the calcaneus in the Anatomy Explorer and locate it below the talus on the body map.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.4 Bones of the Lower Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"
+        }
+      ]
+    },
+    "navicular": {
+      "common_name": "Navicular (foot)",
+      "location": "Medial side of the foot, between the talus and the cuneiforms.",
+      "function": "Transmits load and helps form the medial arch of the foot.",
+      "articulations": [
+        "talus",
+        "cuneiforms",
+        "cuboid"
+      ],
+      "biomechanics": "Acts as a keystone of the medial arch and transfers load from talus to cuneiforms.",
+      "imaging_examples": "X-ray and CT show the navicular; MRI shows marrow. OrthoScope has no viewable navicular image yet (reference only).",
+      "learning_activities": "Find the navicular in the foot list and compare it with the cuboid on the outer side.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.4 Bones of the Lower Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"
+        }
+      ]
+    },
+    "cuboid": {
+      "common_name": "Cuboid",
+      "location": "Lateral side of the foot, between the calcaneus and the metatarsals.",
+      "function": "Stabilises the outer foot and transmits load toward the toes.",
+      "articulations": [
+        "calcaneus",
+        "metatarsals",
+        "navicular"
+      ],
+      "biomechanics": "Forms the outer column of the foot and helps the lateral arch bear load.",
+      "imaging_examples": "X-ray and CT show the cuboid; MRI shows marrow and ligaments. OrthoScope has no viewable cuboid image yet (reference only).",
+      "learning_activities": "Select the cuboid in the Anatomy Explorer and note its position on the outer side of the foot.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.4 Bones of the Lower Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"
+        }
+      ]
+    },
+    "cuneiforms": {
+      "common_name": "Wedge-shaped foot bones",
+      "location": "Midfoot, between the navicular and the first three metatarsals.",
+      "function": "Help form the transverse arch and connect the midfoot to the toes.",
+      "articulations": [
+        "navicular",
+        "metatarsals",
+        "cuboid",
+        "foot"
+      ],
+      "biomechanics": "Three wedge-shaped bones key the transverse arch and share load across the midfoot.",
+      "imaging_examples": "X-ray and CT show the cuneiforms; MRI shows marrow. OrthoScope has no viewable cuneiform image yet (reference only).",
+      "learning_activities": "Select the cuneiform bones and compare their position with the navicular and metatarsals.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.4 Bones of the Lower Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"
+        }
+      ]
+    },
+    "metatarsals": {
+      "common_name": "Foot long bones",
+      "location": "Midfoot and forefoot, between the tarsals and the toe phalanges.",
+      "function": "Form the long arches of the foot and connect the toes to the midfoot.",
+      "articulations": [
+        "cuneiforms",
+        "cuboid",
+        "toe_phalanges",
+        "foot"
+      ],
+      "biomechanics": "Five long bones spread load during stance and act as levers during push-off.",
+      "imaging_examples": "X-ray and CT show the metatarsals; MRI shows marrow and soft tissue. OrthoScope has no viewable metatarsal image yet (reference only).",
+      "learning_activities": "Find the metatarsals in the Anatomy Explorer and compare them with the hand's metacarpals.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.4 Bones of the Lower Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"
+        }
+      ]
+    },
+    "toe_phalanges": {
+      "common_name": "Toe bones",
+      "location": "Toes of the foot, beyond the metatarsals.",
+      "function": "Help balance, push off and grip the ground during walking.",
+      "articulations": [
+        "metatarsals",
+        "foot"
+      ],
+      "biomechanics": "Small hinge joints transmit push-off forces from the toes through the forefoot.",
+      "imaging_examples": "X-ray and CT show toe phalanges; MRI is rarely needed. OrthoScope has no viewable toe image yet (reference only).",
+      "learning_activities": "Select the toe phalanges in the Anatomy Explorer and compare them with the finger phalanges.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 8.4 Bones of the Lower Limb",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"
+        }
+      ]
+    },
+    "tendons": {
+      "common_name": "Tendons",
+      "location": "Throughout the body, joining muscles to bones; knee and ankle tendons are common examples.",
+      "function": "Transmit muscle pull to bone to produce movement and stabilise joints.",
+      "articulations": [],
+      "biomechanics": null,
+      "imaging_examples": "Ultrasound and MRI show tendons; X-ray does not show them directly. OrthoScope has no viewable tendon image yet (reference only).",
+      "learning_activities": "Open the Anatomy Explorer, select tendons and then the knee joint entry to see how they support movement.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 4.3 Connective Tissue Supports and Protects",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/4-3-connective-tissue-supports-and-protects"
+        }
+      ]
+    },
+    "ligaments": {
+      "common_name": "Ligaments",
+      "location": "Across joints throughout the body; knee examples include the cruciate and collateral ligaments.",
+      "function": "Connect bone to bone and limit excessive or abnormal joint movement.",
+      "articulations": [
+        "knee_joint"
+      ],
+      "biomechanics": null,
+      "imaging_examples": "MRI and ultrasound show ligaments; X-ray shows only their effect on joint alignment. OrthoScope links a viewable simulated knee MRI (phantom, not a patient scan) for knee ligaments.",
+      "learning_activities": "Select ligaments, open its knee example and try the lesson on interpreting heatmaps responsibly.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 4.3 Connective Tissue Supports and Protects",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/4-3-connective-tissue-supports-and-protects"
+        },
+        {
+          "label": "OpenStax A&P 2e, 9.6 Anatomy of Selected Synovial Joints",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-6-anatomy-of-selected-synovial-joints"
+        }
+      ]
+    },
+    "cartilage": {
+      "common_name": "Cartilage",
+      "location": "Covers the ends of bones in synovial joints and forms structures such as menisci and discs.",
+      "function": "Provides a low-friction, load-sharing surface and supports flexible tissues.",
+      "articulations": [
+        "knee_joint"
+      ],
+      "biomechanics": null,
+      "imaging_examples": "MRI shows cartilage; X-ray only shows the joint space that cartilage occupies. OrthoScope has no viewable cartilage image yet (reference only).",
+      "learning_activities": "Search 'cartilage' in the Anatomy Explorer and compare it with the menisci entry.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 4.3 Connective Tissue Supports and Protects",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/4-3-connective-tissue-supports-and-protects"
+        }
+      ]
+    },
+    "menisci": {
+      "common_name": "Knee menisci",
+      "location": "Inside the knee joint, between the femur and tibia on the medial and lateral sides.",
+      "function": "Spread load, absorb shock and improve knee stability.",
+      "articulations": [
+        "knee_joint"
+      ],
+      "biomechanics": null,
+      "imaging_examples": "MRI is the main imaging test for menisci; X-ray does not show them. OrthoScope links a viewable simulated knee MRI (phantom, not a patient scan) for knee menisci.",
+      "learning_activities": "Select the menisci entry, open its simulated knee example and compare the planes in the workspace.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 9.6 Anatomy of Selected Synovial Joints",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-6-anatomy-of-selected-synovial-joints"
+        },
+        {
+          "label": "OpenStax A&P 2e, 4.3 Connective Tissue Supports and Protects",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/4-3-connective-tissue-supports-and-protects"
+        }
+      ]
+    },
+    "intervertebral_discs": {
+      "common_name": "Spinal discs",
+      "location": "Between adjacent vertebral bodies throughout the spine.",
+      "function": "Cushion the vertebrae, absorb load and allow small spine movements.",
+      "articulations": [
+        "vertebral_column",
+        "lumbar_spine",
+        "cervical_spine"
+      ],
+      "biomechanics": null,
+      "imaging_examples": "MRI shows discs and nerves; CT shows disc space and bone; X-ray is indirect. OrthoScope has no viewable disc image yet (reference only).",
+      "learning_activities": "Select the intervertebral discs and compare their position with the lumbar spine entry.",
+      "references": [
+        {
+          "label": "OpenStax A&P 2e, 9.3 Cartilaginous Joints",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-3-cartilaginous-joints"
+        },
+        {
+          "label": "OpenStax A&P 2e, 7.3 The Vertebral Column",
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column"
+        }
+      ]
+    }
+  }
+}

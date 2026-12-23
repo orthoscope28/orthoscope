@@ -18,6 +18,9 @@ EVENT_TYPES = [
     # Hands-on tutorial and first-use funnel events (versioned; never combined with legacy demo_completed).
     "first_image_rendered", "first_slice_changed", "exercise_completed", "verified_overlay_viewed",
     "comparison_opened", "tour_started", "step_performed", "step_skipped", "tour_exited", "tour_completed",
+    # Public education edition events and privacy-safe reliability counters.
+    "feedback_view", "lesson_bookmarked", "practice_answered", "worksheet_printed", "mode_changed",
+    "session_end", "app_error",
 ]
 SURFACES = [
     "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
@@ -34,6 +37,8 @@ EventType = Literal[
     "overlay_rendered", "comparison_viewed",
     "first_image_rendered", "first_slice_changed", "exercise_completed", "verified_overlay_viewed",
     "comparison_opened", "tour_started", "step_performed", "step_skipped", "tour_exited", "tour_completed",
+    "feedback_view", "lesson_bookmarked", "practice_answered", "worksheet_printed", "mode_changed",
+    "session_end", "app_error",
 ]
 EventSurface = Literal[
     "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
@@ -41,6 +46,8 @@ EventSurface = Literal[
 ]
 
 _SAFE_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
+_SAFE_LESSON = re.compile(r"^[a-z_]{1,40}$")
+_DEVICE_VALUES = ("desktop", "tablet", "mobile", "other")
 # Public analytics must never store answer keys, correctness, case identifiers, raw queries, referrers or credentials.
 _PRIVATE_META_KEYS = {
     "correct", "answer", "answer_id", "answer_index", "case", "case_id", "exam_id", "patient",
@@ -49,11 +56,28 @@ _PRIVATE_META_KEYS = {
 
 
 class FeedbackCreate(BaseModel):
+    """Voluntary feedback. All structured questions after ``message`` are optional.
+
+    ``website`` is a honeypot field: real visitors never fill it. ``elapsed_ms`` is the
+    time the form was open and helps reject scripted spam. No medical information is
+    requested; visitors are told not to include any.
+    """
+
     category: FeedbackCategory
     message: str = Field(min_length=10, max_length=4000)
     role: str | None = Field(default=None, max_length=60)
     background: str | None = Field(default=None, max_length=120)
     contact: str | None = Field(default=None, max_length=120)
+    goal: str | None = Field(default=None, max_length=500)
+    ease: int | None = Field(default=None, ge=1, le=5)
+    helpful: str | None = Field(default=None, max_length=60)
+    confusing: str | None = Field(default=None, max_length=1000)
+    want_added: str | None = Field(default=None, max_length=1000)
+    again: Literal["yes", "maybe", "no"] | None = None
+    technical_issue: bool = False
+    page_path: str | None = Field(default=None, max_length=120)
+    website: str | None = Field(default=None, max_length=200)
+    elapsed_ms: int | None = Field(default=None, ge=0, le=86_400_000)
 
     @field_validator("message")
     @classmethod
@@ -63,13 +87,24 @@ class FeedbackCreate(BaseModel):
             raise ValueError("message must contain at least 10 non-whitespace characters")
         return v
 
-    @field_validator("role", "contact", "background")
+    @field_validator("role", "contact", "background", "goal", "helpful", "confusing", "want_added")
     @classmethod
     def _clean_optional(cls, v: str | None) -> str | None:
         if v is None:
             return None
         v = v.strip()
         return v or None
+
+    @field_validator("page_path")
+    @classmethod
+    def _clean_page_path(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        # Keep a simple site path only; drop query strings, fragments and whitespace.
+        v = v.strip().split("#", 1)[0].split("?", 1)[0]
+        if not v.startswith("/") or len(v) > 120:
+            return None
+        return "".join(ch for ch in v if ch.isalnum() or ch in "/_-.") or None
 
 
 class FeedbackStatusUpdate(BaseModel):
@@ -88,6 +123,9 @@ class AnalyticsEventCreate(BaseModel):
     campaign: str | None = Field(default=None, max_length=64)
     engaged: bool | None = None
     duration_ms: int | None = Field(default=None, ge=0, le=86_400_000)
+    # Synthetic case identifier only (for example synthetic-mrnet-quick:test:151); never a patient id.
+    case_key: str | None = Field(default=None, max_length=64)
+    device: Literal["desktop", "tablet", "mobile", "other"] | None = None
 
     @field_validator("meta")
     @classmethod
@@ -130,6 +168,18 @@ class AnalyticsEventCreate(BaseModel):
         # Strip query strings and fragments so links with tokens are never stored.
         v = v.split("#", 1)[0].split("?", 1)[0]
         return v[:200] or None
+
+    @field_validator("case_key")
+    @classmethod
+    def _safe_case_key(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip()
+        if not v:
+            return None
+        if not _SAFE_ID.match(v) or not _SAFE_LESSON.match(v.split(":")[0].replace("-", "_")[:40]):
+            raise ValueError("case_key must be a synthetic case identifier (letters, digits and _ . : -)")
+        return v
 
 
 class ExperimentCreate(BaseModel):

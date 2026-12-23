@@ -2,19 +2,22 @@ import type { Metadata } from "next";
 
 /** Shared public-site constants and page metadata helpers. No server-only imports: safe in any component. */
 
-export const SITE_NAME = "OrthoScope Research";
-export const SITE_VERSION = "2.0.0";
+export const SITE_NAME = "OrthoScope";
+export const SITE_TITLE = "OrthoScope | Interactive Musculoskeletal Imaging";
+export const SITE_VERSION = "2.1.0";
 /** Human-readable date of the last content review. Update this with each release. */
-export const SITE_LAST_UPDATED = "2026-12-21";
+export const SITE_LAST_UPDATED = "2026-12-23";
 
+export const SITE_TAGLINE = "Explore anatomy, one slice at a time.";
 export const SITE_DESCRIPTION =
-  "An open research and education platform for musculoskeletal imaging and computational orthopedics: explore anatomy, inspect a synthetic imaging demo, and read reproducible model comparisons. Not a medical device.";
+  "Explore musculoskeletal imaging, discover anatomical structures and understand how medical imaging models work through interactive visualization.";
+export const SITE_CREATOR = "Cole Kim";
 
 export const OG_IMAGE = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "OrthoScope Research — an open research platform for musculoskeletal imaging",
+  alt: "OrthoScope — interactive musculoskeletal imaging education and research",
 };
 
 /**
@@ -28,14 +31,13 @@ export function pageMetadata({ title, description, path }: { title: string; desc
   // A static educational build without a configured public origin must not bake relative URLs,
   // because Next.js would resolve them against its localhost metadataBase default.
   const omitAbsolute = staticEducation && !configuredSiteUrl;
-  const siteName = staticEducation ? "OrthoScope" : SITE_NAME;
-  const fullTitle = `${title} · ${siteName}`;
+  const fullTitle = `${title} | ${SITE_NAME}`;
   const metadata: Metadata = {
     title: { absolute: fullTitle },
     description,
     openGraph: {
       type: "website",
-      siteName,
+      siteName: SITE_NAME,
       title: fullTitle,
       description,
       ...(omitAbsolute ? {} : { url: path, images: [OG_IMAGE] }),
