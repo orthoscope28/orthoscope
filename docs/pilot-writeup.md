@@ -1,5 +1,7 @@
 # Pilot plan and write-up (public beta)
 
+> **Update 2026-12-23 (improvement cycle; no human pilot yet).** This file records the 2026-12-22 public-beta state. Facts that changed in the prepared, undeployed December 2026 build: `docs/pilot-kit.md` is now **v2.0** with five realistic tasks, structured feedback fields, a technical issue log and a summary report template (replacing the four audience tasks mentioned below); the public static build now exports `/about/` and `/feedback/`, and `/feedback/` offers a structured form with an **email/copy fallback only** (no server inbox and no analytics collection on Freebuff Sites without an owner-configured collector); the public Learn page now exports **12 lessons** (not one or three); owner analytics v3 adds a five-stage funnel, date presets and custom range, feedback inbox and CSV/JSON exports. Current local checks: pytest **126 passed**, `bun test` **77 passed**, static browser suite **96/96**, full-app end-to-end **40/40** (real events and one structured feedback row persisted and shown in `/admin`). Human participants, pilot sessions, human feedback and human accessibility review remain **0 / not started**. See [docs/improvement-cycle-2026-12.md](improvement-cycle-2026-12.md) and [docs/feature-status.md](feature-status.md). The statements below are kept as the historical 2026-12-22 record.
+
 **Date:** 2026-12-22
 **Status:** plan complete; **no human pilot has taken place yet**. This document reports zero human results and does not invent any.
 
@@ -24,10 +26,10 @@ The local `data/orthoscope.db` used during engineering contains aggregate browse
 
 ## Method (ready to run when the owner approves outreach)
 
-1. Use `docs/pilot-kit.md` without changes: privacy notice, neutral questions, four audience tasks (student, medical educator/clinician, researcher, accessibility reviewer), observable outcomes and optional structured record.
+1. Use `docs/pilot-kit.md` v2.0 (updated 2026-12-23) without changes: privacy notice, neutral questions, five realistic tasks, optional knowledge check, observable outcomes and structured record. (The original 2026-12-22 plan named four audience tasks; v2.0 supersedes that.)
 2. Ask each participant to use the edition they are reviewing:
    - full local demo with a synthetic fixture and stored experiments, or
-   - static educational edition (read-only; no feedback form inside the static bundle, so collect feedback through the owner's approved channel or the full demo).
+   - static educational edition (read-only; the prepared December 2026 build has a feedback page with an email/copy fallback and no server inbox, so collect feedback through the owner's approved channel or the full demo).
 3. Do not collect patient data, health information, confidential research data or unnecessary demographics. Do not ask for or accept medical advice or real scans.
 4. Record only real responses. Label automated test findings separately from human findings in `docs/feedback-log.md`.
 5. After each session, complete `docs/review-checklist.md`; keep reviewer responses private; delete on request.
@@ -86,4 +88,4 @@ Details: `RELEASE_REPORT.md`, `docs/feature-status.md`, `.run/static_verificatio
 - No human results exist yet; no usability, learning or accessibility claim can be made from automated checks.
 - The synthetic fixture and stored experiments support engineering and teaching checks only; they are not clinical or external-validation evidence.
 - Automated browsers are excluded from analytics; any counts in `/admin` from engineering sessions are not participants.
-- The static edition has no feedback form or analytics endpoint; reviewer feedback must be collected through an owner-approved channel and stored privately.
+- The static edition has no stored feedback inbox or analytics collector by default; its feedback page uses an email/copy fallback, and reviewer feedback must be collected through an owner-approved channel and stored privately.

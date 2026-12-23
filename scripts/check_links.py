@@ -121,8 +121,19 @@ def check_local(out_dir: Path, check_external: bool = False) -> dict:
         path = parsed.path or "/"
         if path.startswith(PRIVATE_PREFIXES):
             errors.append(f"sitemap.xml lists a private route: {loc}")
-        if not route_to_file(out_dir, path).is_file():
+        target = route_to_file(out_dir, path)
+        if not target.is_file():
             errors.append(f"sitemap.xml lists a route with no static file: {loc}")
+        else:
+            html = target.read_text(encoding="utf-8", errors="ignore")
+            canonical = re.search(r'<link[^>]+rel="canonical"[^>]+href="([^"]+)"', html) or re.search(r'<link[^>]+href="([^"]+)"[^>]+rel="canonical"', html)
+            og_url = re.search(r'<meta[^>]+property="og:url"[^>]+content="([^"]+)"', html) or re.search(r'<meta[^>]+content="([^"]+)"[^>]+property="og:url"', html)
+            if not canonical:
+                errors.append(f"sitemap route has no canonical link: {loc}")
+            elif canonical.group(1) != loc:
+                errors.append(f"sitemap URL differs from canonical: sitemap={loc} canonical={canonical.group(1)}")
+            if og_url and og_url.group(1) != loc:
+                errors.append(f"sitemap URL differs from og:url: sitemap={loc} og:url={og_url.group(1)}")
     if not re.search(r"<loc>[^<]+</loc>", sitemap):
         errors.append("sitemap.xml is empty")
 

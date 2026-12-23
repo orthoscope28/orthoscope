@@ -69,6 +69,7 @@ Use a long random value (for example 32 bytes from a password manager or `openss
 - **Feedback hardening:** server-side Pydantic validation and length caps, honeypot field, minimum completion time (under 1.2 s rejected by the API), optional structured fields allow-list, per-address rate limit (default 20 per hour), no medical-data prompt, and honest static fallback. Reject responses use the generic error envelope.
 - **Analytics hardening:** allow-listed events, server-side dedupe, 20-character campaign tags, stripped query strings, no stored IP addresses, 180-day purge (`ORTHOSCOPE_ANALYTICS_RETENTION_DAYS`), automated-browser exclusion and owner/local opt-out.
 - **Dependency maintenance:** no packages were upgraded in this cycle. Run `pip list --outdated`, `bun outdated` and the lockfile checks before a release; `bun install --frozen-lockfile` keeps the tested lockfile.
+- **Residual weakness:** Next.js static export needs inline hydration scripts and inline styles, so CSP allows `'unsafe-inline'` for scripts/styles (plus `'self'` and the optional collector origin). No third-party scripts are allowed, and there is no user-generated HTML in the public static edition, but this is weaker than a nonce/hash CSP. A strict CSP needs a server-rendered build.
 - **Still requires human review:** screen-reader use, keyboard-only full pass, 200% text resize, contrast measurement with a dedicated tool and a qualified security review. No penetration test was run.
 
 ## Reporting a problem

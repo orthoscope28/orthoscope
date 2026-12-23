@@ -24,9 +24,9 @@ Date: 2026-12-23. Branch: `freebuff/7e0d8efd50ddd8dcab3f4cac`. Prepared for owne
 | Caching | Not tuned | Immutable 1-year for `/_next/static/*` and `/education-data/assets/*`; `no-cache` HTML/manifest; `no-store` version/404 |
 | Version and error handling | No build identity; basic error boundary | `/version.json` with build id; client version check with refresh notice; error boundary/retry retained; missing-image handling |
 | Deep links and refresh | Workspace URL could lose the slice on share/refresh | Slice now kept in URL; verified by unit test and browser refresh |
-| Static build | 120 files, 6,829,316 bytes reported | 135 files, 7,323,783 bytes reported; largest file 408,549 bytes |
+| Static build | 120 files, 6,829,316 bytes reported | 135 files, 7,323,789 bytes reported; largest file 408,549 bytes |
 | Homepage initial transfer (local measurement) | 1,379,101 bytes in 28 requests | **691,716 bytes in 36 requests (−49.8%)**; JS 1,097,768 → **514,535 bytes (−53.2%)** |
-| Screenshots | Old set | 35 new screenshots in `screenshots/cycle/` covering desktop, mobile and full-app owner features |
+| Screenshots | Old set | 34 new screenshots in `screenshots/cycle/` covering desktop, mobile and full-app owner features |
 
 ## 2. Discrepancies between development, private and public versions
 
@@ -65,7 +65,7 @@ Method: local Chromium, 1440×1000 viewport, three fresh contexts per page, medi
 
 What this shows: the new build sends about half the bytes on first load despite adding pages and lessons, and the homepage does not download the imaging library (4 small preview assets). What it does **not** show: a speedup. Local load/LCP times were slower in this dev-server measurement (more requests, Wrangler dev overhead, larger rendered home page); real hosted timings were not measured. Repeat visits gain from immutable caching for hashed assets, which the old Python test server did not send.
 
-Deterministic build totals: old 120 files / 6,829,316 bytes / JS 1,561,694 bytes across 31 files; new 135 files / 7,323,783 bytes / JS 1,774,055 bytes across 39 files. `education-build-report.json` records the exact final totals.
+Deterministic build totals: old 120 files / 6,829,316 bytes / JS 1,561,694 bytes across 31 files; new 135 files / 7,323,789 bytes / JS 1,774,055 bytes across 39 files. `education-build-report.json` records the exact final totals.
 
 ## 5. Verification results
 
@@ -76,8 +76,8 @@ All checks ran on the local prepared version, not on the live site.
 | Python test suite | **126 tests passed** (`pytest -q`, exit 0) | `.run/full_pytest.log` |
 | Frontend unit tests | **77 passed, 0 failed** (`bun test`) | `.run/bun_test.log` |
 | TypeScript typecheck | Exit 0 (`bun run typecheck`) | `.run/typecheck.log` |
-| Static production build + validation | Passed; 135 files, 7,323,783 bytes; 12 lessons in capabilities/manifest; allowlist only public routes | `public-demo/education-build-report.json`, `public-demo/education-build/version.json` |
-| Static browser suite (Chromium, Wrangler Worker) | **96/96 passed** | `.run/cycle_static_verify.json` |
+| Static production build + validation | Passed; 135 files, 7,323,789 bytes; 12 lessons in capabilities/manifest; allowlist only public routes | `public-demo/education-build-report.json`, `public-demo/education-build/version.json` |
+| Static browser suite (Chromium, Wrangler Worker) | **96/96 passed** | `.run/cycle_static_verification.json` |
 | Full-app end-to-end (FastAPI + Next dev, fresh SQLite, Chromium) | **40/40 passed**; real events and structured feedback persisted and visible in `/admin`; automated visits produced 0 events; CSV export and date presets verified | `.run/full_e2e_verification.json` |
 | Broken-link check (local static) | PASS — 9 HTML files, 361 internal links, 7 sitemap URLs | `scripts/check_links.py` |
 | Uptime smoke (local Worker, expected build id) | OK — all route/header/404 checks passed | `scripts/uptime_check.py` |
@@ -85,7 +85,7 @@ All checks ran on the local prepared version, not on the live site.
 | Browser engines | Chromium only (headless). Firefox and WebKit are not installed here. | Limitation |
 | Real devices/human review | Not done | Limitation |
 
-Screenshots (35 PNG files, `screenshots/cycle/`):
+Screenshots (34 PNG files, `screenshots/cycle/`):
 
 - Static edition, desktop 1440×1000: `01-home-desktop.png`, `02-home-availability.png`, `03-anatomy-desktop.png`, `04-anatomy-filtered.png`, `05-workspace-explore.png`, `06-workspace-explore-mode.png`, `07-workspace-research-mode.png`, `08-workspace-heatmap.png`, `09-learn-desktop.png`, `10-learn-lesson-completed.png`, `11-learn-practice.png`, `12-learn-overlay-lesson.png`, `13-compare-explore.png`, `14-compare-research.png`, `15-about.png`, `16-feedback.png`, `17-404.png`.
 - Static edition, mobile 390×844: `18-home-mobile.png`, `19-mobile-nav.png`, `20-anatomy-mobile.png`, `21-workspace-mobile.png`, `22-learn-mobile.png`, `23-compare-mobile.png`, `24-about-mobile.png`, `25-feedback-mobile.png`, `26-workspace-mobile-view.png`.

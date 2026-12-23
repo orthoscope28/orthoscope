@@ -1,6 +1,6 @@
 {
   "schema": "orthoscope-education-build-report/1",
-  "generated_at": "2026-12-23T04:16:21Z",
+  "generated_at": "2026-12-23T04:35:44Z",
   "build_command": "NEXT_PUBLIC_EDUCATION_STATIC=1 bun run build",
   "static_env": "NEXT_PUBLIC_EDUCATION_STATIC=1",
   "site_url": "https://orthoscope-education-y65uyy.freebuff.site",
@@ -174,7 +174,7 @@
   "output": {
     "directory": "public-demo/education-build",
     "files": 135,
-    "total_bytes": 7323783,
+    "total_bytes": 7323789,
     "largest_file": {
       "path": "_next/static/chunks/349-17da4b83020290eb.js",
       "bytes": 408549

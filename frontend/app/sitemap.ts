@@ -31,10 +31,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = await resolveSiteUrl();
   const lastModified = new Date(`${SITE_LAST_UPDATED}T00:00:00Z`);
   const pages = STATIC_EDITION ? PUBLIC_PAGES : [...PUBLIC_PAGES, ...FULL_APP_PAGES];
-  return pages.map((page) => ({
-    url: `${siteUrl}${page.path === "/" ? "/" : page.path}`,
-    lastModified,
-    changeFrequency: page.changeFrequency,
-    priority: page.priority,
-  }));
+  // The static export uses trailingSlash: true, so its canonical URLs end in "/".
+  return pages.map((page) => {
+    const path = STATIC_EDITION && page.path !== "/" && !page.path.endsWith("/") ? `${page.path}/` : page.path;
+    return {
+      url: `${siteUrl}${path}`,
+      lastModified,
+      changeFrequency: page.changeFrequency,
+      priority: page.priority,
+    };
+  });
 }

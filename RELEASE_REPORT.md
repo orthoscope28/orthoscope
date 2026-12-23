@@ -1,6 +1,6 @@
 # OrthoScope Research — public-beta release report
 
-> **Update 2026-12-23:** this file records the 2026-12-22 public-beta pass and publication below. A later improvement cycle is prepared locally and **not deployed**. See [docs/improvement-cycle-2026-12.md](docs/improvement-cycle-2026-12.md) for the current before/after, exact counts, test results, performance measurement, screenshots, limitations and readiness assessment, and [docs/feature-status.md](docs/feature-status.md) for status by phase. Current prepared build: 135 files / 7,323,783 bytes; 12 lessons; static `/about/` and `/feedback/` added; 1 viewable simulated knee region and 3 synthetic MRI exams unchanged; pytest 126, bun 77, static browser 96/96, full-app E2E 40/40. The live site was not modified.
+> **Update 2026-12-23:** this file records the 2026-12-22 public-beta pass and publication below. A later improvement cycle is prepared locally and **not deployed**. See [docs/improvement-cycle-2026-12.md](docs/improvement-cycle-2026-12.md) for the current before/after, exact counts, test results, performance measurement, screenshots, limitations and readiness assessment, and [docs/feature-status.md](docs/feature-status.md) for status by phase. Current prepared build: 135 files / 7,323,789 bytes; 12 lessons; static `/about/` and `/feedback/` added; 1 viewable simulated knee region and 3 synthetic MRI exams unchanged; pytest 126, bun 77, static browser 96/96, full-app E2E 40/40. The live site was not modified.
 
 
 **Date:** 2026-12-22 (UTC)

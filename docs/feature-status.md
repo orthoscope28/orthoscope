@@ -20,7 +20,7 @@ The live site `https://orthoscope-education-y65uyy.freebuff.site` still serves t
 | Functional public lessons | **12** | All 12 open, show an activity and a knowledge check; progress, bookmarks, practice and worksheet work in the browser. |
 | Dataset permission tracker | **16 entries** | 8 ready, 4 needs review, 4 permission required (`configs/dataset_permissions.json`, `docs/dataset-permissions.md`). |
 | Static routes | **9 HTML files** | `/`, `/workspace/`, `/learn/`, `/anatomy/`, `/compare/`, `/about/`, `/feedback/`, `/404/`, `/404.html`; plus `sitemap.xml`, `robots.txt`, `version.json`. |
-| Static build size | **135 files, 7,323,783 bytes** | Largest file 408,549 bytes; all hashed JS/JSON immutable. |
+| Static build size | **135 files, 7,323,789 bytes** | Largest file 408,549 bytes; all hashed JS/JSON immutable. |
 | Full local app data | **170 synthetic exams** | Same synthetic fixture, full public demo dataset in demo mode; no real patient images. |
 
 ## Phase-by-phase status
@@ -61,5 +61,6 @@ The live site `https://orthoscope-education-y65uyy.freebuff.site` still serves t
 - Human accessibility review (keyboard-only, screen reader, contrast tool, text resize at 200%).
 - Human pilot with real students/educators and follow-up fixes.
 - Firefox and WebKit cross-browser verification in this environment.
-- Rebranded social sharing image `og.png` (still the older design).
+- Rebranded social sharing image `og.png` (older design) was replaced by a new 1200×630 image on 2026-12-23; no issue remains.
 - Deployment of the new build: owner approval required.
+- Static Next export needs inline runtime scripts/styles, so the Worker CSP keeps `'unsafe-inline'` for scripts and styles instead of a nonce/hash policy. This is weaker than a strict CSP; moving to a nonce-based server build is future hardening, not a current claim.
