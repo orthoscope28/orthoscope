@@ -2,9 +2,24 @@
 
 Date: 2026-12-23/24 UTC. This records the local backup, Git history bundle and source ZIP checks. All files stay on this machine; nothing was pushed to a remote. The detailed table below records the initial 1.0.0 backup `20261224-003225` (build `43222fd5824d`); after the contact-email rebuild `2283f91c0759`, the backup, source ZIP and checksums were regenerated. Current stamps, byte counts and hashes are in `RELEASE_1.0_CHECKSUMS.txt`; the final backup was verified by full extraction, per-file SHA-256 checks and a clean clone of its Git bundle, and the final ZIP by clean extraction.
 
-## Verified local backup (release 1.0.0)
+## Final backup after contact-email rebuild (`2283f91c0759`)
 
-Created with `.venv/bin/python scripts/create_local_backup.py` (the script now also records a per-file byte count and SHA-256 for every archived file).
+Created with `.venv/bin/python scripts/create_local_backup.py` after commit `1c49360`.
+
+| Item | Value |
+| --- | --- |
+| Backup stamp | `20261224-012538` |
+| Working-tree archive | `backups/orthoscope-working-tree-20261224-012538.tar.gz` — **17,461,120 bytes**; SHA-256 `3075d5d411ca66186f0c53b86251a3e7561fd1b11a7e700e09da0e8ad36eec74` |
+| Git history bundle | `backups/orthoscope-git-history-20261224-012538.bundle` — **56,392,148 bytes**; SHA-256 `14596685bd4b8fd5da5f63fe4e67bbff55deb0ba631d7a58fc36c74f93a35a90` |
+| Manifest | `backups/orthoscope-backup-20261224-012538.json` (688 files, 24,025,090 bytes) |
+| Verification | Archive and bundle hashes match the manifest; clean `tar -xzf` extraction checked every one of the 688 files (0 missing, 0 bad, 0 extra); extracted build is `2283f91c0759`; no `.env`, databases, `.pt`, `.run`, `screenshots`, `node_modules`, `.venv` or `atlas/packs` content; `git bundle verify` PASS (complete history); clean `git clone` HEAD = `1c49360` |
+| Evidence | `docs/evidence/release-1.0/final-archive-verification.txt` |
+
+The checksum sidecar `RELEASE_1.0_CHECKSUMS.txt` is updated after the backup and is excluded from the source ZIP; the backup's own copy of that sidecar is one commit behind, but the source in the backup is commit `1c49360`. Rollback archives are listed below.
+
+## Verified local backup at initial 1.0.0 release (historical)
+
+Created with `.venv/bin/python scripts/create_local_backup.py` for initial build `43222fd5824d` (the script records a per-file byte count and SHA-256 for every archived file).
 
 | Item | Value |
 | --- | --- |
@@ -101,10 +116,11 @@ The shipped test suite in the workspace also passed in full (133 pytest tests, 8
 
 ```bash
 mkdir -p /tmp/orthoscope-restore
-tar -xzf backups/orthoscope-working-tree-20261224-003225.tar.gz -C /tmp/orthoscope-restore
-git clone backups/orthoscope-git-history-20261224-003225.bundle /tmp/orthoscope-history
+tar -xzf backups/orthoscope-working-tree-20261224-012538.tar.gz -C /tmp/orthoscope-restore
+git clone backups/orthoscope-git-history-20261224-012538.bundle /tmp/orthoscope-history
 # Rebuild the static education bundle and its generated education-data payload:
-#   NEXT_PUBLIC_EDUCATION_STATIC=1 .venv/bin/python scripts/build_static_education.py \
+#   NEXT_PUBLIC_EDUCATION_STATIC=1 NEXT_PUBLIC_CONTACT_EMAIL='orthoscope28@gmail.com' \
+#     .venv/bin/python scripts/build_static_education.py \
 #     --site-url https://orthoscope-education-y65uyy.freebuff.site
 ```
 

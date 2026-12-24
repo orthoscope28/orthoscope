@@ -1,23 +1,27 @@
 OrthoScope 1.0.0 release checksums
-Generated: 2026-12-24T00:58:34Z
-Live production: https://orthoscope-education-y65uyy.freebuff.site — build_id 43222fd5824d, deployed 2026-12-24T00:47:21Z (preview 00:46:15Z); both published.
+Generated: 2026-12-24T01:26:38Z
+Live production: https://orthoscope-education-y65uyy.freebuff.site — build_id 2283f91c0759 (contact-email rebuild), deployed 2026-12-24T01:14:49Z (preview 01:14:19Z); preview and production deploy operations succeeded.
 
 == Source archive
-183ecac9c67cd22483bff05d5678a34832a87ba9264cfa6a47d4fcdf26eb9fc9  orthoscope-research-source.zip
-source zip bytes: 21249608
-source zip entries: 908 files
-source zip uncompressed bytes: 28902152
-Clean-extraction verification: build version 43222fd5824d; 99 source + 99 build reference files; 7 focused tests passed; check_links PASS (12 HTML files, 683 internal links, 10 sitemap URLs); no forbidden paths.
+e0f8d8ce806c2cf91cbf2e5e44654a88f062db4b9892a0e1c9d8025be7a1b7f2  orthoscope-research-source.zip
+source zip bytes: 21267548
+source zip files: 800 files (918 archive entries including directories)
+source zip uncompressed bytes: 28949945
+Clean-extraction verification: build version 2283f91c0759; contact email present in /about/ and /feedback/; 99 source + 99 build reference files; 7 focused tests passed; check_links PASS (12 HTML files, 683 internal links, 10 sitemap URLs); no forbidden paths; exec bits preserved on docker-entrypoint.sh, bootstrap_demo.py, prepare_public_demo.py, seed_public_demo.py and verify_release.py (verify_atlas.py is not executable).
 
-== Latest local backup 20261224-005803 (commit 53541fa; verified extraction 686/686 files, 0 mismatch)
-7c4b4af76d197c7507bce3cb51977aac0807e90320aaa4b577bec81b27713348  backups/orthoscope-working-tree-20261224-005803.tar.gz
-0abf9540e98d7b335cb4730367314e87df64aaf9d6d06941da9abeabd1d6cf48  backups/orthoscope-git-history-20261224-005803.bundle
-working-tree archive bytes: 17449320 (686 files, 23,992,461 bytes included)
-git bundle bytes: 56322277; clean clone HEAD: 53541fa
+== Latest local backup 20261224-012538 (commit 1c49360; verified extraction 688/688 files, 0 mismatch)
+3075d5d411ca66186f0c53b86251a3e7561fd1b11a7e700e09da0e8ad36eec74  backups/orthoscope-working-tree-20261224-012538.tar.gz
+14596685bd4b8fd5da5f63fe4e67bbff55deb0ba631d7a58fc36c74f93a35a90  backups/orthoscope-git-history-20261224-012538.bundle
+working-tree archive bytes: 17461120 (688 files, 24,025,090 bytes included)
+git bundle bytes: 56392148; clean clone HEAD: 1c49360
 
-== Pre-deployment rollback archive (previous live build 8b86287d5f97)
+== Rollback archive (previous live build 43222fd5824d, before contact-email rebuild)
+02a3c6d4d8cebd9a24eec2b23e82f682fb3ba03b5dc869faa09a07178c1b7dcf  backups/rollback-43222fd5824d.tar.gz
+rollback archive bytes: 8053770; extracted site: 250 files, 11,726,338 bytes; extraction matched saved folder (diff -qr)
+
+== Pre-1.0 rollback archive (previous live build 8b86287d5f97)
 95367303443a0342b06726568ff0d86a106e97fbcc1e43922ac8c2c08d6cbb19  backups/rollback-8b86287d5f97.tar.gz
 rollback archive bytes: 7713381; extracted site: 219 files, 10,776,893 bytes; all 8 old routes verified locally
 
 == Static build
-public-demo/education-build: build_id 43222fd5824d, built_at 2026-12-24T00:07:14Z, 250 files, 11726338 bytes; deployed unchanged from the verified build
+public-demo/education-build: build_id 2283f91c0759, built_at 2026-12-24T01:09:12Z, 250 files, 11,725,742 bytes; deployed unchanged from the verified build
