@@ -65,6 +65,9 @@ export type AnalyticsSurface =
   | "glossary"
   | "admin"
   | "learn"
+  | "reference"
+  | "search"
+  | "educators"
   | "atlas";
 
 const SESSION_KEY = "orthoscope-analytics-session";

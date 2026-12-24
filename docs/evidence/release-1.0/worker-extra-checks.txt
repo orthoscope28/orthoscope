@@ -1,0 +1,43 @@
+# Extra Worker checks at http://127.0.0.1:8799 generated 2026-12-24T00:27:43Z build 43222fd5824d
+# review copies
+/review/orthoscope-medical-review-packet.md             200 text/markdown; charset=utf-8 10613 bytes
+/review/orthoscope-review-register.csv                  200 text/csv; charset=utf-8 30624 bytes
+# private and source paths expected 404
+/admin/                          404
+/admin                           404
+/atlas/                          404
+/api/health                      404
+/api/owner/analytics             404
+/docs/                           404
+/datasets/                       404
+/experiments/                    404
+/models/                         404
+/glossary/                       404
+/registry/                       404
+/validation/                     404
+/docs/reference-images.md        404
+/RELEASE_REPORT.md               404
+/.env                            404
+/backend/main.py                 404
+# unknown path expected 404
+/does-not-exist/                 404
+# version.json cache and build id
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+{  "site": "OrthoScope",  "build_id": "43222fd5824d",  "built_at": "2026-12-24T00:07:14Z",  "static_edition": true}
+# reference asset caching
+HTTP/1.1 200 OK
+Content-Type: image/jpeg
+Cache-Control: public, max-age=86400
+X-Content-Type-Options: nosniff
+# robots.txt
+User-Agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /atlas
+Disallow: /atlas-data/
+
+Sitemap: https://orthoscope-education-y65uyy.freebuff.site/sitemap.xml

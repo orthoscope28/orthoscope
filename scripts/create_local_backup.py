@@ -100,7 +100,7 @@ def main() -> int:
             info.uname = info.gname = ""
             with path.open("rb") as fh:
                 tar.addfile(info, fh)
-            included.append({"path": rel, "bytes": path.stat().st_size})
+            included.append({"path": rel, "bytes": path.stat().st_size, "sha256": sha256_file(path)})
 
     git_ok = False
     git_note = ""
@@ -126,6 +126,7 @@ def main() -> int:
         "git_bundle_bytes": bundle.stat().st_size if git_ok else None,
         "git_bundle_sha256": sha256_file(bundle) if git_ok else None,
         "git_note": git_note,
+        "files": included,
         "excluded": [
             ".env / .env.local (credentials)",
             ".venv/, node_modules/, __pycache__ and build caches",

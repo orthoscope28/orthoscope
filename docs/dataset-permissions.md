@@ -54,12 +54,15 @@ For every candidate dataset, check and record in
 - All atlas entries: unresolved rights (CT volumes, foot model) or unreviewed
   (all entries).
 - Any dataset marked `needs_review` or `permission_required` above.
-- No real CT, MRI or X-ray images are displayed publicly in the current edition.
+- No private atlas pack, restricted dataset (MRNet, MURA, FracAtlas, VerSe, RibFrac, GRAZPEDWRI-DX, TotalSegmentator) or unlicensed patient scan is published. The public reference images are separate: 15 X-rays (13 CC0 1.0 and 2 public-domain cervical spine views), 2 CC0 1.0 CT slice stacks and 2 unmodified CC BY-SA 4.0 knee MRI slices from Wikimedia Commons (see `docs/reference-images.md`). They are normal-anatomy examples from open sources, not diagnostic case data, and are not medically reviewed by OrthoScope.
 
 ## Prioritized regions and what is still missing
 
 The 15 prioritized regions and their public availability are listed in
-`configs/imaging_availability.json`. Publicly, only **one imaging region**
-(knee, simulated MRI) has viewable images. Every other region is reference only.
-Closing those gaps needs both licence clearance and qualified-reader review:
-these are external tasks for the owner (see `docs/improvement-cycle-2026-12.md`).
+`configs/imaging_availability.json`. Publicly, **14 of 15 regions** have
+viewable examples: the 3 synthetic knee MRI exams plus the Wikimedia Commons
+reference images (38 of 54 anatomy structures). The remaining region
+(Skull and jaw) is reference only. Closing the diagnostic gaps
+needs both licence clearance and qualified-reader review: these are external
+tasks for the owner. Qualified review of the public reference images, captions
+and mappings is also still pending.

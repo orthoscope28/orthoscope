@@ -1,0 +1,453 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "generated_at": "2026-12-24T00:13:23Z",
+  "checks": [
+    {
+      "name": "mobile[/] loads expected content",
+      "ok": true,
+      "detail": "Explore human anatomy, one image at a time."
+    },
+    {
+      "name": "mobile[/] no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "axe[mobile390 /] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "mobile[/search/] loads expected content",
+      "ok": true,
+      "detail": "Find an image, structure or lesson"
+    },
+    {
+      "name": "mobile[/search/] no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "axe[mobile390 /search/] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "mobile[/reference/] loads expected content",
+      "ok": true,
+      "detail": "Real X-rays, CT and MRI of normal anatomy"
+    },
+    {
+      "name": "mobile[/reference/] no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "axe[mobile390 /reference/] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "mobile[/educators/] loads expected content",
+      "ok": true,
+      "detail": "Use OrthoScope for teaching and review"
+    },
+    {
+      "name": "mobile[/educators/] no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "axe[mobile390 /educators/] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "mobile[/anatomy/] loads expected content",
+      "ok": true,
+      "detail": "Explore bones, joints and soft tissues"
+    },
+    {
+      "name": "mobile[/anatomy/] no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "axe[mobile390 /anatomy/] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "mobile[/learn/] loads expected content",
+      "ok": true,
+      "detail": "Learn musculoskeletal imaging"
+    },
+    {
+      "name": "mobile[/learn/] no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "axe[mobile390 /learn/] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "mobile[/workspace/] loads expected content",
+      "ok": true,
+      "detail": "Explore a scan slice by slice"
+    },
+    {
+      "name": "mobile[/workspace/] no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "mobile[/compare/] loads expected content",
+      "ok": true,
+      "detail": "Model Comparison"
+    },
+    {
+      "name": "mobile[/compare/] no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "axe[mobile390 /compare/] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "mobile[/about/] loads expected content",
+      "ok": true,
+      "detail": "About OrthoScope"
+    },
+    {
+      "name": "mobile[/about/] no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "axe[mobile390 /about/] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "mobile[/feedback/] loads expected content",
+      "ok": true,
+      "detail": "Send feedback"
+    },
+    {
+      "name": "mobile[/feedback/] no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "axe[mobile390 /feedback/] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "mobile reference: selector starts collapsed",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mobile reference: image fully visible in first viewport after compact heading",
+      "ok": true,
+      "detail": {
+        "imgTop": 482,
+        "imgBottom": 765,
+        "imgW": 332,
+        "viewerTop": 470,
+        "h1Top": 60,
+        "h1Bottom": 159
+      }
+    },
+    {
+      "name": "mobile reference: choosing image collapses selector and loads correct image",
+      "ok": true,
+      "detail": {
+        "open": false,
+        "h2": "Cervical spine"
+      }
+    },
+    {
+      "name": "mobile reference: no overflow after image change",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "mobile reference: visible viewer controls are at least 40px",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "mobile reference: horizontal swipe/pan advances CT slice",
+      "ok": true,
+      "detail": "Real X-rays, CT and MRI of normal anatomy\n\n17 public images and 2 CT stacks. Normal-anatomy examples; not medically reviewed.\n\nBrowse 19 selections\nCT stacks, X"
+    },
+    {
+      "name": "mobile search: query returns results with no overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "mobile anatomy: deep link selects cervical spine",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "tablet[/] no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "tablet[/reference/] no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "tablet[/anatomy/] no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "width 320x568: all 10 pages load, have h1, no horizontal overflow",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "width 375x667: all 10 pages load, have h1, no horizontal overflow",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "width 768x1024: all 10 pages load, have h1, no horizontal overflow",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "width 1024x768: all 10 pages load, have h1, no horizontal overflow",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "width 1366x768: all 10 pages load, have h1, no horizontal overflow",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "width 1920x1080: all 10 pages load, have h1, no horizontal overflow",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "200% zoom equivalent (683 CSS px wide): key pages reflow with no horizontal overflow",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "dark theme toggle applies and persists",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "dark theme stays applied on /",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "axe[dark1366 /] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "dark theme stays applied on /reference/",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "axe[dark1366 /reference/] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "dark theme stays applied on /anatomy/",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "axe[dark1366 /anatomy/] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "dark theme stays applied on /search/",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "axe[dark1366 /search/] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "reduced-motion context renders reference viewer",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reduced-motion preference detected by page",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "keyboard: first Tab reaches skip link",
+      "ok": true,
+      "detail": {
+        "text": "Skip to main content",
+        "tag": "A",
+        "href": "#main"
+      }
+    },
+    {
+      "name": "keyboard: focused skip link has visible focus indicator",
+      "ok": true,
+      "detail": {
+        "outline": "solid",
+        "width": "2px",
+        "box": {
+          "x": 12,
+          "y": -50.943641662597656,
+          "width": 181,
+          "height": 35.5,
+          "top": -50.943641662597656,
+          "right": 193,
+          "bottom": -15.443641662597656,
+          "left": 12
+        }
+      }
+    },
+    {
+      "name": "keyboard: skip link moves focus/main target",
+      "ok": true,
+      "detail": {
+        "hash": "#main",
+        "tag": "MAIN",
+        "id": "main"
+      }
+    },
+    {
+      "name": "keyboard: Tab order reaches multiple named controls",
+      "ok": true,
+      "detail": [
+        "Explore medical imaging",
+        "Learn anatomy",
+        "Investigate imaging research",
+        "Take an interactive lesson",
+        "See how the models compare",
+        "For educators and reviewers",
+        "Chest CT",
+        "Chest X-ray",
+        "Cervical X-ray",
+        "Knee X-ray",
+        "Knee MRI",
+        "Previous preview slice"
+      ]
+    },
+    {
+      "name": "keyboard: Enter activates reference Save button",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "keyboard: Enter removes saved reference",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "keyboard: Enter toggles reference selector",
+      "ok": true,
+      "detail": {
+        "before": true,
+        "after": false
+      }
+    },
+    {
+      "name": "firefox: skipped (browser not available)",
+      "ok": true,
+      "detail": "skipped: BrowserType.launch: "
+    },
+    {
+      "name": "webkit: skipped (browser not available)",
+      "ok": true,
+      "detail": "skipped: BrowserType.launch: "
+    },
+    {
+      "name": "no mobile/responsive console errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no mobile/responsive page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no unexpected failed responses",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "passed": 70,
+  "failed": 0,
+  "axe": {
+    "mobile390 /": {
+      "violations": []
+    },
+    "mobile390 /search/": {
+      "violations": []
+    },
+    "mobile390 /reference/": {
+      "violations": []
+    },
+    "mobile390 /educators/": {
+      "violations": []
+    },
+    "mobile390 /anatomy/": {
+      "violations": []
+    },
+    "mobile390 /learn/": {
+      "violations": []
+    },
+    "mobile390 /compare/": {
+      "violations": []
+    },
+    "mobile390 /about/": {
+      "violations": []
+    },
+    "mobile390 /feedback/": {
+      "violations": []
+    },
+    "dark1366 /": {
+      "violations": []
+    },
+    "dark1366 /reference/": {
+      "violations": []
+    },
+    "dark1366 /anatomy/": {
+      "violations": []
+    },
+    "dark1366 /search/": {
+      "violations": []
+    }
+  },
+  "browser_availability": {
+    "firefox": "skipped: BrowserType.launch: ",
+    "webkit": "skipped: BrowserType.launch: "
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "failed_responses": []
+}

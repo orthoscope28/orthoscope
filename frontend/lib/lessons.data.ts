@@ -229,7 +229,7 @@ export const LESSON_CATALOG: LessonContent[] = [
       "CT (computed tomography) uses a rotating X-ray tube and detectors around the body. It measures how strongly tissue attenuates X-rays from many angles and reconstructs cross-sectional slices. Attenuation is reported in Hounsfield units (HU), with water at about 0 HU and air at about -1000 HU. CT is fast and shows bone well, but it uses ionising radiation.",
       "MRI uses a strong magnet and radiofrequency pulses, with no ionising radiation. It gives strong contrast between soft tissues and can show slices in any plane, but scans take longer and some implants or conditions need careful screening.",
       "An X-ray radiograph is a single two-dimensional projection of a body part onto a detector. Structures overlap along the beam path, so depth is lost. It uses ionising radiation and is fast and low-dose.",
-      "A 2D X-ray must never be turned into artificial MRI slices: they are different measurements. This public edition includes only simulated MRI images. It does not include real CT, MRI or X-ray images of patients."
+      "A 2D X-ray must never be turned into artificial MRI slices: they are different measurements. The model exercise in this public edition uses synthetic knee MRI images only. Separate public normal-anatomy X-rays, CT slices and MRI slices are available on the Reference images page, not as model inputs."
     ],
     activityTitle: "Match each property to MRI, CT or X-ray",
     activitySteps: [
@@ -281,15 +281,15 @@ export const LESSON_CATALOG: LessonContent[] = [
       "Use the Anatomy Explorer to find a structure by common or scientific name and tell reference entries from structures with viewable imaging.",
     explanation: [
       "Many structures have a common name and a scientific (Latin-derived) name. For example, the knee joint is also called articulatio genus, and the kneecap is the patella. The Anatomy Explorer lets you search both.",
-      "The explorer is a reference index: each of its 54 entries states whether this edition has a viewable example. Most are Reference only, because no public image with clear rights and review covers them yet. The schematic body map shows roughly where structures sit; it is simplified and not to scale.",
+      "The explorer is a reference index: each of its 54 entries states whether this edition has a viewable example. Many link to simulated knee MRI cases or public reference X-rays, CT slices and MRI slices from Wikimedia Commons; the rest are Reference only because no linked public image covers them yet. The schematic body map shows roughly where structures sit; it is simplified and not to scale.",
       "Do not learn anatomy from the synthetic knee phantom. It is a test pattern made for software checks and does not represent authentic anatomy. Use the explorer's reference entries and the schematic map instead. The anatomical text has not yet been reviewed by a qualified clinician or anatomist."
     ],
     activityTitle: "Find and compare three structures",
     activitySteps: [
       "Open the Anatomy Explorer and search for 'knee'. Select Knee joint.",
-      "Read its Available views tags: the simulated knee MRI cases are linked, but no real patient scan is included.",
+      "Read its Available views tags: simulated knee MRI cases plus public reference knee X-rays and knee MRI slices are linked. Only the simulated cases have model heatmaps.",
       "Turn on the Available imaging filter and note how many structures remain.",
-      "Search for 'patella' and then 'wrist'. Compare which structure has a viewable example and which is Reference only."
+      "Search for 'patella' and then 'scaphoid'. Compare which structures have linked examples and which are Reference only."
     ],
     quiz: {
       question: "What does the 'Reference only' label mean for a structure in the Anatomy Explorer?",
@@ -303,7 +303,7 @@ export const LESSON_CATALOG: LessonContent[] = [
       feedback: {
         "broken-image": "Not quite. Nothing is broken. The label describes what this edition includes, not a loading error.",
         "no-view": "Yes. The structure is indexed for orientation, but no cleared, reviewed image for it is included in this edition.",
-        "hidden-patient": "Not quite. This edition has no patient images at all, public or private.",
+        "hidden-patient": "Not quite. This edition has no patient-uploaded images; public reference X-rays, CT and MRI come from Wikimedia Commons.",
         "not-real": "Not quite. The structure is a real anatomical entry; only its viewable imaging is absent."
       },
       success: "Reference only means the entry is listed for orientation but has no viewable image in this edition."

@@ -8,7 +8,7 @@ Prepared 2026-12-23 for the OrthoScope public educational edition.
 
 ## 1. Five-minute introduction (read aloud or adapt)
 
-> Thank you for helping test OrthoScope. It is an independent educational website by Cole Kim that shows musculoskeletal imaging, anatomy and how medical imaging models work. It uses computer-generated knee MRI phantoms for teaching; it is not a diagnostic tool and gives no medical advice.
+> Thank you for helping test OrthoScope. It is an independent educational website by Cole Kim that shows musculoskeletal imaging, anatomy and how medical imaging models work. The model exercise uses computer-generated knee MRI phantoms. A separate Reference images page shows public normal-anatomy X-ray, CT and MRI examples from Wikimedia Commons. It is not a diagnostic tool and gives no medical advice.
 >
 > Today I will ask you to try five short tasks and think aloud. There are no wrong answers about you. I am testing the website, not you. Please do not enter patient information, medical records or personal health details anywhere. The feedback form is anonymous unless you choose to add a contact.
 >
@@ -24,7 +24,7 @@ Give one task at a time. Record the time, whether it was completed without help,
 
 | # | Task | Success looks like | Watch for |
 | --- | --- | --- | --- |
-| 1 | **Find anatomy with viewable imaging.** Open the Anatomy Explorer and find a structure that has a viewable image. Then open that image. | Uses the body map, search or **Available imaging (3)** filter, reads that only 3 of 54 structures have viewable imaging, and reaches the workspace. | Confusing the schematic body map with real imaging; expecting every bone to have an image. |
+| 1 | **Find anatomy with viewable imaging.** Open the Anatomy Explorer, turn on the available-imaging filter, choose a structure with an example (for example the wrist), and open its image or model case. | Uses the body map, search or **Available imaging (38)** filter, reads that 38 of 54 structures have a viewable example (14 of 15 regions), and opens a reference image or a simulated knee case in the workspace. | Confusing the schematic body map with imaging; assuming public reference images are diagnostic scans or medically reviewed; expecting every bone to have an image. |
 | 2 | **Explore a scan slice by slice.** In the workspace, switch to a different plane, move through slices, and turn on the verified heatmap. Explain what the heatmap shows and does not show. | Changes plane, moves the slice slider or arrow keys, turns on **Show heatmap** when available, and says it reflects model influence, not a diagnosis. | Looking for a diagnosis or injury marker; not finding the plane tabs or slice controls. |
 | 3 | **Start learning about planes and slices.** Open Learn and complete one knowledge check from the first three lessons. Then name one thing learned. | Opens a lesson, uses the hands-on activity, answers a knowledge check, reads the feedback and can explain one idea. | Thinking progress is saved to an account; missing the lesson list on a small screen; too much text. |
 | 4 | **Understand the model comparison responsibly.** Open Model Comparison and explain in plain words what is being compared and what the result does not prove. | Reads the Explore summary or switches to Research, identifies mean pooling versus attention over the same slices, and says this is a synthetic teaching fixture, not clinical evidence. | Reading AUROC as diagnosis accuracy; not finding the mode switch. |
@@ -44,7 +44,7 @@ After the tasks, ask each question aloud and tick or write the answer. Five-poin
 6. What would you like added or changed?
 7. Would you use it again? (yes / maybe / no) Why?
 8. Did anything look or sound like medical advice or a diagnosis? If yes, where?
-9. Did the site make it clear that images are simulated, that only one region has viewable images, and that it is not a medical device?
+9. Did the site make it clear that the model exercise uses simulated knee MRI, that public reference images are normal-anatomy examples not medically reviewed by OrthoScope, that 38 of 54 structures have a viewable example, and that it is not a medical device?
 10. Any other comments?
 
 ## 4. Optional knowledge assessment (before and after)
@@ -173,6 +173,8 @@ Complete after every pilot session and after the whole pilot round. Keep real nu
 | --- | --- | --- |
 | 1.0 | 2026-12-22 | First pilot kit for the synthetic educational beta. |
 | 2.0 | 2026-12-23 | Reworked for the public educational edition: 12 lessons, Explore/Research modes, Anatomy Explorer with availability filter, public About and Feedback pages, five tasks, structured feedback fields, knowledge-check section, issue log and summary template. No pilot participants yet. |
+| 2.1 | 2026-12-23 | Added the public Reference images page (13 X-rays, 2 knee MRI slices, 2 CT stacks) and reference links in Anatomy Explorer; 36 of 54 structures and 13 of 15 regions now have viewable examples. Updated task 1, question 9 and the introduction. No pilot participants yet. |
+| 3.0 | 2026-12-23 | Release 1.0.0: added 2 public-domain cervical spine X-rays, so 38 of 54 structures and 14 of 15 regions have viewable examples; only Skull and jaw is reference-only. Added focused home page, `/search/`, `/educators/` and an improved mobile reference viewer. Task 1, question 9 and counts updated. No pilot participants yet. |
 
 ## 9. Process for recording improvements
 

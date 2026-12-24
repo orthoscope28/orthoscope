@@ -7,16 +7,16 @@
 
 ## What the site is
 
-OrthoScope Research is a public research and education website about knee MRI and attention-based models. The public demo shows **computer-generated synthetic knee images** and results computed from runs on those images. It does not show patient scans. It does not give diagnoses. Nothing on the site can tell a person whether they have an injury.
+OrthoScope is a public research and education website about musculoskeletal imaging and medical imaging AI. The Imaging Workspace uses **computer-generated synthetic knee MRI** exams and results computed from runs on those images. A separate Reference images page shows public normal-anatomy X-ray, CT and MRI examples from Wikimedia Commons; they are not DICOM, have no measurements and no model output, and are not medically reviewed by OrthoScope. The site does not show private patient scans, does not give diagnoses and cannot tell a person whether they have an injury.
 
 ## Two editions you can share
 
 | Edition | What it includes | Needs a server? | Best for |
 | --- | --- | --- | --- |
-| **Static educational edition** (`public-demo/education-build/`) | 3 synthetic quick-profile cases, 2 quick models, 12 verified explanations, 1 lesson, 1 matched comparison, the guided walkthrough, exact model-slice captions and fail-closed heatmap checks. No accounts, feedback, analytics writes, admin, registry, datasets or runtime API. | **No** — plain files on any static host (Freebuff Sites path). | A safe public link with minimal moving parts. |
-| **Full local demo** (API + web) | 17 synthetic runs, 170 synthetic studies, 3 lessons, full model comparison, feedback, owner `/admin` analytics. | Yes — FastAPI on port 8000 + Next server on port 3000. | Owner review and the full experience. |
+| **Static educational edition** (`public-demo/education-build/`) | 3 synthetic quick-profile cases, 2 quick models, 12 verified explanations, 12 lessons, 19 public normal-anatomy reference selections (17 single images + 2 CT stacks), `/search/`, `/educators/`, About and Feedback pages (feedback uses a copy fallback; email only when a contact address is configured; no stored inbox), 1 matched comparison, the guided walkthrough, exact model-slice captions, public `/review/` medical-review packet and register, and fail-closed heatmap checks. No accounts, analytics writes, admin, registry, datasets or runtime API. | **No** — plain files on any static host (Freebuff Sites path). | A safe public link with minimal moving parts. |
+| **Full local demo** (API + web) | 17 synthetic runs, 170 synthetic studies, 12 lessons, full model comparison, stored feedback, owner `/admin` analytics. | Yes — FastAPI on port 8000 + Next server on port 3000. | Owner review and the full experience. |
 
-Both editions label the images as simulated synthetic scans and keep the research/education disclaimer. Build the static edition with `.venv/bin/python scripts/build_static_education.py`; details, limits and exact Freebuff Sites steps are in `docs/deployment.md`. It was verified locally with the API stopped (119/119 checks) and is **not published**.
+Both editions label the model-exercise images as simulated synthetic scans and keep the research/education disclaimer; public reference images are labelled normal anatomy, not DICOM, no measurements, no model output and not medically reviewed. Build the static edition with `.venv/bin/python scripts/build_static_education.py`; details, limits and exact Freebuff Sites steps are in `docs/deployment.md`. The live site https://orthoscope-education-y65uyy.freebuff.site serves the reference-images build `8b86287d5f97` (237 files, 11,168,731 bytes; published 2026-12-23). Release 1.0.0 candidate `43222fd5824d` (250 files, 11,726,338 bytes) is verified locally and not deployed. Public analytics and stored feedback remain full-app only. See [release-1.0-report.md](release-1.0-report.md).
 
 ## How a scan reaches the model
 

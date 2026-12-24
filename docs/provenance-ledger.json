@@ -5,7 +5,7 @@
   "notes": [
     "Rights and permissions default to unavailable. A license name alone does not establish privacy review, educational accuracy, or permission to display images on the public demo.",
     "No restricted or external dataset was downloaded for this release. Checksums stay null for anything not retrieved.",
-    "Reviewer status is 'pending' for every external image source. No external image is published in the public demo; the only public images are computer-generated synthetic phantoms.",
+    "Reviewer status is 'pending' for every restricted external dataset in this ledger; none of those datasets or private atlas packs is published. The public educational edition separately shows 3 synthetic knee MRI exams (model exercise) and public normal-anatomy reference images from Wikimedia Commons (15 X-rays: 13 CC0 1.0 and 2 public-domain cervical spine views under US medical-imaging rules with Wikimedia VRT ticket 2018030210000886; 2 unmodified CC BY-SA 4.0 knee MRI slices; 2 CC0 CT slice stacks), documented in docs/reference-images.md, docs/release-1.0-licence-register.csv and not medically reviewed.",
     "Reconfirm terms with each source owner before importing data or reusing assets. This ledger is a record, not a legal opinion."
   ],
   "defaults": {

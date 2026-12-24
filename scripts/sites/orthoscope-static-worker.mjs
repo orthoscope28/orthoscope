@@ -10,7 +10,7 @@
  */
 
 // Hashed app assets and education JSON must keep their raw asset 404.
-const ASSET_404_PASSTHROUGH_PREFIXES = ["/_next/", "/education-data/"];
+const ASSET_404_PASSTHROUGH_PREFIXES = ["/_next/", "/education-data/", "/reference-images/", "/review/"];
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -49,6 +49,8 @@ function cacheControlFor(pathname) {
   if (pathname.startsWith("/_next/static/")) return "public, max-age=31536000, immutable";
   if (pathname.startsWith("/education-data/assets/")) return "public, max-age=31536000, immutable";
   if (pathname === "/education-data/manifest.json") return "no-cache";
+  if (pathname.startsWith("/reference-images/")) return "public, max-age=86400";
+  if (pathname.startsWith("/review/")) return "public, max-age=3600";
   if (pathname === "/version.json") return "no-store";
   if (pathname === "/robots.txt" || pathname === "/sitemap.xml") return "public, max-age=3600";
   if (pathname === "/og.png" || pathname.startsWith("/icon")) return "public, max-age=86400";

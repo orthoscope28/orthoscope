@@ -58,7 +58,9 @@ async function fetchManifest(): Promise<EducationManifest> {
     manifestPromise = (async () => {
       let res: Response;
       try {
-        res = await fetch(`${PREFIX}/manifest.json`, { cache: "force-cache" });
+        // Always revalidate the manifest: a cached copy can point at hashed assets
+        // from an older deployment and fail with education_asset_missing.
+        res = await fetch(`${PREFIX}/manifest.json`, { cache: "no-store" });
       } catch {
         throw new ApiError(0, "education_manifest_missing", "The educational dataset could not be loaded. Build it with scripts/build_static_education.py.");
       }
@@ -197,6 +199,21 @@ export async function staticApiFetch<T>(path: string, init: RequestInit = {}): P
   if (init.method && init.method.toUpperCase() !== "GET") {
     throw new ApiError(403, "static_read_only", "This is a read-only educational edition. Feedback, sign-in and analytics writes are disabled.");
   }
+  try {
+    return await staticApiFetchOnce<T>(path, init);
+  } catch (err) {
+    // A stale in-memory manifest can point at assets that no longer exist after a
+    // deployment. Refresh the manifest once and retry the same read.
+    if (err instanceof ApiError && (err.code === "education_asset_missing" || err.code === "education_asset_unlisted")) {
+      manifestPromise = null;
+      assetCache.clear();
+      return await staticApiFetchOnce<T>(path, init);
+    }
+    throw err;
+  }
+}
+
+async function staticApiFetchOnce<T>(path: string, init: RequestInit = {}): Promise<T> {
   const url = new URL(path, "https://education.local");
   const p = url.pathname;
   const params = url.searchParams;

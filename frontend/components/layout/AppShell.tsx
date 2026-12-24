@@ -21,7 +21,9 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ScanLine,
+  Search,
   ShieldCheck,
+  Users,
   WifiOff,
   X,
 } from "lucide-react";
@@ -33,6 +35,7 @@ import { PrivacyControls } from "@/components/PrivacyControls";
 import { useApi } from "@/lib/hooks";
 import { isStaticEducation, type HealthResponse } from "@/lib/api";
 import { DISCLAIMER } from "@/lib/labels";
+import { SITE_LAST_UPDATED, SITE_VERSION } from "@/lib/site";
 
 // Compile-time switch: Next inlines both values, so a default public static build
 // folds this to false and drops the private atlas copy from its layout chunk.
@@ -45,18 +48,25 @@ type NavGroup = { label: string; items: NavItem[] };
 const FULL_NAV: NavGroup[] = [
   {
     label: "Home",
-    items: [{ href: "/", label: "Home", icon: Home }],
+    items: [
+      { href: "/", label: "Home", icon: Home },
+      { href: "/search", label: "Search", icon: Search },
+    ],
   },
   {
     label: "Explore",
     items: [
       { href: "/anatomy", label: "Anatomy Explorer", icon: Bone },
+      { href: "/reference", label: "Reference images", icon: Layers },
       { href: "/workspace", label: "Imaging Workspace", icon: ScanLine },
     ],
   },
   {
     label: "Learn",
-    items: [{ href: "/learn", label: "Learn", icon: GraduationCap }],
+    items: [
+      { href: "/learn", label: "Learn", icon: GraduationCap },
+      { href: "/educators", label: "For educators", icon: Users },
+    ],
   },
   {
     label: "Research",
@@ -87,18 +97,25 @@ const FULL_NAV: NavGroup[] = [
 const STATIC_NAV: NavGroup[] = [
   {
     label: "Home",
-    items: [{ href: "/", label: "Home", icon: Home }],
+    items: [
+      { href: "/", label: "Home", icon: Home },
+      { href: "/search", label: "Search", icon: Search },
+    ],
   },
   {
     label: "Explore",
     items: [
       { href: "/anatomy", label: "Anatomy Explorer", icon: Bone },
+      { href: "/reference", label: "Reference images", icon: Layers },
       { href: "/workspace", label: "Imaging Workspace", icon: ScanLine },
     ],
   },
   {
     label: "Learn",
-    items: [{ href: "/learn", label: "Learn", icon: GraduationCap }],
+    items: [
+      { href: "/learn", label: "Learn", icon: GraduationCap },
+      { href: "/educators", label: "For educators", icon: Users },
+    ],
   },
   {
     label: "Research",
@@ -111,8 +128,9 @@ const STATIC_NAV: NavGroup[] = [
   {
     label: "Project",
     items: [
-      { href: "/about", label: "About", icon: Info },
+      { href: "/about", label: "About & methods", icon: Info },
       { href: "/feedback", label: "Feedback", icon: MessageSquare },
+      { href: "/about#accessibility", label: "Accessibility", icon: ShieldCheck, match: "/#accessibility" },
       { href: "/about#privacy", label: "Privacy", icon: ShieldCheck, match: "/#privacy" },
     ],
   },
@@ -124,7 +142,7 @@ function navGroupsFor(staticMode: boolean): NavGroup[] {
   return base.map((group) => {
     if (group.label !== "Explore") return group;
     const items = [...group.items];
-    items.splice(Math.min(1, items.length), 0, { href: "/atlas", label: "Slice atlas", icon: Layers });
+    items.splice(Math.min(2, items.length), 0, { href: "/atlas", label: "Slice atlas", icon: Layers });
     return { ...group, items };
   });
 }
@@ -192,7 +210,7 @@ function SidebarContent({
         {navGroups.map((group) => (
           <div key={group.label} className="mb-3 last:mb-0">
             {!collapsed && (
-              <div className="mb-1.5 px-2.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-sidebar-muted/80">{group.label}</div>
+              <div className="mb-1.5 px-2.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-sidebar-muted">{group.label}</div>
             )}
             <ul className="space-y-px">
               {group.items.map((item) => {
@@ -377,7 +395,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Logo size={26} />
           <span className="truncate font-display text-[15px] font-semibold text-ink">OrthoScope</span>
         </Link>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-1">
+          <Link
+            href="/search"
+            aria-label="Search OrthoScope"
+            className="inline-flex h-10 w-10 items-center justify-center rounded border border-line text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          >
+            <Search size={16} aria-hidden />
+          </Link>
           <ThemeToggle variant="topbar" />
         </div>
       </header>
@@ -430,6 +455,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link href="/anatomy" className="hover:text-accent hover:underline">
                     Anatomy Explorer
                   </Link>
+                  <Link href="/reference" className="hover:text-accent hover:underline">
+                    Reference images
+                  </Link>
+                  <Link href="/search" className="hover:text-accent hover:underline">
+                    Search
+                  </Link>
+                  <Link href="/educators" className="hover:text-accent hover:underline">
+                    For educators
+                  </Link>
                   <Link href="/compare" className="hover:text-accent hover:underline">
                     Model Comparison
                   </Link>
@@ -440,7 +474,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     Methods &amp; limitations
                   </Link>
                   <Link href="/about" className="hover:text-accent hover:underline">
-                    About
+                    About &amp; methods
+                  </Link>
+                  <Link href="/about#accessibility" className="hover:text-accent hover:underline">
+                    Accessibility
+                  </Link>
+                  <Link href="/about#credits" className="hover:text-accent hover:underline">
+                    Image credits
                   </Link>
                   <Link href="/feedback" className="hover:text-accent hover:underline">
                     Feedback
@@ -456,6 +496,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       Slice atlas (owner preview)
                     </Link>
                   )}
+                  <Link href="/reference" className="font-medium text-ink hover:text-accent hover:underline">
+                    Reference images
+                  </Link>
                   <Link href="/about" className="font-medium text-ink hover:text-accent hover:underline">
                     About this project
                   </Link>
@@ -485,8 +528,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <PrivacyControls showToggle />
               </div>
             </details>
-            <p className="mt-2 font-mono text-[10.5px] text-faint">
-              OrthoScope · interactive musculoskeletal imaging · simulated knee MRI in this edition · no patient uploads · no diagnoses · no cookies or personal tracking
+            <p className="mt-2 font-mono text-[10.5px] leading-relaxed text-faint">
+              OrthoScope {SITE_VERSION} · updated {SITE_LAST_UPDATED} · interactive musculoskeletal imaging · public reference images and simulated knee MRI · no patient uploads · no diagnoses · no cookies or personal tracking
             </p>
           </footer>
         </main>

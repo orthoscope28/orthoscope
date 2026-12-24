@@ -1,0 +1,13 @@
+order,lesson_id,title,short_title,level,minutes,quiz_questions,quiz_options,activity_steps,references,deep_link,objective
+1,mri_basics,What is an MRI?,MRI basics,Beginner,4,1,4,4,3,/learn/#mri_basics,"Explain in plain words what an MRI scanner measures, why tissues look different, and why one examination is a stack of slices."
+2,planes,Understanding anatomical planes,Planes,Beginner,5,1,4,4,2,/learn/#planes,"Name the sagittal, coronal and axial planes and state which direction each plane divides."
+3,slices,Navigating a stack of slices,Slices,Beginner,5,1,4,4,2,/learn/#slices,Move through one knee series and switch plane. See the difference between moving through a stack and loading another series.
+4,modalities,"CT, MRI and X-ray: what is different?","CT, MRI, X-ray",Beginner,5,1,4,4,3,/learn/#modalities,"Describe how CT, MRI and X-ray images are formed, and explain why they cannot be treated as interchangeable."
+5,anatomy_basics,Identifying anatomical structures,Anatomy basics,Intermediate,6,1,4,4,2,/learn/#anatomy_basics,Use the Anatomy Explorer to find a structure by common or scientific name and tell reference entries from structures with viewable imaging.
+6,joints,Understanding joints and surrounding tissues,Joints,Intermediate,6,1,4,4,2,/learn/#joints,"Describe the roles of bone, cartilage, menisci, ligaments and tendons around a synovial joint, using the knee as the example."
+7,perspectives,Comparing imaging perspectives,Perspectives,Intermediate,5,1,4,4,2,/learn/#perspectives,"Explain why the same anatomy looks different in sagittal, coronal and axial planes and why all three are useful."
+8,preprocessing,What did preprocessing change?,Preprocessing,Intermediate,6,1,4,4,2,/learn/#preprocessing,"Compare the same source slice before and after preprocessing, read the real dimensions, and ask what information may be lost."
+9,model_basics,How imaging classification models work,Model basics,Advanced,6,1,4,4,2,/learn/#model_basics,"Trace the path from a stack of slices to one exam-level score, and explain why the aggregation step matters."
+10,aggregation,Understanding attention and aggregation,Aggregation,Advanced,6,1,4,4,2,/learn/#aggregation,Contrast mean pooling with attention-based slice aggregation and explain why slice weights are not proof of clinical importance.
+11,overlay,Interpreting model heatmaps responsibly,Heatmap,Advanced,6,1,4,4,2,/learn/#overlay,"Show a verified heatmap on the exact model input, then decide what the highlighted region can and cannot establish."
+12,validation,"Understanding validation, bias and limitations",Validation,Advanced,6,1,4,4,3,/learn/#validation,"Explain what synthetic-only evaluation can and cannot establish, and name at least three sources of bias or overstatement."

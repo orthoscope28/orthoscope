@@ -44,9 +44,7 @@ export function ModeToggle({ variant = "sidebar", surface = "overview" }: { vari
             className={clsx(
               "inline-flex min-h-8 items-center justify-center gap-1.5 rounded px-2 text-[11.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1",
               active
-                ? dark
-                  ? "bg-teal text-[#07110f]"
-                  : "bg-teal text-[#07110f]"
+                ? "bg-teal text-bg"
                 : dark
                   ? "text-sidebar-text hover:bg-white/[0.06] hover:text-white"
                   : "text-muted hover:bg-surface hover:text-ink",

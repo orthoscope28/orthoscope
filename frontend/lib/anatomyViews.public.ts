@@ -1,10 +1,12 @@
 /**
  * Public-build variant of the anatomy example-view helper.
  *
- * The default public static build has no atlas, so a structure can only show the
+ * The default public static build has no atlas, so this helper reports only the
  * synthetic knee MRI example cases or "Reference only". `next.config.ts` aliases
  * `@/lib/anatomyViews` to this file when the owner-preview atlas switch is off.
- * The owner-preview and full builds use the real `lib/anatomyViews.ts`.
+ * Public reference images are merged separately in the Anatomy page from
+ * `lib/referenceImages.ts`. The owner-preview and full builds use the real
+ * `lib/anatomyViews.ts`.
  */
 import type { AtlasLinkEntry } from "@/lib/atlasLinks";
 

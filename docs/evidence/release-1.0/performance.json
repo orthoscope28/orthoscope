@@ -1,0 +1,512 @@
+{
+  "generated_at": "2026-12-24T00:13:23Z",
+  "build": {
+    "site": "OrthoScope",
+    "build_id": "43222fd5824d",
+    "built_at": "2026-12-24T00:07:14Z",
+    "static_edition": true
+  },
+  "base": "http://127.0.0.1:3000",
+  "viewports": {
+    "desktop_1366x768": {
+      "home": {
+        "ttfb_ms": 2,
+        "fcp_ms": 76,
+        "lcp_ms": 76,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 58,
+        "load_ms": 88,
+        "resource_count": 41,
+        "resource_bytes_encoded": 1711537,
+        "resource_bytes_transfer": 1723837,
+        "reference_images_initial": 3,
+        "resource_types": {
+          "link": 3,
+          "script": 25,
+          "fetch": 11,
+          "img": 2
+        },
+        "event_entries": [],
+        "interaction_events": [
+          {
+            "name": "pointerup",
+            "duration": 16,
+            "inputDelay": NaN
+          },
+          {
+            "name": "mouseup",
+            "duration": 16,
+            "inputDelay": NaN
+          },
+          {
+            "name": "click",
+            "duration": 16,
+            "inputDelay": NaN
+          }
+        ]
+      },
+      "search": {
+        "ttfb_ms": 2,
+        "fcp_ms": 56,
+        "lcp_ms": 56,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 42,
+        "load_ms": 68,
+        "resource_count": 41,
+        "resource_bytes_encoded": 1737781,
+        "resource_bytes_transfer": 1750081,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 26,
+          "fetch": 13
+        },
+        "event_entries": [],
+        "interaction_events": [
+          {
+            "name": "beforeinput",
+            "duration": 16,
+            "inputDelay": NaN
+          },
+          {
+            "name": "input",
+            "duration": 16,
+            "inputDelay": NaN
+          }
+        ]
+      },
+      "reference": {
+        "ttfb_ms": 2,
+        "fcp_ms": 72,
+        "lcp_ms": 72,
+        "cls": 0,
+        "layout_shifts": 1,
+        "dcl_ms": 52,
+        "load_ms": 97,
+        "resource_count": 41,
+        "resource_bytes_encoded": 1699410,
+        "resource_bytes_transfer": 1711710,
+        "reference_images_initial": 3,
+        "resource_types": {
+          "link": 3,
+          "script": 25,
+          "fetch": 11,
+          "img": 2
+        },
+        "event_entries": [],
+        "interaction_events": [
+          {
+            "name": "pointerup",
+            "duration": 16,
+            "inputDelay": NaN
+          },
+          {
+            "name": "mouseup",
+            "duration": 16,
+            "inputDelay": NaN
+          },
+          {
+            "name": "click",
+            "duration": 16,
+            "inputDelay": NaN
+          }
+        ]
+      },
+      "educators": {
+        "ttfb_ms": 2,
+        "fcp_ms": 112,
+        "lcp_ms": 112,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 37,
+        "load_ms": 129,
+        "resource_count": 38,
+        "resource_bytes_encoded": 1611331,
+        "resource_bytes_transfer": 1622731,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 25,
+          "fetch": 11
+        },
+        "event_entries": [],
+        "interaction_events": null
+      },
+      "anatomy": {
+        "ttfb_ms": 1,
+        "fcp_ms": 56,
+        "lcp_ms": 192,
+        "cls": 0.144,
+        "layout_shifts": 2,
+        "dcl_ms": 43,
+        "load_ms": 71,
+        "resource_count": 41,
+        "resource_bytes_encoded": 1737707,
+        "resource_bytes_transfer": 1750007,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 26,
+          "fetch": 13
+        },
+        "event_entries": [],
+        "interaction_events": null
+      },
+      "learn": {
+        "ttfb_ms": 3,
+        "fcp_ms": 52,
+        "lcp_ms": 52,
+        "cls": 0.259,
+        "layout_shifts": 2,
+        "dcl_ms": 41,
+        "load_ms": 71,
+        "resource_count": 43,
+        "resource_bytes_encoded": 1781380,
+        "resource_bytes_transfer": 1794280,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 26,
+          "fetch": 15
+        },
+        "event_entries": [],
+        "interaction_events": null
+      },
+      "workspace": {
+        "ttfb_ms": 2,
+        "fcp_ms": 56,
+        "lcp_ms": 56,
+        "cls": 0.123,
+        "layout_shifts": 3,
+        "dcl_ms": 16,
+        "load_ms": 58,
+        "resource_count": 45,
+        "resource_bytes_encoded": 1788085,
+        "resource_bytes_transfer": 1801585,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 26,
+          "fetch": 17
+        },
+        "event_entries": [],
+        "interaction_events": null
+      },
+      "compare": {
+        "ttfb_ms": 2,
+        "fcp_ms": 52,
+        "lcp_ms": 116,
+        "cls": 0.272,
+        "layout_shifts": 4,
+        "dcl_ms": 39,
+        "load_ms": 72,
+        "resource_count": 45,
+        "resource_bytes_encoded": 1702942,
+        "resource_bytes_transfer": 1716442,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 26,
+          "fetch": 17
+        },
+        "event_entries": [],
+        "interaction_events": null
+      },
+      "about": {
+        "ttfb_ms": 2,
+        "fcp_ms": 60,
+        "lcp_ms": 60,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 16,
+        "load_ms": 70,
+        "resource_count": 42,
+        "resource_bytes_encoded": 1744598,
+        "resource_bytes_transfer": 1757198,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 26,
+          "fetch": 14
+        },
+        "event_entries": [],
+        "interaction_events": null
+      },
+      "feedback": {
+        "ttfb_ms": 2,
+        "fcp_ms": 56,
+        "lcp_ms": 56,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 45,
+        "load_ms": 70,
+        "resource_count": 40,
+        "resource_bytes_encoded": 1663304,
+        "resource_bytes_transfer": 1675304,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 26,
+          "fetch": 12
+        },
+        "event_entries": [],
+        "interaction_events": null
+      }
+    },
+    "mobile_390x844": {
+      "home": {
+        "ttfb_ms": 1,
+        "fcp_ms": 64,
+        "lcp_ms": 64,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 52,
+        "load_ms": 77,
+        "resource_count": 39,
+        "resource_bytes_encoded": 1667895,
+        "resource_bytes_transfer": 1679595,
+        "reference_images_initial": 3,
+        "resource_types": {
+          "link": 3,
+          "script": 24,
+          "fetch": 10,
+          "img": 2
+        },
+        "event_entries": [],
+        "interaction_events": [
+          {
+            "name": "pointerup",
+            "duration": 24,
+            "inputDelay": NaN
+          },
+          {
+            "name": "mouseup",
+            "duration": 24,
+            "inputDelay": NaN
+          },
+          {
+            "name": "click",
+            "duration": 24,
+            "inputDelay": NaN
+          }
+        ]
+      },
+      "search": {
+        "ttfb_ms": 1,
+        "fcp_ms": 48,
+        "lcp_ms": 48,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 40,
+        "load_ms": 76,
+        "resource_count": 22,
+        "resource_bytes_encoded": 780030,
+        "resource_bytes_transfer": 786630,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 15,
+          "fetch": 5
+        },
+        "event_entries": [],
+        "interaction_events": [
+          {
+            "name": "beforeinput",
+            "duration": 16,
+            "inputDelay": NaN
+          },
+          {
+            "name": "input",
+            "duration": 16,
+            "inputDelay": NaN
+          }
+        ]
+      },
+      "reference": {
+        "ttfb_ms": 1,
+        "fcp_ms": 60,
+        "lcp_ms": 60,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 48,
+        "load_ms": 71,
+        "resource_count": 26,
+        "resource_bytes_encoded": 846694,
+        "resource_bytes_transfer": 854494,
+        "reference_images_initial": 3,
+        "resource_types": {
+          "link": 3,
+          "script": 16,
+          "fetch": 5,
+          "img": 2
+        },
+        "event_entries": [],
+        "interaction_events": [
+          {
+            "name": "pointerup",
+            "duration": 16,
+            "inputDelay": NaN
+          },
+          {
+            "name": "mouseup",
+            "duration": 16,
+            "inputDelay": NaN
+          },
+          {
+            "name": "click",
+            "duration": 16,
+            "inputDelay": NaN
+          }
+        ]
+      },
+      "educators": {
+        "ttfb_ms": 1,
+        "fcp_ms": 60,
+        "lcp_ms": 60,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 52,
+        "load_ms": 76,
+        "resource_count": 28,
+        "resource_bytes_encoded": 909021,
+        "resource_bytes_transfer": 917421,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 19,
+          "fetch": 7
+        },
+        "event_entries": [],
+        "interaction_events": null
+      },
+      "anatomy": {
+        "ttfb_ms": 2,
+        "fcp_ms": 44,
+        "lcp_ms": 176,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 35,
+        "load_ms": 60,
+        "resource_count": 41,
+        "resource_bytes_encoded": 1737707,
+        "resource_bytes_transfer": 1750007,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 26,
+          "fetch": 13
+        },
+        "event_entries": [],
+        "interaction_events": null
+      },
+      "learn": {
+        "ttfb_ms": 2,
+        "fcp_ms": 48,
+        "lcp_ms": 48,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 39,
+        "load_ms": 63,
+        "resource_count": 43,
+        "resource_bytes_encoded": 1781380,
+        "resource_bytes_transfer": 1794280,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 26,
+          "fetch": 15
+        },
+        "event_entries": [],
+        "interaction_events": null
+      },
+      "workspace": {
+        "ttfb_ms": 2,
+        "fcp_ms": 32,
+        "lcp_ms": 128,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 27,
+        "load_ms": 47,
+        "resource_count": 45,
+        "resource_bytes_encoded": 1788085,
+        "resource_bytes_transfer": 1801585,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 26,
+          "fetch": 17
+        },
+        "event_entries": [],
+        "interaction_events": null
+      },
+      "compare": {
+        "ttfb_ms": 1,
+        "fcp_ms": 48,
+        "lcp_ms": 100,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 14,
+        "load_ms": 60,
+        "resource_count": 45,
+        "resource_bytes_encoded": 1702942,
+        "resource_bytes_transfer": 1716442,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 26,
+          "fetch": 17
+        },
+        "event_entries": [],
+        "interaction_events": null
+      },
+      "about": {
+        "ttfb_ms": 2,
+        "fcp_ms": 52,
+        "lcp_ms": 52,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 45,
+        "load_ms": 67,
+        "resource_count": 30,
+        "resource_bytes_encoded": 997218,
+        "resource_bytes_transfer": 1006218,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 19,
+          "fetch": 9
+        },
+        "event_entries": [],
+        "interaction_events": null
+      },
+      "feedback": {
+        "ttfb_ms": 1,
+        "fcp_ms": 40,
+        "lcp_ms": 40,
+        "cls": 0,
+        "layout_shifts": 0,
+        "dcl_ms": 33,
+        "load_ms": 52,
+        "resource_count": 23,
+        "resource_bytes_encoded": 749195,
+        "resource_bytes_transfer": 756095,
+        "reference_images_initial": 0,
+        "resource_types": {
+          "link": 2,
+          "script": 16,
+          "fetch": 5
+        },
+        "event_entries": [],
+        "interaction_events": null
+      }
+    }
+  },
+  "notes": [
+    "Local Chromium lab measurements on the static export served by a local Python HTTP server; not field data and not deployed CDN performance.",
+    "Server does not gzip/brotli or use HTTP/2; bytes are uncompressed local transfer sizes.",
+    "LCP and CLS are measured from Chromium PerformanceObserver in a fresh context after load + 500 ms (1100 ms for workspace).",
+    "The interaction value is the longest Event Timing entry after one scripted interaction, an INP proxy, not a full field INP."
+  ]
+}

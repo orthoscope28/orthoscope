@@ -1,0 +1,949 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "generated_at": "2026-12-24T00:11:35Z",
+  "checks": [
+    {
+      "name": "home title uses 1.0 platform identity",
+      "ok": true,
+      "detail": "OrthoScope \u2014 Interactive Musculoskeletal Imaging"
+    },
+    {
+      "name": "home meta description",
+      "ok": true,
+      "detail": "An interactive platform for exploring musculoskeletal imaging, learning anatomy and understanding the science behind medical imaging AI. Includes 17 public reference X-ray and MRI images, 2 sampled CT stacks, a 54-entry anatomy explorer, 12 interactive lessons and 3 synthetic knee MRI research demonstrations. Education only; not a medical device."
+    },
+    {
+      "name": "home og metadata",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "home h1 exact headline",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "home supporting description exact",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "home three entry points",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "home counts are current and honest",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "home layers distinguish authentic reference and synthetic",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "home genuine reference preview present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "home preview loads real CT slice",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "src": "http://127.0.0.1:3000/reference-images/stacks/chest-ct/slice-12.jpg",
+        "w": 512,
+        "h": 437,
+        "alt": "Chest CT, axial slice 12 of 40. Public normal-anatomy reference, not medically reviewed."
+      }
+    },
+    {
+      "name": "home preview CT slider interaction",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "home preview switches to real cervical X-ray",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "src": "http://127.0.0.1:3000/reference-images/xrays/cervical-spine-lateral.jpg",
+        "w": 698,
+        "h": 1100,
+        "alt": "Cervical spine \u2014 Lateral view. X-ray reference image. Public normal-anatomy example, not medically reviewed."
+      }
+    },
+    {
+      "name": "home preview no model/heatmap mixing",
+      "ok": true,
+      "detail": "chest ct\nchest x-ray\ncervical x-ray\nknee x-ray\nknee mri\npublic reference \u00b7 normal anatomy\nx-ray \u00b7 cervical spine \u00b7 public domain (us medical imaging)\nlateral vi"
+    },
+    {
+      "name": "axe[home] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "home entry links present",
+      "ok": true,
+      "detail": [
+        {
+          "href": "/reference/",
+          "text": "Explore medical imaging"
+        },
+        {
+          "href": "/anatomy/?has_view=1",
+          "text": "Learn anatomy"
+        },
+        {
+          "href": "/workspace/?tour=1",
+          "text": "Investigate imaging research"
+        },
+        {
+          "href": "/learn/",
+          "text": "Take an interactive lesson"
+        },
+        {
+          "href": "/compare/",
+          "text": "See how the models compare"
+        },
+        {
+          "href": "/educators/",
+          "text": "For educators and reviewers"
+        },
+        {
+          "href": "/reference/?image=cervical-spine-lateral",
+          "text": "Open in reference gallery"
+        },
+        {
+          "href": "/reference/",
+          "text": "All 5 reference examinations"
+        }
+      ]
+    },
+    {
+      "name": "search intro says local/private",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "search covers anatomy + region + 2 reference images",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "search syncs URL query",
+      "ok": true,
+      "detail": "http://127.0.0.1:3000/search/?q=cervical+spine"
+    },
+    {
+      "name": "search content-type filter excludes anatomy/region",
+      "ok": true,
+      "detail": "http://127.0.0.1:3000/search/?q=cervical+spine&kind=imaging"
+    },
+    {
+      "name": "search modality filter keeps X-ray only",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "search empty state gives next actions",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "search synonyms/common names work (kneecap -> patella)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "search returns exact reference link",
+      "ok": true,
+      "detail": "/reference/?image=cervical-spine-lateral"
+    },
+    {
+      "name": "search -> exact reference image, no unrelated selection",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "src": "http://127.0.0.1:3000/reference-images/xrays/cervical-spine-lateral.jpg",
+        "w": 698,
+        "h": 1100,
+        "alt": "Cervical spine \u2014 Lateral view. X-ray reference image, Public domain (US medical imaging). Public normal-anatomy reference, not medically reviewed."
+      }
+    },
+    {
+      "name": "educators: 5 collections + 3 activities",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "educators: honest review status and no invented reviewer",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "educators: not a diagnostic tool + synthetic/reference separation",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "educators: citation tool",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "educators: copy citation gives real feedback",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "educators: packet + CSV links present",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "review packet served and honest",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "review register has 85 data rows + header",
+      "ok": true,
+      "detail": 86
+    },
+    {
+      "name": "axe[educators] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "reference intro counts current",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference browser lists 19 selections",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference default stack + license + caveat",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference default chest CT loads 512x437",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "src": "http://127.0.0.1:3000/reference-images/stacks/chest-ct/slice-01.jpg",
+        "w": 512,
+        "h": 437,
+        "alt": "Chest CT, axial slice 1 of 40. CC0 1.0. Public normal-anatomy reference, not medically reviewed."
+      }
+    },
+    {
+      "name": "axe[reference] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "reference: all 17 single images load with exact geometry + source + licence + caveat",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "reference: 15 X-rays + 2 MRI + 2 stacks counted separately",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "public domain licence display [cervical-spine-ap]",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "public domain licence display [cervical-spine-lateral]",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "CC BY-SA licence + unmodified copy notice",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: all 40 frames load in chest-ct",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: slice 40 disables Next (chest-ct)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: direct slice selection (chest-ct -> 21/40)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: keyboard arrow changes slice (chest-ct)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: Home key jumps to slice 1 (chest-ct)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: nearby slice preloading requested (chest-ct)",
+      "ok": true,
+      "detail": [
+        "http://127.0.0.1:3000/reference-images/stacks/chest-ct/slice-02.jpg",
+        "http://127.0.0.1:3000/reference-images/stacks/chest-ct/slice-03.jpg"
+      ]
+    },
+    {
+      "name": "reference: all 40 frames load in abdomen-pelvis-ct",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: slice 40 disables Next (abdomen-pelvis-ct)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: direct slice selection (abdomen-pelvis-ct -> 21/40)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: keyboard arrow changes slice (abdomen-pelvis-ct)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: Home key jumps to slice 1 (abdomen-pelvis-ct)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: nearby slice preloading requested (abdomen-pelvis-ct)",
+      "ok": true,
+      "detail": [
+        "http://127.0.0.1:3000/reference-images/stacks/chest-ct/slice-02.jpg",
+        "http://127.0.0.1:3000/reference-images/stacks/chest-ct/slice-03.jpg",
+        "http://127.0.0.1:3000/reference-images/stacks/abdomen-pelvis-ct/slice-02.jpg",
+        "http://127.0.0.1:3000/reference-images/stacks/abdomen-pelvis-ct/slice-03.jpg"
+      ]
+    },
+    {
+      "name": "reference: + key zoom",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: 0 key resets zoom",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: zoom in/out buttons + Reset return to 100%",
+      "ok": true,
+      "detail": {
+        "zoomed": true,
+        "zoomed_out": true
+      }
+    },
+    {
+      "name": "reference: fullscreen enters viewer",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: fullscreen exits",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: share link copies exact image+slice URL",
+      "ok": true,
+      "detail": {
+        "status": "Link copied. It opens this image and slice.",
+        "clip": "http://127.0.0.1:3000/reference/?stack=chest-ct&slice=21"
+      }
+    },
+    {
+      "name": "reference: citation copies author/title/source/licence",
+      "ok": true,
+      "detail": "Mikael H\u00e4ggstr\u00f6m, M.D.. \"Chest CT: Normal thorax, axial slice stack\" [CT, 40 sampled axial slices from 118 source slices]. Wikimedia Commons. CC0 1.0. https://c"
+    },
+    {
+      "name": "share deep link opens exact stack slice",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "slice deep link survives refresh",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "image deep link opens exact image",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "image deep link survives refresh",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: bookmark saves in local storage",
+      "ok": true,
+      "detail": "[\"image:cervical-spine-lateral\"]"
+    },
+    {
+      "name": "reference: bookmark persists after refresh",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: Saved filter shows only bookmarked item",
+      "ok": true,
+      "detail": "Browse 19 selections\nCT stacks, X-rays and MRI slices\nSAVED\nHide\nFilter reference images by region, modality or title\nAll\nCT\nX-ray\nMRI\nSaved (1)\nCERVICAL SPINE\nCervical spine\nX-RAY\nLateral view"
+    },
+    {
+      "name": "reference: bookmark removed",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: modality filter X-ray excludes CT/MRI",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: text filter narrows to 2 cervical views",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: missing image shows clear fallback",
+      "ok": true,
+      "detail": "This image could not be loaded.\nThe file may be unavailable or your connection may have dropped. Check your connection, then retry.\nRetry image"
+    },
+    {
+      "name": "reference: Retry image recovers after failure",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reference: rapid switching lands on matching final image (no stale image/caption)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "src": "http://127.0.0.1:3000/reference-images/xrays/foot-dorsoplantar.jpg",
+        "w": 480,
+        "h": 1100,
+        "alt": "Foot \u2014 Dorsoplantar (DP) view. X-ray reference image, CC0 1.0. Public normal-anatomy reference, not medically reviewed."
+      }
+    },
+    {
+      "name": "anatomy: 54 structures, 38 of 54 viewable, public reference labelled",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "anatomy: available filter shows 38 of 54",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "anatomy: cervical spine links to AP + lateral reference images",
+      "ok": true,
+      "detail": [
+        {
+          "text": "Open reference image",
+          "href": "/reference/?image=cervical-spine-ap"
+        },
+        {
+          "text": "Open reference image",
+          "href": "/reference/?image=cervical-spine-lateral"
+        },
+        {
+          "text": "Reference images",
+          "href": "/reference/"
+        }
+      ]
+    },
+    {
+      "name": "anatomy -> cervical reference link opens exact image",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "anatomy: skull shows reference-only with honest note",
+      "ok": true,
+      "detail": "AVAILABLE VIEWS\nReference only\n\nReference only. No simulated MRI case or linked public reference image in this edition covers Skull yet. The entry is listed for anatomical orientation.\n\nShow examples "
+    },
+    {
+      "name": "anatomy: reference-only structure has no image or workspace link",
+      "ok": true,
+      "detail": [
+        "/reference/"
+      ]
+    },
+    {
+      "name": "axe[anatomy] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "learn: 12 lessons discovered",
+      "ok": true,
+      "detail": [
+        "mri_basics",
+        "planes",
+        "slices",
+        "modalities",
+        "anatomy_basics",
+        "joints",
+        "perspectives",
+        "preprocessing",
+        "model_basics",
+        "aggregation",
+        "overlay",
+        "validation"
+      ]
+    },
+    {
+      "name": "axe[learn] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "learn: all 12 hash-linked lessons load with knowledge check and answer buttons",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "learn: answering knowledge check gives explanation and local progress",
+      "ok": true,
+      "detail": "KNOWLEDGE CHECK\nCompleted\nWhat does an MRI scanner measure to form an image?\nRadio signals from hydrogen nuclei after a magnetic field and radiofrequency pulses.\nHow strongly tissue absorbs X-rays.\nEchoes of sound waves "
+    },
+    {
+      "name": "learn: lesson has hands-on activity + activity steps",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "learn: randomized practice + printable worksheet",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "learn: printable worksheet has print/save control",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "learn: progress stored locally only",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "workspace: 3 synthetic knee exams + separation notice",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "workspace: no API/server error",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "axe[workspace] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "workspace: Explore/Research mode toggle",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "workspace: mode switch preserves slice",
+      "ok": true,
+      "detail": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "name": "tour: starts via ?tour=1 at step 1 of 5",
+      "ok": true,
+      "detail": "GUIDED WALKTHROUGH \u00b7 STEP 1 OF 5\nExit tour (Esc)\nMove the slider to see the next layer of the knee.\nBack\nSkip step\nv2"
+    },
+    {
+      "name": "tour: does not advance passively with time",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "tour: real slider action advances to step 2",
+      "ok": true,
+      "detail": "GUIDED WALKTHROUGH \u00b7 STEP 2 OF 5\nExit tour (Esc)\nNow look from another angle. Choose Coronal (front view).\nBack\nSkip step\nv2"
+    },
+    {
+      "name": "tour: exit returns to normal workspace",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "compare: synthetic comparison loads with disclaimer",
+      "ok": true,
+      "detail": "Skip to main content\nOrthoScope\nINTERACTIVE IMAGING\nHOME\nHome\nSearch\nEXPLORE\nAnatomy Explorer\nReference images\nImaging Workspace\nLEARN\nLearn\nFor educators\nRESEA"
+    },
+    {
+      "name": "axe[compare] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "about: section #methods",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "about: section #limitations",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "about: section #accessibility",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "about: section #credits",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "about: section #privacy",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "about: section #ai-disclosure",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "about: honest counts and credits",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "about: version + AI disclosure + accessibility limits",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "axe[about] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "feedback: honest unconfigured collector fallback",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "feedback: role options + no patient info warning",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "feedback: honeypot + required category/message fields",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "feedback: submit enabled after valid message",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "feedback: unconfigured submit does not claim delivery",
+      "ok": true,
+      "detail": "nded for medical diagnosis, clinical decision-making, or treatment recommendations.\n\nImaging Workspace\nLearn\nAnatomy Explorer\nReference images\nSearch\nFor educators\nModel Comparison\nImaging availability\nMethods & limitations\nAbout & methods\nAccessibility\nImage credits\nFeedback\nPrivacy\nPrivacy & analytics\n\nOrthoScope 1.0.0 \u00b7 updated 2026-12-23 \u00b7 interactive musculoskeletal imaging \u00b7 public reference images and simulated knee MRI \u00b7 no patient uploads \u00b7 no diagnoses \u00b7 no cookies or personal tracking"
+    },
+    {
+      "name": "feedback: copy fallback copies the response locally",
+      "ok": true,
+      "detail": "Category: Usability or clarity\n\nComments:\nVerification message: the static preview should not claim the feedback was sen"
+    },
+    {
+      "name": "axe[feedback] no WCAG 2.2 A/AA violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "home canonical + og:url + og:image",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "home structured data JSON-LD valid",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "sitemap includes all 10 public routes",
+      "ok": true,
+      "detail": 10
+    },
+    {
+      "name": "robots disallows admin/api/atlas and points to sitemap",
+      "ok": true,
+      "detail": "User-Agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /atlas\nDisallow: /atlas-data/\n\nSitemap: https://orthoscope-education-y65uyy.freebuff.site/sitemap.xml\n"
+    },
+    {
+      "name": "version.json matches build report",
+      "ok": true,
+      "detail": {
+        "site": "OrthoScope",
+        "build_id": "43222fd5824d",
+        "built_at": "2026-12-24T00:07:14Z",
+        "static_edition": true
+      }
+    },
+    {
+      "name": "private route absent: /admin/",
+      "ok": true,
+      "detail": 404
+    },
+    {
+      "name": "private route absent: /admin",
+      "ok": true,
+      "detail": 404
+    },
+    {
+      "name": "private route absent: /atlas/",
+      "ok": true,
+      "detail": 404
+    },
+    {
+      "name": "private route absent: /api/health",
+      "ok": true,
+      "detail": 404
+    },
+    {
+      "name": "private route absent: /api/owner/analytics",
+      "ok": true,
+      "detail": 404
+    },
+    {
+      "name": "private route absent: /docs/",
+      "ok": true,
+      "detail": 404
+    },
+    {
+      "name": "private route absent: /datasets/",
+      "ok": true,
+      "detail": 404
+    },
+    {
+      "name": "private route absent: /glossary/",
+      "ok": true,
+      "detail": 404
+    },
+    {
+      "name": "exported 404 page is branded and links home",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "source/private file not in public build: /docs/reference-images.md",
+      "ok": true,
+      "detail": 404
+    },
+    {
+      "name": "source/private file not in public build: /RELEASE_REPORT.md",
+      "ok": true,
+      "detail": 404
+    },
+    {
+      "name": "source/private file not in public build: /.env",
+      "ok": true,
+      "detail": 404
+    },
+    {
+      "name": "source/private file not in public build: /backend/main.py",
+      "ok": true,
+      "detail": 404
+    },
+    {
+      "name": "no console errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no unexpected failed responses",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no unexpected failed requests",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "passed": 139,
+  "failed": 0,
+  "axe": {
+    "home": {
+      "violations": []
+    },
+    "educators": {
+      "violations": []
+    },
+    "reference": {
+      "violations": []
+    },
+    "anatomy": {
+      "violations": []
+    },
+    "learn": {
+      "violations": []
+    },
+    "workspace": {
+      "violations": []
+    },
+    "compare": {
+      "violations": []
+    },
+    "about": {
+      "violations": []
+    },
+    "feedback": {
+      "violations": []
+    }
+  },
+  "performance_lab": {
+    "home": {
+      "ttfb_ms": 6,
+      "dcl_ms": 39,
+      "load_ms": 157,
+      "fcp_ms": 124,
+      "lcp_ms": null,
+      "resource_count": 45,
+      "resource_bytes_encoded": 1876205,
+      "image_requests": 5
+    },
+    "educators": {
+      "ttfb_ms": 3,
+      "dcl_ms": 81,
+      "load_ms": 117,
+      "fcp_ms": 104,
+      "lcp_ms": null,
+      "resource_count": 40,
+      "resource_bytes_encoded": 116289,
+      "image_requests": 0
+    },
+    "reference": {
+      "ttfb_ms": 3,
+      "dcl_ms": 34,
+      "load_ms": 90,
+      "fcp_ms": 100,
+      "lcp_ms": null,
+      "resource_count": 43,
+      "resource_bytes_encoded": 174667,
+      "image_requests": 3
+    },
+    "anatomy": {
+      "ttfb_ms": 3,
+      "dcl_ms": 27,
+      "load_ms": 56,
+      "fcp_ms": 40,
+      "lcp_ms": null,
+      "resource_count": 41,
+      "resource_bytes_encoded": 191000,
+      "image_requests": 0
+    },
+    "learn": {
+      "ttfb_ms": 7,
+      "dcl_ms": 26,
+      "load_ms": 60,
+      "fcp_ms": 64,
+      "lcp_ms": null,
+      "resource_count": 43,
+      "resource_bytes_encoded": 1719409,
+      "image_requests": 0
+    },
+    "workspace": {
+      "ttfb_ms": 2,
+      "dcl_ms": 17,
+      "load_ms": 43,
+      "fcp_ms": 48,
+      "lcp_ms": null,
+      "resource_count": 45,
+      "resource_bytes_encoded": 1726114,
+      "image_requests": 0
+    },
+    "compare": {
+      "ttfb_ms": 2,
+      "dcl_ms": 22,
+      "load_ms": 47,
+      "fcp_ms": 40,
+      "lcp_ms": null,
+      "resource_count": 45,
+      "resource_bytes_encoded": 156235,
+      "image_requests": 0
+    },
+    "about": {
+      "ttfb_ms": 4,
+      "dcl_ms": 61,
+      "load_ms": 83,
+      "fcp_ms": 88,
+      "lcp_ms": null,
+      "resource_count": 42,
+      "resource_bytes_encoded": 1682627,
+      "image_requests": 0
+    },
+    "feedback": {
+      "ttfb_ms": 5,
+      "dcl_ms": 62,
+      "load_ms": 132,
+      "fcp_ms": 116,
+      "lcp_ms": null,
+      "resource_count": 40,
+      "resource_bytes_encoded": 116597,
+      "image_requests": 0
+    }
+  },
+  "browser_availability": {
+    "firefox": "skipped: BrowserType.launch: ",
+    "webkit": "skipped: BrowserType.launch: "
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "failed_responses": [],
+  "request_failures": [],
+  "dialogs": [],
+  "ignored_failed_urls": [
+    "cervical-spine-lateral.jpg"
+  ]
+}

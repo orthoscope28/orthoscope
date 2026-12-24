@@ -7,6 +7,7 @@ import {
   IMAGING_REGIONS,
   REFERENCE_ONLY_REGIONS,
 } from "@/lib/imagingAvailability";
+import { REFERENCE_IMAGES, REFERENCE_STACKS } from "@/lib/referenceImages";
 
 const STATE_STYLES: Record<string, string> = {
   available: "border-teal/60 bg-teal-soft text-ink",
@@ -15,7 +16,7 @@ const STATE_STYLES: Record<string, string> = {
 };
 
 /**
- * Honest overview of what imaging exists in the public edition, by category and
+ * Overview of what imaging exists in the public edition, by category and
  * region. The counts are static because the public content set is fixed; the
  * homepage also shows live counts loaded from the API.
  */
@@ -25,14 +26,16 @@ export function ImagingAvailability({ compact = false }: { compact?: boolean }) 
       <div>
         <div className="eyebrow mb-1">Imaging availability</div>
         <h2 id="imaging-availability-heading" className="font-display text-[22px] font-semibold leading-snug text-ink sm:text-[26px]">
-          What you can image now, and what is still reference only
+          What you can view now, and what is still reference only
         </h2>
         <p className="mt-1.5 max-w-3xl text-[13px] leading-relaxed text-muted">
           <span className="font-medium text-ink">
-            {AVAILABLE_REGIONS.length} imaging region with viewable images ({AVAILABLE_REGIONS.map((r) => r.name).join(", ")}: {AVAILABLE_REGIONS[0]?.modality}).
+            {AVAILABLE_REGIONS.length} of {IMAGING_REGIONS.length} prioritized regions have viewable images.
           </span>{" "}
-          {REFERENCE_ONLY_REGIONS.length} prioritized regions are reference only. No real CT, MRI or X-ray images and no public
-          bone models are included yet: rights clearance and qualified-reader review come first.
+          The model exercise has 3 simulated knee MRI exams. Separate public reference images add {REFERENCE_IMAGES.length} X-ray and MRI
+          images and {REFERENCE_STACKS.length} scrollable CT slice stacks from Wikimedia Commons. Those references are normal-anatomy
+          examples, not a diagnostic case library, and are not medically reviewed here. {REFERENCE_ONLY_REGIONS.length} prioritized
+          regions remain reference only, and no public bone models are included yet.
         </p>
       </div>
 
@@ -59,7 +62,9 @@ export function ImagingAvailability({ compact = false }: { compact?: boolean }) 
       <details className="rounded-md border border-line bg-surface px-4 py-3" open={!compact}>
         <summary className="flex min-h-9 cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px] font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
           <span>Prioritized regions ({IMAGING_REGIONS.length})</span>
-          <span className="text-[11.5px] font-normal text-muted">Knee available · {REFERENCE_ONLY_REGIONS.length} reference only</span>
+          <span className="text-[11.5px] font-normal text-muted">
+            {AVAILABLE_REGIONS.length} available · {REFERENCE_ONLY_REGIONS.length} reference only
+          </span>
         </summary>
         <ul className="mt-3 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
           {IMAGING_REGIONS.map((region) => (
@@ -78,10 +83,15 @@ export function ImagingAvailability({ compact = false }: { compact?: boolean }) 
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-          Reference-only regions have anatomy entries in the explorer but no viewable image.{" "}
-          <Link href="/anatomy?has_view=1" className="inline-flex min-h-8 items-center gap-1 font-medium text-accent hover:underline">
-            See anatomy with available imaging <ArrowUpRight size={11} aria-hidden />
+        <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] leading-relaxed text-muted">
+          <span>
+            Reference-only regions have anatomy entries in the explorer but no viewable image.{" "}
+            <Link href="/anatomy?has_view=1" className="inline-flex min-h-8 items-center gap-1 font-medium text-accent hover:underline">
+              See anatomy with available imaging <ArrowUpRight size={11} aria-hidden />
+            </Link>
+          </span>
+          <Link href="/reference" className="inline-flex min-h-8 items-center gap-1 font-medium text-accent hover:underline">
+            Open Reference images <ArrowUpRight size={11} aria-hidden />
           </Link>
         </p>
       </details>

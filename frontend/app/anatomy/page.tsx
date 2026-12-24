@@ -27,6 +27,7 @@ import { atlasKindText } from "@/lib/atlas";
 import { chooseStructure, digit, scoreStructure, type AtlasLinkEntry } from "@/lib/atlasLinks";
 import { viewsForStructure, type StructureViews } from "@/lib/anatomyViews";
 import { ANATOMY_EDUCATION_DISCLAIMER, educationFor } from "@/lib/anatomyEducation";
+import { REFERENCE_STRUCTURE_IDS, referenceImagesForStructure } from "@/lib/referenceImages";
 
 // Inlined at build time: false in the default public static build, so atlas
 // loading and atlas-only copy are removed from that build.
@@ -45,6 +46,11 @@ function StructureRow({
   onSelect: (id: string) => void;
 }) {
   const status = structure.coverage?.status ?? "anatomy_reference_only";
+  const refs = referenceImagesForStructure(structure.id);
+  const baseLabels = views.labels.filter((label) => label !== "Reference only");
+  const labels = [...baseLabels, ...refs.modalityLabels.filter((label) => !baseLabels.includes(label))];
+  const hasAnyView = views.hasView || labels.length > 0;
+  const summary = labels.length > 0 ? labels.join(" · ") : "Reference only";
   return (
     <li>
       <button
@@ -57,13 +63,13 @@ function StructureRow({
         )}
       >
         <span
-          className={clsx("inline-block h-2 w-2 shrink-0 rounded-full", views.hasView ? "bg-teal" : coverageDotClass(status))}
+          className={clsx("inline-block h-2 w-2 shrink-0 rounded-full", hasAnyView ? "bg-teal" : coverageDotClass(status))}
           aria-hidden
         />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{structure.name}</span>
           <span className="block truncate text-[11px] text-muted">
-            {kindLabel(structure.kind)} · {views.summary}
+            {kindLabel(structure.kind)} · {summary}
           </span>
         </span>
       </button>
@@ -166,13 +172,17 @@ export default function AnatomyExplorerPage() {
     return map;
   }, [structures, atlasEntries]);
 
-  const withViewCount = useMemo(() => structures.reduce((n, s) => n + (viewsById.get(s.id)?.hasView ? 1 : 0), 0), [structures, viewsById]);
+  const referenceIds = useMemo(() => REFERENCE_STRUCTURE_IDS, []);
+  const withViewCount = useMemo(
+    () => structures.reduce((n, s) => n + (viewsById.get(s.id)?.hasView || referenceIds.has(s.id) ? 1 : 0), 0),
+    [structures, viewsById, referenceIds],
+  );
 
   // Region filter first, then rank. Keeps an explicit selection only while it is still a match;
   // clears the selection when nothing matches. The default knee is only an initial explicit pick.
   const pool = useMemo(
-    () => (hasViewOnly ? structures.filter((s) => viewsById.get(s.id)?.hasView) : structures),
-    [structures, hasViewOnly, viewsById],
+    () => (hasViewOnly ? structures.filter((s) => viewsById.get(s.id)?.hasView || referenceIds.has(s.id)) : structures),
+    [structures, hasViewOnly, viewsById, referenceIds],
   );
   const { matches, selected } = useMemo(
     () => chooseStructure(pool, query, explicitId, regionFilter),
@@ -249,7 +259,7 @@ export default function AnatomyExplorerPage() {
     if (!s) return;
     setQuery((prev) => (prev.trim() && scoreStructure(s, prev) === 0 ? "" : prev));
     setRegionFilter((prev) => (prev !== "all" && s.region !== prev ? "all" : prev));
-    setHasViewOnly((prev) => (prev && !viewsById.get(id)?.hasView ? false : prev));
+    setHasViewOnly((prev) => (prev && !(viewsById.get(id)?.hasView || referenceIds.has(id)) ? false : prev));
     setExplicitId(id);
   };
 
@@ -277,9 +287,20 @@ export default function AnatomyExplorerPage() {
   const selectedViews = selected ? viewsById.get(selected.id) : undefined;
   const atlasViews = selectedViews?.atlas ?? [];
   const kneeViews = selected?.example_cases ?? [];
+  const selectedReferences = selected
+    ? referenceImagesForStructure(selected.id)
+    : { images: [], stacks: [], modalityLabels: [] };
+  const hasSelectedReference = selectedReferences.images.length + selectedReferences.stacks.length > 0;
+  const selectedLabels = (() => {
+    const base = (selectedViews?.labels ?? []).filter((label) => label !== "Reference only");
+    const merged = [...base];
+    for (const label of selectedReferences.modalityLabels) if (!merged.includes(label)) merged.push(label);
+    return merged.length > 0 ? merged : ["Reference only"];
+  })();
   const queryDigit = digit(query);
   const orderedAtlasViews = [...atlasViews].sort((a, b) => Number(b.id === queryDigit) - Number(a.id === queryDigit));
-  const checkingViews = ATLAS_ENABLED && atlasStatus === "loading" && atlasViews.length === 0 && kneeViews.length === 0;
+  const checkingViews =
+    ATLAS_ENABLED && atlasStatus === "loading" && atlasViews.length === 0 && kneeViews.length === 0 && !hasSelectedReference;
 
   return (
     <div>
@@ -288,7 +309,7 @@ export default function AnatomyExplorerPage() {
         title="Explore bones, joints and soft tissues"
         subtitle={
           structures.length > 0
-            ? `${structures.length} structures across ${regions.length} body regions. ${withViewCount} of ${structures.length} have viewable imaging in this edition (simulated knee MRI only). Use the body map, search by common or scientific name, or turn on the Available imaging filter. Research registry details stay folded under Research details.`
+            ? `${structures.length} structures across ${regions.length} body regions. ${withViewCount} of ${structures.length} have a viewable example in this edition: simulated knee MRI, public reference X-rays/CT/MRI${ATLAS_ENABLED ? ", and atlas entries" : ""}. Use the body map, search by common or scientific name, or turn on the Available imaging filter. Research registry details stay folded under Research details.`
             : "Search musculoskeletal structures by common or scientific name, use the body map and see which structures have viewable imaging. Coverage comes from installed data, never assumed."
         }
       />
@@ -316,8 +337,8 @@ export default function AnatomyExplorerPage() {
           {structures.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-teal/40 bg-teal-soft/40 px-3.5 py-2.5">
               <p className="text-[12.5px] leading-relaxed text-ink">
-                <span className="font-semibold">{withViewCount} of {structures.length} structures</span> have viewable imaging in this edition. Every
-                viewable example is a simulated knee MRI phantom.
+                <span className="font-semibold">{withViewCount} of {structures.length} structures</span> have a viewable example in this edition.
+                Simulated knee MRI is the model exercise; public reference X-rays, CT stacks and MRI slices are normal-anatomy examples, not reviewed here.
               </p>
               <div className="flex flex-wrap gap-1.5">
                 <button
@@ -332,6 +353,12 @@ export default function AnatomyExplorerPage() {
                 >
                   Available imaging ({withViewCount})
                 </button>
+                <Link
+                  href="/reference"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded border border-line bg-surface px-3 text-[12.5px] font-medium text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                >
+                  Reference images <ArrowUpRight size={12} aria-hidden />
+                </Link>
                 <button
                   type="button"
                   onClick={clearFilters}
@@ -382,8 +409,8 @@ export default function AnatomyExplorerPage() {
                     These counts describe the research registry, adapters and models. They are separate from the viewable examples
                     listed in the structure index ({withViewCount} of {structures.length} structures have a view in this edition).
                     {ATLAS_ENABLED
-                      ? " CT slices and bone models come from the separate Slice atlas (public reference data and shape models); Simulated MRI cases are the synthetic knee exercise."
-                      : " Simulated MRI cases are the synthetic knee exercise; no CT volume or bone-model layer is included in this build."}
+                      ? " CT slices and bone models come from the separate Slice atlas (private preview data and shape models); simulated MRI cases are the synthetic knee exercise. Public reference X-rays, CT stacks and MRI slices are listed on the Reference images page."
+                      : " Simulated MRI cases are the synthetic knee exercise. Public reference X-rays, CT stacks and MRI slices are listed on the Reference images page; no CT volume or bone-model layer is included in this build."}
                   </p>
                 </div>
               </details>
@@ -459,7 +486,7 @@ export default function AnatomyExplorerPage() {
                               regionFilter === "all" ? "border-teal bg-teal-soft text-ink" : "border-line text-muted hover:text-ink",
                             )}
                           >
-                            All <span className="tnum font-mono text-[10px] text-faint">{regionCounts.all ?? 0}</span>
+                            All <span className="tnum font-mono text-[10px] text-muted">{regionCounts.all ?? 0}</span>
                           </button>
                           {regions.map((r) => (
                             <button
@@ -473,7 +500,7 @@ export default function AnatomyExplorerPage() {
                                 regionFilter === r.id ? "border-teal bg-teal-soft text-ink" : "border-line text-muted hover:text-ink",
                               )}
                             >
-                              {r.name} <span className="tnum font-mono text-[10px] text-faint">{regionCounts[r.id] ?? 0}</span>
+                              {r.name} <span className="tnum font-mono text-[10px] text-muted">{regionCounts[r.id] ?? 0}</span>
                             </button>
                           ))}
                         </div>
@@ -630,7 +657,7 @@ export default function AnatomyExplorerPage() {
                               Available views
                             </h3>
                             <div className="flex flex-wrap gap-1.5">
-                              {(selectedViews?.labels ?? ["Reference only"]).map((label) => (
+                              {selectedLabels.map((label) => (
                                 <span
                                   key={label}
                                   className={clsx(
@@ -648,11 +675,11 @@ export default function AnatomyExplorerPage() {
                             <p role="status" className="mt-2 text-[13px] text-muted">
                               Checking for a viewable example…
                             </p>
-                          ) : orderedAtlasViews.length === 0 && kneeViews.length === 0 ? (
+                          ) : orderedAtlasViews.length === 0 && kneeViews.length === 0 && !hasSelectedReference ? (
                             <div className="mt-2 space-y-2">
                               <p className="text-[13px] leading-relaxed text-muted">
                                 <span className="font-semibold text-ink">Reference only.</span>{" "}
-                                {ATLAS_ENABLED ? "No CT volume, bone model or simulated MRI case" : "No simulated MRI case"} in this edition
+                                {ATLAS_ENABLED ? "No CT volume, bone model, simulated MRI case or linked public reference image" : "No simulated MRI case or linked public reference image"} in this edition
                                 covers {selected.name} yet. The entry is listed for anatomical orientation.
                               </p>
                               <div className="flex flex-wrap items-center gap-2">
@@ -663,6 +690,12 @@ export default function AnatomyExplorerPage() {
                                 >
                                   Show examples with a view
                                 </button>
+                                <Link
+                                  href="/reference"
+                                  className="inline-flex min-h-11 items-center gap-1 text-[12.5px] font-medium text-accent hover:underline"
+                                >
+                                  Browse reference images <ArrowUpRight size={12} aria-hidden />
+                                </Link>
                                 {ATLAS_ENABLED && (
                                   <Link
                                     href="/atlas"
@@ -675,7 +708,7 @@ export default function AnatomyExplorerPage() {
                             </div>
                           ) : (
                             <>
-                              {(orderedAtlasViews.length > 0 || kneeViews.length > 0) && (
+                              {(orderedAtlasViews.length > 0 || kneeViews.length > 0 || hasSelectedReference) && (
                                 <ul className="mt-2 divide-y divide-line">
                                   {ATLAS_ENABLED && orderedAtlasViews.map((entry) => (
                                     <li key={entry.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 first:pt-1">
@@ -716,6 +749,51 @@ export default function AnatomyExplorerPage() {
                                       </Link>
                                     </li>
                                   ))}
+                                  {selectedReferences.stacks.map((stack) => (
+                                    <li key={stack.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 first:pt-1">
+                                      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                                        <span className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10.5px] tracking-[0.02em] text-teal">
+                                          {stack.modality} stack
+                                        </span>
+                                        <span className="text-[13px] font-medium text-ink">{stack.title}</span>
+                                        <span className="text-[11px] text-muted">
+                                          {stack.sliceCount} axial slices · {stack.license}
+                                        </span>
+                                      </div>
+                                      <Link
+                                        href={`/reference?stack=${encodeURIComponent(stack.id)}`}
+                                        aria-label={`Open ${stack.title} in Reference images`}
+                                        className="inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-accent hover:underline"
+                                      >
+                                        Open CT stack <ArrowUpRight size={12} aria-hidden />
+                                      </Link>
+                                    </li>
+                                  ))}
+                                  {selectedReferences.images.map((image) => (
+                                    <li key={image.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 first:pt-1">
+                                      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                                        <span
+                                          className={clsx(
+                                            "rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10.5px] tracking-[0.02em]",
+                                            image.modality === "MRI" ? "text-warn" : "text-teal",
+                                          )}
+                                        >
+                                          {image.modality} reference
+                                        </span>
+                                        <span className="text-[13px] font-medium text-ink">
+                                          {image.title} · {image.subtitle}
+                                        </span>
+                                        <span className="text-[11px] text-muted">{image.license}</span>
+                                      </div>
+                                      <Link
+                                        href={`/reference?image=${encodeURIComponent(image.id)}`}
+                                        aria-label={`Open ${image.title} ${image.subtitle} in Reference images`}
+                                        className="inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-accent hover:underline"
+                                      >
+                                        Open reference image <ArrowUpRight size={12} aria-hidden />
+                                      </Link>
+                                    </li>
+                                  ))}
                                 </ul>
                               )}
                               {kneeViews.length > 0 && (
@@ -725,6 +803,16 @@ export default function AnatomyExplorerPage() {
                                     Start the guided knee tour <ArrowUpRight size={12} aria-hidden />
                                   </Link>
                                 </div>
+                              )}
+                              {hasSelectedReference && (
+                                <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
+                                  Public reference images come from Wikimedia Commons (CC0 1.0 or CC BY-SA 4.0). Each opens on the{" "}
+                                  <Link href="/reference" className="font-medium text-accent hover:underline">
+                                    Reference images
+                                  </Link>{" "}
+                                  page with its author, source and caveats. They are separate from the simulated knee exercise and not medically
+                                  reviewed here.
+                                </p>
                               )}
                               {ATLAS_ENABLED && orderedAtlasViews.length > 0 && (
                                 <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">

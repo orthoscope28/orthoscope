@@ -14,7 +14,17 @@ import type { CapabilitiesResponse } from "@/lib/releaseTypes";
 import { DISCLAIMER } from "@/lib/labels";
 import { CONTACT_EMAIL, feedbackEmailConfigured } from "@/lib/contact";
 import { SITE_CREATOR, SITE_LAST_UPDATED, SITE_VERSION } from "@/lib/site";
-import { AVAILABLE_REGIONS, REFERENCE_ONLY_REGIONS } from "@/lib/imagingAvailability";
+import { ANATOMY_EDUCATION } from "@/lib/anatomyEducation";
+import { LESSON_CATALOG } from "@/lib/lessons.data";
+import { AVAILABLE_REGIONS, IMAGING_REGIONS, REFERENCE_ONLY_REGIONS } from "@/lib/imagingAvailability";
+import {
+  REFERENCE_CC0_IMAGES,
+  REFERENCE_CT_SLICE_COUNT,
+  REFERENCE_IMAGES,
+  REFERENCE_SELECTION_COUNT,
+  REFERENCE_STACKS,
+  REFERENCE_STRUCTURE_IDS,
+} from "@/lib/referenceImages";
 
 const AUDIENCES = [
   { title: "Students", body: "High-school and undergraduate learners who meet anatomy and medical imaging for the first time. Explore mode uses plain words and guided steps." },
@@ -33,15 +43,21 @@ export default function AboutPage() {
   const studies = cap?.viewable_studies ?? cap?.datasets?.public?.[0]?.total_exams ?? 0;
   const lessons = cap?.lessons?.count ?? 12;
   const structures = anatomy?.stats?.structures ?? anatomy?.structures?.length ?? 0;
-  const withView = anatomy ? anatomy.structures.filter((s) => (s.example_cases ?? []).length > 0).length : 0;
+  const withView = anatomy
+    ? anatomy.structures.filter((s) => (s.example_cases ?? []).length > 0 || REFERENCE_STRUCTURE_IDS.has(s.id)).length
+    : REFERENCE_STRUCTURE_IDS.size;
+  const xrayCount = REFERENCE_IMAGES.filter((image) => image.modality === "X-ray").length;
+  const mriCount = REFERENCE_IMAGES.filter((image) => image.modality === "MRI").length;
 
   const capabilities = [
-    `Interactive imaging workspace: ${studies || "several"} simulated knee MRI exams, three planes, Original / Processed preview / Model input views and verified heatmaps.`,
+    `Interactive imaging workspace: ${studies || 3} simulated knee MRI exams, three planes, Original / Processed preview / Model input views and verified heatmaps.`,
     `${lessons} interactive lessons from "What is an MRI?" to validation and bias, each with a hands-on activity and a knowledge check.`,
-    `Anatomy Explorer: ${structures || "54"} bones, joints and soft-tissue entries on an anterior and posterior schematic body map, with an availability filter and related structures.`,
+    `Anatomy Explorer: ${structures || 54} bones, joints and soft-tissue entries on an anterior and posterior schematic body map, with an availability filter, site search and related structures. ${withView} entries have a viewable example.`,
     "One matched model comparison: mean pooling versus attention over the same slices with everything else fixed.",
     "Explore mode and Research mode, switchable without losing the current case, slice or plane.",
-    "Honest availability display: one region with viewable images (knee, simulated MRI); no real CT, MRI or X-ray images or public bone models yet.",
+    `Reference gallery: ${REFERENCE_SELECTION_COUNT} viewable public selections — ${REFERENCE_IMAGES.length} single images (${xrayCount} X-rays and ${mriCount} knee MRI slices) and ${REFERENCE_STACKS.length} sampled CT stacks (${REFERENCE_CT_SLICE_COUNT} axial slices) from Wikimedia Commons. ${AVAILABLE_REGIONS.length} of ${IMAGING_REGIONS.length} prioritized regions have viewable images; ${REFERENCE_ONLY_REGIONS.length} remains reference only. No public bone models yet.`,
+    "Site-wide local search across anatomy, reference images, lessons and research notes. Searches run in the browser and are not sent to a server.",
+    `Teaching tools: ready-to-use collections, classroom activities, shareable links, citations, printable worksheets and an editable medical review register with ${REFERENCE_SELECTION_COUNT + Object.keys(ANATOMY_EDUCATION).length + LESSON_CATALOG.length} items. No content is marked medically reviewed yet.`,
   ];
 
   return (
@@ -94,7 +110,7 @@ export default function AboutPage() {
             </p>
             <p>
               The project is free, needs no account and accepts no patient images. It is intentionally honest about what is not ready:
-              real multi-region imaging, the anatomy atlas and medical review all wait for the right permissions and expert checks.
+              real diagnostic multi-region image series, the private atlas and qualified medical review still wait for the right permissions and expert checks. The public reference gallery adds normal-anatomy X-rays, sampled CT stacks and two MRI slices now.
             </p>
           </div>
         </div>
@@ -138,7 +154,7 @@ export default function AboutPage() {
       </section>
 
       {/* -------------------------------------------------------- Methodology */}
-      <section aria-labelledby="method-heading" className="border-t border-line pt-7">
+      <section id="methods" aria-labelledby="method-heading" className="scroll-mt-20 border-t border-line pt-7">
         <div className="eyebrow mb-1">Research methodology</div>
         <h2 id="method-heading" className="font-display text-[24px] font-semibold leading-snug text-ink">
           Small, controlled questions — with the limits stated
@@ -155,21 +171,25 @@ export default function AboutPage() {
             <p className="text-[13px] leading-relaxed text-muted">
               A heatmap appears only when the image stack, preprocessing transform, slice indices and stored explanation map pass
               alignment checks together. The workspace shows exactly which slices and transform the model received, and refuses to draw
-              a mismatched or stale map.
+              a mismatched or stale map. The same separation applies to reference images: they are never shown with model predictions or
+              heatmaps.
             </p>
           </Panel>
-          <Panel title="Synthetic by design">
+          <Panel title="Synthetic model exams, public reference images">
             <p className="text-[13px] leading-relaxed text-muted">
-              Every public image is a computer-generated phantom, not a patient scan. That avoids privacy and licence problems while the
-              software is tested. It also means results say nothing about clinical accuracy, and the phantom must never be used to teach
-              anatomical identification.
+              The 3 model exams are computer-generated knee MRI phantoms, not patient scans. Results say nothing about clinical accuracy,
+              and the phantom must never be used to teach anatomical identification. Public reference images are separate normal-anatomy
+              examples from Wikimedia Commons, with source, changes and licence shown for every item.
             </p>
           </Panel>
         </div>
         <p className="mt-4 rounded-md border border-line bg-surface px-4 py-3 text-[12.5px] leading-relaxed text-muted">
           <span className="font-medium text-ink">What the results do not mean:</span> synthetic AUROC, AUPRC and heatmaps check the
           software pipeline and the teaching flow. They are not external validation, not evidence of diagnostic performance, and not a
-          substitute for reader review on real, licensed data.
+          substitute for reader review on real, licensed data. Reporting follows CLAIM 2024 and TRIPOD+AI as reporting aids (see
+          docs/reporting-checklist.md in the source archive); model cards, resolved configurations, patient-level split checks,
+          confidence intervals, failure-case analysis and disagreement views stay in the full research application. No real-data model
+          performance is claimed.
         </p>
       </section>
 
@@ -177,27 +197,42 @@ export default function AboutPage() {
       <section className="border-t border-line pt-7">
         <ImagingAvailability compact />
         <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-          Currently {AVAILABLE_REGIONS.length} region has viewable images (knee, simulated MRI). {REFERENCE_ONLY_REGIONS.length}{" "}
-          prioritized regions are reference only. Dataset licence status is tracked separately; see the dataset permissions tracker in
-          the project documentation.
+          Currently {AVAILABLE_REGIONS.length} of {IMAGING_REGIONS.length} prioritized regions have viewable images: simulated knee MRI,
+          {xrayCount} public reference X-rays including the cervical spine, chest and abdomen/pelvis CT slice stacks, and {mriCount} public
+          knee MRI slices.{" "}
+          {REFERENCE_ONLY_REGIONS.length} prioritized region{REFERENCE_ONLY_REGIONS.length === 1 ? " is" : "s are"} reference only
+          ({REFERENCE_ONLY_REGIONS.map((region) => region.name).join(", ")}). Public reference images are normal-anatomy examples from
+          Wikimedia Commons and are not medically reviewed here.{" "}
+          <Link href="/reference" className="font-medium text-accent hover:underline">
+            Open Reference images
+          </Link>
+          .
+        </p>
+        <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
+          Public reference image credits are listed in full in the{" "}
+          <Link href="#credits" className="font-medium text-accent hover:underline">
+            Image credits
+          </Link>{" "}
+          section below and on every image in Reference images.
         </p>
       </section>
 
       {/* ------------------------------------------------------- Limitations */}
-      <section aria-labelledby="limits-heading" className="border-t border-line pt-7">
+      <section id="limitations" aria-labelledby="limits-heading" className="scroll-mt-20 border-t border-line pt-7">
         <div className="eyebrow mb-1">Limitations</div>
         <h2 id="limits-heading" className="font-display text-[24px] font-semibold leading-snug text-ink">
           What is not done yet
         </h2>
         <ul className="mt-4 grid gap-x-8 gap-y-2.5 md:grid-cols-2">
           {[
-            "No real patient images, CT, MRI or X-ray studies are shown publicly. Public cases are simulated phantoms.",
-            "Only one imaging region (knee, simulated MRI) has viewable images. Fourteen other prioritized regions are reference only.",
-            "The anatomy atlas preview (reference CT volumes and finger shape models) is private, unreviewed and not published; some image rights are unresolved.",
+            "The imaging workspace has only 3 simulated knee MRI exams. Other body regions have public normal-anatomy reference X-rays, CT slices or MRI slices only — no model exams or heatmaps.",
+            "Public reference images come from Wikimedia Commons (CC0 1.0, verified public domain for two cervical spine X-rays, and CC BY-SA 4.0). They are not DICOM, not a diagnostic case library, not labelled for disease and not medically reviewed by OrthoScope. The CT stacks show 40 evenly spaced slices, not full volumes.",
+            "One prioritized region (skull and jaw) remains reference only. Individual small bones, such as the carpal bones, are not labelled in this edition; structure links are broad navigation labels, not annotations.",
+            "The separate private owner-preview atlas (CT volumes from other sources and finger shape models) remains private, unreviewed and not published; some image rights are unresolved.",
             "The visible lessons and anatomy text have not been reviewed by a qualified clinician or anatomist. Do not treat them as verified medical teaching.",
             "No human pilot, usability study or independent accessibility review has finished yet.",
             "No clinical validation, external validation or regulatory clearance exists. This is not a medical device.",
-            "No working public view-count dashboard exists yet. Analytics on the public static site require a configured collector (see Privacy below).",
+            "No public view-count dashboard is active on the static site yet. Analytics and stored feedback require a configured external collector (see Privacy below); without one, the site sends no analytics and offers an honest copy fallback for feedback.",
           ].map((line) => (
             <li key={line} className="flex items-start gap-2.5 border-t border-line pt-2.5 text-[13px] leading-relaxed text-muted">
               <span className="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-warn" aria-hidden />
@@ -232,7 +267,7 @@ export default function AboutPage() {
       </section>
 
       {/* ----------------------------------------------------- Responsible AI */}
-      <section aria-labelledby="ai-heading" className="border-t border-line pt-7">
+      <section id="ai-disclosure" aria-labelledby="ai-heading" className="scroll-mt-20 border-t border-line pt-7">
         <div className="eyebrow mb-1">Responsible AI</div>
         <h2 id="ai-heading" className="font-display text-[24px] font-semibold leading-snug text-ink">
           AI-assisted development, disclosed plainly
@@ -260,9 +295,45 @@ export default function AboutPage() {
             <ul className="space-y-2 text-[13px] leading-relaxed text-muted">
               <li>Show only content whose source and licence allow it.</li>
               <li>Label synthetic images every time; never present them as real anatomy.</li>
+              <li>Keep reference images separate from model cases, model inputs and heatmaps.</li>
               <li>Say what is missing before claiming what is present.</li>
               <li>Keep visitor measurement aggregate, optional and free of identifiers.</li>
               <li>Ask a qualified person to review medical and anatomical text before calling it verified.</li>
+            </ul>
+          </Panel>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------ Accessibility */}
+      <section id="accessibility" aria-labelledby="accessibility-heading" className="scroll-mt-20 border-t border-line pt-7">
+        <div className="eyebrow mb-1">Accessibility</div>
+        <h2 id="accessibility-heading" className="font-display text-[24px] font-semibold leading-snug text-ink">
+          Accessibility statement
+        </h2>
+        <div className="mt-3 grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="space-y-2.5 text-[13px] leading-relaxed text-muted">
+            <p>
+              OrthoScope aims to meet <span className="font-medium text-ink">WCAG 2.2 level AA</span> for its public education pages. This is a
+              target, not a certification. The site is usable without an account and without paying.
+            </p>
+            <p>
+              The public pages include a skip link, visible keyboard focus rings, labelled controls, keyboard slice and zoom controls in the
+              reference viewer, accessible dialogs, text alternatives for images, reduced-motion support, responsive layouts and information
+              that does not rely on color alone. The anatomy body map has paired list and search controls.
+            </p>
+            <p>
+              Automated checks and Chromium browser checks cover desktop and phone widths, navigation, keyboard operation of the reference
+              viewer, mobile overflow and basic accessible names. A human screen-reader review, dedicated contrast measurement and 200% text
+              resize pass are still outstanding. If you find a barrier, send it through the feedback page and include the page path.
+            </p>
+          </div>
+          <Panel title="Known limits">
+            <ul className="space-y-2 text-[12.5px] leading-relaxed text-muted">
+              <li>Reference images are JPEGs with view-only zoom. They do not provide diagnostic tools or DICOM controls.</li>
+              <li>Complex 3D anatomy is shown as a schematic body map plus text lists, not as a rotatable 3D model.</li>
+              <li>Color is used in charts and heatmaps, but numeric labels and text summaries accompany them.</li>
+              <li>Human accessibility testing with assistive technology has not been completed yet.</li>
+              <li>No accessibility certification or audit by an external organization has been performed.</li>
             </ul>
           </Panel>
         </div>
@@ -278,6 +349,8 @@ export default function AboutPage() {
           <Panel title="What stays in this browser">
             <ul className="space-y-2 text-[13px] leading-relaxed text-muted">
               <li><span className="font-mono text-[11.5px] text-ink">orthoscope-learn-progress</span> — lesson answers, completions, bookmarks, practice review.</li>
+              <li><span className="font-mono text-[11.5px] text-ink">orthoscope-reference-bookmarks-v1</span> — reference images you saved on this device.</li>
+              <li><span className="font-mono text-[11.5px] text-ink">orthoscope-tour-v2</span> — guided walkthrough progress.</li>
               <li><span className="font-mono text-[11.5px] text-ink">orthoscope-theme</span>, <span className="font-mono text-[11.5px] text-ink">orthoscope-ui-mode</span>, <span className="font-mono text-[11.5px] text-ink">orthoscope-nav-collapsed</span> — display preferences.</li>
               <li><span className="font-mono text-[11.5px] text-ink">orthoscope-analytics-session</span> — random per-tab id, cleared when the tab closes; never linked to a person.</li>
               <li><span className="font-mono text-[11.5px] text-ink">orthoscope-analytics-optout</span> — your local opt-out choice.</li>
@@ -295,6 +368,51 @@ export default function AboutPage() {
             </p>
           </Panel>
         </div>
+      </section>
+
+      {/* ---------------------------------------------------------- Credits */}
+      <section id="credits" aria-labelledby="credits-heading" className="scroll-mt-20 border-t border-line pt-7">
+        <div className="eyebrow mb-1">Image credits and licences</div>
+        <h2 id="credits-heading" className="font-display text-[24px] font-semibold leading-snug text-ink">
+          Where the reference images come from
+        </h2>
+        <p className="mt-2 max-w-3xl text-[13px] leading-relaxed text-muted">
+          Every image in the public gallery shows its author, source page, changes and licence. Exact source file names, per-slice sampling
+          and licence links are on each image in{" "}
+          <Link href="/reference" className="font-medium text-accent hover:underline">
+            Reference images
+          </Link>
+          . The source-table is also recorded in {" "}
+          <code className="font-mono text-[11.5px]">docs/reference-images.md</code> in the source archive.
+        </p>
+        <div className="mt-4 grid gap-5 lg:grid-cols-3">
+          <Panel title="X-rays and CT stacks">
+            <ul className="space-y-1.5 text-[12.5px] leading-relaxed text-muted">
+              <li><span className="font-medium text-ink">{REFERENCE_CC0_IMAGES.filter((image) => image.modality === "X-ray").length} X-rays</span> and both CT stacks by Mikael Häggström, M.D. (Wikimedia Commons, CC0 1.0).</li>
+              <li>CC0 means the author waived copyright and attribution is not required; OrthoScope still credits the author and links the source.</li>
+              <li>CT stacks: 40 evenly spaced axial slices each ({REFERENCE_CT_SLICE_COUNT} slices total), resized; localizer/overlay areas cropped as noted per stack.</li>
+            </ul>
+          </Panel>
+          <Panel title="Cervical spine X-rays">
+            <ul className="space-y-1.5 text-[12.5px] leading-relaxed text-muted">
+              <li>Two images from Staff at the Department of Radiology, UC San Diego Health, via Bonepit (14 March 2018).</li>
+              <li>Public domain in the United States as medical imaging with no additional copyrightable graphics; Wikimedia VRT ticket 2018030210000886 confirms permission. Attribution is not required; OrthoScope credits the source.</li>
+              <li>Displayed under the Public Domain Mark; resized and converted to grayscale JPEG.</li>
+            </ul>
+          </Panel>
+          <Panel title="Knee MRI slices">
+            <ul className="space-y-1.5 text-[12.5px] leading-relaxed text-muted">
+              <li>Two single slices by Ptrump16 (Wikimedia Commons, CC BY-SA 4.0).</li>
+              <li>CC BY-SA 4.0 requires credit, a link to the licence and sharing adaptations under the same licence. The files are unmodified copies; the viewer scales them with CSS only.</li>
+              <li>Licence texts: <a href="/reference-images/licenses/CC0-1.0.txt" className="font-medium text-accent hover:underline">CC0 1.0</a> and <a href="/reference-images/licenses/CC-BY-SA-4.0.txt" className="font-medium text-accent hover:underline">CC BY-SA 4.0</a>.</li>
+            </ul>
+          </Panel>
+        </div>
+        <p className="mt-3 max-w-3xl text-[11.5px] leading-relaxed text-muted">
+          Public reference images total {REFERENCE_IMAGES.length} single images and {REFERENCE_STACKS.length} CT stacks. They are
+          normal-anatomy examples, not a diagnostic library. No restricted dataset, private atlas pack or patient image is published. The
+          synthetic knee MRI exams are generated by project code and are not patient scans.
+        </p>
       </section>
 
       {/* ----------------------------------------------------------- Contact */}
@@ -367,9 +485,9 @@ export default function AboutPage() {
         </blockquote>
         <p className="mt-3 max-w-3xl text-[12.5px] leading-relaxed text-muted">
           Source code is kept in a local repository and is not yet published to an external code host. A source archive is available from
-          the creator on request. Dataset sources and licence notes are being tracked before any real imaging is displayed. See the project
-          documentation for methodology, provenance and the AI-assistance disclosure. This page is informational and is not a peer-reviewed
-          publication.
+          the creator on request. Dataset sources and licence notes are tracked in the source documentation. See this page for methodology,
+          limitations, accessibility, credits and the AI-assistance disclosure. This page is informational and is not a peer-reviewed
+          publication. Content version {SITE_VERSION}, last updated {SITE_LAST_UPDATED}.
         </p>
         <p className="mt-4 font-mono text-[10.5px] text-faint">
           Content last reviewed {SITE_LAST_UPDATED} · version {SITE_VERSION}

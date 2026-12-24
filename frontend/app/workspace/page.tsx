@@ -290,6 +290,13 @@ function CaseBrowserPanel({
           Next <ChevronRight size={13} aria-hidden />
         </Button>
       </div>
+      <div className="mt-2 rounded border border-line bg-surface2/60 px-2.5 py-2 text-[11px] leading-relaxed text-muted">
+        This workspace shows simulated knee MRI only.{" "}
+        <Link href="/reference" className="font-medium text-accent hover:underline">
+          Open Reference images
+        </Link>{" "}
+        for normal X-rays of the arm, hand, leg, foot and chest, plus chest and abdomen/pelvis CT stacks.
+      </div>
     </div>
   );
 }

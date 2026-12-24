@@ -11,8 +11,11 @@ const PUBLIC_PAGES: Array<{ path: string; priority: number; changeFrequency: "we
   { path: "/", priority: 1.0, changeFrequency: "weekly" },
   { path: "/workspace", priority: 0.9, changeFrequency: "monthly" },
   { path: "/anatomy", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/reference", priority: 0.9, changeFrequency: "monthly" },
   { path: "/learn", priority: 0.85, changeFrequency: "monthly" },
-  { path: "/compare", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/search", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/educators", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/compare", priority: 0.65, changeFrequency: "monthly" },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },
   { path: "/feedback", priority: 0.4, changeFrequency: "yearly" as "monthly" },
 ];

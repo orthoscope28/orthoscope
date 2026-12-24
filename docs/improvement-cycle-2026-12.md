@@ -1,10 +1,14 @@
 # OrthoScope improvement cycle — December 2026
 
-Date: 2026-12-23. Branch: `freebuff/7e0d8efd50ddd8dcab3f4cac`. Prepared for owner review. **Nothing was deployed, pushed, published to a restricted store, or sent to a third party.** The public site was not modified.
+Date: 2026-12-23. Branch: `freebuff/7e0d8efd50ddd8dcab3f4cac`. Prepared for owner review, then published to the public static site on 2026-12-23 after owner approval (see **Publication update** below). **No source was pushed, no restricted store was published, and no third party was contacted.** Until that approval, the public site served the 2026-12-22 build.
+
+**Publication update (2026-12-23):** The owner approved publishing the new version. Preview and production were deployed from root `deploy.json` with the default static build (`build_id 25a321e89c8d`, 135 files, 7,323,789 bytes) and `sites inspect` reported `published: true` for both. Live checks after propagation: `version.json` matched, `uptime_check.py --expect-build 25a321e89c8d` OK (13/13), `check_links.py --base-url` PASS (live: 19 URLs), and a Chromium smoke test passed on home, workspace, learn, anatomy, compare, about and feedback with no `/api` requests. `/admin/`, `/atlas/`, `/api/health` and `/atlas-data/manifest.json` still return 404. Still not public: the atlas owner preview, `/admin`, the full app, public analytics collection and stored feedback. Details and evidence: `docs/deployment.md` → Publication record (2026-12-23).
+
+**Reference-images update (2026-12-23, later same day):** After this cycle was published, the owner asked to fix an Anatomy Explorer load error and add viewable imaging beyond the 3 synthetic knee exams. A follow-up build (`build_id 8b86287d5f97`, built 2026-12-23T22:13:27Z, 237 files, 11,168,731 bytes) fixes the stale-manifest cache bug and adds `/reference/` with public normal-anatomy X-ray, CT and MRI reference images from Wikimedia Commons. It has 36 of 54 anatomy structures and 13 of 15 regions viewable; the workspace still has the same 3 synthetic knee MRI cases. Preview and production were deployed on 2026-12-23 (22:14:54Z and 22:15:58Z UTC) after owner approval; `sites inspect` reported `published: true` for both, `version.json` matched `8b86287d5f97`, `uptime_check.py --expect-build 8b86287d5f97` passed (14/14), live link check passed (21 URLs), and Chromium smoke passed 30/30 on preview and production. See `docs/reference-images.md`, `docs/feature-status.md` and `docs/deployment.md`. The sections below record the earlier 2026-12-23 cycle and remain historical.
 
 ## 1. Before and after
 
-| Area | Public site before (deployed 2026-12-22) | Prepared build after (2026-12-23, local) |
+| Area | Public site before (deployed 2026-12-22) | New build (2026-12-23, published) |
 | --- | --- | --- |
 | Brand title | Knee-MRI wording | `OrthoScope \| Interactive Musculoskeletal Imaging` |
 | Homepage headline | Knee-MRI exploration wording | `Explore anatomy, one slice at a time.` |
@@ -17,7 +21,7 @@ Date: 2026-12-23. Branch: `freebuff/7e0d8efd50ddd8dcab3f4cac`. Prepared for owne
 | Public Learn lessons | 1 (`overlay`) | **12** interactive lessons across beginner, intermediate and advanced, each with objective, activity, knowledge check, answer explanation, references, time estimate, next lesson and local completion |
 | Optional learning tools | None | Anatomy quiz, randomized practice, missed-question review, bookmarks, printable worksheet, lesson hash links, local progress with v1/v2 migration |
 | About page | Absent from public build | Present; creator Cole Kim; no invented credentials; AI-assisted development disclosed |
-| Feedback page | Absent from public build | Present with structured questions, technical-problem flag, honeypot, minimum fill time and no-medical-data notice. **Static edition has no server inbox**, offers email/copy fallback; full app stores and shows feedback |
+| Feedback page | Absent from public build | Present with structured questions, technical-problem flag, honeypot, minimum fill time and no-medical-data notice. **Static edition has no server inbox**; offers a copy fallback (email only when a contact address is configured); full app stores and shows feedback |
 | Owner analytics | Earlier full-app dashboard, fewer metrics; not available publicly | Full app dashboard with 20 stat cards, five-stage funnel, date presets + custom range, trends, CSV/JSON exports, feedback inbox, 180-day retention, webdriver exclusion and owner opt-out. **Still not active on the public static site** |
 | SEO | Minimal static metadata | Sitemap (7 public URLs), robots with sitemap reference and private disallows, canonicals, per-page metadata, Open Graph/Twitter, new 1200×630 `og.png`, JSON-LD, noindex admin |
 | Security headers | Minimal / absent | CSP, Referrer-Policy, Permissions-Policy, X-Content-Type-Options, X-Frame-Options, COOP, no-store on `version.json` and 404s |
@@ -52,7 +56,7 @@ Date: 2026-12-23. Branch: `freebuff/7e0d8efd50ddd8dcab3f4cac`. Prepared for owne
 11. **Performance and reliability:** caching policy in Worker, size-aware static export, lazy viewer assets, version/refresh handling, broken-link and uptime tooling. Local before/after transfer measurement below; no speed claim for load timing.
 12. **Security and accessibility:** Worker headers, CSP-compatible build, server-side validation, feedback controls, rate limits, no frontend secrets; automated basic accessibility and responsive checks; human WCAG 2.2 AA review still required.
 13. **Pilot kit:** rewritten `docs/pilot-kit.md` v2.0 with introduction, five tasks, questionnaire, optional knowledge check, recording templates, issue log, summary report, version history and improvement process. No participants or results invented.
-14. **Verification:** see section 5; Firefox and WebKit were unavailable in this environment, and no human review or deployment was done.
+14. **Verification:** see section 5; Firefox and WebKit were unavailable in this environment, and no human review was done at the time of the local checks. The owner approved publication, and the static build was deployed on 2026-12-23 with live checks recorded below.
 
 ## 4. Before/after performance measurement
 
@@ -69,7 +73,7 @@ Deterministic build totals: old 120 files / 6,829,316 bytes / JS 1,561,694 bytes
 
 ## 5. Verification results
 
-All checks ran on the local prepared version, not on the live site.
+The checks in the table below ran on the local build before deployment. After the 2026-12-23 deployment, these live checks also passed: `version.json` returned `build_id 25a321e89c8d`; `uptime_check.py --expect-build 25a321e89c8d` OK (13/13); `check_links.py --base-url` PASS (live: 19 URLs checked); and a Chromium smoke test loaded home, workspace (canvas rendered), learn (12 lessons), anatomy (54 structures, 3 of 54 viewable), compare, about and feedback, with `/admin/` and `/atlas/` returning 404 and no `/api` requests. The only console error was the CSP violation from the host-injected Cloudflare Insights beacon; no page failed. Evidence: `.run/prod_deploy_uptime.log`, `.run/prod_deploy_links.log`.
 
 | Check | Result | Evidence |
 | --- | --- | --- |
@@ -82,6 +86,7 @@ All checks ran on the local prepared version, not on the live site.
 | Full-app end-to-end (FastAPI + Next dev, fresh SQLite, Chromium) | **40/40 passed**; real events and structured feedback persisted and visible in `/admin`; automated visits produced 0 events; CSV export and date presets verified | `.run/full_e2e_verification.json` |
 | Broken-link check (local static) | PASS — 9 HTML files, 361 internal links, 7 sitemap URLs | `scripts/check_links.py` |
 | Uptime smoke (local Worker, expected build id) | OK — all route/header/404 checks passed | `scripts/uptime_check.py` |
+| Live post-deploy checks (2026-12-23) | `version.json` matched `25a321e89c8d`; uptime OK (13/13); live link check PASS (19 URLs); Chromium smoke passed on all public pages; `/admin/` and `/atlas/` 404 | `.run/prod_deploy_uptime.log`, `.run/prod_deploy_links.log`, `.run/preview_deploy_uptime.log` |
 | Worker header/cache checks | CSP and security headers present; immutable hashed assets; no-cache HTML/manifest; no-store version/404; raw-asset 404 passthrough verified | Wrangler dev on 8799 + curl; `docs/deployment.md` |
 | Browser engines | Chromium only (headless). Firefox and WebKit are not installed here. | Limitation |
 | Real devices/human review | Not done | Limitation |
@@ -109,13 +114,13 @@ Every major feature has at least one desktop and one mobile screenshot. Screensh
 | Implemented and tested locally | Rebranding; 12 lessons and study tools; anatomy explorer redesign; modes; About; static feedback fallback UI; full-app analytics/feedback/dashboard; headers and caching; sitemap/robots/canonical/OG; deep-link slice persistence; link/uptime tools |
 | Prepared | Source ZIP and local backup; pilot kit; analytics access/deployment instructions; repository setup; uptime monitor configuration; dataset tracker |
 | Externally blocked | Real multi-region imaging (licences, de-identification, qualified review); public persistent analytics and inbox on Freebuff Sites; medical content review; human accessibility audit; real pilot; deployment approval |
-| Publicly deployed | Only the previous 2026-12-22 build. The new build is **not** deployed. |
+| Publicly deployed | The 2026-12-23 static build at https://orthoscope-education-y65uyy.freebuff.site (`build_id 25a321e89c8d`), deployed after owner approval. Not public: the atlas owner preview, `/admin`, the full app, and public analytics/feedback storage. |
 
-**Assessment:** the prepared build is a clear improvement for owner review and is technically ready to deploy to the static Freebuff site if the owner accepts these stated limits: one simulated knee region, three synthetic MRI cases, no public server inbox, no public visitor counts, no medical review and no human pilot. It is **not** a complete multi-region imaging platform, not clinically validated, not accessibility-certified, and its public analytics requirement remains unmet on the static host until an external collector is configured. Do not advertise full anatomical coverage, real imaging, public analytics or feedback storage.
+**Assessment:** the 2026-12-23 build is published to the static Freebuff site after owner approval, with these stated limits: one simulated knee region, three synthetic MRI cases, no public server inbox, no public visitor counts, no medical review and no human pilot. It is **not** a complete multi-region imaging platform, not clinically validated, not accessibility-certified, and its public analytics requirement remains unmet on the static host until an external collector is configured. Do not advertise full anatomical coverage, real imaging, public analytics or feedback storage.
 
 ## 8. External tasks for the owner
 
-1. Review the new build and screenshots, then decide whether to approve replacing the live static site. Deployment was not done.
+1. Completed 2026-12-23: the owner approved publication, and the new static build replaced the previous live build. Future releases still need owner approval.
 2. Choose an analytics path (`docs/analytics-access.md`): host the full app publicly, or host an API collector and rebuild static with `NEXT_PUBLIC_ANALYTICS_ENDPOINT` / `NEXT_PUBLIC_FEEDBACK_ENDPOINT` and Worker `ANALYTICS_ORIGIN`. Set secrets in the host, never in the repository.
 3. Decide on and configure the project contact email (`NEXT_PUBLIC_CONTACT_EMAIL`), and a feedback privacy notice/consent wording if required in your jurisdiction.
 4. Arrange qualified medical/anatomical review of the 54 anatomy entries and 12 lessons before describing them as verified.
@@ -132,7 +137,7 @@ Every major feature has at least one desktop and one mobile screenshot. Screensh
 | 2 | Before-and-after comparison | Section 1 table; screenshot pairs in `screenshots/cycle/`; performance table in section 4 |
 | 3 | Updated source ZIP | `orthoscope-research-source.zip` in the repository root (about 13.3 MB; exact file count and SHA-256 are reported with delivery; excludes `.env`, databases, checkpoints, `backups/`, `screenshots/`, `.run/`, `.wrangler/`, `atlas/packs/`, `node_modules`, `.venv`; includes the final static build, docs and tests) |
 | 4 | Updated local backup | `backups/orthoscope-working-tree-<UTC>.tar.gz` (~9.6 MB), `backups/orthoscope-git-history-<UTC>.bundle` (~52 MB, includes commits `55b83a8` and `083035f`), and `backups/orthoscope-backup-<UTC>.json` (manifest, SHA-256, exclusions, restore steps). Latest files carry the newest timestamp and the git bundle includes all local commits through the final checkpoint; earlier backup sets are kept. Generated `education-data/` payloads and derived artifacts are excluded; rebuild with `scripts/bootstrap_demo.py` / `scripts/export_education_demo.py` on restore. |
-| 5 | Test results | Section 5 plus raw logs `.run/full_pytest.log` (`126 passed`), `.run/bun_test.log` (`77 pass, 0 fail`), `.run/typecheck.log` (exit 0), `.run/cycle_static_verification.json` (96/96), `.run/full_e2e_verification.json` (40/40), `.run/clean_verify.log` (clean source-ZIP extraction, quick bootstrap, tests, export smoke and API capabilities), `.run/link_check.log`, `.run/uptime_check.log` |
+| 5 | Test results | Section 5 plus raw logs `.run/full_pytest.log` (`126 passed`), `.run/bun_test.log` (`77 pass, 0 fail`), `.run/typecheck.log` (exit 0), `.run/cycle_static_verification.json` (96/96), `.run/full_e2e_verification.json` (40/40), `.run/clean_verify.log` (clean source-ZIP extraction, quick bootstrap, tests, export smoke and API capabilities), `.run/link_check.log`, `.run/uptime_check.log`, `.run/prod_deploy_uptime.log`, `.run/prod_deploy_links.log` |
 | 6 | Screenshots | 34 PNG files in `screenshots/cycle/` listed in section 5 |
 | 7 | Actual viewable imaging regions | **1** (knee, simulated MRI) |
 | 8 | Actual imaging cases by modality | **3 synthetic MRI exams**; 0 real CT, 0 real MRI, 0 X-ray, 0 anatomical bone models |

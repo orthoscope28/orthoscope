@@ -7,7 +7,7 @@ This page explains how the privacy-conscious analytics and feedback system works
 | Environment | Analytics events | Feedback inbox | Owner dashboard `/admin` |
 | --- | --- | --- | --- |
 | Local full app (FastAPI + Next.js, demo mode) | Working; 27 real events verified in SQLite and in the dashboard during the end-to-end test | Working; one structured report stored and shown in the Feedback inbox tab | Working; token-protected |
-| Public Freebuff site (`https://orthoscope-education-y65uyy.freebuff.site`) | **Not active.** Static files and a Worker only; no database. The page sends nothing while the collector endpoint is unset. | **Not active as a server inbox.** The form offers an honest copy/email fallback. | **Not deployed.** `/admin` returns 404 on the static site. |
+| Public Freebuff site (`https://orthoscope-education-y65uyy.freebuff.site`, live build 2026-12-23) | **Not active.** Static files and a Worker only; no database. The page sends nothing while the collector endpoint is unset. | **Not active as a server inbox.** The form offers an honest copy fallback (email only when a contact address is configured). | **Not deployed on the static site.** `/admin` returns 404 there. The full-app dashboard works locally or on an owner-hosted deployment. |
 
 No production analytics numbers exist yet. Nothing in this repository fills a dashboard with demonstration history.
 
@@ -94,7 +94,7 @@ Then open `https://your-domain.example/admin`, unlock with the token and turn on
 4. In the Sites Worker environment, add `ANALYTICS_ORIGIN=https://api.your-domain.example` so the Content-Security-Policy `connect-src` allows that origin. The Worker only reads this variable; the default policy allows `'self'` only.
 5. Republish the static build through the Sites flow you control. Confirm in browser developer tools that a real page view returns 202, then unlock the full app's `/admin` on the collector host.
 
-If the public site stays static without Option B, visitor analytics and on-site feedback remain **not functional on the public URL**; the site is honest about this and uses an email/copy fallback.
+If the public site stays static without Option B, visitor analytics and on-site feedback remain **not functional on the public URL**; the site is honest about this and uses a copy fallback (email only when a contact address is configured).
 
 ## What the local end-to-end verification covered
 

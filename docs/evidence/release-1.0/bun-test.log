@@ -1,0 +1,108 @@
+bun test v1.3.14 (0d9b296a)
+
+lib/alignment.test.ts:
+(pass) verifyPair > accepts a verified model input and overlay with matching manifest [0.38ms]
+(pass) verifyPair > rejects an unverified map [0.04ms]
+(pass) verifyPair > rejects a different examination, plane or model version [0.50ms]
+(pass) verifyPair > same-sized stacks with different retained source indices fail closed [0.05ms]
+(pass) verifyPair > a stack that is not the exact model input is rejected [0.02ms]
+(pass) verifyPair > shape mismatch between map and model input fails [0.03ms]
+(pass) verifyPair > missing manifest or wrong manifest schema fails [0.04ms]
+(pass) model slice labels > shows both stack positions for the 10 -> 6 slice example [0.15ms]
+(pass) model slice labels > handles missing metadata without inventing a source index or a slice count [0.02ms]
+(pass) viewer geometry keeps asymmetric landmarks aligned > fit rectangle centers the image and applies zoom and pan [0.10ms]
+(pass) viewer geometry keeps asymmetric landmarks aligned > an asymmetric landmark maps to the same canvas point after resize and different source resolution [0.58ms]
+(pass) viewer geometry keeps asymmetric landmarks aligned > zoom and pan change both axes together so the landmark keeps its relative position [0.05ms]
+(pass) viewer geometry keeps asymmetric landmarks aligned > overlayMatchesVolume fails closed on shape or slice mismatch [0.14ms]
+
+lib/search.test.ts:
+(pass) local search index > includes all public reference selections and lessons [0.27ms]
+(pass) local search index > finds scientific and common imaging terms [2.48ms]
+(pass) local search index > filters by kind, modality, region and view [0.31ms]
+(pass) local search index > facets only include values present in the data [0.17ms]
+(pass) local search index > an empty or non-matching query returns no unrelated results [0.49ms]
+(pass) local search index > anatomy search uses aliases and marks reference-only items [2.92ms]
+
+lib/atlasLinks.test.ts:
+(pass) digit and structure scoring > digit maps finger words only [0.15ms]
+(pass) digit and structure scoring > finger query prefers hand_phalanges over knee and ulna [0.40ms]
+(pass) digit and structure scoring > thumb query never returns the finger phalanges or an index model link [0.27ms]
+(pass) selection order and search > region filter is applied before ranking [0.13ms]
+(pass) selection order and search > best match wins unless the explicit selection is still a match [0.18ms]
+(pass) selection order and search > no matches clears selection [0.07ms]
+(pass) selection order and search > default knee is honored only when it is in the pool [0.11ms]
+(pass) atlas links for anatomy structures > direct links exist for mapped structures only [0.25ms]
+(pass) atlas links for anatomy structures > foot is not linked to ankle and thumb has no model [0.09ms]
+(pass) view labels per structure > distinguishes CT slices, bone model, simulated MRI and reference only [0.28ms]
+(pass) view labels per structure > combined labels are listed separately [0.06ms]
+(pass) view labels per structure > counts structures with any view [0.10ms]
+
+lib/workspaceState.test.ts:
+(pass) resolveInitialExplainModel exact versions > an exact model id and version keeps that version [0.09ms]
+(pass) resolveInitialExplainModel exact versions > a requested version that is missing returns null instead of another version [0.03ms]
+(pass) resolveInitialExplainModel exact versions > an unknown model id or empty list returns null [0.02ms]
+(pass) resolveInitialExplainModel exact versions > a bare model id without version picks the first matching version [0.04ms]
+(pass) resolveInitialExplainModel exact versions > no model id picks the first available model [0.01ms]
+(pass) resolveInitialExplainModel exact versions > plain-language message names the requested version [0.03ms]
+(pass) buildWorkspaceShareQuery > slice index is kept when above zero and omitted at zero [0.16ms]
+(pass) buildWorkspaceShareQuery > overlay links carry the exact model version [0.04ms]
+(pass) buildWorkspaceShareQuery > raw view without overlay omits overlay-only parameters [0.02ms]
+(pass) buildWorkspaceShareQuery > no case gives an empty query [0.02ms]
+(pass) datasetIdForCase > a quick-profile case id resolves to the quick dataset, not the prefix-sharing full dataset [0.06ms]
+(pass) datasetIdForCase > unknown or missing case ids return null [0.02ms]
+(pass) server-side case pagination > buildCasesPath sends limit and offset instead of limit=500 [0.07ms]
+(pass) server-side case pagination > pageMatchesQuery rejects a stale page with a different offset or limit [0.05ms]
+
+lib/learnProgress.test.ts:
+(pass) learn progress v3 > catalog has twelve lessons with four options and one valid answer each [0.10ms]
+(pass) learn progress v3 > a wrong answer never completes a lesson and clears an earlier completion [0.14ms]
+(pass) learn progress v3 > a correct answer only completes after withCompleted is called [0.04ms]
+(pass) learn progress v3 > sanitizeProgress keeps valid v3 records and drops unknown ids [0.27ms]
+(pass) learn progress v3 > version 2 answers migrate to version 3 without losing completions [0.05ms]
+(pass) learn progress v3 > version 1 numeric answers migrate through the explicit semantic map [0.03ms]
+(pass) learn progress v3 > bookmarks, viewed lessons and practice review flags update without sharing data [0.09ms]
+(pass) learn progress v3 > malformed or missing data falls back to empty v3 progress [0.10ms]
+
+lib/atlas.test.ts:
+(pass) atlas geometry and labels > plane axes and labels follow the viewer contract [0.12ms]
+(pass) atlas geometry and labels > voxel steps use C order (x*ny + y)*nz + z [0.09ms]
+(pass) atlas geometry and labels > shared cursor clamps only the changed axis [0.08ms]
+(pass) atlas geometry and labels > orientation letters exist only for CT and match the RAS stored array [0.09ms]
+(pass) atlas geometry and labels > screen to voxel maps clicks and rejects margins [0.08ms]
+(pass) atlas geometry and labels > slice signal detects empty sections [0.17ms]
+(pass) atlas geometry and labels > mesh color palette and readable case names [0.05ms]
+(pass) atlas manifest guards > only entries explicitly allowed for preview are shown; unknown is hidden [0.68ms]
+(pass) atlas manifest guards > urls and errors are explicit [0.13ms]
+
+lib/staticProvider.test.ts:
+(pass) staticProvider > refreshes a stale manifest and retries a missing asset once [5.26ms]
+(pass) staticProvider > refreshes once and retries after a transient asset failure [0.32ms]
+(pass) staticProvider > rejects writes, private routes and unexported items without fetching [0.20ms]
+(pass) staticProvider > fails closed on an integrity mismatch and retries after eviction [0.30ms]
+
+lib/datasetLinks.test.ts:
+(pass) resolveDatasetLink > an available installed dataset opens the installed tab [0.07ms]
+(pass) resolveDatasetLink > a dataset that is not installed opens its registry entry [0.05ms]
+(pass) resolveDatasetLink > an unknown or missing id is not a known link [0.05ms]
+(pass) resolveDatasetLink > installed availability wins when an id is in both lists [0.02ms]
+
+lib/tourState.test.ts:
+(pass) buildTourSteps > builds the full ordered sequence from capabilities, never a hard-coded case [0.09ms]
+(pass) buildTourSteps > omits steps the deployment cannot support and falls back to processed preview without a model [0.12ms]
+(pass) tour reducer: action-gated advancement > initial render or a timeout-style confirm without a user action never advances [0.48ms]
+(pass) tour reducer: action-gated advancement > a matching painted frame advances and records the step as performed [0.10ms]
+(pass) tour reducer: action-gated advancement > a skipped activity is recorded separately and never counts as performed [0.06ms]
+(pass) tour reducer: action-gated advancement > back steps back without adding performed steps and clears pending confirmation [0.05ms]
+(pass) tour reducer: action-gated advancement > the quiz needs a correct answer and a complete action; wrong answers never complete [0.10ms]
+(pass) tour reducer: action-gated advancement > a full performed run completes with every step performed and privacy-safe telemetry [0.39ms]
+(pass) tour reducer: action-gated advancement > exit records the current step and telemetry never contains identifiers [0.10ms]
+(pass) tour reducer: action-gated advancement > start resumes at a valid saved step and ignores an unknown step [0.11ms]
+(pass) tour progress storage > versioned save/load round trip and clear [0.23ms]
+(pass) tour progress storage > wrong version, malformed JSON and unknown status are treated as absent [0.14ms]
+(pass) tour progress storage > blocked storage never throws and the tour still works in memory [0.09ms]
+(pass) tour progress storage > resume is only offered for unfinished records and validates the saved step [0.10ms]
+
+ 84 pass
+ 0 fail
+ 398 expect() calls
+Ran 84 tests across 9 files. [66.00ms]

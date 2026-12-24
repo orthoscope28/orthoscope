@@ -1,6 +1,6 @@
 {
   "schema": "orthoscope-education-build-report/1",
-  "generated_at": "2026-12-23T04:35:44Z",
+  "generated_at": "2026-12-24T00:07:14Z",
   "build_command": "NEXT_PUBLIC_EDUCATION_STATIC=1 bun run build",
   "static_env": "NEXT_PUBLIC_EDUCATION_STATIC=1",
   "site_url": "https://orthoscope-education-y65uyy.freebuff.site",
@@ -32,7 +32,7 @@
     "bundle_bytes": 4941236,
     "size_report": {
       "schema": "orthoscope-education-size-report/1",
-      "generated_at": "2026-12-23T03:18:01Z",
+      "generated_at": "2026-12-24T00:06:20Z",
       "total_files": 72,
       "total_bytes": 4907966,
       "by_kind": {
@@ -109,47 +109,62 @@
     {
       "path": "/404/",
       "file": "404/index.html",
-      "bytes": 38247
+      "bytes": 42933
     },
     {
       "path": "/404.html",
       "file": "404.html",
-      "bytes": 38247
+      "bytes": 42933
     },
     {
       "path": "/about/",
       "file": "about/index.html",
-      "bytes": 77387
+      "bytes": 93924
     },
     {
       "path": "/anatomy/",
       "file": "anatomy/index.html",
-      "bytes": 37324
+      "bytes": 42062
     },
     {
       "path": "/compare/",
       "file": "compare/index.html",
-      "bytes": 36349
+      "bytes": 40931
+    },
+    {
+      "path": "/educators/",
+      "file": "educators/index.html",
+      "bytes": 87333
     },
     {
       "path": "/feedback/",
       "file": "feedback/index.html",
-      "bytes": 51052
+      "bytes": 55539
     },
     {
       "path": "/",
       "file": "index.html",
-      "bytes": 69926
+      "bytes": 87306
     },
     {
       "path": "/learn/",
       "file": "learn/index.html",
-      "bytes": 38587
+      "bytes": 43367
+    },
+    {
+      "path": "/reference/",
+      "file": "reference/index.html",
+      "bytes": 98288
+    },
+    {
+      "path": "/search/",
+      "file": "search/index.html",
+      "bytes": 50823
     },
     {
       "path": "/workspace/",
       "file": "workspace/index.html",
-      "bytes": 36392
+      "bytes": 40974
     }
   ],
   "excluded_runtime_routes": [
@@ -164,7 +179,7 @@
     "registry",
     "validation"
   ],
-  "build_id": "25a321e89c8d",
+  "build_id": "43222fd5824d",
   "atlas": {
     "atlas_enabled": false,
     "atlas_routes": 0,
@@ -173,13 +188,13 @@
   },
   "output": {
     "directory": "public-demo/education-build",
-    "files": 135,
-    "total_bytes": 7323789,
+    "files": 250,
+    "total_bytes": 11726338,
     "largest_file": {
       "path": "_next/static/chunks/349-17da4b83020290eb.js",
       "bytes": 408549
     },
-    "education_data_manifest_sha256": "25a321e89c8d1616e6f25b3ea94f77a6feecb921d596f9e6dff825cb06630150",
+    "education_data_manifest_sha256": "43222fd5824d37ba4e6e755464b8816256f72e877cdebe8b09d5390b4ba2b4b1",
     "runtime_or_private_reference_scan": "pass",
     "route_allowlist_check": "pass",
     "atlas_check": "absent_verified"

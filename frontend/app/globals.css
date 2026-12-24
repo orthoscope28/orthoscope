@@ -16,7 +16,7 @@
   --border-strong: #b9b4a8;
   --text: #1b1e1d;
   --text-muted: #4c5350;
-  --text-faint: #757b76;
+  --text-faint: #626964;
   --accent: #0f5f58;
   --accent-soft: #e2eeeb;
   --teal: #0d6b62;
@@ -69,7 +69,7 @@
   --sidebar: #0b0e0d;
   --sidebar-2: #131715;
   --sidebar-text: #c2cbc6;
-  --sidebar-muted: #75807a;
+  --sidebar-muted: #808b85;
   --sidebar-active: #1f2724;
   --chart-grid: #242c29;
   --chart-axis: #56605b;
@@ -198,6 +198,19 @@
     overflow: auto;
     border-radius: 0;
     border: 0;
+  }
+  .reference-viewer:fullscreen {
+    background: #05080f;
+    padding: 16px;
+    overflow: auto;
+    border-radius: 0;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .reference-viewer:fullscreen img {
+    max-height: calc(100vh - 230px) !important;
   }
   .viewer-stage:fullscreen .viewer-canvas-wrap {
     height: calc(100vh - 250px) !important;

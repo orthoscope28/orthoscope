@@ -3,21 +3,21 @@ import type { Metadata } from "next";
 /** Shared public-site constants and page metadata helpers. No server-only imports: safe in any component. */
 
 export const SITE_NAME = "OrthoScope";
-export const SITE_TITLE = "OrthoScope | Interactive Musculoskeletal Imaging";
-export const SITE_VERSION = "2.1.0";
+export const SITE_TITLE = "OrthoScope — Interactive Musculoskeletal Imaging";
+export const SITE_VERSION = "1.0.0";
 /** Human-readable date of the last content review. Update this with each release. */
 export const SITE_LAST_UPDATED = "2026-12-23";
 
-export const SITE_TAGLINE = "Explore anatomy, one slice at a time.";
+export const SITE_TAGLINE = "Explore human anatomy, one image at a time.";
 export const SITE_DESCRIPTION =
-  "Explore musculoskeletal imaging, discover anatomical structures and understand how medical imaging models work through interactive visualization.";
+  "An interactive platform for exploring musculoskeletal imaging, learning anatomy and understanding the science behind medical imaging AI.";
 export const SITE_CREATOR = "Cole Kim";
 
 export const OG_IMAGE = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "OrthoScope — interactive musculoskeletal imaging education and research",
+  alt: "OrthoScope — Interactive Musculoskeletal Imaging. Explore public reference X-rays, CT and MRI and interactive anatomy lessons.",
 };
 
 /**

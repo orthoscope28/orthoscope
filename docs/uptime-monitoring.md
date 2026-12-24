@@ -7,17 +7,18 @@ Prepared 2026-12-23. No external monitoring account was created and no third par
 | Tool | What it does | Command |
 | --- | --- | --- |
 | `scripts/check_links.py` | Crawls the exported static HTML for broken internal links, links to full-app-only routes, missing root files (`version.json`, `robots.txt`, `sitemap.xml`, `404.html`), sitemap entries and robots rules. With `--base-url` it also probes the live site: sitemap URLs, public routes, 200/404 status, CSP header and cache headers. | `python scripts/check_links.py` or `python scripts/check_links.py --base-url https://orthoscope-education-y65uyy.freebuff.site` |
-| `scripts/uptime_check.py` | One-shot smoke check for a cron job or external monitor. Checks home, workspace, learn, anatomy, compare, about, feedback, `version.json`, `robots.txt`, `sitemap.xml`, a missing path (expect 404), `/admin` and `/api/owner/analytics` (expect 404 on the static site), CSP headers and a marker on each page. Optional `--expect-build <build_id>` detects a stale deployment. `--full-app` also checks `/api/health`. Exit code 0 = healthy. | `python scripts/uptime_check.py https://orthoscope-education-y65uyy.freebuff.site --expect-build <id>` |
+| `scripts/uptime_check.py` | One-shot smoke check for a cron job or external monitor. Checks home, workspace, learn, anatomy, reference, compare, search, educators, about, feedback, `version.json`, `robots.txt`, `sitemap.xml`, a missing path (expect 404), `/admin` and `/api/owner/analytics` (expect 404 on the static site), headers and a marker on each page. Optional `--expect-build <build_id>` detects a stale deployment. `--full-app` also checks `/api/health`. It does not check the `/review/` packet files; curl those separately (expect 200). Exit code 0 = healthy. | `python scripts/uptime_check.py https://orthoscope-education-y65uyy.freebuff.site --expect-build <id>` |
 
 Both scripts use only the Python standard library. They send no cookies, no visitor identifier and no analytics events. `check_links.py --check-external` can optionally send HEAD requests to external links found in the static HTML; external sites may block `HEAD` and are then reported as warnings, not failures.
 
 ## Checklist per release
 
 1. `python scripts/build_static_education.py --site-url https://orthoscope-education-y65uyy.freebuff.site`
-2. `python scripts/check_links.py` (expect PASS; 9 HTML files, 361 internal links, 7 sitemap URLs at the 2026-12-23 build)
+2. `python scripts/check_links.py` (expect PASS; at the release 1.0.0 candidate build `43222fd5824d`: 12 HTML files, 683 internal links, 10 sitemap URLs)
 3. Local Worker: start Wrangler on port 8799 and run `python scripts/uptime_check.py http://127.0.0.1:8799 --expect-build <build_id>` (expect OK)
-4. After owner-approved deployment: `python scripts/check_links.py --base-url https://orthoscope-education-y65uyy.freebuff.site` and `python scripts/uptime_check.py https://orthoscope-education-y65uyy.freebuff.site --expect-build <build_id>`
-5. Check `version.json` shows the new `build_id` and `built_at`, and that HTML uses `Cache-Control: no-cache` while hashed `/_next/static/*` and `/education-data/assets/*` use `public, max-age=31536000, immutable`.
+4. After owner-approved deployment: `python scripts/check_links.py --base-url https://orthoscope-education-y65uyy.freebuff.site` and `python scripts/uptime_check.py https://orthoscope-education-y65uyy.freebuff.site --expect-build <build_id>` (done on 2026-12-23 for the reference-images build `8b86287d5f97`: uptime OK 14/14 and live links PASS 21 URLs; logs `.run/prod_deploy_uptime.log`, `.run/prod_deploy_links.log`; repeat and record the result for each new build)
+5. Check `version.json` shows the new `build_id` and `built_at`, and that HTML uses `Cache-Control: no-cache`, hashed `/_next/static/*` and `/education-data/assets/*` use `public, max-age=31536000, immutable`, and `/reference-images/*` uses `public, max-age=86400`.
+6. Curl `/review/orthoscope-medical-review-packet.md` and `/review/orthoscope-review-register.csv` (expect 200) and confirm `/experiments/`, `/models/`, `/registry/`, `/.env` return 404; `uptime_check.py` does not cover these paths.
 
 ## External monitor setup (not created; owner decision)
 
@@ -28,7 +29,7 @@ Freebuff Sites has no built-in alerting in this workspace. If the owner approves
 | Monitor type | HTTP(S) keyword or status check |
 | URL | `https://orthoscope-education-y65uyy.freebuff.site/` (static site) or `https://<domain>/api/health` (full app) |
 | Expected status | 200 |
-| Keyword (static home) | `Explore anatomy, one slice at a time.` |
+| Keyword (static home) | `Explore human anatomy, one image at a time.` |
 | Keyword (full app health) | `"status":"ok"` |
 | Interval | 5 minutes |
 | Timeout | 10 seconds |

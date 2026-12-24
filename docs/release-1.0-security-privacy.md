@@ -1,0 +1,43 @@
+# OrthoScope 1.0.0 — security and privacy review
+
+Date: 2026-12-23 (final build `43222fd5824d`). Scope: the **static public educational edition** (`public-demo/education-build`), its Worker headers and the source/export hygiene around it. This is a release review, not a penetration test or formal certification.
+
+## Public/private boundary checks (all passed)
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Private routes absent from static build and preview | 404: `/admin/`, `/admin`, `/atlas/`, `/api/health`, `/api/owner/analytics`, `/docs/`, `/datasets/`, `/glossary/`, plus `/experiments/`, `/models/`, `/registry/`, `/validation/`, an unknown path and source paths | Desktop browser suite checks the first 8 private routes and 4 source/private file paths; extra local Worker curl checks cover the rest and return 404 (`docs/evidence/release-1.0/worker-extra-checks.txt`) |
+| Source and secret files not in public build | `/.env`, `/backend/main.py`, `/RELEASE_REPORT.md`, `/docs/reference-images.md` absent; no owner token, database or backend URL in build | Desktop browser checks + build report `runtime_or_private_reference_scan: pass` |
+| Public review copies present and correct | `/review/orthoscope-medical-review-packet.md` (200, `text/markdown`, 10,613 bytes) and `/review/orthoscope-review-register.csv` (200, `text/csv`, 30,624 bytes); 85 data rows; every row `not_reviewed` | Local Worker curl checks in `worker-extra-checks.txt` (not part of `uptime_check`), the shipped review-packet test and browser checks of the register content |
+| No runtime API dependency | All browser suites ran against static files; no `/api` requests; pages work without Python, database or Docker | 139/139 desktop, 70/70 mobile |
+| Reference assets present in build | 99/99 files present with matching sizes and SHA-256; `check_links.py` passes | `docs/release-1.0-imaging-files.csv` (all 99 source and build files independently matched by SHA-256 and size) |
+| Build allowlist | Route allowlist check pass; private/prototype routes moved out during build and restored in `finally` | `public-demo/education-build-report.json` |
+| `robots.txt` | Disallows `/admin`, `/api/`, `/atlas`, `/atlas-data/`; points to sitemap | Desktop check |
+| No secrets in source archive or backups | `.env`, `.venv`, `node_modules`, `data/`, `experiments/`, `models/`, `atlas/packs`, databases and `.run/` excluded by build scripts | `orthoscope-research-source.zip` and backup manifest (see backup verification) |
+
+## Worker security headers (verified locally with Wrangler on `127.0.0.1:8799`)
+
+- `Content-Security-Policy`: `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'`.
+- `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` disabling camera, microphone, geolocation, payment, USB, magnetometer and gyroscope.
+- `Cache-Control: no-store` for `/version.json` and error responses; HTML uses revalidation; reference assets use `public, max-age=86400`.
+- `connect-src` stays `'self'` unless the owner sets the Worker variable `ANALYTICS_ORIGIN` at deploy time; the build has no collector endpoint by default.
+- `check_links.py --base-url http://127.0.0.1:8799` passed 23 URLs: 15 local Worker URLs (10 public routes, `/version.json`, 4 expected 404 routes) plus 8 production sitemap URLs read from the live `robots.txt` (all 200), and it checks response headers.
+- `uptime_check.py` passed 16/16 checks at the local Worker: 10 public routes, `version.json`, `robots.txt`, `sitemap.xml`, a missing path and two private paths (404). It does not check `/review/`; that is covered by the extra curl checks in `docs/evidence/release-1.0/worker-extra-checks.txt`, which also confirm 17 private/source/unknown paths return 404 and that `/version.json` is `no-store` and `/reference-images/*` is `public, max-age=86400`.
+
+## Privacy posture
+
+- No cookies, no persistent visitor identifier, no fingerprinting, no advertising or third-party scripts. The only browser storage used by the public site is local display preference and local learning/reference state (`localStorage`/`sessionStorage`), described on `/about#privacy`.
+- **Public visitor analytics and stored feedback are not active.** If no collector endpoint is configured at build time, the analytics client sends nothing. The feedback page explains that a server inbox is not configured and offers only a copy fallback; email is shown only if the owner sets `NEXT_PUBLIC_CONTACT_EMAIL` at build time.
+- Reference images are normal-anatomy examples from Wikimedia Commons. No DICOM, measurements, patient identifiers, model predictions, heatmaps, private atlas packs or restricted datasets are shipped.
+- The medical-review packet states that no content has qualified medical review. No reviewer names, credentials or endorsements are invented.
+- The site is educational and makes no diagnostic claim. `/about` includes AI disclosure, methods, limitations, credits, privacy and accessibility sections.
+
+## Residual risks and limits
+
+- **Weaker CSP than a nonce/hash policy.** Next.js static export needs inline hydration scripts and styles, so the Worker allows `'unsafe-inline'` for scripts and styles. There is no user-generated HTML in the static edition, and no third-party scripts are allowed; a strict CSP requires a server-rendered build.
+- A static site has no server-side access control. Protection of private material relies on the build allowlist and on never uploading the repository, `.env`, `data/`, `experiments/`, `models/` or `atlas/packs/`.
+- The local preview server on port 3000 is a plain Python static server without the Worker headers; header checks were run against the local Worker on port 8799, not against the port-3000 preview.
+- Firefox/WebKit were not launched; only Chromium was tested. No external penetration test, dependency CVE audit or formal privacy impact assessment was done.
+- The live site remains build `8b86287d5f97` and was not changed or re-tested for headers in this pass.
+
+See also [security.md](security.md), [privacy.md](privacy.md), [analytics-access.md](analytics-access.md) and [feedback.md](feedback.md).

@@ -48,7 +48,7 @@ The owner controls the SQLite file. Delete a feedback row when a reviewer asks. 
 
 ## Public transparency
 
-The December 2026 public edition no longer shows a public aggregate counter on the About page; aggregate usage stays in the owner-only console. The About page explains in plain words that the site is an education and research project, that images are simulated, that the public static edition does not collect visitor analytics unless an owner-configured collector is active, and how to opt out. Session counts, active sessions, top pages, regions and cases and feedback text are visible only in the token-protected owner console. Nothing in analytics identifies a person.
+The December 2026 public edition no longer shows a public aggregate counter on the About page; aggregate usage stays in the owner-only console. The About page explains in plain words that the site is an education and research project, that the model exercise uses simulated knee MRI and that public reference images are normal-anatomy examples from Wikimedia Commons (not DICOM, not medically reviewed), that the public static edition does not collect visitor analytics unless an owner-configured collector is active, and how to opt out. Session counts, active sessions, top pages, regions and cases and feedback text are visible only in the token-protected owner console. Nothing in analytics identifies a person.
 
 ### December 2026 update — static edition and analytics v3
 

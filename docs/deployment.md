@@ -2,18 +2,53 @@
 
 This guide covers running OrthoScope Research locally, in Docker, and as a public demonstration website. For day-to-day setup see [installation.md](installation.md).
 
-## December 2026 static education edition (prepared, not deployed)
+## December 2026 static education edition (published 2026-12-23)
 
-The reviewed public build is the static export at `public-demo/education-build`, served on Freebuff Sites by `scripts/sites/orthoscope-static-worker.mjs` (config `scripts/sites/wrangler.jsonc`). The live site was **not** changed during the improvement cycle.
+The public build is the static export at `public-demo/education-build`, served on Freebuff Sites by `scripts/sites/orthoscope-static-worker.mjs` (config `scripts/sites/wrangler.jsonc`). **Current state (2026-12-23/24):** the live site still serves the reference-images build published on 2026-12-23 (`build_id 8b86287d5f97`, built 2026-12-23T22:13:27Z, 237 files, 11,168,731 bytes). The **Release 1.0.0 candidate** in `public-demo/education-build` is `build_id 43222fd5824d`, built 2026-12-24T00:07:14Z, 250 files, 11,726,338 bytes (12 HTML files, 10 sitemap URLs, `/search/`, `/educators/`, public `/review/` packet and register, 2 public-domain cervical spine X-rays, 99 reference files). It is verified locally and **not deployed**; deployment needs separate owner approval. See [release-1.0-report.md](release-1.0-report.md), [release-1.0-before-after.md](release-1.0-before-after.md) and [release-1.0-deployment-rollback.md](release-1.0-deployment-rollback.md). Earlier publication records below are historical.
 
-- Build: `.venv/bin/python scripts/build_static_education.py --site-url https://orthoscope-education-y65uyy.freebuff.site` (add `--skip-export` only when reusing the existing `public-demo/education` bundle). The build writes `version.json` with `build_id`, `built_at`, `site_url` and editions; allowed routes are `/`, `/workspace/`, `/learn/`, `/anatomy/`, `/compare/`, `/about/`, `/feedback/`, `/404/`, `/404.html`, plus `sitemap.xml`, `robots.txt`, `version.json` and `og.png`.
+- Build: `.venv/bin/python scripts/build_static_education.py --site-url https://orthoscope-education-y65uyy.freebuff.site` (add `--skip-export` only when reusing the existing `public-demo/education` bundle). The build writes `version.json` with `build_id`, `built_at`, `site_url` and editions; allowed routes are `/`, `/workspace/`, `/learn/`, `/anatomy/`, `/reference/`, `/compare/`, `/about/`, `/feedback/`, `/404/`, `/404.html`, plus `sitemap.xml`, `robots.txt`, `version.json` and `og.png`.
 - Worker headers verified with Wrangler: `Content-Security-Policy` (`default-src 'self'`; inline styles/scripts allowed for the static export; `connect-src` adds `ANALYTICS_ORIGIN` only when set), `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`.
-- Caching: `/_next/static/*` and `/education-data/assets/*` → `public, max-age=31536000, immutable`; HTML/manifest → `no-cache`; `/version.json` and Worker 404/error responses → `no-store`. HTML 404 fallback for navigations; missing raw assets still return 404. `run_worker_first: true` is set in `wrangler.jsonc`.
+- Caching: `/_next/static/*` and `/education-data/assets/*` → `public, max-age=31536000, immutable`; `/reference-images/*` → `public, max-age=86400` (these filenames are not content-hashed); HTML/manifest → `no-cache`; `/version.json` and Worker 404/error responses → `no-store`. HTML 404 fallback for navigations; missing raw assets still return 404. `run_worker_first: true` is set in `wrangler.jsonc`.
 - Local Worker test: `npx --yes wrangler@4.177.0 dev --config scripts/sites/wrangler.jsonc --port 8799 --ip 127.0.0.1`; restart Wrangler after rebuilding files if needed.
-- Private/full-app routes (`/admin`, `/api/*`, `/atlas*`, datasets, docs, experiments, registry, validation, glossary) are not in the static build and return 404. The static edition has no database: feedback falls back to email/copy and analytics sends nothing unless the collector variables below are set at build time.
+- Private/full-app routes (`/admin`, `/api/*`, `/atlas*`, datasets, docs, experiments, registry, validation, glossary) are not in the static build and return 404. The static edition has no database: feedback falls back to copying the response (email only when a contact address is configured) and analytics sends nothing unless the collector variables below are set at build time.
 - Optional public analytics/feedback collector: set `NEXT_PUBLIC_ANALYTICS_ENDPOINT` and `NEXT_PUBLIC_FEEDBACK_ENDPOINT` to an HTTPS FastAPI host, set `ORTHOSCOPE_CORS_ORIGINS` on that API, and set Worker variable `ANALYTICS_ORIGIN` to the same origin before publishing. Full setup, owner `/admin` access and privacy notes: [analytics-access.md](analytics-access.md).
 - Release checks: `scripts/check_links.py`, `scripts/uptime_check.py`, `scripts/verify_release.py` and browser suites described in [uptime-monitoring.md](uptime-monitoring.md) and [improvement-cycle-2026-12.md](improvement-cycle-2026-12.md).
-- Deployment requires separate owner approval. Do not publish or overwrite the live site from this workspace without it.
+- Deployment requires separate owner approval for each release. The 2026-12-23 publication was approved and completed; do not publish or overwrite the live site from this workspace without new approval.
+
+### Publication record (2026-12-23)
+
+Owner approval: the owner asked to publish the new version on 2026-12-23. Only the default static education edition was deployed; no source was pushed and no secret was uploaded.
+
+| Item | Value |
+| --- | --- |
+| Public URL | https://orthoscope-education-y65uyy.freebuff.site |
+| Preview URL | https://orthoscope-education-y65uyy-preview.freebuff.site |
+| Build | `build_id` `25a321e89c8d`, `built_at` `2026-12-23T04:35:43Z`; `public-demo/education-build`, 135 files, 7,323,789 bytes; 9 HTML routes (`/`, `/workspace/`, `/learn/`, `/anatomy/`, `/compare/`, `/about/`, `/feedback/`, `/404/`, `/404.html`) plus `sitemap.xml`, `robots.txt`, `version.json`, `og.png`; the live Worker answers `/404.html` with a 307 redirect to `/404` |
+| Deploy manifest | root `deploy.json`; Worker module `scripts/sites/orthoscope-static-worker.mjs` (no bindings besides assets) |
+| Preview deploy | succeeded 2026-12-23T20:26:00Z; `sites inspect` reported `published: true` |
+| Production deploy | succeeded 2026-12-23T20:27:44Z; `sites inspect` reported `published: true` |
+| Local Worker test before deploy | `wrangler dev` on 8799: `uptime_check.py` OK (all 13 checks); `check_links.py` local PASS (9 HTML files, 361 internal links, 7 sitemap URLs) |
+| Live production checks | New build served about 10 s after deploy: `version.json` matched `25a321e89c8d`; `uptime_check.py --expect-build 25a321e89c8d` OK (13/13); `check_links.py --base-url` PASS (live: 19 URLs, sitemap, canonical/OG, CSP and cache headers); public pages return 200 with CSP; `/admin/`, `/atlas/`, `/api/health`, `/atlas-data/manifest.json` and unknown paths return 404 with `no-store` |
+| Live browser smoke (Chromium, 1440×1000) | Home title `OrthoScope | Interactive Musculoskeletal Imaging` and headline `Explore anatomy, one slice at a time.`; workspace renders one synthetic knee canvas; Learn shows 12 lessons; Anatomy shows 54 structures with 3 of 54 viewable; Compare, About (creator Cole Kim, AI-assisted disclosure) and Feedback load; no `/api` requests on public pages; `/admin/` returns 404 and shows no owner console. The host injects a Cloudflare Insights beacon script that the strict CSP blocks; this caused a console CSP error but no page failure or failed site asset. |
+| Evidence | `.run/pre_deploy_links.log`, `.run/preview_deploy_uptime.log`, `.run/prod_deploy_uptime.log`, `.run/prod_deploy_links.log` |
+| Not published | Atlas owner preview (`public-demo/atlas-preview-build`), `/admin`, `/api/*` and the full app; no public analytics collection or stored feedback inbox (feedback uses a copy fallback; email only when a contact address is configured) |
+
+### Publication record — reference-images update (2026-12-23)
+
+Owner request: fix the Anatomy Explorer load error and add viewable imaging beyond the 3 synthetic knee MRI exams for sharing with doctors and students. Only the default static education edition was deployed; no source was pushed and no secret was uploaded.
+
+| Item | Value |
+| --- | --- |
+| Public URL | https://orthoscope-education-y65uyy.freebuff.site |
+| Preview URL | https://orthoscope-education-y65uyy-preview.freebuff.site |
+| Build | `build_id` `8b86287d5f97`, `built_at` `2026-12-23T22:13:27Z`; `public-demo/education-build`, 237 files, 11,168,731 bytes, largest file 408,549 bytes; 10 HTML route entries (`/`, `/workspace/`, `/learn/`, `/anatomy/`, `/reference/`, `/compare/`, `/about/`, `/feedback/`, `/404/`, `/404.html`) plus `sitemap.xml`, `robots.txt`, `version.json`, `og.png`; 97 reference asset and licence files (3,677,581 bytes); atlas absent verified |
+| Deploy manifest | root `deploy.json`; Worker module `scripts/sites/orthoscope-static-worker.mjs` (no bindings besides assets) |
+| Preview deploy | succeeded 2026-12-23T22:14:54.961Z; `sites inspect` reported `published: true` |
+| Production deploy | succeeded 2026-12-23T22:15:58.202Z; `sites inspect` reported `published: true` |
+| Local checks before deploy | `bun run typecheck` exit 0; `bun test` 78 pass, 0 fail; pytest reference-images + atlas + anatomy 16 pass; `check_links.py` PASS (10 HTML files, 434 internal links, 8 sitemap URLs); local Worker (`wrangler dev` port 8799): `uptime_check.py --expect-build 8b86287d5f97` OK, `check_links.py --base-url` PASS (20 URLs), `/reference-images/xrays/wrist-dorsoplantar.jpg` returns 200 with `Cache-Control: public, max-age=86400`; local Chromium smoke 30/30 |
+| Live production checks | `version.json` matched `8b86287d5f97`; `uptime_check.py --expect-build 8b86287d5f97` OK (14/14); `check_links.py --base-url` PASS (21 live URLs); Chromium smoke 30/30 on preview and production: home, anatomy (36 of 54, no load error), reference gallery (17 selections, CT slider, deep links), workspace link, About credits and mobile overflow; no console, page or failed-response errors after ignoring the host-injected Cloudflare Insights CSP beacon; `/admin/` and `/api/*` return 404 |
+| Evidence | `.run/preview_deploy_uptime.log`, `.run/preview_deploy_links.log`, `.run/prod_deploy_uptime.log`, `.run/prod_deploy_links.log`, `.run/reference_gallery_verification_preview.json`, `.run/reference_gallery_verification_prod.json` |
+| Not published | Atlas owner preview, `/admin`, `/api/*` and the full app; no public analytics collection or stored feedback inbox |
 
 ## What can be deployed publicly
 
@@ -222,7 +257,7 @@ To see which video or post brings visitors, link to the site with a campaign tag
 
 ## Static educational edition and Freebuff Sites
 
-This is the path for a public, read-only educational beta with **no Python API, database or Docker at runtime**. The owner approved publishing the **default public build only** (`public-demo/education-build`, without the atlas) on 2026-12-22; it is live at **https://orthoscope-education-y65uyy.freebuff.site**. The atlas owner preview is not published. See **Publication record** below.
+This is the path for a public, read-only educational beta with **no Python API, database or Docker at runtime**. The owner approved publishing the **default public build only** (`public-demo/education-build`, without the atlas) on 2026-12-22; it is live at **https://orthoscope-education-y65uyy.freebuff.site**. The atlas owner preview is not published. The 2026-12-22 record below is historical; the current live build and checks are in **Publication record (2026-12-23)** above.
 
 ### Publication record (2026-12-22)
 
@@ -330,7 +365,7 @@ Local preview without the API: run `python3 scripts/serve_static.py public-demo/
 3. **Verify the output before upload.** Check `public-demo/education-build/index.html`, `workspace/index.html`, `learn/index.html`, `anatomy/index.html`, `compare/index.html`, `404.html` and `education-data/manifest.json` exist. Optionally serve it locally with `python3 scripts/serve_static.py public-demo/education-build 3102` (as in the owner-preview section above) and confirm the API is not required and the browser network tab shows no `/api` requests.
 4. **Check secrets and private routes.** Confirm `.env` is not in `public-demo/education-build`, no owner token or backend URL appears in the built files, and no `admin/`, `feedback/`, `api/`, `experiments/`, `datasets/`, `registry/`, `docs/`, `validation/` route or link exists in the bundle.
 5. **Review the root `deploy.json` and test the Worker locally.** The root manifest points at `scripts/sites/orthoscope-static-worker.mjs` and the asset folder `public-demo/education-build`. Test it with `npx --yes wrangler@4.177.0 dev --config scripts/sites/wrangler.jsonc --port 8799 --ip 127.0.0.1` (Node, not Bun's `--bun` flag): `/`, `/workspace/`, `/learn/`, `/anatomy/`, `/compare/` return 200; `/atlas/`, `/admin/`, `/api/health` and unknown paths return 404; missing `/_next/` and `/education-data/` files stay raw 404. Freebuff Sites’ native Next target requires Next 16.4.1+; this project uses Next 15.5.31, so do **not** point a Next build target at the repository.
-6. **Respect Freebuff limits.** Maximum single asset 9,512,842 bytes (current largest 408,549 bytes) and maximum 20,000 files (current 120 files). If a future rebuild grows past a limit, the build fails or the upload will reject; trim or split assets rather than bypassing validation.
+6. **Respect Freebuff limits.** Maximum single asset 9,512,842 bytes (current largest 408,549 bytes) and maximum 20,000 files (current 250 files). If a future rebuild grows past a limit, the build fails or the upload will reject; trim or split assets rather than bypassing validation.
 7. **Publish from the Freebuff UI or tool** once you have reviewed the built directory. This was done on 2026-12-22 for the default public build only; verify `sites inspect` shows `published: true` before sharing a link.
 8. **Bake the public origin after the first publish (done on 2026-12-22).** The default build was rebuilt with `.venv/bin/python scripts/build_static_education.py --skip-export --site-url https://orthoscope-education-y65uyy.freebuff.site`, rechecked (119/119 static browser checks; canonical, Open Graph URL and JSON-LD verified live), and redeployed to preview then production. On a future site, do the same once the assigned HTTPS origin is known so metadata uses the public URL. Never bake a `pv-…freebuff.site` preview host or `localhost` into the published bundle.
 9. **Post-publish smoke check (done on 2026-12-22):** `/`, `/workspace/?tour=1`, `/learn/`, `/anatomy/?q=finger`, `/compare/`, and missing/private paths were opened on the public URL. Confirmed: static title, “Simulated scan · education only” label, canonical/Open Graph/JSON-LD production URLs, no sign-in/feedback/admin links, no `/api` requests or failed assets, 404 for `/atlas/`, `/atlas-data/manifest.json`, `/admin/`, `/feedback/` and unknown paths, no Slice atlas content, and no horizontal overflow on mobile home at 390×844.
@@ -347,4 +382,5 @@ Local preview without the API: run `python3 scripts/serve_static.py public-demo/
 - Human pilot and accessibility review have not happened (`docs/pilot-writeup.md` records 0 participants).
 - No real-data permissions; all exported images are synthetic phantoms.
 - No Docker verification (not needed for the static edition, still required for the container path).
-- The default public build is published at https://orthoscope-education-y65uyy.freebuff.site. Search metadata is minimal: no `/sitemap.xml`, and app-level `/robots.txt` is not exported. The atlas owner preview is not published and remains blocked on rights and qualified-reader review.
+- The live public build at https://orthoscope-education-y65uyy.freebuff.site serves `8b86287d5f97` (published 2026-12-23; 12 routes after the reference update: 10 HTML files, 8 sitemap URLs). Release 1.0.0 candidate `43222fd5824d` (12 HTML files, 10 sitemap URLs, 250 files) is prepared and verified locally but not deployed. The atlas owner preview is not published and remains blocked on rights and qualified-reader review.
+- Owner analytics and feedback collection are still unavailable on the static host (no server or database); they need an external collector or a full-app host (`docs/analytics-access.md`).

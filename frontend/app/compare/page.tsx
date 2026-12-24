@@ -328,7 +328,7 @@ function CompareInner() {
         {selectionCount > 0 && comparisonRes.error && <ErrorPanel error={comparisonRes.error} onRetry={comparisonRes.reload} title="The comparison could not be loaded" />}
         {first && second && (
           <Panel title="Stored results on the synthetic fixture" subtitle={`${first.n_eval_exams ?? 12} synthetic exams · same data, split, encoder and seed`}>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Comparison results table, scroll horizontally if needed">
               <table className="w-full min-w-[460px] border-collapse text-left text-[13px]">
                 <caption className="sr-only">AUROC by label for mean pooling and gated attention</caption>
                 <thead>

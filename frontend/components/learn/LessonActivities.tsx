@@ -996,7 +996,7 @@ export function AggregationActivity({ caps, lessonId }: ActivityProps) {
         <ErrorPanel error={res.error} onRetry={res.reload} title="The matched comparison could not be loaded" />
       ) : first && second ? (
         <>
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Stored comparison table, scroll horizontally if needed">
             <table className="w-full min-w-[460px] border-collapse text-left text-[12.5px]">
               <caption className="sr-only">Stored AUROC scores for the two matched synthetic runs</caption>
               <thead>
@@ -1130,7 +1130,7 @@ export function ModalityMatchActivity({ lessonId }: ActivityProps) {
         )}
       </div>
       <p className="mt-2.5 text-[11.5px] leading-relaxed text-muted">
-        OrthoScope includes only simulated MRI-style images. It does not include real CT, MRI or X-ray images for this lesson.
+        This lesson uses simulated MRI-style images only; it does not use real CT, MRI or X-ray images as lesson inputs. Separate public normal-anatomy reference images are available on the Reference images page.
       </p>
     </div>
   );

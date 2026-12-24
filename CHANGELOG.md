@@ -2,9 +2,76 @@
 
 All notable changes to OrthoScope Research are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org/).
 
+## [1.0.0] — 2026-12-23 — Final Professional Release (prepared, not deployed)
+
+Candidate static build: `public-demo/education-build`, `build_id` `43222fd5824d`, `built_at` `2026-12-24T00:07:14Z`, 250 files, 11,726,338 bytes, largest file 408,549 bytes; 12 HTML files and 10 sitemap URLs. **Not published.** The live site still serves `8b86287d5f97`. Release report: [docs/release-1.0-report.md](docs/release-1.0-report.md).
+
+### Added
+
+- **Home page rewrite:** exact identity `OrthoScope — Interactive Musculoskeletal Imaging`, version `1.0.0`, tagline “Explore human anatomy, one image at a time.”, three entry points (Reference images, Anatomy Explorer, Learn), dynamic honest counts and a live reference preview with selectable CT slices. No API hooks.
+- **Public search (`/search/`):** local static search over pages, reference images, anatomy structures and 12 lessons, with URL-synced query, type filters, counts and empty states.
+- **Educator area (`/educators/`):** classroom sequence, copyable citations and links, and access to the medical-review packet and register.
+- **Medical review kit:** `docs/medical-review-packet.md`, public `/review/orthoscope-medical-review-packet.md` and an editable 85-row `/review/orthoscope-review-register.csv` (17 images, 2 stacks, 54 anatomy entries, 12 lessons), all `not_reviewed`; generator `scripts/build_review_packet.py` and tests.
+- **Reference images:** two public-domain cervical spine X-rays (AP and lateral) from UC San Diego Health via Bonepit, Wikimedia VRT ticket `2018030210000886`. Coverage is now 14 of 15 regions and 38 of 54 structures; only Skull and jaw is reference-only. Totals: 17 single images (15 X-rays: 13 CC0 + 2 public domain; 2 CC BY-SA 4.0 knee MRI slices), 2 CC0 CT stacks (40 slices each), 19 selections, 99 files, 3,844,075 bytes.
+- **Reference viewer:** view-only zoom and pan, fullscreen, reset, keyboard/touch controls, nearby-slice preload, share links, citations, bookmarks, cache-keyed retry after a failed image, deep links, compact mobile layout with collapsed selector and image fully visible in the first 390×844 viewport, explicit label line (“not DICOM · no measurements · no model output or heatmap · not medically reviewed”) and public-domain licence helper.
+- **Release artifacts:** before/after, coverage matrix, region coverage, imaging inventory and file hashes, licence register, lesson inventory, performance, accessibility, test results, security/privacy review, backup verification, deployment/rollback, external dependencies, analytics/feedback setup and owner-only checklist under `docs/`.
+
+### Fixed
+
+- Stale anatomy notes for the spine and cervical spine that still said “no viewable … image yet (reference only)”; regression test added in `tests/test_reference_images.py`.
+- Reference viewer: pointer capture no longer swallows Retry clicks; failed images retry with a new cache key; choosing a mobile image collapses the selector and scrolls the viewer into view.
+- Accessibility: light `--text-faint` now `#626964`; dark `--sidebar-muted` now `#808b85`; sidebar group labels at full opacity; active mode-toggle contrast; viewer key-hint contrast; body-map marker overlaps; dark contrast of active anatomy filter counts; compare and lesson tables are focusable scroll regions; mobile page-header eyebrow hidden.
+
+### Changed
+
+- Site version `2.1.0` → `1.0.0`; title, tagline, description and Open Graph alt text updated in `frontend/lib/site.ts`, `layout.tsx`, page metadata, About page and `og.png` metadata.
+- About page covers methods, limitations, accessibility statement, credits, privacy and AI disclosure; reference-only region count is now 1.
+- Static routing allowlist includes `/search/` and `/educators/`; sitemap lists 10 public URLs; Worker passes `/review/` with revalidation; `check_links.py`, `uptime_check.py` and static browser suites updated.
+- Documentation and stale counts updated in README, reference images, dataset permissions, pilot kit, feature status, deployment and source availability.
+
+### Verified
+
+- `bun run typecheck` exit 0; `bun test` 84 pass, 0 fail (9 files, 398 expectations); full `pytest` 133 passed in 184.57 s.
+- Desktop Chromium suite 139/139; mobile/responsive suite 70/70; axe-core 22 scans, 0 WCAG 2.2 A/AA violations; widths 320–1920 px and 200% zoom equivalent without horizontal overflow; keyboard, dark theme, reduced motion and touch swipe checks pass.
+- Static build 250 files / 11,726,338 bytes; `check_links.py` PASS (12 HTML files, 683 links, 10 sitemap URLs); local Worker `uptime_check` 16/16 PASS and `check_links.py --base-url` 23 URLs PASS; Firefox/WebKit skipped (host libraries missing).
+
+### Limits
+
+- Not deployed; live site remains `8b86287d5f97`. Deployment needs separate owner approval.
+- Public persistent analytics and stored feedback remain unavailable on the static host; owner collector/full-app setup prepared in `docs/analytics-access.md`.
+- No qualified medical review, no human accessibility testing, no real touch-device testing, no human pilot; no reviewer, participant, analytics or feedback data invented.
+- Workspace still has only 3 synthetic knee MRI exams; private atlas and restricted datasets remain excluded.
+
+## [Unreleased] — 2026-12-23 reference images update
+
+Published to the public static site on 2026-12-23 after owner approval (build `8b86287d5f97`, `built_at 2026-12-23T22:13:27Z`; 237 files, 11,168,731 bytes, largest file 408,549 bytes; 10 HTML route entries, 8 sitemap URLs); preview and production both deployed and live checks passed. The earlier `25a321e89c8d` cycle is recorded below.
+
+### Added
+
+- **Public Reference images page (`/reference/`):** 15 normal-anatomy still images and 2 scrollable CT slice stacks from Wikimedia Commons, each with author, source page, source file, changes and licence: 13 CC0 1.0 X-rays by Mikael Häggström across chest, shoulder, elbow, wrist, hand, knee, ankle and foot; 2 unmodified CC BY-SA 4.0 knee MRI slices by Ptrump16; 2 CC0 1.0 CT stacks (40 evenly spaced axial slices each) from the 118-slice chest series and 320-slice abdomen/pelvis series, with scanner overlay/localizer insets cropped. Deep links use `?image=` and `?stack=`.
+- **Anatomy Explorer reference links:** 36 of 54 structures now have a viewable example and 13 of 15 prioritized regions have viewable imaging; cervical spine and skull/jaw remain reference only. Added `frontend/lib/referenceImages.ts`, generated `frontend/lib/referenceImagesData.json`, asset generation script `scripts/build_reference_images.py`, local licence texts and `docs/reference-images.md`.
+- **Links and checks:** Reference images linked from the home page, workspace callout, navigation/footer, lessons, About page and `sitemap.xml` (8 public URLs). Worker passthrough/cache rules for `/reference-images/`; `check_links.py`, `uptime_check.py` and `verify_atlas.py` public-output guards updated.
+
+### Fixed
+
+- **Anatomy Explorer `education_asset_missing · HTTP 404`:** `frontend/lib/staticProvider.ts` requested `manifest.json` with `cache: "force-cache"`, so after a deploy a browser could reuse a stale manifest that pointed to a removed hashed asset. It now uses `cache: "no-store"` and refreshes the manifest once before retrying on `education_asset_missing` or `education_asset_unlisted`. Unit tests added in `frontend/lib/staticProvider.test.ts`; 78 Bun tests pass.
+- Home page availability note spacing; display copy and counts updated from 3/54 to 36/54 viewable structures and 1/15 to 13/15 regions.
+
+### Changed
+
+- `configs/imaging_availability.json` and availability components now list public reference X-rays, CT stacks and MRI slices as available normal-anatomy reference material, separate from the simulated knee MRI model exercise.
+- Public copy in home, anatomy, workspace, About, lessons and anatomy education notes now names the reference gallery and its limits (not DICOM, no measurements, no diagnosis, not medically reviewed by OrthoScope).
+- Build output grows from 135 files / 7,323,789 bytes to 237 files / 11,168,731 bytes to carry 97 reference asset and licence files (3,677,581 bytes).
+
+### Limits
+
+- The model exercise and Imaging Workspace remain **3 synthetic knee MRI exams** (142, 148, 151) with the same synthetic-only heatmaps. Reference images have no model output, no measurements and are not DICOM.
+- Public reference images are normal-anatomy examples from open Wikimedia Commons sources, not a diagnostic case library, not reviewed by a qualified clinician and not a substitute for professional review.
+- Private atlas packs remain excluded. No public analytics collection or stored feedback inbox on the static host.
+
 ## [Unreleased] — 2026-12-23 improvement cycle
 
-Prepared for owner review. Not deployed and not pushed. The live public site still serves the 2026-12-22 build.
+Published to the public static site on 2026-12-23 after owner approval (`build_id 25a321e89c8d`, 135 files, 7,323,789 bytes); preview and production both deployed and live checks passed. Not pushed to a Git remote. Owner analytics and stored feedback remain full-app only; the static site has no database.
 
 ### Added
 
@@ -12,7 +79,7 @@ Prepared for owner review. Not deployed and not pushed. The live public site sti
 - **Anatomy Explorer redesign:** anterior/posterior schematic body map with zoom, clickable structures, common and scientific-name search, region filters, prominent **Available imaging (3)** filter, visible availability per structure, direct study links, related structures, anatomy notes (name, common name, location, function, articulations, biomechanics, imaging example, learning activity, references), medical-review notice and collapsible research details.
 - **Explore and Research modes:** context-preserving switch across the workspace and comparison; Explore simplifies terms and controls, Research retains model, preprocessing, architecture, comparison, validation and provenance detail.
 - **Twelve public lessons:** `mri_basics`, `planes`, `slices`, `modalities`, `anatomy_basics`, `joints`, `perspectives`, `preprocessing`, `model_basics`, `aggregation`, `overlay`, `validation`. Each has an objective, accessible explanation, hands-on activity, knowledge check, answer explanation, references, time estimate, completion tracking and next lesson. Added anatomy quiz, randomized practice, missed-question review, bookmarks, printable worksheet, lesson hash links and progress migration from v1/v2.
-- **Public About and Feedback pages** in the static build. About discloses AI-assisted development, names Cole Kim as creator and invents no credentials. Feedback adds optional structured questions and a technical-problem flag; the static build offers an honest email/copy fallback.
+- **Public About and Feedback pages** in the static build. About discloses AI-assisted development, names Cole Kim as creator and invents no credentials. Feedback adds optional structured questions and a technical-problem flag; the static build offers an honest copy fallback (email only when a contact address is configured).
 - **Owner analytics v3:** 20 stat cards, five-stage visitor funnel, presets Today/Last 7 days/Last 30 days/Last 90 days/All time/Custom, daily/weekly/monthly trends, top pages, regions, cases, devices and referral categories, lessons started/completed, tutorial completion, quiz participation, engagement metrics, application errors, feedback summary and inbox, aggregate CSV/JSON exports and event exports. Returning visitors is **Not measured** rather than fabricated.
 - **Static platform features:** `scripts/sites/orthoscope-static-worker.mjs` adds CSP, Referrer-Policy, Permissions-Policy, X-Content-Type-Options, X-Frame-Options, COOP, immutable caching for hashed assets, no-cache HTML/manifest, no-store `version.json`/404s, HTML 404 fallback and raw-asset 404 passthrough; `wrangler.jsonc` enables `run_worker_first`. Added `/version.json`, client version-mismatch handling, sitemap, robots, canonicals, Open Graph/Twitter, JSON-LD and a new 1200×630 `og.png`.
 - **Multi-region availability and licensing preparation:** `configs/imaging_availability.json` (15 regions, 6 categories), `configs/dataset_permissions.json` (16 entries: 8 ready, 4 needs_review, 4 permission_required) and `docs/dataset-permissions.md`.

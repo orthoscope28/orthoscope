@@ -15,7 +15,7 @@
         "pelvis"
       ],
       "biomechanics": "Stacked vertebrae and discs share load while small joints guide bending, extension and rotation.",
-      "imaging_examples": "X-ray, CT and MRI answer different questions about the spine. OrthoScope has no viewable spine image yet (reference only).",
+      "imaging_examples": "X-ray, CT and MRI answer different questions about the spine. Public reference examples show the cervical spine on X-ray and the thoracic and lumbar spine on CT; individual vertebrae are not labelled, and these examples are not medically reviewed.",
       "learning_activities": "Select the vertebral column in the Anatomy Explorer and compare its cervical, thoracic and lumbar regions.",
       "references": [
         {
@@ -72,7 +72,7 @@
         "thoracic_spine"
       ],
       "biomechanics": "Its joints trade stability for a wide range of head flexion, extension, bending and rotation.",
-      "imaging_examples": "X-ray and CT show alignment and bone; MRI shows discs, nerves and cord. OrthoScope has no viewable cervical image yet (reference only).",
+      "imaging_examples": "X-ray and CT show alignment and bone; MRI shows discs, nerves and cord. Public reference examples show the cervical spine in anteroposterior and lateral X-rays. They are normal-anatomy examples, not DICOM, and not medically reviewed.",
       "learning_activities": "In the Anatomy Explorer, compare the cervical and lumbar spine entries and their positions on the body map.",
       "references": [
         {
@@ -91,7 +91,7 @@
         "ribs"
       ],
       "biomechanics": "The rib cage restricts its motion, while the column still permits bending and rotation.",
-      "imaging_examples": "X-ray and CT are common for bone and alignment; MRI shows discs and cord. OrthoScope has no viewable thoracic image yet (reference only).",
+      "imaging_examples": "X-ray and CT are common for bone and alignment; MRI shows discs and cord. OrthoScope shows public reference X-ray images and CT slice stacks for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the thoracic spine in the Anatomy Explorer and find the ribs linked to it.",
       "references": [
         {
@@ -113,7 +113,7 @@
         "sacrum"
       ],
       "biomechanics": "Large vertebral bodies resist compression; discs and joints allow flexion and extension.",
-      "imaging_examples": "X-ray and CT show bone and alignment; MRI shows discs and nerves. OrthoScope has no viewable lumbar image yet (reference only).",
+      "imaging_examples": "X-ray and CT show bone and alignment; MRI shows discs and nerves. OrthoScope shows public reference CT slice stacks for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Find the lumbar spine on the body map and compare its position with the sacrum and pelvis.",
       "references": [
         {
@@ -133,7 +133,7 @@
         "pelvis"
       ],
       "biomechanics": "Wedge-shaped and fused segments transmit upper-body load into the two sacroiliac joints.",
-      "imaging_examples": "X-ray and CT show sacral bone; MRI shows marrow and soft tissues. OrthoScope has no viewable sacrum image yet (reference only).",
+      "imaging_examples": "X-ray and CT show sacral bone; MRI shows marrow and soft tissues. OrthoScope shows public reference CT slice stacks for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "In the Anatomy Explorer, select the sacrum and find where it sits between the lumbar spine and pelvis.",
       "references": [
         {
@@ -168,7 +168,7 @@
         "sternum"
       ],
       "biomechanics": "The ribs and sternum form a cage that expands and recoils with breathing.",
-      "imaging_examples": "Chest X-ray and CT show the ribs well; MRI is used less often. OrthoScope has no viewable rib image yet (reference only).",
+      "imaging_examples": "Chest X-ray and CT show the ribs well; MRI is used less often. OrthoScope shows public reference X-ray images and CT slice stacks for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "On the anterior body map, select the ribs and compare their position with the sternum.",
       "references": [
         {
@@ -186,7 +186,7 @@
         "clavicle"
       ],
       "biomechanics": "It moves slightly with breathing and receives load from the ribs and clavicles.",
-      "imaging_examples": "Chest X-ray and CT show the sternum; ultrasound can assess its surface. OrthoScope has no viewable sternum image yet (reference only).",
+      "imaging_examples": "Chest X-ray and CT show the sternum; ultrasound can assess its surface. OrthoScope shows public reference CT slice stacks for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the sternum on the anterior body map and find its links to the ribs and clavicles.",
       "references": [
         {
@@ -204,7 +204,7 @@
         "scapula"
       ],
       "biomechanics": "A strut that keeps the arm away from the chest; it can bend or break in a fall onto the shoulder.",
-      "imaging_examples": "X-ray and CT show the clavicle well. OrthoScope has no viewable clavicle image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the clavicle well. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Find the clavicle on the anterior body map and follow it from the sternum to the shoulder.",
       "references": [
         {
@@ -222,7 +222,7 @@
         "clavicle"
       ],
       "biomechanics": "Its muscles hold the socket in place and rotate it as the arm lifts.",
-      "imaging_examples": "X-ray and CT show scapular bone; MRI shows muscles and tendons. OrthoScope has no viewable scapula image yet (reference only).",
+      "imaging_examples": "X-ray and CT show scapular bone; MRI shows muscles and tendons. OrthoScope shows public reference X-ray images and CT slice stacks for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Switch the Anatomy Explorer to the posterior view and select the scapula.",
       "references": [
         {
@@ -241,7 +241,7 @@
         "clavicle"
       ],
       "biomechanics": "The shallow socket favours mobility over stability, so muscles and ligaments provide most stability.",
-      "imaging_examples": "X-ray shows joint alignment; MRI or ultrasound show tendons and cartilage. OrthoScope has no viewable shoulder image yet (reference only).",
+      "imaging_examples": "X-ray shows joint alignment; MRI or ultrasound show tendons and cartilage. OrthoScope shows public reference X-ray images and CT slice stacks for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the shoulder joint on the body map, then compare it with the hip joint entry.",
       "references": [
         {
@@ -261,7 +261,7 @@
         "ulna"
       ],
       "biomechanics": "Acts as a long lever; its rounded lower end forms the elbow hinge with the forearm bones.",
-      "imaging_examples": "X-ray and CT show the humerus well; MRI shows marrow and soft tissues. OrthoScope has no viewable humerus image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the humerus well; MRI shows marrow and soft tissues. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Find the humerus on the body map and follow it from the shoulder to the elbow.",
       "references": [
         {
@@ -280,7 +280,7 @@
         "ulna"
       ],
       "biomechanics": "Bony hinge and ligaments guide motion while muscles drive bending and rotation.",
-      "imaging_examples": "X-ray and CT show elbow bones; MRI or ultrasound show tendons and ligaments. OrthoScope has no viewable elbow image yet (reference only).",
+      "imaging_examples": "X-ray and CT show elbow bones; MRI or ultrasound show tendons and ligaments. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the elbow on the anterior body map and compare its position with the wrist below.",
       "references": [
         {
@@ -300,7 +300,7 @@
         "lunate"
       ],
       "biomechanics": "Pivots around the ulna during pronation and supination and transfers hand loads to the elbow.",
-      "imaging_examples": "X-ray and CT show the radius; MRI shows soft tissues. OrthoScope has no viewable radius image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the radius; MRI shows soft tissues. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Find the radius on the body map and compare it with the ulna next to it.",
       "references": [
         {
@@ -319,7 +319,7 @@
         "wrist"
       ],
       "biomechanics": "Acts as a stable hinge at the elbow while the radius rotates around it.",
-      "imaging_examples": "X-ray and CT show the ulna; MRI shows soft tissues. OrthoScope has no viewable ulna image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the ulna; MRI shows soft tissues. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the ulna in the Anatomy Explorer and compare its ends with those of the radius.",
       "references": [
         {
@@ -339,7 +339,7 @@
         "hand"
       ],
       "biomechanics": "Small carpal bones move together as a flexible link that transfers hand loads to the forearm.",
-      "imaging_examples": "X-ray and CT show wrist bones; MRI shows ligaments and cartilage. OrthoScope has no viewable wrist image yet (reference only).",
+      "imaging_examples": "X-ray and CT show wrist bones; MRI shows ligaments and cartilage. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Search 'wrist' in the Anatomy Explorer and compare the wrist entry with its eight carpal bones.",
       "references": [
         {
@@ -514,7 +514,7 @@
         "hand_phalanges"
       ],
       "biomechanics": "Many small joints work together, with the thumb's opposition enabling precision grip.",
-      "imaging_examples": "X-ray and CT show hand bones; MRI and ultrasound show tendons and soft tissues. OrthoScope has no viewable hand image yet (reference only).",
+      "imaging_examples": "X-ray and CT show hand bones; MRI and ultrasound show tendons and soft tissues. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the hand on the body map and then explore the metacarpals and phalanges links.",
       "references": [
         {
@@ -533,7 +533,7 @@
         "metacarpals"
       ],
       "biomechanics": "Its saddle joint and two phalanges make the thumb highly mobile for pinch and grip.",
-      "imaging_examples": "X-ray and CT show thumb bones; MRI and ultrasound show tendons and ligaments. OrthoScope has no viewable thumb image yet (reference only).",
+      "imaging_examples": "X-ray and CT show thumb bones; MRI and ultrasound show tendons and ligaments. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Search 'thumb' in the Anatomy Explorer and compare its two phalanges with the finger phalanges entry.",
       "references": [
         {
@@ -553,7 +553,7 @@
         "thumb"
       ],
       "biomechanics": "The five shafts form the palm's arch and act as levers for finger movement.",
-      "imaging_examples": "X-ray and CT show the metacarpals; MRI and ultrasound show soft tissues. OrthoScope has no viewable metacarpal image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the metacarpals; MRI and ultrasound show soft tissues. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the metacarpals in the Anatomy Explorer and locate them between the wrist and finger phalanges.",
       "references": [
         {
@@ -572,7 +572,7 @@
         "hand"
       ],
       "biomechanics": "Proximal, middle and distal phalanges link as small hinges for grasp and pinch.",
-      "imaging_examples": "X-ray and CT show finger phalanges; MRI and ultrasound show tendons. OrthoScope has no viewable hand image yet (reference only).",
+      "imaging_examples": "X-ray and CT show finger phalanges; MRI and ultrasound show tendons. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Open the Anatomy Explorer and select finger phalanges to compare their position with the hand and thumb.",
       "references": [
         {
@@ -592,7 +592,7 @@
         "pubis"
       ],
       "biomechanics": "A closed ring that transfers upper-body weight through the sacrum to both hip joints.",
-      "imaging_examples": "X-ray and CT show the pelvis; MRI shows soft tissue and marrow. OrthoScope has no viewable pelvis image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the pelvis; MRI shows soft tissue and marrow. OrthoScope shows public reference CT slice stacks for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the pelvis on the body map and identify its three parts: ilium, ischium and pubis.",
       "references": [
         {
@@ -612,7 +612,7 @@
         "hip_joint"
       ],
       "biomechanics": "Its broad wing anchors hip and trunk muscles and passes load from the spine to the hip.",
-      "imaging_examples": "X-ray and CT show the ilium; MRI shows marrow and soft tissue. OrthoScope has no viewable ilium image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the ilium; MRI shows marrow and soft tissue. OrthoScope shows public reference CT slice stacks for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Find the ilium on the body map and compare it with the lower ischium and pubis.",
       "references": [
         {
@@ -631,7 +631,7 @@
         "hip_joint"
       ],
       "biomechanics": "Its lower part bears weight when sitting and anchors hamstring muscles.",
-      "imaging_examples": "X-ray and CT show the ischium; MRI shows marrow and soft tissue. OrthoScope has no viewable ischium image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the ischium; MRI shows marrow and soft tissue. OrthoScope shows public reference CT slice stacks for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the ischium in the Anatomy Explorer and locate it below the ilium.",
       "references": [
         {
@@ -650,7 +650,7 @@
         "hip_joint"
       ],
       "biomechanics": "The pubic symphysis joins the two hip bones and closes the pelvic ring.",
-      "imaging_examples": "X-ray, CT and MRI can show the pubis. OrthoScope has no viewable pubis image yet (reference only).",
+      "imaging_examples": "X-ray, CT and MRI can show the pubis. OrthoScope shows public reference CT slice stacks for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Find the pubis at the front centre of the pelvis on the anterior body map.",
       "references": [
         {
@@ -670,7 +670,7 @@
         "ischium"
       ],
       "biomechanics": "Deep socket and strong ligaments give stability while allowing flexion, extension and rotation.",
-      "imaging_examples": "X-ray shows joint alignment; CT and MRI show bone and soft tissue. OrthoScope has no viewable hip image yet (reference only).",
+      "imaging_examples": "X-ray shows joint alignment; CT and MRI show bone and soft tissue. OrthoScope shows public reference CT slice stacks for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the hip joint on the body map and compare it with the shoulder joint entry.",
       "references": [
         {
@@ -690,7 +690,7 @@
         "tibia"
       ],
       "biomechanics": "The body's longest bone; its angled neck and long shaft transmit hip loads to the knee.",
-      "imaging_examples": "X-ray and CT show the femur; MRI shows marrow and soft tissue. OrthoScope has no viewable femur image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the femur; MRI shows marrow and soft tissue. OrthoScope shows public reference X-ray images, CT slice stacks and knee MRI slices for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Find the femur on the body map and follow it from the hip joint to the knee.",
       "references": [
         {
@@ -709,7 +709,7 @@
         "patella"
       ],
       "biomechanics": "Ligaments, menisci and muscles guide rolling and gliding of the femur on the tibia.",
-      "imaging_examples": "Knee MRI shows bones, ligaments, menisci and cartilage. OrthoScope links a viewable simulated knee MRI (computer-generated phantom, not a patient scan).",
+      "imaging_examples": "Knee MRI shows bones, ligaments, menisci and cartilage. OrthoScope shows simulated knee MRI cases plus public reference knee X-rays and knee MRI slices for this structure; reference images are not medically reviewed here.",
       "learning_activities": "Open the knee joint entry and its simulated knee MRI views, then try the lesson 'Navigating a stack of slices'.",
       "references": [
         {
@@ -727,7 +727,7 @@
         "knee_joint"
       ],
       "biomechanics": "A sesamoid bone that increases the quadriceps lever arm during knee extension.",
-      "imaging_examples": "X-ray and CT show the patella; MRI shows cartilage and tendon. OrthoScope links viewable imaging only to knee joint, ligaments and menisci; this entry is reference only.",
+      "imaging_examples": "X-ray and CT show the patella; MRI shows cartilage and tendon. OrthoScope shows public reference X-ray images and knee MRI slices for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Search 'kneecap' in the Anatomy Explorer and select the patella to see its position at the knee joint.",
       "references": [
         {
@@ -747,7 +747,7 @@
         "ankle_joint"
       ],
       "biomechanics": "The larger lower-leg bone bears most weight between knee and ankle.",
-      "imaging_examples": "X-ray and CT show the tibia; MRI shows marrow and soft tissue. OrthoScope links viewable imaging only to knee joint, ligaments and menisci; this entry is reference only.",
+      "imaging_examples": "X-ray and CT show the tibia; MRI shows marrow and soft tissue. OrthoScope shows public reference X-ray images and knee MRI slices for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the tibia on the body map and compare it with the thinner fibula beside it.",
       "references": [
         {
@@ -766,7 +766,7 @@
         "talus"
       ],
       "biomechanics": "It bears little weight; it acts mainly as a muscle anchor and lateral brace for the ankle.",
-      "imaging_examples": "X-ray and CT show the fibula; MRI shows soft tissue. OrthoScope has no viewable fibula image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the fibula; MRI shows soft tissue. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Find the fibula on the body map and follow it down to the ankle joint.",
       "references": [
         {
@@ -786,7 +786,7 @@
         "foot"
       ],
       "biomechanics": "The ankle's bony mortise guides the talus while ligaments limit side-to-side motion.",
-      "imaging_examples": "X-ray and CT show ankle bones; MRI and ultrasound show ligaments and tendons. OrthoScope has no viewable ankle image yet (reference only).",
+      "imaging_examples": "X-ray and CT show ankle bones; MRI and ultrasound show ligaments and tendons. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the ankle joint on the body map and compare it with the knee and hip joints.",
       "references": [
         {
@@ -806,7 +806,7 @@
         "metatarsals"
       ],
       "biomechanics": "Bones and ligaments form arches that spring back during each step.",
-      "imaging_examples": "X-ray and CT show foot bones; MRI shows soft tissues. OrthoScope has no viewable foot image yet (reference only).",
+      "imaging_examples": "X-ray and CT show foot bones; MRI shows soft tissues. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Explore the foot entry, then select the talus, calcaneus and metatarsals from its related links.",
       "references": [
         {
@@ -826,7 +826,7 @@
         "calcaneus"
       ],
       "biomechanics": "It has no muscle attachments and rolls within the ankle mortise to transfer load.",
-      "imaging_examples": "X-ray and CT show the talus; MRI shows marrow and cartilage. OrthoScope has no viewable talus image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the talus; MRI shows marrow and cartilage. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Find the talus on the body map and compare its position above the calcaneus.",
       "references": [
         {
@@ -923,7 +923,7 @@
         "foot"
       ],
       "biomechanics": "Five long bones spread load during stance and act as levers during push-off.",
-      "imaging_examples": "X-ray and CT show the metatarsals; MRI shows marrow and soft tissue. OrthoScope has no viewable metatarsal image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the metatarsals; MRI shows marrow and soft tissue. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Find the metatarsals in the Anatomy Explorer and compare them with the hand's metacarpals.",
       "references": [
         {
@@ -941,7 +941,7 @@
         "foot"
       ],
       "biomechanics": "Small hinge joints transmit push-off forces from the toes through the forefoot.",
-      "imaging_examples": "X-ray and CT show toe phalanges; MRI is rarely needed. OrthoScope has no viewable toe image yet (reference only).",
+      "imaging_examples": "X-ray and CT show toe phalanges; MRI is rarely needed. OrthoScope shows public reference X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the toe phalanges in the Anatomy Explorer and compare them with the finger phalanges.",
       "references": [
         {
@@ -956,7 +956,7 @@
       "function": "Transmit muscle pull to bone to produce movement and stabilise joints.",
       "articulations": [],
       "biomechanics": null,
-      "imaging_examples": "Ultrasound and MRI show tendons; X-ray does not show them directly. OrthoScope has no viewable tendon image yet (reference only).",
+      "imaging_examples": "Ultrasound and MRI show tendons; X-ray does not show them directly. OrthoScope shows public reference knee MRI slices for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Open the Anatomy Explorer, select tendons and then the knee joint entry to see how they support movement.",
       "references": [
         {
@@ -973,7 +973,7 @@
         "knee_joint"
       ],
       "biomechanics": null,
-      "imaging_examples": "MRI and ultrasound show ligaments; X-ray shows only their effect on joint alignment. OrthoScope links a viewable simulated knee MRI (phantom, not a patient scan) for knee ligaments.",
+      "imaging_examples": "MRI and ultrasound show ligaments; X-ray shows only their effect on joint alignment. OrthoScope shows simulated knee MRI cases plus public reference knee MRI slices for this structure; reference images are not medically reviewed here.",
       "learning_activities": "Select ligaments, open its knee example and try the lesson on interpreting heatmaps responsibly.",
       "references": [
         {
@@ -994,7 +994,7 @@
         "knee_joint"
       ],
       "biomechanics": null,
-      "imaging_examples": "MRI shows cartilage; X-ray only shows the joint space that cartilage occupies. OrthoScope has no viewable cartilage image yet (reference only).",
+      "imaging_examples": "MRI shows cartilage; X-ray only shows the joint space that cartilage occupies. OrthoScope shows public reference knee MRI slices for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Search 'cartilage' in the Anatomy Explorer and compare it with the menisci entry.",
       "references": [
         {
@@ -1011,7 +1011,7 @@
         "knee_joint"
       ],
       "biomechanics": null,
-      "imaging_examples": "MRI is the main imaging test for menisci; X-ray does not show them. OrthoScope links a viewable simulated knee MRI (phantom, not a patient scan) for knee menisci.",
+      "imaging_examples": "MRI shows the menisci clearly; X-ray shows only the joint space. OrthoScope shows simulated knee MRI cases plus public reference knee MRI slices for this structure; reference images are not medically reviewed here.",
       "learning_activities": "Select the menisci entry, open its simulated knee example and compare the planes in the workspace.",
       "references": [
         {

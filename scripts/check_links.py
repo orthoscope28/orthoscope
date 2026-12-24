@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DIR = ROOT / "public-demo" / "education-build"
 PRIVATE_PREFIXES = ("/admin", "/api/", "/atlas", "/datasets", "/experiments", "/registry", "/validation", "/docs", "/glossary")
-PUBLIC_ROUTES = ("/", "/workspace/", "/learn/", "/anatomy/", "/compare/", "/about/", "/feedback/")
+PUBLIC_ROUTES = ("/", "/workspace/", "/learn/", "/anatomy/", "/reference/", "/compare/", "/search/", "/educators/", "/about/", "/feedback/")
 
 
 class LinkParser(HTMLParser):

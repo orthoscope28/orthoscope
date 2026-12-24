@@ -1,6 +1,6 @@
 # Feedback and scientific review
 
-> **See also [analytics-access.md](analytics-access.md) and [feature-status.md](feature-status.md).** In the December 2026 public static build, `/feedback/` exists with structured questions and an honest email/copy fallback; stored feedback works only in the full FastAPI app. Check the feedback page for the exact behavior shown to visitors.
+> **See also [analytics-access.md](analytics-access.md) and [feature-status.md](feature-status.md).** In the December 2026 public static build, `/feedback/` exists with structured questions and an honest copy fallback (email only when a contact address is configured); stored feedback works only in the full FastAPI app. Check the feedback page for the exact behavior shown to visitors.
 
 
 OrthoScope Research invites professors, researchers, clinicians, students and other visitors to review the platform and report problems, gaps and ideas. Feedback is a review channel. It is **not** clinical validation, endorsement or evidence of performance.

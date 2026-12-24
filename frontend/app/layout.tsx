@@ -22,9 +22,9 @@ async function siteUrlForMetadata(): Promise<string | null> {
 const atlasEnabledForMetadata = process.env.NEXT_PUBLIC_ATLAS_PREVIEW === "1" || !staticEducationBuild;
 
 const DESCRIPTION_STATIC =
-  "Explore musculoskeletal imaging, discover anatomical structures and understand how medical imaging models work through interactive visualization. Includes a simulated knee MRI workspace, 12 interactive lessons and a 54-structure anatomy explorer. Education only; not a medical device.";
+  "An interactive platform for exploring musculoskeletal imaging, learning anatomy and understanding the science behind medical imaging AI. Includes 17 public reference X-ray and MRI images, 2 sampled CT stacks, a 54-entry anatomy explorer, 12 interactive lessons and 3 synthetic knee MRI research demonstrations. Education only; not a medical device.";
 const DESCRIPTION_FULL =
-  "Explore musculoskeletal imaging, discover anatomical structures and understand how medical imaging models work through interactive visualization. Research tools, dataset and model registries, and an owner-preview atlas; education and research only, not a medical device.";
+  "An interactive platform for exploring musculoskeletal imaging, learning anatomy and understanding the science behind medical imaging AI. Research tools, dataset and model registries, public reference images and an owner-preview atlas; education and research only, not a medical device.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = await siteUrlForMetadata();
@@ -108,20 +108,20 @@ function structuredData(siteUrl: string, atlasEnabled: boolean) {
         name: "OrthoScope",
         url: `${siteUrl}/`,
         description:
-          "An independent education and research initiative for musculoskeletal imaging: interactive anatomy exploration, imaging education with synthetic test data, and reproducible model comparison. Not a medical device.",
+          "An independent education and research initiative for musculoskeletal imaging: interactive anatomy exploration, public reference images, imaging education with synthetic test data, and reproducible model comparison. Not a medical device.",
         founder: { "@type": "Person", name: SITE_CREATOR },
       },
       {
         "@type": "EducationalApplication",
         "@id": `${siteUrl}/#application`,
-        name: "OrthoScope — Interactive Musculoskeletal Imaging",
-        url: `${siteUrl}/learn/`,
+        name: SITE_TITLE,
+        url: `${siteUrl}/reference/`,
         applicationCategory: "EducationalApplication",
         operatingSystem: "Any modern web browser",
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         creator: { "@type": "Person", name: SITE_CREATOR },
-        description: `${SITE_TAGLINE} ${SITE_DESCRIPTION} Simulated imaging only; for education and research, not diagnosis.` +
+        description: `${SITE_TAGLINE} ${SITE_DESCRIPTION} Public reference images and synthetic research demonstrations; for education and research, not diagnosis.` +
           (atlasEnabled ? " Includes a separate owner-preview slice atlas." : ""),
       },
     ],

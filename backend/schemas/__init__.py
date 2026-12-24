@@ -24,7 +24,7 @@ EVENT_TYPES = [
 ]
 SURFACES = [
     "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
-    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "atlas",
+    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "reference", "search", "educators", "atlas",
 ]
 FEEDBACK_CATEGORIES = ["feature", "scientific", "usability", "evaluation", "application", "other"]
 FEEDBACK_STATUSES = ["received", "under_review", "implemented", "declined"]
@@ -42,7 +42,7 @@ EventType = Literal[
 ]
 EventSurface = Literal[
     "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
-    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "atlas",
+    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "reference", "search", "educators", "atlas",
 ]
 
 _SAFE_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")

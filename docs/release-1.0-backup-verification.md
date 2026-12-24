@@ -1,0 +1,81 @@
+# OrthoScope 1.0.0 — backup and source archive verification
+
+Date: 2026-12-23/24 UTC. This records the local backup, Git history bundle and source ZIP checks. All files stay on this machine; nothing was pushed to a remote.
+
+## Latest local backup (candidate release 1.0.0)
+
+Created with `.venv/bin/python scripts/create_local_backup.py` (the script now also records a per-file byte count and SHA-256 for every archived file).
+
+| Item | Value |
+| --- | --- |
+| Backup stamp | `20261224-003052` |
+| Working-tree archive | `backups/orthoscope-working-tree-20261224-003052.tar.gz` — **17,441,309 bytes** |
+| Archive SHA-256 | `6beeed7d069a73759abf97d2787eb4b7207df72cbc21c278c45b298c3ebeda33` |
+| Git history bundle | `backups/orthoscope-git-history-20261224-003052.bundle` — **56,162,739 bytes** |
+| Bundle SHA-256 | `8da52c1a832fbfce4db2ab81128d8c195df4df3ee05ad6a0b2c7568f2f3a2ad2` |
+| Manifest | `backups/orthoscope-backup-20261224-003052.json` — 129,437 bytes, includes the 680-file list with SHA-256 |
+| Included | **680 files, 23,952,173 bytes** |
+
+### Verification performed
+
+| Check | Result |
+| --- | --- |
+| Archive SHA-256 matches manifest | **PASS** |
+| Bundle SHA-256 matches manifest | **PASS** |
+| Clean `tar -xzf` extraction | **PASS** — 680 files extracted; total bytes 23,952,173 |
+| Per-file verification of all 680 extracted files against the manifest (SHA-256 and bytes) | **PASS** — 680 checked, 0 missing, 0 mismatched, 0 extra |
+| Archived `public-demo/education-build/version.json` | `build_id 43222fd5824d`, built `2026-12-24T00:07:14Z` |
+| `docs/release-1.0-report.md`, `docs/medical-review-packet.md`, `docs/evidence/` present in extraction | **PASS** |
+| Forbidden content in extraction (`.env`, `*.db`, `*.sqlite3`, `*.pt`, `atlas/packs`, `.run`, `screenshots`, `node_modules`) | **none found** |
+| `git bundle verify` | **PASS** — records a complete history |
+| Clean `git clone` of the bundle | **PASS** — HEAD `9011287` |
+
+### What the backup intentionally excludes
+
+`.env` / `.env.local`, `.venv`, `node_modules`, caches, `*.db` / `*.sqlite3`, `data/`, `experiments/`, `models/` (only their README stubs are copied by the source archive; the backup writes neither), `atlas/packs/`, `public-demo/experiments`, `public-demo/models`, `public-demo/atlas-preview-build`, generated `education-data/` payload directories, `backups/`, `.run/`, `screenshots/`, the source ZIP and `.git` (history is in the bundle).
+
+**Important limit:** because `education-data/` payloads are excluded, the backup restores source, docs, configs, tests and reference assets, but it is not a ready-to-serve static site by itself. Rebuild with `scripts/build_static_education.py` (or restore the generated education-data payload from another copy) after extraction. This also applies to the earlier `20261223-221856` backup: it contains `public-demo/education-build/version.json` `8b86287d5f97`, HTML, JS and 97 reference assets (163 build files) but **zero** `education-data/` entries, so it is not a complete rollback copy of the live site.
+
+## Source ZIP
+
+Built with `sh .run/build_source_zip.sh`.
+
+| Item | Value |
+| --- | --- |
+| File | `orthoscope-research-source.zip` |
+| Final bytes and SHA-256 | Recorded in `RELEASE_1.0_CHECKSUMS.txt` (workspace root, outside the archive) |
+| Entry count and uncompressed bytes | Recorded in `RELEASE_1.0_CHECKSUMS.txt` (workspace root, outside the archive) |
+| Top-level folder | `orthoscope-research/` |
+| Embedded build | `public-demo/education-build/version.json` → build `43222fd5824d`, built `2026-12-24T00:07:14Z` |
+| Executable bits | Verified with `unzip -Z`: preserved on `docker-entrypoint.sh`, `scripts/serve_static.py`, `scripts/verify_release.py`, `scripts/bootstrap_demo.py`, `scripts/prepare_public_demo.py` and `scripts/seed_public_demo.py`; `scripts/verify_atlas.py` is stored as `-rw-r--r--` (not executable) in the archive |
+| Final archive checksum | Recorded outside the archive in `RELEASE_1.0_CHECKSUMS.txt` at the workspace root and in the release message; an archive cannot contain its own final hash without changing it |
+
+### Clean-extraction verification
+
+| Check | Result |
+| --- | --- |
+| `unzip -q` into a fresh `/tmp` directory | **PASS** |
+| Embedded build version | `43222fd5824d` |
+| Reference files in source tree and in embedded build | 99 and 99 |
+| Forbidden paths (`.env`, `.env.local`, `*.db`, `*.sqlite3`, `*.pt`, `.run`, `atlas/packs`, `backups`, `screenshots`, `node_modules`, `.venv`) | **none found** |
+| Focused shipped tests from extraction (`pytest tests/test_reference_images.py tests/test_medical_review_packet.py`) | **PASS** — 7 passed |
+| `scripts/check_links.py` from extraction | **PASS** — 12 HTML files, 683 internal links, 10 sitemap URLs |
+
+The shipped test suite in the workspace also passed in full (133 pytest tests, 84 Bun tests, typecheck). Node/Bun dependencies are not bundled in the ZIP; a reviewer who wants to run `bun test` from the extraction needs `bun install --frozen-lockfile` first. The workspace-only browser suites and axe-core under `.run/` are not shipped.
+
+## Earlier backup relevant to rollback
+
+- `backups/orthoscope-working-tree-20261223-221856.tar.gz` contains `public-demo/education-build/version.json` with `build_id 8b86287d5f97`, HTML, JS, reference assets and no `education-data/` payload. It can support source recovery but needs a rebuild/export before it can serve as a complete rollback site. See [release-1.0-deployment-rollback.md](release-1.0-deployment-rollback.md).
+
+## Restore instructions
+
+```bash
+mkdir -p /tmp/orthoscope-restore
+tar -xzf backups/orthoscope-working-tree-20261224-003052.tar.gz -C /tmp/orthoscope-restore
+git clone backups/orthoscope-git-history-20261224-003052.bundle /tmp/orthoscope-history
+# Rebuild the static education bundle and its generated education-data payload:
+#   NEXT_PUBLIC_EDUCATION_STATIC=1 .venv/bin/python scripts/build_static_education.py \
+#     --site-url https://orthoscope-education-y65uyy.freebuff.site
+```
+
+Backups are stored under `backups/`, which is git-ignored and excluded from the source ZIP. `.env`, databases, restricted datasets and private atlas packs are never included.

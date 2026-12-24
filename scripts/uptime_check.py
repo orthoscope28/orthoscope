@@ -68,12 +68,15 @@ def main(argv: list[str] | None = None) -> int:
         if not ok:
             failures.append(f"{name}: " + "; ".join(problems))
 
-    check("home", base + "/", 200, "Explore anatomy, one slice at a time", {"content-security-policy": "default-src 'self'", "content-type": "text/html"})
+    check("home", base + "/", 200, "Explore human anatomy, one image at a time", {"content-security-policy": "default-src 'self'", "content-type": "text/html"})
     for name, path, marker in [
         ("workspace", "/workspace/", "Loading viewer workspace"),
         ("learn", "/learn/", "Learn musculoskeletal imaging"),
         ("anatomy", "/anatomy/", "Explore bones, joints and soft tissues"),
+        ("reference", "/reference/", "Real X-rays, CT and MRI"),
         ("compare", "/compare/", "Model Comparison"),
+        ("search", "/search/", "Find an image, structure or lesson"),
+        ("educators", "/educators/", "Use OrthoScope for teaching and review"),
         ("about", "/about/", "Cole Kim"),
         ("feedback", "/feedback/", "Feedback"),
     ]:
