@@ -1,18 +1,23 @@
 OrthoScope 1.0.0 release checksums
-Generated: 2026-12-24T00:31:48Z
+Generated: 2026-12-24T00:58:34Z
+Live production: https://orthoscope-education-y65uyy.freebuff.site — build_id 43222fd5824d, deployed 2026-12-24T00:47:21Z (preview 00:46:15Z); both published.
 
 == Source archive
-85365a333df9ec1c42b7b5f6b9c55fbb92885f0aed5c2ad10c0069680722347b  orthoscope-research-source.zip
-source zip bytes: 21233820
-source zip entries: 899 files
-source zip uncompressed bytes: 28861655
+183ecac9c67cd22483bff05d5678a34832a87ba9264cfa6a47d4fcdf26eb9fc9  orthoscope-research-source.zip
+source zip bytes: 21249608
+source zip entries: 908 files
+source zip uncompressed bytes: 28902152
+Clean-extraction verification: build version 43222fd5824d; 99 source + 99 build reference files; 7 focused tests passed; check_links PASS (12 HTML files, 683 internal links, 10 sitemap URLs); no forbidden paths.
 
-== Verified local backup 20261224-003052
-6beeed7d069a73759abf97d2787eb4b7207df72cbc21c278c45b298c3ebeda33  backups/orthoscope-working-tree-20261224-003052.tar.gz
-8da52c1a832fbfce4db2ab81128d8c195df4df3ee05ad6a0b2c7568f2f3a2ad2  backups/orthoscope-git-history-20261224-003052.bundle
-working-tree archive bytes: 17441309 (680 files, 23,952,173 bytes included)
-git bundle bytes: 56162739
+== Latest local backup 20261224-005803 (commit 53541fa; verified extraction 686/686 files, 0 mismatch)
+7c4b4af76d197c7507bce3cb51977aac0807e90320aaa4b577bec81b27713348  backups/orthoscope-working-tree-20261224-005803.tar.gz
+0abf9540e98d7b335cb4730367314e87df64aaf9d6d06941da9abeabd1d6cf48  backups/orthoscope-git-history-20261224-005803.bundle
+working-tree archive bytes: 17449320 (686 files, 23,992,461 bytes included)
+git bundle bytes: 56322277; clean clone HEAD: 53541fa
+
+== Pre-deployment rollback archive (previous live build 8b86287d5f97)
+95367303443a0342b06726568ff0d86a106e97fbcc1e43922ac8c2c08d6cbb19  backups/rollback-8b86287d5f97.tar.gz
+rollback archive bytes: 7713381; extracted site: 219 files, 10,776,893 bytes; all 8 old routes verified locally
 
 == Static build
-public-demo/education-build: build_id 43222fd5824d, built_at 2026-12-24T00:07:14Z, 250 files, 11726338 bytes
-live site https://orthoscope-education-y65uyy.freebuff.site: unchanged build_id 8b86287d5f97 (not deployed)
+public-demo/education-build: build_id 43222fd5824d, built_at 2026-12-24T00:07:14Z, 250 files, 11726338 bytes; deployed unchanged from the verified build
