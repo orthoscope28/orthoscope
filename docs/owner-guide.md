@@ -1,6 +1,6 @@
 # Owner guide (one page, plain English)
 
-> **See [analytics-access.md](analytics-access.md)** for the December 2026 owner-token steps, date filters, CSV exports and what is/is not active on the public static site.
+> **See [analytics-access.md](analytics-access.md)** for the December 2026 owner-token steps, date filters, CSV exports and what is/is not active on the public static site. The public project email is `orthoscope28@gmail.com` (shown on `/about/` and in the `/feedback/` mail-app fallback). **Option A** (host the full app for stored feedback and visitor counts) was chosen by the owner but is not hosted yet; see [option-a-host-app.md](option-a-host-app.md).
 
 
 *For research and educational purposes only. This experimental platform is not intended for medical diagnosis, clinical decision-making, or treatment recommendations.*

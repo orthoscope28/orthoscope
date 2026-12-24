@@ -1,6 +1,6 @@
 # OrthoScope 1.0.0 — performance report (local lab)
 
-Date: 2026-12-23/24 UTC. Build measured: **`43222fd5824d`** (`public-demo/education-build`, 250 files, 11,726,338 bytes), now live at `https://orthoscope-education-y65uyy.freebuff.site` since 2026-12-24T00:47:21Z. Measurement run: `2026-12-24T00:13:23Z`. Raw data: [`docs/evidence/release-1.0/performance.json`](evidence/release-1.0/performance.json); script: workspace `.run/measure_release_1_0.py`.
+Date: 2026-12-23/24 UTC. Build measured: **`43222fd5824d`** (initial 1.0.0 build; `public-demo/education-build`, 250 files, 11,726,338 bytes). The current live build is the contact-email rebuild **`2283f91c0759`** (250 files, 11,725,742 bytes, live since 2026-12-24T01:14:49Z), which differs only by contact-email text/config and was **not re-measured**. Measurement run: `2026-12-24T00:13:23Z`. Raw data: [`docs/evidence/release-1.0/performance.json`](evidence/release-1.0/performance.json); script: workspace `.run/measure_release_1_0.py`.
 
 ## Method
 
@@ -61,7 +61,7 @@ Date: 2026-12-23/24 UTC. Build measured: **`43222fd5824d`** (`public-demo/educat
 - Chromium only; Firefox and WebKit were skipped.
 - Interaction timing covers one synthetic event, not a full INP distribution.
 - The CLS on anatomy, learn, workspace and compare at desktop width is a real lab finding that remains open. A full fix needs hydration/layout changes beyond this release.
-- These numbers describe build `43222fd5824d` on localhost. That build is now deployed, but the measurements are not a production CDN measurement.
+- These numbers describe build `43222fd5824d` on localhost. The current live contact-email rebuild `2283f91c0759` was not re-measured; it differs only by contact-email text/config. The measurements are not a production CDN measurement.
 
 ## Comparison with the previous improvement-cycle measurement
 

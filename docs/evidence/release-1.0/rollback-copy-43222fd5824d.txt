@@ -1,0 +1,10 @@
+Rollback copy of live build 43222fd5824d (before contact-email deploy)
+Saved: 2026-12-24 UTC before production deploy of build 2283f91c0759
+Source: public-demo/education-build (same build deployed live 2026-12-24T00:47:21Z)
+Folder: backups/rollback-43222fd5824d/site
+Archive: backups/rollback-43222fd5824d.tar.gz
+Archive bytes: 8053770
+Archive SHA-256: 02a3c6d4d8cebd9a24eec2b23e82f682fb3ba03b5dc869faa09a07178c1b7dcf
+Report: backups/rollback-43222fd5824d/report.json
+Files: 250, 11726338 bytes; version.json build_id 43222fd5824d, built_at 2026-12-24T00:07:14Z
+Checks: tar -xzf extraction matched the saved folder (diff -qr); 250 files.

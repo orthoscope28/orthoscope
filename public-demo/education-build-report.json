@@ -1,6 +1,6 @@
 {
   "schema": "orthoscope-education-build-report/1",
-  "generated_at": "2026-12-24T00:07:14Z",
+  "generated_at": "2026-12-24T01:09:13Z",
   "build_command": "NEXT_PUBLIC_EDUCATION_STATIC=1 bun run build",
   "static_env": "NEXT_PUBLIC_EDUCATION_STATIC=1",
   "site_url": "https://orthoscope-education-y65uyy.freebuff.site",
@@ -32,7 +32,7 @@
     "bundle_bytes": 4941236,
     "size_report": {
       "schema": "orthoscope-education-size-report/1",
-      "generated_at": "2026-12-24T00:06:20Z",
+      "generated_at": "2026-12-24T01:08:21Z",
       "total_files": 72,
       "total_bytes": 4907966,
       "by_kind": {
@@ -119,7 +119,7 @@
     {
       "path": "/about/",
       "file": "about/index.html",
-      "bytes": 93924
+      "bytes": 93764
     },
     {
       "path": "/anatomy/",
@@ -139,7 +139,7 @@
     {
       "path": "/feedback/",
       "file": "feedback/index.html",
-      "bytes": 55539
+      "bytes": 55194
     },
     {
       "path": "/",
@@ -179,7 +179,7 @@
     "registry",
     "validation"
   ],
-  "build_id": "43222fd5824d",
+  "build_id": "2283f91c0759",
   "atlas": {
     "atlas_enabled": false,
     "atlas_routes": 0,
@@ -189,12 +189,12 @@
   "output": {
     "directory": "public-demo/education-build",
     "files": 250,
-    "total_bytes": 11726338,
+    "total_bytes": 11725742,
     "largest_file": {
       "path": "_next/static/chunks/349-17da4b83020290eb.js",
       "bytes": 408549
     },
-    "education_data_manifest_sha256": "43222fd5824d37ba4e6e755464b8816256f72e877cdebe8b09d5390b4ba2b4b1",
+    "education_data_manifest_sha256": "e125eca0f485f37cc58f2876475050bf7a09825d359df2518de46210f1006f2c",
     "runtime_or_private_reference_scan": "pass",
     "route_allowlist_check": "pass",
     "atlas_check": "absent_verified"

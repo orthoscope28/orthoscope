@@ -1,6 +1,6 @@
 # OrthoScope 1.0.0 — analytics and feedback setup instructions
 
-Date: 2026-12-23/24. The static site is deployed (release 1.0.0, build `43222fd5824d`, live since 2026-12-24T00:47:21Z). Full background: [analytics-access.md](analytics-access.md) and [feedback.md](feedback.md).
+Date: 2026-12-24. The static site is deployed (release 1.0.0 contact-email rebuild `2283f91c0759`, live since 2026-12-24T01:14:49Z). The owner chose **Option A** (host the full app) on 2026-12-24; it is not hosted yet. Where the full app lives and what hosting needs: [option-a-host-app.md](option-a-host-app.md). Full background: [analytics-access.md](analytics-access.md) and [feedback.md](feedback.md).
 
 ## Current state (public static build, now live)
 
@@ -8,7 +8,7 @@ Date: 2026-12-23/24. The static site is deployed (release 1.0.0, build `43222fd5
 | --- | --- |
 | Public analytics collection | **Not active.** Without a configured endpoint the client sends no events. |
 | Public stored feedback inbox | **Not active.** The static site has no server or database. |
-| `/feedback/` page | Present. Shows the structured form, privacy notice and a copy fallback. Email is shown only when `NEXT_PUBLIC_CONTACT_EMAIL` is set at build time. It does not claim delivery. |
+| `/feedback/` page | Present. Shows the structured form, privacy notice, copy fallback and an email fallback that opens the visitor's own mail app addressed to the public project email `orthoscope28@gmail.com` (`NEXT_PUBLIC_CONTACT_EMAIL` set in build `2283f91c0759`). It does not claim automatic delivery. `/about/` shows the same address. |
 | Owner `/admin` dashboard | Works only in the full FastAPI + Next.js app. `/admin/` returns 404 on the static site. |
 | Host-injected Cloudflare beacon | Freebuff Sites injects a Cloudflare Insights beacon script; the Worker CSP blocks it, so the script does not run and no analytics request is sent. The deployed site remains tracking-free. |
 | Local full-app verification (previous cycle) | FastAPI demo mode + SQLite + `/admin` verified with 27 real test events and one stored feedback row; not rerun for this static build. No production analytics numbers exist. |
@@ -24,9 +24,9 @@ No public visitor counts are displayed or claimed. No account, purchase or exter
 - Excludes automated browsers (`navigator.webdriver`), opt-out browsers and the owner console browser.
 - Retention: anonymous events deleted after 180 days by default (`ORTHOSCOPE_ANALYTICS_RETENTION_DAYS`, minimum 1). Feedback is kept until the owner deletes it.
 
-## Option A — host the full app publicly (simplest for working analytics)
+## Option A — host the full app publicly (chosen by the owner; not hosted yet)
 
-Owner only. On a server/container host with HTTPS and a persistent volume:
+The full app is in `backend/` + `frontend/` with `docker-compose.yml`; Freebuff Sites cannot run it. See [option-a-host-app.md](option-a-host-app.md) for the source map, Render recommendation, environment variables, persistent disk and what the owner must provide. Owner only; on a server/container host with HTTPS and a persistent volume:
 
 ```bash
 export ORTHOSCOPE_MODE=demo
@@ -56,7 +56,7 @@ Owner only.
 4. In the Freebuff Sites Worker environment, set `ANALYTICS_ORIGIN=https://api.your-domain.example` so the CSP `connect-src` allows that origin. The Worker reads this variable only; the default policy is `connect-src 'self'`.
 5. Republish the static build. In browser developer tools, confirm a real page view returns 202 from the collector, then open the collector host's `/admin` and confirm the event appears. Re-run the build tests, link checks and post-deploy checks because the build ID changes.
 
-If neither option is used, public analytics and on-site feedback remain **not functional** and the site stays tracking-free. That is the current state of the deployed 1.0.0 site as of 2026-12-24.
+If neither option is used, public analytics and stored on-site feedback remain **not functional** and the static site stays tracking-free; the feedback page keeps the email/copy fallback. That is the current state of the deployed 1.0.0 static site as of 2026-12-24, since Option A hosting has not been done yet.
 
 ## Feedback form specifics (full app / collector)
 

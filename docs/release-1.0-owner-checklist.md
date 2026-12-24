@@ -1,6 +1,6 @@
 # OrthoScope 1.0.0 — owner-only checklist
 
-Release 1.0.0 was deployed on 2026-12-24 after the owner gave approval. This list separates what is now done from what still needs the owner. No purchase, external account, legal agreement or outside contact was made.
+Release 1.0.0 was deployed on 2026-12-24 after the owner gave approval, and the contact-email rebuild `2283f91c0759` was deployed the same day at 01:14:49Z. The owner created the project email `orthoscope28@gmail.com` and chose **Option A** (host the full app). This list separates what is now done from what still needs the owner. No purchase, external account (other than the owner's email), legal agreement or outside contact was made by the assistant.
 
 ## Release and deployment — done
 
@@ -10,25 +10,27 @@ Release 1.0.0 was deployed on 2026-12-24 after the owner gave approval. This lis
 - [x] Save a complete rollback copy of the old live build `8b86287d5f97`, including `/education-data/assets/`. Copy: `backups/rollback-8b86287d5f97.tar.gz` (7,713,381 bytes, SHA-256 `95367303443a0342b06726568ff0d86a106e97fbcc1e43922ac8c2c08d6cbb19`), verified locally on all 8 routes.
 - [x] Deploy preview first, then production, using [release-1.0-deployment-rollback.md](release-1.0-deployment-rollback.md). Preview went live 2026-12-24T00:46:15Z and production 2026-12-24T00:47:21Z.
 - [x] Run the post-deploy checks: `version.json` shows `43222fd5824d`; `uptime_check.py` PASS 16/16; `check_links.py --base-url` PASS (25 URLs); `/search/`, `/educators/` and both `/review/` files return 200; `/admin/`, `/atlas/`, `/api/` and `/docs/` return 404; headers are correct. See [release-1.0-test-results.md](release-1.0-test-results.md).
+- [x] Create the project email `orthoscope28@gmail.com` (owner) and configure it on the static site. Build `2283f91c0759` (250 files, 11,725,742 bytes) includes the address on `/about/` and in the `/feedback/` mail-app fallback; preview deployed 01:14:19Z and production 01:14:49Z. Checks: preview/live uptime 16/16 PASS, live links 25 URLs PASS, desktop suite 141/141, mobile suite 70/70, live Chromium smoke with email fallback passed. Rollback copy of `43222fd5824d` saved and verified (`backups/rollback-43222fd5824d.tar.gz`, SHA-256 `02a3c6d4d8cebd9a24eec2b23e82f682fb3ba03b5dc869faa09a07178c1b7dcf`).
 
-Keep the rollback archive until the next release is stable. Do not commit it or upload it to the site.
+Keep the rollback archives until the next release is stable. Do not commit them or upload them to the site.
 
-## Public analytics and feedback (optional, still open)
+## Public analytics and feedback — Option A chosen, hosting still open
 
-The 1.0.0 site is tracking-free: no visitor counts and no stored feedback inbox. If you want those, choose one route.
+The 1.0.0 static site is tracking-free: no visitor counts and no stored feedback inbox. The owner chose **Option A** (host the full app). The full app is in `backend/` (FastAPI + SQLite) and `frontend/` (full Next.js app) with `Dockerfile`, `frontend/Dockerfile` and `docker-compose.yml`; Freebuff Sites cannot run it. It is **not hosted yet**. Host notes and requirements: [option-a-host-app.md](option-a-host-app.md).
 
-- [ ] **Option A — host the full app (easiest for one site with a database).** Run the FastAPI app and full Next.js frontend on a host that gives HTTPS, a persistent disk for SQLite and environment variables. Set `ORTHOSCOPE_MODE=demo`, a long random `ORTHOSCOPE_OWNER_TOKEN`, `ORTHOSCOPE_DB_PATH`, `SITE_URL` and optional retention/rate-limit variables. The owner console is at `/admin`; turn on **Exclude my visits** there. This is what "host a collector" means: a small server (API + database) that receives and stores visitor counts and feedback messages. A plain static file site cannot store them.
-- [ ] **Option B — keep the static Freebuff site and host only the API elsewhere.** Host the API (and optionally its own frontend) on an HTTPS server with a persistent disk. Set `ORTHOSCOPE_CORS_ORIGINS=https://orthoscope-education-y65uyy.freebuff.site` on it. Rebuild the static site with `NEXT_PUBLIC_ANALYTICS_ENDPOINT` and `NEXT_PUBLIC_FEEDBACK_ENDPOINT` pointing to that API. Set the Sites Worker variable `ANALYTICS_ORIGIN` to the same origin. Republish and verify that a page view returns 202 and that `/admin` on the API host shows the event.
-- [ ] **Option C — keep the site as it is.** Do nothing. The site stays tracking-free, and the feedback page only offers copying the message (plus email if a contact address is set). Outside hosting, Freebuff Sites injects a Cloudflare Insights beacon, but the site CSP blocks it, so it does not count visits.
+- [ ] **Option A — host the full app (chosen).** Run the FastAPI app and full Next.js frontend on a host that gives HTTPS, a persistent disk for SQLite and environment variables (Render is recommended; create your account there and connect the code). Set `ORTHOSCOPE_MODE=demo`, a long random `ORTHOSCOPE_OWNER_TOKEN`, `ORTHOSCOPE_DB_PATH=/app/data/orthoscope.db`, `BACKEND_URL`, `SITE_URL` and `NEXT_PUBLIC_CONTACT_EMAIL=orthoscope28@gmail.com`; mount a persistent disk at `/app/data`. The owner console is at `/admin`; turn on **Exclude my visits** there. A plain static file site cannot store visitor counts or feedback.
+- [ ] **Before hosting:** choose the provider/plan (check any cost), provide a Git repository or approved code-delivery path, and put secrets in the host dashboard — never in chat or Git.
+- [ ] **Option B — only if you later prefer to keep the static site separate.** Keep the static Freebuff site and host the API elsewhere. Set `ORTHOSCOPE_CORS_ORIGINS=https://orthoscope-education-y65uyy.freebuff.site` on it. Rebuild the static site with `NEXT_PUBLIC_ANALYTICS_ENDPOINT` and `NEXT_PUBLIC_FEEDBACK_ENDPOINT` pointing to that API (this produces a new build ID), set the Sites Worker variable `ANALYTICS_ORIGIN` to the same origin, republish and verify a page view returns 202 and appears in `/admin`.
+- [ ] **If hosting is delayed:** the static site stays tracking-free and keeps the email/copy fallback; outside hosting, the Cloudflare Insights beacon is blocked by CSP and does not count visits.
 - [ ] Check local privacy/legal requirements (for example GDPR/ePrivacy or school policy) with a qualified adviser before enabling collection, and publish a matching privacy notice.
 
-Full setup steps: [release-1.0-analytics-feedback-setup.md](release-1.0-analytics-feedback-setup.md) and [analytics-access.md](analytics-access.md).
+Full setup steps: [release-1.0-analytics-feedback-setup.md](release-1.0-analytics-feedback-setup.md), [analytics-access.md](analytics-access.md) and [option-a-host-app.md](option-a-host-app.md).
 
-## Public contact email (optional, your decision)
+## Public contact email — done
 
-- [ ] Decide whether the feedback page should show an email address. The site works without one. If you want email feedback, create a dedicated project address (for example a free Gmail or Outlook address used only for OrthoScope), not your personal or school address. You must own and monitor it; do not publish an address you will not read.
-- [ ] If you create one, treat it as public: expect spam, never send patient data or private student information to it, and use a separate private address for reviewer correspondence.
-- [ ] To show the address on the site, set `NEXT_PUBLIC_CONTACT_EMAIL` at build time, rebuild, run the checks and redeploy. No email account has been created for the project.
+- [x] Owner created the dedicated project address `orthoscope28@gmail.com` and chose to show it publicly.
+- [x] Configured it on `/about/` and as the `/feedback/` mail-app fallback in build `2283f91c0759`; static site redeployed and checked on 2026-12-24. The feedback page tells visitors it opens their own mail app and does not claim automatic delivery.
+- [ ] Treat it as public: monitor it for spam, never send patient data or private student information to it, and use a separate private address for reviewer correspondence. A stored feedback inbox still requires Option A hosting.
 
 ## Medical and scientific review (open; evidence needed)
 

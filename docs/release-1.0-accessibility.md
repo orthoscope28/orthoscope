@@ -1,6 +1,6 @@
 # OrthoScope 1.0.0 — accessibility report
 
-Date: 2026-12-23 (final build `43222fd5824d`). Scope: public static educational edition, Chromium only. This is automated and scripted verification. It is not a human accessibility audit.
+Date: 2026-12-23/24 (automated checks passed on initial 1.0.0 build `43222fd5824d` and again on the current contact-email rebuild `2283f91c0759`; axe 22 scans, 0 violations on each). Scope: public static educational edition, Chromium only. This is automated and scripted verification. It is not a human accessibility audit.
 
 ## Automated axe results
 

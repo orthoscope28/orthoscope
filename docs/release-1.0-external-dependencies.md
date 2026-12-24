@@ -37,11 +37,11 @@ No restricted or private dataset is included: no MRNet, MURA, FracAtlas, VerSe, 
 | Service | Purpose | Current status |
 | --- | --- | --- |
 | FastAPI + SQLite collector / full app | Anonymous privacy-conscious analytics, structured feedback inbox, token-protected `/admin` | Prepared in the repository; **not deployed**; the deployed 1.0.0 static site collects nothing by default |
-| Email address for feedback fallback | Copies submissions when no inbox exists | Not set; email shown only if `NEXT_PUBLIC_CONTACT_EMAIL` is configured at build time |
+| Email address for feedback fallback | Opens the visitor's own mail app when no server inbox exists | Set to the public project address `orthoscope28@gmail.com` in build `2283f91c0759` (`NEXT_PUBLIC_CONTACT_EMAIL` at build time); shown on `/about/` and used by `/feedback/`; no server inbox |
 | External mail, payment, AI or analytics providers | None | No account, purchase or external contact was made |
 
 ## Notes
 
 - The static site was built with `NEXT_PUBLIC_EDUCATION_STATIC=1`; public reference images are separate from the synthetic model exercise.
 - External links on the site (Wikimedia Commons source pages, Creative Commons licence URLs, OpenStax references) are links only; no external content is embedded.
-- Freebuff Sites/Cloudflare injects an Insights beacon script on the deployed domain; that is outside the application bundle. The Worker CSP blocks it, so it does not run and sends no request. The local preview and local Worker do not include it. The static site itself is deployed on Freebuff Sites (build `43222fd5824d`, live 2026-12-24).
+- Freebuff Sites/Cloudflare injects an Insights beacon script on the deployed domain; that is outside the application bundle. The Worker CSP blocks it, so it does not run and sends no request. The local preview and local Worker do not include it. The static site itself is deployed on Freebuff Sites (current build `2283f91c0759`, live 2026-12-24T01:14:49Z; initial build `43222fd5824d`). Full-app hosting (Option A, chosen by the owner) would add a separate app host such as Render; not created yet and no account or purchase was made.

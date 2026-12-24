@@ -4,7 +4,14 @@ All notable changes to OrthoScope Research are recorded here. The format follows
 
 ## [1.0.0] — 2026-12-24 — Final Professional Release (released and deployed)
 
-Static build: `public-demo/education-build`, `build_id` `43222fd5824d`, `built_at` `2026-12-24T00:07:14Z`, 250 files, 11,726,338 bytes, largest file 408,549 bytes; 12 HTML files and 10 sitemap URLs. **Published** to preview and production on 2026-12-24 after explicit owner approval (preview 00:46:15Z, production 00:47:21Z; both `published: true`). The live site serves `43222fd5824d`; the previous build `8b86287d5f97` was saved as a complete verified rollback copy (`backups/rollback-8b86287d5f97.tar.gz`). Release report: [docs/release-1.0-report.md](docs/release-1.0-report.md); deployment record: [docs/release-1.0-deployment-rollback.md](docs/release-1.0-deployment-rollback.md).
+Current static build: `public-demo/education-build`, `build_id` `2283f91c0759` (contact-email rebuild), `built_at` `2026-12-24T01:09:12Z`, 250 files, 11,725,742 bytes. **Published** to preview and production on 2026-12-24 (preview 01:14:19Z, production 01:14:49Z). The live site serves `2283f91c0759` and shows the public project email `orthoscope28@gmail.com` on `/about/` and in the `/feedback/` mail-app fallback. Rollback copies: `backups/rollback-43222fd5824d.tar.gz` (previous live build, 250 files, 11,726,338 bytes) and `backups/rollback-8b86287d5f97.tar.gz` (pre-1.0). Initial 1.0.0 build `43222fd5824d` (built 2026-12-24T00:07:14Z, 250 files, 11,726,338 bytes) was published at 00:46:15Z / 00:47:21Z. Release report: [docs/release-1.0-report.md](docs/release-1.0-report.md); deployment record: [docs/release-1.0-deployment-rollback.md](docs/release-1.0-deployment-rollback.md); Option A full-app hosting notes: [docs/option-a-host-app.md](docs/option-a-host-app.md).
+
+### Changed after initial 1.0.0 deploy — contact-email rebuild (2026-12-24T01:14Z)
+
+- Added the public project email `orthoscope28@gmail.com` to `/about/` and to the `/feedback/` mail-app fallback, built with `NEXT_PUBLIC_CONTACT_EMAIL=orthoscope28@gmail.com`. The feedback page still never claims automatic delivery.
+- `scripts/build_static_education.py` now includes non-empty public config values (`NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_ANALYTICS_ENDPOINT`, `NEXT_PUBLIC_FEEDBACK_ENDPOINT`) in the build ID hash, so config changes produce a new build ID. With all values empty the build ID is unchanged from before.
+- Verified on build `2283f91c0759`: `bun run typecheck` exit 0; `bun test` 84 pass; local `check_links.py` PASS; desktop Chromium suite **141/141** (adds email and mailto checks); mobile/responsive suite **70/70**; axe 22 scans 0 violations; preview and live uptime 16/16 PASS; live links PASS 25 URLs; email visible on `/about/`; `/feedback/` opens `mailto:orthoscope28@gmail.com` and keeps copy fallback; live Chromium smoke 10 routes with 0 site errors and 0 failed responses. Full `pytest` 133 passed on the source before the config-aware build-ID script change and was not rerun after that small change.
+- The owner chose **Option A** (host the full app for visitor counts and stored feedback). The full app is in `backend/` + `frontend/` with `docker-compose.yml`; it is not hosted yet and no external account or purchase was made. See [docs/option-a-host-app.md](docs/option-a-host-app.md).
 
 ### Added
 
@@ -38,8 +45,8 @@ Static build: `public-demo/education-build`, `build_id` `43222fd5824d`, `built_a
 
 ### Limits
 
-- Deployment completed 2026-12-24 after owner approval; live site serves `43222fd5824d`. The previous `8b86287d5f97` rollback copy is kept locally. The host-injected Cloudflare beacon is blocked by CSP; enabling analytics remains an owner decision.
-- Public persistent analytics and stored feedback remain unavailable on the static host; owner collector/full-app setup prepared in `docs/analytics-access.md`.
+- Deployment completed 2026-12-24 after owner approval; live site serves `2283f91c0759` (initial 1.0.0 build was `43222fd5824d`). The previous `43222fd5824d` and older `8b86287d5f97` rollback copies are kept locally. The host-injected Cloudflare beacon is blocked by CSP; enabling analytics remains an owner decision.
+- Public persistent analytics and stored feedback remain unavailable on the static host; the owner chose Option A (host the full app), not hosted yet. Setup is prepared in `docs/analytics-access.md` and `docs/option-a-host-app.md`.
 - No qualified medical review, no human accessibility testing, no real touch-device testing, no human pilot; no reviewer, participant, analytics or feedback data invented.
 - Workspace still has only 3 synthetic knee MRI exams; private atlas and restricted datasets remain excluded.
 

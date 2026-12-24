@@ -2,12 +2,12 @@
 
 This page explains how the privacy-conscious analytics and feedback system works, how the owner opens the dashboard, and what remains before public visitor counts work on the static Freebuff site.
 
-**Status on 2026-12-23**
+**Status on 2026-12-24** (owner chose Option A on 2026-12-24; the full app is not hosted yet — see [option-a-host-app.md](option-a-host-app.md))
 
 | Environment | Analytics events | Feedback inbox | Owner dashboard `/admin` |
 | --- | --- | --- | --- |
 | Local full app (FastAPI + Next.js, demo mode) | Working; 27 real events verified in SQLite and in the dashboard during the end-to-end test | Working; one structured report stored and shown in the Feedback inbox tab | Working; token-protected |
-| Public Freebuff site (`https://orthoscope-education-y65uyy.freebuff.site`, live build `43222fd5824d`, deployed 2026-12-24) | **Not active.** Static files and a Worker only; no database. The page sends nothing while the collector endpoint is unset. The host-injected Cloudflare beacon is blocked by CSP and sends nothing. | **Not active as a server inbox.** The form offers an honest copy fallback (email only when a contact address is configured). | **Not deployed on the static site.** `/admin` returns 404 there. The full-app dashboard works locally or on an owner-hosted deployment. |
+| Public Freebuff site (`https://orthoscope-education-y65uyy.freebuff.site`, live build `2283f91c0759`, deployed 2026-12-24T01:14:49Z) | **Not active.** Static files and a Worker only; no database. The page sends nothing while the collector endpoint is unset. The host-injected Cloudflare beacon is blocked by CSP and sends nothing. | **Not active as a server inbox.** The form offers copy fallback and opens the visitor's own mail app addressed to `orthoscope28@gmail.com` (`NEXT_PUBLIC_CONTACT_EMAIL` set); it never claims automatic delivery. | **Not deployed on the static site.** `/admin` returns 404 there. The full-app dashboard works locally or on the owner-hosted full app (Option A, chosen; not hosted yet). |
 
 No production analytics numbers exist yet. Nothing in this repository fills a dashboard with demonstration history.
 
@@ -94,7 +94,7 @@ Then open `https://your-domain.example/admin`, unlock with the token and turn on
 4. In the Sites Worker environment, add `ANALYTICS_ORIGIN=https://api.your-domain.example` so the Content-Security-Policy `connect-src` allows that origin. The Worker only reads this variable; the default policy allows `'self'` only.
 5. Republish the static build through the Sites flow you control. Confirm in browser developer tools that a real page view returns 202, then unlock the full app's `/admin` on the collector host.
 
-If the public site stays static without Option B, visitor analytics and on-site feedback remain **not functional on the public URL**; the site is honest about this and uses a copy fallback (email only when a contact address is configured).
+If the public site stays static without Option A or Option B, persistent visitor analytics and stored on-site feedback remain **not functional on the public URL**; the site is honest about this and uses a copy/email fallback (`orthoscope28@gmail.com`). The owner chose Option A (host the full app) on 2026-12-24; it is not hosted yet ([option-a-host-app.md](option-a-host-app.md)).
 
 ## What the local end-to-end verification covered
 

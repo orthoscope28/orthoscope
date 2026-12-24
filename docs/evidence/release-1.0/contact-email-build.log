@@ -1,0 +1,84 @@
+/workspace/chats/7e0d8efd50ddd8dcab3f4cac/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{
+  "out": "/workspace/chats/7e0d8efd50ddd8dcab3f4cac/public-demo/education",
+  "cases": 3,
+  "models": 2,
+  "verified_explanations": 12,
+  "files": 72,
+  "total_bytes": 4907966,
+  "manifest_bytes": 31783,
+  "comparison_experiment_ids": [
+    "exp-0018",
+    "exp-0019"
+  ]
+}
+$ next build
+   ▲ Next.js 15.5.31
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 12.9s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/16) ...
+   Generating static pages (4/16) 
+   Generating static pages (8/16) 
+   Generating static pages (12/16) 
+ ✓ Generating static pages (16/16)
+   Finalizing page optimization ...
+   Collecting build traces ...
+   Exporting (0/2) ...
+ ✓ Exporting (2/2)
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    6.55 kB         143 kB
+├ ○ /_not-found                            153 B         103 kB
+├ ○ /about                               13.3 kB         150 kB
+├ ○ /anatomy                             11.4 kB         137 kB
+├ ○ /compare                              130 kB         240 kB
+├ ○ /educators                           8.06 kB         140 kB
+├ ○ /feedback                            11.6 kB         118 kB
+├ ○ /icon.svg                                0 B            0 B
+├ ○ /learn                               23.7 kB         156 kB
+├ ○ /reference                           12.3 kB         134 kB
+├ ○ /robots.txt                            153 B         103 kB
+├ ○ /search                              10.9 kB         143 kB
+├ ○ /sitemap.xml                           153 B         103 kB
+└ ○ /workspace                           30.8 kB         140 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/255-65422dc5c0711389.js       46.4 kB
+  ├ chunks/4bd1b696-409494caf8c83275.js  54.2 kB
+  └ other shared chunks (total)          2.04 kB
+
+
+○  (Static)  prerendered as static content
+
+{
+  "build_dir": "/workspace/chats/7e0d8efd50ddd8dcab3f4cac/public-demo/education-build",
+  "routes": [
+    "/404/",
+    "/404.html",
+    "/about/",
+    "/anatomy/",
+    "/compare/",
+    "/educators/",
+    "/feedback/",
+    "/",
+    "/learn/",
+    "/reference/",
+    "/search/",
+    "/workspace/"
+  ],
+  "files": 250,
+  "total_bytes": 11725742,
+  "largest_file": {
+    "path": "_next/static/chunks/349-17da4b83020290eb.js",
+    "bytes": 408549
+  },
+  "atlas": {
+    "enabled": false,
+    "entries": null,
+    "counts": null
+  },
+  "report": "/workspace/chats/7e0d8efd50ddd8dcab3f4cac/public-demo/education-build-report.json"
+}

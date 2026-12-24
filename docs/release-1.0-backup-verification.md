@@ -1,6 +1,6 @@
 # OrthoScope 1.0.0 — backup and source archive verification
 
-Date: 2026-12-23/24 UTC. This records the local backup, Git history bundle and source ZIP checks. All files stay on this machine; nothing was pushed to a remote.
+Date: 2026-12-23/24 UTC. This records the local backup, Git history bundle and source ZIP checks. All files stay on this machine; nothing was pushed to a remote. The detailed table below records the initial 1.0.0 backup `20261224-003225` (build `43222fd5824d`); after the contact-email rebuild `2283f91c0759`, the backup, source ZIP and checksums were regenerated. Current stamps, byte counts and hashes are in `RELEASE_1.0_CHECKSUMS.txt`; the final backup was verified by full extraction, per-file SHA-256 checks and a clean clone of its Git bundle, and the final ZIP by clean extraction.
 
 ## Verified local backup (release 1.0.0)
 
@@ -52,6 +52,20 @@ Before the owner-approved deployment on 2026-12-24, the live production site was
 
 This archive is workspace-only and git-ignored; it is excluded from the source ZIP. It is a ready-to-serve copy of the pre-1.0.0 site. Rollback steps are in [release-1.0-deployment-rollback.md](release-1.0-deployment-rollback.md).
 
+## Rollback copy of the previous live build (`43222fd5824d`, before contact-email rebuild)
+
+Before deploying the contact-email rebuild `2283f91c0759`, the initial 1.0.0 build was saved to `backups/rollback-43222fd5824d/site` and archived as `backups/rollback-43222fd5824d.tar.gz`.
+
+| Item | Value |
+| --- | --- |
+| Archive | `backups/rollback-43222fd5824d.tar.gz` — **8,053,770 bytes** |
+| Archive SHA-256 | `02a3c6d4d8cebd9a24eec2b23e82f682fb3ba03b5dc869faa09a07178c1b7dcf` |
+| Contents | `site/` (250 files, 11,726,338 bytes: the complete initial 1.0.0 static build, without contact email) and `report.json` with per-file metadata |
+| Verification | `tar -xzf` extraction matched the saved folder (`diff -qr`); folder was taken from the verified, deployed build `43222fd5824d` and its `version.json` matches |
+| Record | `docs/evidence/release-1.0/rollback-copy-43222fd5824d.txt` |
+
+This archive is workspace-only and git-ignored; it is excluded from the source ZIP. Rollback steps: [release-1.0-deployment-rollback.md](release-1.0-deployment-rollback.md).
+
 ## Source ZIP
 
 Built with `sh .run/build_source_zip.sh`.
@@ -62,7 +76,7 @@ Built with `sh .run/build_source_zip.sh`.
 | Final bytes and SHA-256 | Recorded in `RELEASE_1.0_CHECKSUMS.txt` (workspace root, outside the archive) |
 | Entry count and uncompressed bytes | Recorded in `RELEASE_1.0_CHECKSUMS.txt` (workspace root, outside the archive) |
 | Top-level folder | `orthoscope-research/` |
-| Embedded build | `public-demo/education-build/version.json` → build `43222fd5824d`, built `2026-12-24T00:07:14Z` |
+| Embedded build | `public-demo/education-build/version.json` → build `2283f91c0759`, built `2026-12-24T01:09:12Z` (contact-email rebuild of 1.0.0) |
 | Executable bits | Verified with `unzip -Z`: preserved on `docker-entrypoint.sh`, `scripts/serve_static.py`, `scripts/verify_release.py`, `scripts/bootstrap_demo.py`, `scripts/prepare_public_demo.py` and `scripts/seed_public_demo.py`; `scripts/verify_atlas.py` is stored as `-rw-r--r--` (not executable) in the archive |
 | Final archive checksum | Recorded outside the archive in `RELEASE_1.0_CHECKSUMS.txt` at the workspace root and in the release message; an archive cannot contain its own final hash without changing it |
 
@@ -71,7 +85,7 @@ Built with `sh .run/build_source_zip.sh`.
 | Check | Result |
 | --- | --- |
 | `unzip -q` into a fresh `/tmp` directory | **PASS** |
-| Embedded build version | `43222fd5824d` |
+| Embedded build version | `2283f91c0759` (contact-email rebuild; initial 1.0.0 build was `43222fd5824d`) |
 | Reference files in source tree and in embedded build | 99 and 99 |
 | Forbidden paths (`.env`, `.env.local`, `*.db`, `*.sqlite3`, `*.pt`, `.run`, `atlas/packs`, `backups`, `screenshots`, `node_modules`, `.venv`) | **none found** |
 | Focused shipped tests from extraction (`pytest tests/test_reference_images.py tests/test_medical_review_packet.py`) | **PASS** — 7 passed |

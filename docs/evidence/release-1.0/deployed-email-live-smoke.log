@@ -1,0 +1,13 @@
+OrthoScope contact-email build live smoke 2026-12-24T01:15:09Z
+/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+search/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+educators/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+reference/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+anatomy/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+learn/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+workspace/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+compare/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+about/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+feedback/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+about email visible: True | mailto: 1
+feedback fallback ready: True | claims auto-sent: False | email shown: True | mailto ok: True

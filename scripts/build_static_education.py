@@ -125,6 +125,29 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+PUBLIC_CONFIG_KEYS = (
+    "NEXT_PUBLIC_CONTACT_EMAIL",
+    "NEXT_PUBLIC_ANALYTICS_ENDPOINT",
+    "NEXT_PUBLIC_FEEDBACK_ENDPOINT",
+)
+
+
+def static_build_id(export_dir: Path) -> str:
+    """Hash the export manifest plus non-empty public config values baked into the build."""
+    manifest = export_dir / "manifest.json"
+    if not manifest.is_file():
+        return "dev"
+    seed = sha256_file(manifest)
+    config = [
+        f"{key}={os.environ.get(key, '').strip()}"
+        for key in PUBLIC_CONFIG_KEYS
+        if os.environ.get(key, "").strip()
+    ]
+    if config:
+        seed = hashlib.sha256((seed + "\n" + "\n".join(config)).encode("utf-8")).hexdigest()
+    return seed[:12]
+
+
 def restore_interrupted_backup() -> None:
     """Recover routes if a previous build was interrupted before its finally block."""
     if not BACKUP_DIR.exists():
@@ -290,7 +313,7 @@ def run_static_build(site_url: str = "", atlas_preview: bool = False) -> None:
         shutil.rmtree(NEXT_OUT)
     env = dict(os.environ)
     env["NEXT_PUBLIC_EDUCATION_STATIC"] = "1"
-    build_id = sha256_file(EXPORT_DIR / "manifest.json")[:12] if (EXPORT_DIR / "manifest.json").is_file() else "dev"
+    build_id = static_build_id(EXPORT_DIR)
     env["NEXT_PUBLIC_BUILD_ID"] = build_id
     if atlas_preview:
         env["NEXT_PUBLIC_ATLAS_PREVIEW"] = "1"
@@ -505,7 +528,7 @@ def main(argv: list[str] | None = None) -> int:
                 {"api", "admin", "docs", "datasets", "glossary", "registry", "validation", "experiments"}
                 | ({"atlas", "atlas-data"} if not atlas_preview else set())
             ),
-            "build_id": sha256_file(EXPORT_DIR / "manifest.json")[:12] if (EXPORT_DIR / "manifest.json").is_file() else "dev",
+            "build_id": static_build_id(EXPORT_DIR),
             "atlas": atlas_info,
             "output": {
                 "directory": out_dir.relative_to(REPO_ROOT).as_posix() if out_dir.is_relative_to(REPO_ROOT) else str(out_dir),

@@ -1,20 +1,34 @@
 # OrthoScope 1.0.0 — deployment and rollback guide
 
-Date: 2026-12-24 (build `43222fd5824d`). **Deployment completed after owner approval.** The live site `https://orthoscope-education-y65uyy.freebuff.site` now serves release 1.0.0.
+Date: 2026-12-24 (current build `2283f91c0759`). **Deployments completed after owner approval.** The live site `https://orthoscope-education-y65uyy.freebuff.site` serves release 1.0.0 including the public project email.
 
 ## Current state
 
 | Environment | Build | Status |
 | --- | --- | --- |
-| Live public site `https://orthoscope-education-y65uyy.freebuff.site` (production) | `43222fd5824d` (built 2026-12-24T00:07:14Z), 250 files, 11,726,338 bytes | **Deployed and published** 2026-12-24T00:47:21Z; `sites inspect` reports `published: true` |
-| Public preview `https://orthoscope-education-y65uyy-preview.freebuff.site` | `43222fd5824d` | **Deployed and published** 2026-12-24T00:46:15Z; `sites inspect` reports `published: true` |
-| Local preview `http://127.0.0.1:3000` | `43222fd5824d` | Working; plain static server (no Worker headers) |
-| Local Worker test `http://127.0.0.1:8799` | `43222fd5824d` | Verified earlier with `wrangler dev`; 16/16 uptime checks and 23-URL link check passed |
-| Previous live build `8b86287d5f97` | `8b86287d5f97` (237 files, 11,168,731 bytes) | **Rollback snapshot saved and verified** before deploy: `backups/rollback-8b86287d5f97.tar.gz` |
+| Live public site `https://orthoscope-education-y65uyy.freebuff.site` (production) | `2283f91c0759` (contact-email rebuild; built 2026-12-24T01:09:12Z), 250 files, 11,725,742 bytes | **Deployed and published** 2026-12-24T01:14:49Z; `sites inspect` reported `published: true` for the environment |
+| Public preview `https://orthoscope-education-y65uyy-preview.freebuff.site` | `2283f91c0759` | **Deployed and published** 2026-12-24T01:14:19Z |
+| Local preview `http://127.0.0.1:3000` | `2283f91c0759` | Working; plain static server (no Worker headers) |
+| Local Worker test `http://127.0.0.1:8799` | `43222fd5824d` (initial 1.0.0 build) | Verified earlier with `wrangler dev`; Worker script and config unchanged since; live Worker checks passed on both builds |
+| Previous live build `43222fd5824d` | 250 files, 11,726,338 bytes (built 2026-12-24T00:07:14Z) | **Rollback snapshot saved and verified** before the contact-email deploy: `backups/rollback-43222fd5824d.tar.gz` (8,053,770 bytes, SHA-256 `02a3c6d4d8cebd9a24eec2b23e82f682fb3ba03b5dc869faa09a07178c1b7dcf`) |
+| Older live build `8b86287d5f97` | 219-file complete mirror, 10,776,893 bytes | Rollback snapshot `backups/rollback-8b86287d5f97.tar.gz` (7,713,381 bytes, SHA-256 `95367303443a0342b06726568ff0d86a106e97fbcc1e43922ac8c2c08d6cbb19`) |
 
 Site ID: `6f5d2f5e-3a0f-4c4e-9d0b-2a7c9e1b3c4d`. Manifest: root `deploy.json` with Worker module `scripts/sites/orthoscope-static-worker.mjs` and assets directory `public-demo/education-build`.
 
-## Publication record (2026-12-24)
+## Publication record — contact-email rebuild (2026-12-24T01:14Z)
+
+After the initial 1.0.0 deploy, the owner created the project email `orthoscope28@gmail.com` and chose Option A for the full app. The public email was added to the static site with `NEXT_PUBLIC_CONTACT_EMAIL=orthoscope28@gmail.com`. The build ID now includes non-empty public config values, so the new build is `2283f91c0759` (built 2026-12-24T01:09:12Z, 250 files, 11,725,742 bytes).
+
+| Step | Result |
+| --- | --- |
+| Rollback snapshot of live `43222fd5824d` | Before rebuilding, `public-demo/education-build` (250 files, 11,726,338 bytes) and its report were saved to `backups/rollback-43222fd5824d/site` and archived as `backups/rollback-43222fd5824d.tar.gz` (8,053,770 bytes, SHA-256 `02a3c6d4d8cebd9a24eec2b23e82f682fb3ba03b5dc869faa09a07178c1b7dcf`; extraction matched the saved folder). Record: `docs/evidence/release-1.0/rollback-copy-43222fd5824d.txt`. |
+| Build and tests | `NEXT_PUBLIC_EDUCATION_STATIC=1 NEXT_PUBLIC_CONTACT_EMAIL=orthoscope28@gmail.com .venv/bin/python scripts/build_static_education.py --site-url https://orthoscope-education-y65uyy.freebuff.site` exit 0; `bun run typecheck` exit 0; `bun test` 84 pass; local links PASS; desktop Chromium suite **141/141**; mobile/responsive suite **70/70**; zero axe violations; live Worker checks earlier 16/16. |
+| Preview deploy | Request ID `orthoscope10emailpreview20261224a1`; succeeded 2026-12-24T01:14:19.433Z (operation `001456d1-d6e5-4e45-8ede-435e51b2a881`). `version.json` = `2283f91c0759`; uptime 16/16 PASS; links PASS 24 URLs; `/feedback/` shows email and mailto behavior; `/about/` shows `orthoscope28@gmail.com`; `/review/` files 200; `/admin`, `/atlas/`, `/api/feedback` 404. |
+| Production deploy | Request ID `orthoscope10emailproduction20261224a1`; succeeded 2026-12-24T01:14:49.036Z (operation `df3691df-9283-4c81-81b6-04c242b8fdc4`). `version.json` = `2283f91c0759`; uptime 16/16 PASS; links PASS 25 URLs; `/admin`, `/atlas/`, `/api/feedback`, `/atlas-data/x` 404; `/review/` files 200; email visible on `/about/`; `/feedback/` creates `mailto:orthoscope28@gmail.com` and does not claim delivery; live Chromium smoke on 10 routes passed with 0 site errors and 0 failed responses (one blocked host beacon message per page, as before). |
+| Evidence | `docs/evidence/release-1.0/contact-email-build.log`, `contact-email-desktop-suite.log`, `contact-email-mobile-suite.log`, `deployed-email-preview-uptime.log`, `deployed-email-preview-links.log`, `deployed-email-live-uptime.log`, `deployed-email-live-links.log`, `deployed-email-live-smoke.log`, `live-version.json`, `rollback-copy-43222fd5824d.txt`; screenshot `screenshots/release-1.0/deployed-live-feedback-email.png` |
+| Option A | The owner chose Option A. The full app is in `backend/` + `frontend/` with `docker-compose.yml`; it is not hosted yet. See [option-a-host-app.md](option-a-host-app.md). |
+
+## Publication record — initial release 1.0.0 (2026-12-24T00:47Z)
 
 Owner approval: the owner approved publication in the conversation on 2026-12-24. Only the default static education edition was uploaded; no source was pushed, no secret was uploaded and no external account, purchase, legal agreement or outside contact was made.
 
@@ -34,7 +48,19 @@ On the deployed Freebuff Sites host, Cloudflare adds a Cloudflare Insights beaco
 
 ## Rollback (ready now)
 
-The complete rollback snapshot is `backups/rollback-8b86287d5f97.tar.gz` (workspace-only, git-ignored, not in the source ZIP). It holds the full static site as served before deployment, including `education-data/assets/` and all 97 reference files.
+The latest rollback snapshot is `backups/rollback-43222fd5824d.tar.gz` (8,053,770 bytes, SHA-256 `02a3c6d4d8cebd9a24eec2b23e82f682fb3ba03b5dc869faa09a07178c1b7dcf`, workspace-only and not in the source ZIP). It holds the complete previous live build `43222fd5824d` (250 files, 11,726,338 bytes, without the contact email). The older `backups/rollback-8b86287d5f97.tar.gz` is kept too and holds the full build before 1.0.0.
+
+### Roll back from `2283f91c0759` to `43222fd5824d`
+
+1. Extract: `mkdir -p /tmp/orthoscope-rollback && tar -xzf backups/rollback-43222fd5824d.tar.gz -C /tmp/orthoscope-rollback`. The site directory is `/tmp/orthoscope-rollback/site`; `version.json` must show build `43222fd5824d`.
+2. Keep the current build safe first (it is in the source ZIP, local backup and local Git history; see `RELEASE_1.0_CHECKSUMS.txt`). Then use the tested `deploy.json` route: move `public-demo/education-build` aside, copy `/tmp/orthoscope-rollback/site` to `public-demo/education-build`, and deploy preview then production. Alternatively use a temporary root manifest with `assetsDirectory` set to `backups/rollback-43222fd5824d/site` and `manifestPath` pointing to it.
+3. Deploy preview first, then production, and confirm `sites inspect` reports `published: true`.
+4. Verify the old build live: `curl https://orthoscope-education-y65uyy.freebuff.site/version.json` shows `43222fd5824d`; `python scripts/uptime_check.py https://orthoscope-education-y65uyy.freebuff.site --expect-build 43222fd5824d` passes 16/16 (this build already has `/search/`, `/educators/` and the 1.0 home tagline); `python scripts/check_links.py --base-url https://orthoscope-education-y65uyy.freebuff.site` passes 25 URLs. The contact email will disappear from `/about/` and `/feedback/`.
+5. Do not restore `43222fd5824d` if the owner wants to keep the public email; restore `2283f91c0759` instead or fix forward.
+
+### Roll back to the pre-1.0.0 build `8b86287d5f97` (older snapshot)
+
+The complete rollback snapshot is `backups/rollback-8b86287d5f97.tar.gz` (workspace-only, git-ignored, not in the source ZIP). It holds the full static site as served before release 1.0.0, including `education-data/assets/` and all 97 reference files.
 
 1. Extract it into a temporary directory:
    `mkdir -p /tmp/orthoscope-rollback && tar -xzf backups/rollback-8b86287d5f97.tar.gz -C /tmp/orthoscope-rollback`
@@ -71,7 +97,10 @@ The complete rollback snapshot is `backups/rollback-8b86287d5f97.tar.gz` (worksp
    done
    ```
    Do **not** use the current `scripts/uptime_check.py --expect-build 8b86287d5f97` for this verification: it is built for release 1.0.0 and expects `/search/`, `/educators/` and the 1.0 home marker, so it fails on the old build even when rollback is correct. Re-run it only after 1.0.0 is restored.
-5. The static edition has no server database, user data or schema migration to restore.
+
+### Shared rollback facts
+
+The static edition has no server database, user data or schema migration to restore.
 
 Rollback was **not** needed for the 2026-12-24 deployment. The archive is kept for future incidents.
 

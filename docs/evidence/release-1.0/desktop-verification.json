@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:3000",
-  "generated_at": "2026-12-24T00:11:35Z",
+  "generated_at": "2026-12-24T01:12:05Z",
   "checks": [
     {
       "name": "home title uses 1.0 platform identity",
@@ -656,12 +656,17 @@
       "detail": null
     },
     {
+      "name": "about: project contact email shown",
+      "ok": true,
+      "detail": null
+    },
+    {
       "name": "axe[about] no WCAG 2.2 A/AA violations",
       "ok": true,
       "detail": []
     },
     {
-      "name": "feedback: honest unconfigured collector fallback",
+      "name": "feedback: project contact email fallback configured",
       "ok": true,
       "detail": null
     },
@@ -681,9 +686,14 @@
       "detail": null
     },
     {
-      "name": "feedback: unconfigured submit does not claim delivery",
+      "name": "feedback: email fallback does not claim automatic delivery",
       "ok": true,
       "detail": "nded for medical diagnosis, clinical decision-making, or treatment recommendations.\n\nImaging Workspace\nLearn\nAnatomy Explorer\nReference images\nSearch\nFor educators\nModel Comparison\nImaging availability\nMethods & limitations\nAbout & methods\nAccessibility\nImage credits\nFeedback\nPrivacy\nPrivacy & analytics\n\nOrthoScope 1.0.0 \u00b7 updated 2026-12-23 \u00b7 interactive musculoskeletal imaging \u00b7 public reference images and simulated knee MRI \u00b7 no patient uploads \u00b7 no diagnoses \u00b7 no cookies or personal tracking"
+    },
+    {
+      "name": "feedback: mailto link has contact and summary",
+      "ok": true,
+      "detail": "mailto:orthoscope28@gmail.com?subject=OrthoScope%20feedback&body=Category%3A%20Usability%20or%20clarity%0A%0AComments%3A%0AVerification%20message%3A%20the%20sta"
     },
     {
       "name": "feedback: copy fallback copies the response locally",
@@ -720,8 +730,8 @@
       "ok": true,
       "detail": {
         "site": "OrthoScope",
-        "build_id": "43222fd5824d",
-        "built_at": "2026-12-24T00:07:14Z",
+        "build_id": "2283f91c0759",
+        "built_at": "2026-12-24T01:09:12Z",
         "static_edition": true
       }
     },
@@ -811,7 +821,7 @@
       "detail": []
     }
   ],
-  "passed": 139,
+  "passed": 141,
   "failed": 0,
   "axe": {
     "home": {
@@ -844,93 +854,93 @@
   },
   "performance_lab": {
     "home": {
-      "ttfb_ms": 6,
-      "dcl_ms": 39,
-      "load_ms": 157,
-      "fcp_ms": 124,
+      "ttfb_ms": 4,
+      "dcl_ms": 41,
+      "load_ms": 172,
+      "fcp_ms": 160,
       "lcp_ms": null,
       "resource_count": 45,
-      "resource_bytes_encoded": 1876205,
+      "resource_bytes_encoded": 1876127,
       "image_requests": 5
     },
     "educators": {
-      "ttfb_ms": 3,
-      "dcl_ms": 81,
-      "load_ms": 117,
-      "fcp_ms": 104,
+      "ttfb_ms": 9,
+      "dcl_ms": 60,
+      "load_ms": 109,
+      "fcp_ms": 76,
       "lcp_ms": null,
       "resource_count": 40,
       "resource_bytes_encoded": 116289,
       "image_requests": 0
     },
     "reference": {
-      "ttfb_ms": 3,
-      "dcl_ms": 34,
-      "load_ms": 90,
-      "fcp_ms": 100,
+      "ttfb_ms": 4,
+      "dcl_ms": 55,
+      "load_ms": 79,
+      "fcp_ms": 76,
       "lcp_ms": null,
       "resource_count": 43,
-      "resource_bytes_encoded": 174667,
+      "resource_bytes_encoded": 1689026,
       "image_requests": 3
     },
     "anatomy": {
-      "ttfb_ms": 3,
-      "dcl_ms": 27,
-      "load_ms": 56,
-      "fcp_ms": 40,
+      "ttfb_ms": 4,
+      "dcl_ms": 26,
+      "load_ms": 60,
+      "fcp_ms": 56,
       "lcp_ms": null,
       "resource_count": 41,
       "resource_bytes_encoded": 191000,
       "image_requests": 0
     },
     "learn": {
-      "ttfb_ms": 7,
-      "dcl_ms": 26,
-      "load_ms": 60,
+      "ttfb_ms": 2,
+      "dcl_ms": 48,
+      "load_ms": 72,
       "fcp_ms": 64,
       "lcp_ms": null,
       "resource_count": 43,
-      "resource_bytes_encoded": 1719409,
+      "resource_bytes_encoded": 1719331,
       "image_requests": 0
     },
     "workspace": {
       "ttfb_ms": 2,
-      "dcl_ms": 17,
-      "load_ms": 43,
-      "fcp_ms": 48,
+      "dcl_ms": 26,
+      "load_ms": 55,
+      "fcp_ms": 56,
       "lcp_ms": null,
       "resource_count": 45,
-      "resource_bytes_encoded": 1726114,
+      "resource_bytes_encoded": 1726036,
       "image_requests": 0
     },
     "compare": {
       "ttfb_ms": 2,
-      "dcl_ms": 22,
-      "load_ms": 47,
-      "fcp_ms": 40,
+      "dcl_ms": 48,
+      "load_ms": 78,
+      "fcp_ms": 84,
       "lcp_ms": null,
       "resource_count": 45,
       "resource_bytes_encoded": 156235,
       "image_requests": 0
     },
     "about": {
-      "ttfb_ms": 4,
-      "dcl_ms": 61,
-      "load_ms": 83,
-      "fcp_ms": 88,
+      "ttfb_ms": 6,
+      "dcl_ms": 78,
+      "load_ms": 108,
+      "fcp_ms": 132,
       "lcp_ms": null,
       "resource_count": 42,
-      "resource_bytes_encoded": 1682627,
+      "resource_bytes_encoded": 197891,
       "image_requests": 0
     },
     "feedback": {
-      "ttfb_ms": 5,
-      "dcl_ms": 62,
-      "load_ms": 132,
-      "fcp_ms": 116,
+      "ttfb_ms": 2,
+      "dcl_ms": 68,
+      "load_ms": 78,
+      "fcp_ms": 88,
       "lcp_ms": null,
       "resource_count": 40,
-      "resource_bytes_encoded": 116597,
+      "resource_bytes_encoded": 1601255,
       "image_requests": 0
     }
   },

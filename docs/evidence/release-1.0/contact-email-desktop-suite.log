@@ -1,0 +1,143 @@
+PASS home title uses 1.0 platform identity
+PASS home meta description
+PASS home og metadata
+PASS home h1 exact headline
+PASS home supporting description exact
+PASS home three entry points
+PASS home counts are current and honest
+PASS home layers distinguish authentic reference and synthetic
+PASS home genuine reference preview present
+PASS home preview loads real CT slice
+PASS home preview CT slider interaction
+PASS home preview switches to real cervical X-ray
+PASS home preview no model/heatmap mixing
+PASS axe[home] no WCAG 2.2 A/AA violations
+PASS home entry links present
+PASS search intro says local/private
+PASS search covers anatomy + region + 2 reference images
+PASS search syncs URL query
+PASS search content-type filter excludes anatomy/region
+PASS search modality filter keeps X-ray only
+PASS search empty state gives next actions
+PASS search synonyms/common names work (kneecap -> patella)
+PASS search returns exact reference link
+PASS search -> exact reference image, no unrelated selection
+PASS educators: 5 collections + 3 activities
+PASS educators: honest review status and no invented reviewer
+PASS educators: not a diagnostic tool + synthetic/reference separation
+PASS educators: citation tool
+PASS educators: copy citation gives real feedback
+PASS educators: packet + CSV links present
+PASS review packet served and honest
+PASS review register has 85 data rows + header
+PASS axe[educators] no WCAG 2.2 A/AA violations
+PASS reference intro counts current
+PASS reference browser lists 19 selections
+PASS reference default stack + license + caveat
+PASS reference default chest CT loads 512x437
+PASS axe[reference] no WCAG 2.2 A/AA violations
+PASS reference: all 17 single images load with exact geometry + source + licence + caveat
+PASS reference: 15 X-rays + 2 MRI + 2 stacks counted separately
+PASS public domain licence display [cervical-spine-ap]
+PASS public domain licence display [cervical-spine-lateral]
+PASS CC BY-SA licence + unmodified copy notice
+PASS reference: all 40 frames load in chest-ct
+PASS reference: slice 40 disables Next (chest-ct)
+PASS reference: direct slice selection (chest-ct -> 21/40)
+PASS reference: keyboard arrow changes slice (chest-ct)
+PASS reference: Home key jumps to slice 1 (chest-ct)
+PASS reference: nearby slice preloading requested (chest-ct)
+PASS reference: all 40 frames load in abdomen-pelvis-ct
+PASS reference: slice 40 disables Next (abdomen-pelvis-ct)
+PASS reference: direct slice selection (abdomen-pelvis-ct -> 21/40)
+PASS reference: keyboard arrow changes slice (abdomen-pelvis-ct)
+PASS reference: Home key jumps to slice 1 (abdomen-pelvis-ct)
+PASS reference: nearby slice preloading requested (abdomen-pelvis-ct)
+PASS reference: + key zoom
+PASS reference: 0 key resets zoom
+PASS reference: zoom in/out buttons + Reset return to 100%
+PASS reference: fullscreen enters viewer
+PASS reference: fullscreen exits
+PASS reference: share link copies exact image+slice URL
+PASS reference: citation copies author/title/source/licence
+PASS share deep link opens exact stack slice
+PASS slice deep link survives refresh
+PASS image deep link opens exact image
+PASS image deep link survives refresh
+PASS reference: bookmark saves in local storage
+PASS reference: bookmark persists after refresh
+PASS reference: Saved filter shows only bookmarked item
+PASS reference: bookmark removed
+PASS reference: modality filter X-ray excludes CT/MRI
+PASS reference: text filter narrows to 2 cervical views
+PASS reference: missing image shows clear fallback
+PASS reference: Retry image recovers after failure
+PASS reference: rapid switching lands on matching final image (no stale image/caption)
+PASS anatomy: 54 structures, 38 of 54 viewable, public reference labelled
+PASS anatomy: available filter shows 38 of 54
+PASS anatomy: cervical spine links to AP + lateral reference images
+PASS anatomy -> cervical reference link opens exact image
+PASS anatomy: skull shows reference-only with honest note
+PASS anatomy: reference-only structure has no image or workspace link
+PASS axe[anatomy] no WCAG 2.2 A/AA violations
+PASS learn: 12 lessons discovered
+PASS axe[learn] no WCAG 2.2 A/AA violations
+PASS learn: all 12 hash-linked lessons load with knowledge check and answer buttons
+PASS learn: answering knowledge check gives explanation and local progress
+PASS learn: lesson has hands-on activity + activity steps
+PASS learn: randomized practice + printable worksheet
+PASS learn: printable worksheet has print/save control
+PASS learn: progress stored locally only
+PASS workspace: 3 synthetic knee exams + separation notice
+PASS workspace: no API/server error
+PASS axe[workspace] no WCAG 2.2 A/AA violations
+PASS workspace: Explore/Research mode toggle
+PASS workspace: mode switch preserves slice
+PASS tour: starts via ?tour=1 at step 1 of 5
+PASS tour: does not advance passively with time
+PASS tour: real slider action advances to step 2
+PASS tour: exit returns to normal workspace
+PASS compare: synthetic comparison loads with disclaimer
+PASS axe[compare] no WCAG 2.2 A/AA violations
+PASS about: section #methods
+PASS about: section #limitations
+PASS about: section #accessibility
+PASS about: section #credits
+PASS about: section #privacy
+PASS about: section #ai-disclosure
+PASS about: honest counts and credits
+PASS about: version + AI disclosure + accessibility limits
+PASS about: project contact email shown
+PASS axe[about] no WCAG 2.2 A/AA violations
+PASS feedback: project contact email fallback configured
+PASS feedback: role options + no patient info warning
+PASS feedback: honeypot + required category/message fields
+PASS feedback: submit enabled after valid message
+PASS feedback: email fallback does not claim automatic delivery
+PASS feedback: mailto link has contact and summary
+PASS feedback: copy fallback copies the response locally
+PASS axe[feedback] no WCAG 2.2 A/AA violations
+PASS home canonical + og:url + og:image
+PASS home structured data JSON-LD valid
+PASS sitemap includes all 10 public routes
+PASS robots disallows admin/api/atlas and points to sitemap
+PASS version.json matches build report
+PASS private route absent: /admin/
+PASS private route absent: /admin
+PASS private route absent: /atlas/
+PASS private route absent: /api/health
+PASS private route absent: /api/owner/analytics
+PASS private route absent: /docs/
+PASS private route absent: /datasets/
+PASS private route absent: /glossary/
+PASS exported 404 page is branded and links home
+PASS source/private file not in public build: /docs/reference-images.md
+PASS source/private file not in public build: /RELEASE_REPORT.md
+PASS source/private file not in public build: /.env
+PASS source/private file not in public build: /backend/main.py
+PASS no console errors
+PASS no page errors
+PASS no unexpected failed responses
+PASS no unexpected failed requests
+
+141/141 checks passed; report=/workspace/chats/7e0d8efd50ddd8dcab3f4cac/.run/release_1_0_desktop_verification.json

@@ -1,0 +1,72 @@
+PASS mobile[/] loads expected content
+PASS mobile[/] no horizontal overflow
+PASS axe[mobile390 /] no WCAG 2.2 A/AA violations
+PASS mobile[/search/] loads expected content
+PASS mobile[/search/] no horizontal overflow
+PASS axe[mobile390 /search/] no WCAG 2.2 A/AA violations
+PASS mobile[/reference/] loads expected content
+PASS mobile[/reference/] no horizontal overflow
+PASS axe[mobile390 /reference/] no WCAG 2.2 A/AA violations
+PASS mobile[/educators/] loads expected content
+PASS mobile[/educators/] no horizontal overflow
+PASS axe[mobile390 /educators/] no WCAG 2.2 A/AA violations
+PASS mobile[/anatomy/] loads expected content
+PASS mobile[/anatomy/] no horizontal overflow
+PASS axe[mobile390 /anatomy/] no WCAG 2.2 A/AA violations
+PASS mobile[/learn/] loads expected content
+PASS mobile[/learn/] no horizontal overflow
+PASS axe[mobile390 /learn/] no WCAG 2.2 A/AA violations
+PASS mobile[/workspace/] loads expected content
+PASS mobile[/workspace/] no horizontal overflow
+PASS mobile[/compare/] loads expected content
+PASS mobile[/compare/] no horizontal overflow
+PASS axe[mobile390 /compare/] no WCAG 2.2 A/AA violations
+PASS mobile[/about/] loads expected content
+PASS mobile[/about/] no horizontal overflow
+PASS axe[mobile390 /about/] no WCAG 2.2 A/AA violations
+PASS mobile[/feedback/] loads expected content
+PASS mobile[/feedback/] no horizontal overflow
+PASS axe[mobile390 /feedback/] no WCAG 2.2 A/AA violations
+PASS mobile reference: selector starts collapsed
+PASS mobile reference: image fully visible in first viewport after compact heading
+PASS mobile reference: choosing image collapses selector and loads correct image
+PASS mobile reference: no overflow after image change
+PASS mobile reference: visible viewer controls are at least 40px
+PASS mobile reference: horizontal swipe/pan advances CT slice
+PASS mobile search: query returns results with no overflow
+PASS mobile anatomy: deep link selects cervical spine
+PASS tablet[/] no horizontal overflow
+PASS tablet[/reference/] no horizontal overflow
+PASS tablet[/anatomy/] no horizontal overflow
+PASS width 320x568: all 10 pages load, have h1, no horizontal overflow
+PASS width 375x667: all 10 pages load, have h1, no horizontal overflow
+PASS width 768x1024: all 10 pages load, have h1, no horizontal overflow
+PASS width 1024x768: all 10 pages load, have h1, no horizontal overflow
+PASS width 1366x768: all 10 pages load, have h1, no horizontal overflow
+PASS width 1920x1080: all 10 pages load, have h1, no horizontal overflow
+PASS 200% zoom equivalent (683 CSS px wide): key pages reflow with no horizontal overflow
+PASS dark theme toggle applies and persists
+PASS dark theme stays applied on /
+PASS axe[dark1366 /] no WCAG 2.2 A/AA violations
+PASS dark theme stays applied on /reference/
+PASS axe[dark1366 /reference/] no WCAG 2.2 A/AA violations
+PASS dark theme stays applied on /anatomy/
+PASS axe[dark1366 /anatomy/] no WCAG 2.2 A/AA violations
+PASS dark theme stays applied on /search/
+PASS axe[dark1366 /search/] no WCAG 2.2 A/AA violations
+PASS reduced-motion context renders reference viewer
+PASS reduced-motion preference detected by page
+PASS keyboard: first Tab reaches skip link
+PASS keyboard: focused skip link has visible focus indicator
+PASS keyboard: skip link moves focus/main target
+PASS keyboard: Tab order reaches multiple named controls
+PASS keyboard: Enter activates reference Save button
+PASS keyboard: Enter removes saved reference
+PASS keyboard: Enter toggles reference selector
+PASS firefox: skipped (browser not available)
+PASS webkit: skipped (browser not available)
+PASS no mobile/responsive console errors
+PASS no mobile/responsive page errors
+PASS no unexpected failed responses
+
+70/70 checks passed; report=/workspace/chats/7e0d8efd50ddd8dcab3f4cac/.run/release_1_0_mobile_verification.json
