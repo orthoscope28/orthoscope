@@ -1,19 +1,19 @@
 OrthoScope 1.0.0 release checksums
-Generated: 2026-12-24T01:26:38Z
+Generated: 2026-12-24T01:32:09Z
 Live production: https://orthoscope-education-y65uyy.freebuff.site — build_id 2283f91c0759 (contact-email rebuild), deployed 2026-12-24T01:14:49Z (preview 01:14:19Z); preview and production deploy operations succeeded.
 
 == Source archive
-e0f8d8ce806c2cf91cbf2e5e44654a88f062db4b9892a0e1c9d8025be7a1b7f2  orthoscope-research-source.zip
-source zip bytes: 21267548
-source zip files: 800 files (918 archive entries including directories)
-source zip uncompressed bytes: 28949945
-Clean-extraction verification: build version 2283f91c0759; contact email present in /about/ and /feedback/; 99 source + 99 build reference files; 7 focused tests passed; check_links PASS (12 HTML files, 683 internal links, 10 sitemap URLs); no forbidden paths; exec bits preserved on docker-entrypoint.sh, bootstrap_demo.py, prepare_public_demo.py, seed_public_demo.py and verify_release.py (verify_atlas.py is not executable).
+c45a09226a4526447b98a8917bc6bbf838f35f2f132ed757e0c53e0451b31da1  orthoscope-research-source.zip
+source zip bytes: 21270143
+source zip files: 801 files (919 archive entries including directories)
+source zip uncompressed bytes: 28956607
+Clean-extraction verification: build version 2283f91c0759; contact email present in /about/ and /feedback/; frontend Dockerfile and docker-compose.yml carry NEXT_PUBLIC_CONTACT_EMAIL build arg; 99 source + 99 build reference files; 7 focused tests passed; check_links PASS (12 HTML files, 683 internal links, 10 sitemap URLs); no forbidden paths; exec bits preserved on docker-entrypoint.sh, bootstrap_demo.py, prepare_public_demo.py, seed_public_demo.py and verify_release.py (verify_atlas.py is not executable).
 
-== Latest local backup 20261224-012538 (commit 1c49360; verified extraction 688/688 files, 0 mismatch)
-3075d5d411ca66186f0c53b86251a3e7561fd1b11a7e700e09da0e8ad36eec74  backups/orthoscope-working-tree-20261224-012538.tar.gz
-14596685bd4b8fd5da5f63fe4e67bbff55deb0ba631d7a58fc36c74f93a35a90  backups/orthoscope-git-history-20261224-012538.bundle
-working-tree archive bytes: 17461120 (688 files, 24,025,090 bytes included)
-git bundle bytes: 56392148; clean clone HEAD: 1c49360
+== Latest local backup 20261224-013124 (commit 058ee81; verified extraction 689/689 files, 0 missing, 0 bad)
+0a9540b37c02310c054c0c1f841da3ca1d2c74216e12929d5505e6d1965daee1  backups/orthoscope-working-tree-20261224-013124.tar.gz
+413cf1f82a1d4197d9235e6e87f4b8d55bd9b84da9da388fbc75dbff4a6914f8  backups/orthoscope-git-history-20261224-013124.bundle
+working-tree archive bytes: 17465115 (689 files, 24,032,375 bytes included)
+git bundle bytes: 56448459; clean clone HEAD: 058ee81
 
 == Rollback archive (previous live build 43222fd5824d, before contact-email rebuild)
 02a3c6d4d8cebd9a24eec2b23e82f682fb3ba03b5dc869faa09a07178c1b7dcf  backups/rollback-43222fd5824d.tar.gz

@@ -1,6 +1,6 @@
 Final source ZIP, backup and rollback verification (2026-12-24)
-Source ZIP: orthoscope-research-source.zip, 21,267,548 bytes, SHA-256 e0f8d8ce806c2cf91cbf2e5e44654a88f062db4b9892a0e1c9d8025be7a1b7f2
-Clean extraction: build 2283f91c0759; 99 source + 99 build reference files; 7 focused tests passed; check_links PASS (12 HTML, 683 internal links, 10 sitemap URLs); no forbidden paths; 800 files / 28,949,945 bytes uncompressed; exec bits preserved.
-Local backup 20261224-012538: archive 17,461,120 bytes SHA-256 3075d5d411ca66186f0c53b86251a3e7561fd1b11a7e700e09da0e8ad36eec74; bundle 56,392,148 bytes SHA-256 14596685bd4b8fd5da5f63fe4e67bbff55deb0ba631d7a58fc36c74f93a35a90; extraction 688/688 files matched manifest; bundle verify PASS; clean clone HEAD 1c49360.
+Source ZIP: orthoscope-research-source.zip, 21,270,143 bytes, SHA-256 c45a09226a4526447b98a8917bc6bbf838f35f2f132ed757e0c53e0451b31da1
+Clean extraction: build 2283f91c0759; contact email build arg in frontend/Dockerfile and docker-compose.yml; 99 source + 99 build reference files; 7 focused tests passed; check_links PASS (12 HTML, 683 internal links, 10 sitemap URLs); no forbidden paths; 801 files / 28,956,607 bytes uncompressed; exec bits preserved.
+Local backup 20261224-013124 (commit 058ee81): archive 17,465,115 bytes SHA-256 0a9540b37c02310c054c0c1f841da3ca1d2c74216e12929d5505e6d1965daee1; bundle 56,448,459 bytes SHA-256 413cf1f82a1d4197d9235e6e87f4b8d55bd9b84da9da388fbc75dbff4a6914f8; extraction 689/689 files matched manifest; bundle verify PASS; clean clone HEAD 058ee81.
 Rollback 43222fd5824d: archive 8,053,770 bytes, SHA-256 02a3c6d4d8cebd9a24eec2b23e82f682fb3ba03b5dc869faa09a07178c1b7dcf; extraction diff matched saved folder; 250 files, 11,726,338 bytes.
 Rollback 8b86287d5f97: archive 7,713,381 bytes, SHA-256 95367303443a0342b06726568ff0d86a106e97fbcc1e43922ac8c2c08d6cbb19 (initial pre-1.0 mirror verified on all 8 routes).
