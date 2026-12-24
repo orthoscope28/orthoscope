@@ -3,11 +3,11 @@
 **Release:** OrthoScope — Interactive Musculoskeletal Imaging, version **1.0.0**
 **Date:** 2026-12-23 (UTC; final static build `2026-12-24T00:07:14Z`)
 **Creator:** Cole Kim
-**Candidate build:** `public-demo/education-build`, build ID **`43222fd5824d`**, 250 files, 11,726,338 bytes
-**Live site:** `https://orthoscope-education-y65uyy.freebuff.site` still serves the previous build `8b86287d5f97`. **This release is prepared and locally verified, not deployed.**
-**Decision:** Ready for owner review and owner-approved deployment. Medical review, human accessibility testing, a human pilot and public analytics/feedback hosting remain external tasks.
+**Build:** `public-demo/education-build`, build ID **`43222fd5824d`**, 250 files, 11,726,338 bytes
+**Live site:** `https://orthoscope-education-y65uyy.freebuff.site` serves build `43222fd5824d` since 2026-12-24T00:47:21Z. The preview `https://orthoscope-education-y65uyy-preview.freebuff.site` serves it since 2026-12-24T00:46:15Z. Both report `published: true`.
+**Decision:** Released and deployed after explicit owner approval on 2026-12-24. A complete rollback snapshot of the previous live build `8b86287d5f97` was saved and verified first (`backups/rollback-8b86287d5f97.tar.gz`). Medical review, human accessibility testing, a human pilot, public analytics/feedback hosting and an optional public contact email remain owner/external tasks.
 
-This release keeps the public static educational edition, the synthetic-only model exercise, the public reference images and the visual identity. It adds the final public pages, a hardened reference viewer, the medical-review packet, complete inventories and release documentation. It does not invent medical review, credentials, endorsements, analytics, pilot results or feedback, and it does not deploy over the live site.
+This release keeps the public static educational edition, the synthetic-only model exercise, the public reference images and the visual identity. It adds the final public pages, a hardened reference viewer, the medical-review packet, complete inventories and release documentation. It does not invent medical review, credentials, endorsements, analytics, pilot results or feedback. It was deployed only after the owner approved it, and the previous live build was saved for rollback before deployment.
 
 ## Deliverables (20)
 
@@ -15,7 +15,7 @@ This release keeps the public static educational edition, the synthetic-only mod
 | --- | --- | --- |
 | 1 | Source ZIP | [`orthoscope-research-source.zip`](../orthoscope-research-source.zip); final size and SHA-256 are in [`RELEASE_1.0_CHECKSUMS.txt`](../RELEASE_1.0_CHECKSUMS.txt) (also summarised in [backup verification](release-1.0-backup-verification.md)) |
 | 2 | Production static build | [`public-demo/education-build/`](../public-demo/education-build/) — build `43222fd5824d`, 250 files, 11,726,338 bytes |
-| 3 | Working preview | Local preview server on `http://127.0.0.1:3000` serving the built files; local Worker check on `http://127.0.0.1:8799`; shown in the Freebuff preview panel. Not publicly deployed. |
+| 3 | Working preview | Local preview server on `http://127.0.0.1:3000`; local Worker check on `http://127.0.0.1:8799`; deployed preview `https://orthoscope-education-y65uyy-preview.freebuff.site` and live production `https://orthoscope-education-y65uyy.freebuff.site` both serve build `43222fd5824d`; shown in the Freebuff preview panel. |
 | 4 | Desktop screenshots | [`screenshots/release-1.0/`](../screenshots/release-1.0/): `home-desktop.png`, `search-desktop.png`, `educators-desktop.png`, `reference-desktop.png`, `anatomy-desktop.png`, `learn-desktop.png`, `workspace-desktop.png`, `compare-desktop.png`, `about-desktop.png`, `feedback-desktop.png` — all **1440×1000** PNGs — plus `home-desktop-dark.png` at **1366×768** |
 | 5 | Mobile and responsive screenshots | Same folder: `*-mobile.png` for home, search, reference, educators, anatomy, learn, workspace, compare, about and feedback — **780×1688** PNGs from a 390×844 CSS viewport at 2× device scale; `home-tablet.png`, `reference-tablet.png`, `anatomy-tablet.png` (768×1024 at 1×); 320 px shots `home-320.png`, `reference-320.png`, `educators-320.png`, `anatomy-320.png`, `learn-320.png`, `workspace-320.png`, `about-320.png` (320×568); `home-zoom200-mobile.png` (1366×768 PNG from a 683×384 CSS viewport at 2× for the 200% zoom equivalent) |
 | 6 | Comprehensive development report | This document |
@@ -24,7 +24,7 @@ This release keeps the public static educational edition, the synthetic-only mod
 | 9 | Imaging inventory | [release-1.0-imaging-inventory.csv](release-1.0-imaging-inventory.csv) (19 selections) and [release-1.0-imaging-files.csv](release-1.0-imaging-files.csv) (99 files with bytes and SHA-256) |
 | 10 | Lesson inventory | [release-1.0-lesson-inventory.csv](release-1.0-lesson-inventory.csv) (12 lessons) |
 | 11 | Licence register | [release-1.0-licence-register.csv](release-1.0-licence-register.csv) (19 selections with source, licence URL, attribution and changes) |
-| 12 | Medical review packet and register | [medical-review-packet.md](medical-review-packet.md) · public copy [`/review/`](../public-demo/education-build/review/orthoscope-medical-review-packet.md) · register [orthoscope-review-register.csv](../frontend/public/review/orthoscope-review-register.csv) (85 rows, all `not_reviewed`) |
+| 12 | Medical review packet, register and evidence guide | [medical-review-packet.md](medical-review-packet.md) · [medical-review-evidence-guide.md](medical-review-evidence-guide.md) · public copy [`/review/`](../public-demo/education-build/review/orthoscope-medical-review-packet.md) · register [orthoscope-review-register.csv](../frontend/public/review/orthoscope-review-register.csv) (85 rows, all `not_reviewed`) |
 | 13 | Analytics and feedback setup instructions | [release-1.0-analytics-feedback-setup.md](release-1.0-analytics-feedback-setup.md), with full detail in [analytics-access.md](analytics-access.md) and [feedback.md](feedback.md) |
 | 14 | Performance report | [release-1.0-performance.md](release-1.0-performance.md) |
 | 15 | Accessibility report | [release-1.0-accessibility.md](release-1.0-accessibility.md) |
@@ -43,7 +43,7 @@ This release keeps the public static educational edition, the synthetic-only mod
 - **Anatomy Explorer.** Fixed stale spine and cervical notes that still said no viewable image exists. Body-map marker positions were adjusted for touch target separation; active region filter counts pass dark-theme contrast. Structure links open matching reference images with clear teaching labels and disclaimers.
 - **Medical review kit.** Generated `docs/medical-review-packet.md`, a public copy at `/review/orthoscope-medical-review-packet.md`, and an editable 85-row register at `/review/orthoscope-review-register.csv` covering 17 images, 2 stacks, 54 anatomy entries and 12 lessons. Every row is `not_reviewed`; reviewer fields are empty.
 - **Accessibility and visual polish.** Fixed light and dark contrast tokens, sidebar label opacity, mode-toggle contrast, viewer key-hint contrast, focusable scroll regions for data tables, mobile header spacing and reference-viewer layout. Automated axe scans report zero violations on all tested pages in desktop light, mobile light and desktop dark contexts.
-- **Documentation and release artifacts.** Updated stale counts in reference docs and status pages; added the 1.0 report, inventories, licences, performance, accessibility, test, security/privacy, backup, deployment/rollback and owner-checklist documents. The live publication records still name the live build `8b86287d5f97`; the new build is clearly marked as prepared, not deployed.
+- **Documentation and release artifacts.** Updated stale counts in reference docs and status pages; added the 1.0 report, inventories, licences, performance, accessibility, test, security/privacy, backup, deployment/rollback and owner-checklist documents. Publication records now show release 1.0.0 deployed on 2026-12-24 to preview and production, with the verified rollback snapshot of the previous build `8b86287d5f97`.
 
 ## 2. Final build and routes
 
@@ -101,7 +101,8 @@ Measured on the exported static build in fresh Chromium contexts by `(.run/measu
 | Desktop Chromium suite (`.run/verify_release_1_0.py`, 1440×1000; dark 1366×768) | **139/139** checks passed |
 | Mobile/responsive suite (`.run/verify_release_1_0_mobile.py`) | **70/70** checks passed |
 | Local Worker (`wrangler dev`, port 8799) | `uptime_check.py` 16/16 PASS; `check_links.py --base-url` PASS for 23 URLs (15 local Worker URLs + 8 live production sitemap URLs); extra curl checks confirm `/review/` files return 200 and 17 private/source/unknown paths return 404; headers present |
-| Console / page / failed-response errors | 0 in desktop and mobile suites (the intentional aborted image in the retry test is recorded separately) |
+| Preview and production deployment (Sites, 2026-12-24) | Preview deployed 00:46:15Z, production 00:47:21Z; both `published: true`; live `version.json` = `43222fd5824d`; preview uptime 16/16 PASS; live uptime 16/16 PASS; live link check PASS (25 URLs); `/search/`, `/educators/` and `/review/` files 200; `/atlas/`, `/admin`, `/api/feedback`, `/atlas-data/x` and missing `_next` chunk 404; Chromium smoke of 10 live routes, reference selector switch and search passed with 0 site errors and 0 failed responses |
+| Console / page / failed-response errors | 0 in desktop and mobile suites and in the deployed live smoke (the intentional aborted image in the retry test is recorded separately). On the deployed host only, Cloudflare injects an Insights beacon that the CSP blocks, giving one blocked-script console message per page; no beacon runs and no request is sent (the previous live build had the same message). |
 | Firefox / WebKit | Skipped — host libraries missing |
 | Docker / full-app E2E | Not rerun in this pass; not needed for the static release |
 
@@ -109,12 +110,13 @@ Rerun commands and evidence files: [release-1.0-test-results.md](release-1.0-tes
 
 ## 10. Security and privacy
 
-Private routes and source/secret files are absent from the public build; review copies return 200; no runtime API or third-party script is loaded; the local Worker sends CSP, `nosniff`, `X-Frame-Options: DENY`, referrer and permissions headers and `no-store` for `/version.json`. No cookies or persistent identifiers are used; public analytics and stored feedback are off unless the owner configures a collector. Residual risk: static Next export needs `'unsafe-inline'` for scripts and styles. Full review: [release-1.0-security-privacy.md](release-1.0-security-privacy.md).
+Private routes and source/secret files are absent from the public build; review copies return 200; no runtime API or allowed third-party script is loaded; the Worker sends CSP, `nosniff`, `X-Frame-Options: DENY`, referrer and permissions headers and `no-store` for `/version.json` on the deployed site. On Freebuff Sites, Cloudflare injects an Insights beacon script that the CSP blocks; the script does not run and no analytics request is sent. No cookies or persistent identifiers are used; public analytics and stored feedback are off unless the owner configures a collector. Residual risk: static Next export needs `'unsafe-inline'` for scripts and styles. Full review: [release-1.0-security-privacy.md](release-1.0-security-privacy.md).
 
 ## 11. Backup, archive and deployment
 
 - Local source backup, Git history bundle and manifest (with a per-file SHA-256 list) were created and verified by extraction and hash checks; the source ZIP was rebuilt and verified by clean extraction. Exact sizes, checksums and restore results are in [release-1.0-backup-verification.md](release-1.0-backup-verification.md) and [`RELEASE_1.0_CHECKSUMS.txt`](../RELEASE_1.0_CHECKSUMS.txt).
-- Deployment is **not performed**. The live site still serves `8b86287d5f97`. The owner-approved deploy and rollback procedure is in [release-1.0-deployment-rollback.md](release-1.0-deployment-rollback.md).
+- Deployment **was performed on 2026-12-24** after explicit owner approval. Preview deployed 2026-12-24T00:46:15Z and production 2026-12-24T00:47:21Z; `sites inspect` reports `published: true`. The live site serves `43222fd5824d`; live checks passed (uptime 16/16, link check 25 URLs, route/header probes, Chromium smoke).
+- Before deployment, the previous live build `8b86287d5f97` was mirrored completely (219 files, 10,776,893 bytes; all 8 routes verified in Chromium) and archived as `backups/rollback-8b86287d5f97.tar.gz` (SHA-256 `95367303443a0342b06726568ff0d86a106e97fbcc1e43922ac8c2c08d6cbb19`). Rollback steps and the full deployment record are in [release-1.0-deployment-rollback.md](release-1.0-deployment-rollback.md).
 - External dependencies are listed in [release-1.0-external-dependencies.md](release-1.0-external-dependencies.md).
 
 ## 12. Limits and external blockers
@@ -126,6 +128,8 @@ Private routes and source/secret files are absent from the public build; review 
 - Private atlas packs, restricted datasets, cleared diagnostic multi-region imaging and bone models are not published. Future expansion needs rights clearance and qualified review.
 - The static export's CSP allows inline scripts and styles; a strict nonce/hash CSP needs a server-rendered build.
 - Local performance and CLS figures are lab measurements, not field data; hydration-related CLS on four pages is reported honestly.
+- Freebuff Sites injects a Cloudflare Insights beacon into HTML; the CSP blocks it, giving one blocked-script console message on deployed pages. No analytics data is collected. Removing the message would require either allowing Cloudflare analytics (an owner privacy decision) or host-level control not available here.
+- No public email address is configured; the feedback page offers copying the message. A dedicated project email is optional (see owner checklist).
 - Known technical debt (no user-facing change in this release): `/reference/page.tsx` is a large single client component; `frontend/lib/imagingAvailability.ts` mirrors `configs/imaging_availability.json` by hand; the home page re-declares two site constants instead of importing them; and two Python generators parse `lessons.data.ts` with regex readers. These are candidates for a future refactor.
 - Docker and the full-app end-to-end suite were not rerun in this pass.
 
@@ -151,10 +155,11 @@ docs/release-1.0-owner-checklist.md         owner-only tasks
 docs/release-1.0-analytics-feedback-setup.md analytics/feedback setup
 RELEASE_1.0_CHECKSUMS.txt                   final ZIP, backup and build checksums
 docs/medical-review-packet.md               medical review packet
+docs/medical-review-evidence-guide.md      how to obtain and keep review evidence
 frontend/public/review/                     public packet and register copies
-docs/evidence/release-1.0/                  raw verification JSON and logs
-screenshots/release-1.0/                    desktop, mobile, tablet, 320 and zoom screenshots
-public-demo/education-build/                candidate static build (not deployed)
+docs/evidence/release-1.0/                  raw verification JSON/logs and deployed checks
+screenshots/release-1.0/                    desktop, mobile, tablet, 320, zoom and live-site screenshots
+public-demo/education-build/                deployed static build (live 2026-12-24)
 orthoscope-research-source.zip              clean source archive
 scripts/build_release_1_0_inventories.py    regenerates the inventory CSVs
 ```

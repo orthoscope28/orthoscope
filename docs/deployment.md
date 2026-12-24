@@ -4,7 +4,7 @@ This guide covers running OrthoScope Research locally, in Docker, and as a publi
 
 ## December 2026 static education edition (published 2026-12-23)
 
-The public build is the static export at `public-demo/education-build`, served on Freebuff Sites by `scripts/sites/orthoscope-static-worker.mjs` (config `scripts/sites/wrangler.jsonc`). **Current state (2026-12-23/24):** the live site still serves the reference-images build published on 2026-12-23 (`build_id 8b86287d5f97`, built 2026-12-23T22:13:27Z, 237 files, 11,168,731 bytes). The **Release 1.0.0 candidate** in `public-demo/education-build` is `build_id 43222fd5824d`, built 2026-12-24T00:07:14Z, 250 files, 11,726,338 bytes (12 HTML files, 10 sitemap URLs, `/search/`, `/educators/`, public `/review/` packet and register, 2 public-domain cervical spine X-rays, 99 reference files). It is verified locally and **not deployed**; deployment needs separate owner approval. See [release-1.0-report.md](release-1.0-report.md), [release-1.0-before-after.md](release-1.0-before-after.md) and [release-1.0-deployment-rollback.md](release-1.0-deployment-rollback.md). Earlier publication records below are historical.
+The public build is the static export at `public-demo/education-build`, served on Freebuff Sites by `scripts/sites/orthoscope-static-worker.mjs` (config `scripts/sites/wrangler.jsonc`). **Current state (2026-12-24):** the live site serves **Release 1.0.0** (`build_id 43222fd5824d`, built 2026-12-24T00:07:14Z, 250 files, 11,726,338 bytes; 12 HTML files, 10 sitemap URLs, `/search/`, `/educators/`, public `/review/` packet and register, 2 public-domain cervical spine X-rays, 99 reference files), deployed after explicit owner approval on 2026-12-24 (preview 00:46:15Z, production 00:47:21Z; both `published: true`). It replaced the reference-images build `8b86287d5f97` (published 2026-12-23), whose complete verified rollback snapshot is saved at `backups/rollback-8b86287d5f97.tar.gz`. See [release-1.0-report.md](release-1.0-report.md), [release-1.0-before-after.md](release-1.0-before-after.md) and [release-1.0-deployment-rollback.md](release-1.0-deployment-rollback.md). Earlier publication records below are historical.
 
 - Build: `.venv/bin/python scripts/build_static_education.py --site-url https://orthoscope-education-y65uyy.freebuff.site` (add `--skip-export` only when reusing the existing `public-demo/education` bundle). The build writes `version.json` with `build_id`, `built_at`, `site_url` and editions; allowed routes are `/`, `/workspace/`, `/learn/`, `/anatomy/`, `/reference/`, `/compare/`, `/about/`, `/feedback/`, `/404/`, `/404.html`, plus `sitemap.xml`, `robots.txt`, `version.json` and `og.png`.
 - Worker headers verified with Wrangler: `Content-Security-Policy` (`default-src 'self'`; inline styles/scripts allowed for the static export; `connect-src` adds `ANALYTICS_ORIGIN` only when set), `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`.
@@ -13,7 +13,25 @@ The public build is the static export at `public-demo/education-build`, served o
 - Private/full-app routes (`/admin`, `/api/*`, `/atlas*`, datasets, docs, experiments, registry, validation, glossary) are not in the static build and return 404. The static edition has no database: feedback falls back to copying the response (email only when a contact address is configured) and analytics sends nothing unless the collector variables below are set at build time.
 - Optional public analytics/feedback collector: set `NEXT_PUBLIC_ANALYTICS_ENDPOINT` and `NEXT_PUBLIC_FEEDBACK_ENDPOINT` to an HTTPS FastAPI host, set `ORTHOSCOPE_CORS_ORIGINS` on that API, and set Worker variable `ANALYTICS_ORIGIN` to the same origin before publishing. Full setup, owner `/admin` access and privacy notes: [analytics-access.md](analytics-access.md).
 - Release checks: `scripts/check_links.py`, `scripts/uptime_check.py`, `scripts/verify_release.py` and browser suites described in [uptime-monitoring.md](uptime-monitoring.md) and [improvement-cycle-2026-12.md](improvement-cycle-2026-12.md).
-- Deployment requires separate owner approval for each release. The 2026-12-23 publication was approved and completed; do not publish or overwrite the live site from this workspace without new approval.
+- Deployment requires separate owner approval for each release. The 2026-12-23 and 2026-12-24 publications were approved and completed; do not publish or overwrite the live site from this workspace without new approval.
+
+### Publication record — Release 1.0.0 (2026-12-24)
+
+Owner approval: the owner approved publication in the conversation on 2026-12-24. Only the default static education edition was deployed; no source was pushed, no secret was uploaded and no external account, purchase, legal agreement or outside contact was made. Full detail: [release-1.0-deployment-rollback.md](release-1.0-deployment-rollback.md).
+
+| Item | Value |
+| --- | --- |
+| Public URL | https://orthoscope-education-y65uyy.freebuff.site |
+| Preview URL | https://orthoscope-education-y65uyy-preview.freebuff.site |
+| Build | `build_id` `43222fd5824d`, `built_at` `2026-12-24T00:07:14Z`; `public-demo/education-build`, 250 files, 11,726,338 bytes, largest file 408,549 bytes; 12 HTML files and 10 sitemap URLs; `/search/`, `/educators/`, `/review/` files; 99 reference files (3,844,075 bytes) |
+| Rollback snapshot of previous build `8b86287d5f97` | Complete mirror saved before deploy: 219 files, 10,776,893 bytes; archive `backups/rollback-8b86287d5f97.tar.gz` (7,713,381 bytes, SHA-256 `95367303443a0342b06726568ff0d86a106e97fbcc1e43922ac8c2c08d6cbb19`); all 8 old routes verified locally with 0 errors and 0 failed requests |
+| Deploy manifest | Root `deploy.json`; Worker module `scripts/sites/orthoscope-static-worker.mjs` (assets only, no secret bindings) |
+| Preview deploy | Succeeded 2026-12-24T00:46:15.167Z; request ID `orthoscope10preview20261224a1`; `sites inspect` reported `published: true` |
+| Production deploy | Succeeded 2026-12-24T00:47:21.044Z; request ID `orthoscope10production20261224a1`; `sites inspect` reported `published: true` (`deployed_at` 2026-12-24T00:47:21.017Z) |
+| Deployed checks | Preview: `version.json` `43222fd5824d`, uptime 16/16 PASS, links PASS 23 URLs, `/search/`, `/educators/`, `/review/` 200, private paths 404, CSP headers present. Production: `version.json` `43222fd5824d`, uptime 16/16 PASS, links PASS 25 URLs, route probes 200/404, headers correct (`no-store` version, reference images `public, max-age=86400`), Chromium live smoke on 10 routes, reference switch and search passed with 0 site errors and 0 failed responses |
+| Host-injected beacon | Freebuff Sites/Cloudflare injects an Insights beacon script; the Worker CSP blocks it, causing one blocked-script console message per deployed page. The beacon does not run and sends no request. The previous live build had the same blocked beacon; local preview/Worker show zero console errors. |
+| Evidence | `docs/evidence/release-1.0/deployed-preview-uptime.log`, `deployed-preview-links.log`, `deployed-live-uptime.log`, `deployed-live-links.log`, `deployed-live-checks.txt`, `deployed-live-smoke.txt`, `deployed-preview-smoke.txt`, `live-version.json`, `rollback-copy-8b86287d5f97.txt` |
+| Not published | Atlas owner preview, `/admin`, `/api/*` and the full app; no public analytics collection or stored feedback inbox; no public contact email configured |
 
 ### Publication record (2026-12-23)
 
@@ -257,7 +275,7 @@ To see which video or post brings visitors, link to the site with a campaign tag
 
 ## Static educational edition and Freebuff Sites
 
-This is the path for a public, read-only educational beta with **no Python API, database or Docker at runtime**. The owner approved publishing the **default public build only** (`public-demo/education-build`, without the atlas) on 2026-12-22; it is live at **https://orthoscope-education-y65uyy.freebuff.site**. The atlas owner preview is not published. The 2026-12-22 record below is historical; the current live build and checks are in **Publication record (2026-12-23)** above.
+This is the path for a public, read-only educational beta with **no Python API, database or Docker at runtime**. The owner approved publishing the **default public build only** (`public-demo/education-build`, without the atlas) on 2026-12-22; it is live at **https://orthoscope-education-y65uyy.freebuff.site**. The atlas owner preview is not published. The 2026-12-22 record below is historical; the current live build and checks are in the **Publication records (2026-12-24 and 2026-12-23)** above.
 
 ### Publication record (2026-12-22)
 
@@ -382,5 +400,5 @@ Local preview without the API: run `python3 scripts/serve_static.py public-demo/
 - Human pilot and accessibility review have not happened (`docs/pilot-writeup.md` records 0 participants).
 - No real-data permissions; all exported images are synthetic phantoms.
 - No Docker verification (not needed for the static edition, still required for the container path).
-- The live public build at https://orthoscope-education-y65uyy.freebuff.site serves `8b86287d5f97` (published 2026-12-23; 12 routes after the reference update: 10 HTML files, 8 sitemap URLs). Release 1.0.0 candidate `43222fd5824d` (12 HTML files, 10 sitemap URLs, 250 files) is prepared and verified locally but not deployed. The atlas owner preview is not published and remains blocked on rights and qualified-reader review.
+- The live public build at https://orthoscope-education-y65uyy.freebuff.site serves release 1.0.0 build `43222fd5824d` (deployed 2026-12-24 after owner approval; 12 HTML files, 10 sitemap URLs, 250 files, `/search/`, `/educators/`, `/review/`). Previous build `8b86287d5f97` is saved as a complete verified rollback snapshot (`backups/rollback-8b86287d5f97.tar.gz`). The atlas owner preview is not published and remains blocked on rights and qualified-reader review.
 - Owner analytics and feedback collection are still unavailable on the static host (no server or database); they need an external collector or a full-app host (`docs/analytics-access.md`).

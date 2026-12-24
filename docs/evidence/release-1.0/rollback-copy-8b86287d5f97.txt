@@ -1,0 +1,17 @@
+Rollback copy of pre-deployment live build 8b86287d5f97
+Saved: 2026-12-24 UTC before production deploy
+Source: https://orthoscope-education-y65uyy.freebuff.site
+Folder: backups/rollback-8b86287d5f97/site
+Manifest: backups/rollback-8b86287d5f97/mirror-manifest.json
+Archive: backups/rollback-8b86287d5f97.tar.gz
+Archive bytes: 7713381
+Archive SHA-256: 95367303443a0342b06726568ff0d86a106e97fbcc1e43922ac8c2c08d6cbb19
+Files: 219 total, 10776893 bytes (8 pages, _next chunks/CSS, 73 education-data files = 72 assets + manifest.json, 97 reference files, metadata)
+Checks:
+- version.json: build_id 8b86287d5f97, built_at 2026-12-23T22:13:27Z
+- All 72 education-data files matched manifest SHA-256 and byte size
+- All 97 reference files matched the release imaging inventory SHA-256 and byte size
+- tar -xzf extraction matched the saved folder (diff -qr)
+- Local Chromium check on port 3002: all 8 routes (/, /workspace/, /anatomy/, /reference/, /learn/, /compare/, /about/, /feedback/) returned 200 with one h1, 0 console errors and 0 failed requests
+- Missing webpack chunks 92 and 901 were recovered and added (total 219 files)
+SHA-256 list: see backups/rollback-8b86287d5f97/mirror-manifest.json

@@ -2,19 +2,20 @@
 
 Date: 2026-12-23/24 UTC. This records the local backup, Git history bundle and source ZIP checks. All files stay on this machine; nothing was pushed to a remote.
 
-## Latest local backup (candidate release 1.0.0)
+## Verified local backup (release 1.0.0)
 
 Created with `.venv/bin/python scripts/create_local_backup.py` (the script now also records a per-file byte count and SHA-256 for every archived file).
 
 | Item | Value |
 | --- | --- |
-| Backup stamp | `20261224-003052` |
-| Working-tree archive | `backups/orthoscope-working-tree-20261224-003052.tar.gz` — **17,441,309 bytes** |
-| Archive SHA-256 | `6beeed7d069a73759abf97d2787eb4b7207df72cbc21c278c45b298c3ebeda33` |
-| Git history bundle | `backups/orthoscope-git-history-20261224-003052.bundle` — **56,162,739 bytes** |
-| Bundle SHA-256 | `8da52c1a832fbfce4db2ab81128d8c195df4df3ee05ad6a0b2c7568f2f3a2ad2` |
-| Manifest | `backups/orthoscope-backup-20261224-003052.json` — 129,437 bytes, includes the 680-file list with SHA-256 |
-| Included | **680 files, 23,952,173 bytes** |
+| Backup stamp | `20261224-003225` (a second snapshot made after the local release commit) |
+| Working-tree archive | `backups/orthoscope-working-tree-20261224-003225.tar.gz` — **17,441,364 bytes** |
+| Archive SHA-256 | `b295647a5961c5a7b269483d34aea382fb6d90718adc26dac18d763bdeba690a` |
+| Git history bundle | `backups/orthoscope-git-history-20261224-003225.bundle` — **56,242,171 bytes** |
+| Bundle SHA-256 | `c77de0189432b22dcfaa8f28e8767570423fe1ff63707c386fdcf11d086783d9` |
+| Manifest | `backups/orthoscope-backup-20261224-003225.json`, includes the 680-file list with SHA-256 |
+| Included | **680 files, 23,952,539 bytes** |
+| Latest snapshot and hashes | The current source ZIP, latest local backup and rollback archive hashes are recorded together in `RELEASE_1.0_CHECKSUMS.txt` |
 
 ### Verification performed
 
@@ -22,19 +23,34 @@ Created with `.venv/bin/python scripts/create_local_backup.py` (the script now a
 | --- | --- |
 | Archive SHA-256 matches manifest | **PASS** |
 | Bundle SHA-256 matches manifest | **PASS** |
-| Clean `tar -xzf` extraction | **PASS** — 680 files extracted; total bytes 23,952,173 |
+| Clean `tar -xzf` extraction | **PASS** — 680 files extracted; total bytes 23,952,539 |
 | Per-file verification of all 680 extracted files against the manifest (SHA-256 and bytes) | **PASS** — 680 checked, 0 missing, 0 mismatched, 0 extra |
 | Archived `public-demo/education-build/version.json` | `build_id 43222fd5824d`, built `2026-12-24T00:07:14Z` |
 | `docs/release-1.0-report.md`, `docs/medical-review-packet.md`, `docs/evidence/` present in extraction | **PASS** |
 | Forbidden content in extraction (`.env`, `*.db`, `*.sqlite3`, `*.pt`, `atlas/packs`, `.run`, `screenshots`, `node_modules`) | **none found** |
 | `git bundle verify` | **PASS** — records a complete history |
-| Clean `git clone` of the bundle | **PASS** — HEAD `9011287` |
+| Clean `git clone` of the bundle | **PASS** — HEAD `7c543c4` (release commit) |
 
 ### What the backup intentionally excludes
 
 `.env` / `.env.local`, `.venv`, `node_modules`, caches, `*.db` / `*.sqlite3`, `data/`, `experiments/`, `models/` (only their README stubs are copied by the source archive; the backup writes neither), `atlas/packs/`, `public-demo/experiments`, `public-demo/models`, `public-demo/atlas-preview-build`, generated `education-data/` payload directories, `backups/`, `.run/`, `screenshots/`, the source ZIP and `.git` (history is in the bundle).
 
-**Important limit:** because `education-data/` payloads are excluded, the backup restores source, docs, configs, tests and reference assets, but it is not a ready-to-serve static site by itself. Rebuild with `scripts/build_static_education.py` (or restore the generated education-data payload from another copy) after extraction. This also applies to the earlier `20261223-221856` backup: it contains `public-demo/education-build/version.json` `8b86287d5f97`, HTML, JS and 97 reference assets (163 build files) but **zero** `education-data/` entries, so it is not a complete rollback copy of the live site.
+**Important limit:** because `education-data/` payloads are excluded, the backup restores source, docs, configs, tests and reference assets, but it is not a ready-to-serve static site by itself. Rebuild with `scripts/build_static_education.py` (or restore the generated education-data payload from another copy) after extraction. This also applies to the earlier `20261223-221856` backup: it contains `public-demo/education-build/version.json` `8b86287d5f97`, HTML, JS and 97 reference assets (163 build files) but **zero** `education-data/` entries, so it is not a complete rollback copy of the live site. A complete rollback copy **was** saved before the 1.0.0 deployment; see the next section.
+
+## Complete rollback copy of the previous live build (`8b86287d5f97`, pre-deployment)
+
+Before the owner-approved deployment on 2026-12-24, the live production site was mirrored completely into `backups/rollback-8b86287d5f97/site` and archived as `backups/rollback-8b86287d5f97.tar.gz`.
+
+| Item | Value |
+| --- | --- |
+| Archive | `backups/rollback-8b86287d5f97.tar.gz` — **7,713,381 bytes** |
+| Archive SHA-256 | `95367303443a0342b06726568ff0d86a106e97fbcc1e43922ac8c2c08d6cbb19` |
+| Contents | `site/` (219 files, 10,776,893 bytes: 8 public pages, `_next` chunks and CSS, 73 education-data files = 72 assets + `manifest.json`, 97 reference files, metadata) plus `mirror-manifest.json` with SHA-256 for every file |
+| Hash checks | All 72 education-data assets and all 97 reference files match the live manifest / 1.0 inventory; `tar -xzf` extraction is identical to the saved folder (`diff -qr`) |
+| Local browser check | All 8 routes of the old build load in Chromium from the restored copy with 0 console errors and 0 failed requests |
+| Record | `docs/evidence/release-1.0/rollback-copy-8b86287d5f97.txt` |
+
+This archive is workspace-only and git-ignored; it is excluded from the source ZIP. It is a ready-to-serve copy of the pre-1.0.0 site. Rollback steps are in [release-1.0-deployment-rollback.md](release-1.0-deployment-rollback.md).
 
 ## Source ZIP
 
@@ -65,14 +81,14 @@ The shipped test suite in the workspace also passed in full (133 pytest tests, 8
 
 ## Earlier backup relevant to rollback
 
-- `backups/orthoscope-working-tree-20261223-221856.tar.gz` contains `public-demo/education-build/version.json` with `build_id 8b86287d5f97`, HTML, JS, reference assets and no `education-data/` payload. It can support source recovery but needs a rebuild/export before it can serve as a complete rollback site. See [release-1.0-deployment-rollback.md](release-1.0-deployment-rollback.md).
+- `backups/orthoscope-working-tree-20261223-221856.tar.gz` contains `public-demo/education-build/version.json` with `build_id 8b86287d5f97`, HTML, JS, reference assets and no `education-data/` payload. It supports source recovery but needs a rebuild/export before serving. The complete ready-to-serve rollback copy is `backups/rollback-8b86287d5f97.tar.gz` above. See [release-1.0-deployment-rollback.md](release-1.0-deployment-rollback.md).
 
 ## Restore instructions
 
 ```bash
 mkdir -p /tmp/orthoscope-restore
-tar -xzf backups/orthoscope-working-tree-20261224-003052.tar.gz -C /tmp/orthoscope-restore
-git clone backups/orthoscope-git-history-20261224-003052.bundle /tmp/orthoscope-history
+tar -xzf backups/orthoscope-working-tree-20261224-003225.tar.gz -C /tmp/orthoscope-restore
+git clone backups/orthoscope-git-history-20261224-003225.bundle /tmp/orthoscope-history
 # Rebuild the static education bundle and its generated education-data payload:
 #   NEXT_PUBLIC_EDUCATION_STATIC=1 .venv/bin/python scripts/build_static_education.py \
 #     --site-url https://orthoscope-education-y65uyy.freebuff.site

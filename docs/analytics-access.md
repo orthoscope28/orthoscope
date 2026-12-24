@@ -7,7 +7,7 @@ This page explains how the privacy-conscious analytics and feedback system works
 | Environment | Analytics events | Feedback inbox | Owner dashboard `/admin` |
 | --- | --- | --- | --- |
 | Local full app (FastAPI + Next.js, demo mode) | Working; 27 real events verified in SQLite and in the dashboard during the end-to-end test | Working; one structured report stored and shown in the Feedback inbox tab | Working; token-protected |
-| Public Freebuff site (`https://orthoscope-education-y65uyy.freebuff.site`, live build 2026-12-23) | **Not active.** Static files and a Worker only; no database. The page sends nothing while the collector endpoint is unset. | **Not active as a server inbox.** The form offers an honest copy fallback (email only when a contact address is configured). | **Not deployed on the static site.** `/admin` returns 404 there. The full-app dashboard works locally or on an owner-hosted deployment. |
+| Public Freebuff site (`https://orthoscope-education-y65uyy.freebuff.site`, live build `43222fd5824d`, deployed 2026-12-24) | **Not active.** Static files and a Worker only; no database. The page sends nothing while the collector endpoint is unset. The host-injected Cloudflare beacon is blocked by CSP and sends nothing. | **Not active as a server inbox.** The form offers an honest copy fallback (email only when a contact address is configured). | **Not deployed on the static site.** `/admin` returns 404 there. The full-app dashboard works locally or on an owner-hosted deployment. |
 
 No production analytics numbers exist yet. Nothing in this repository fills a dashboard with demonstration history.
 

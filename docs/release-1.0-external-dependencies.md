@@ -36,7 +36,7 @@ No restricted or private dataset is included: no MRNet, MURA, FracAtlas, VerSe, 
 
 | Service | Purpose | Current status |
 | --- | --- | --- |
-| FastAPI + SQLite collector / full app | Anonymous privacy-conscious analytics, structured feedback inbox, token-protected `/admin` | Prepared in the repository; **not deployed**; public static site collects nothing by default |
+| FastAPI + SQLite collector / full app | Anonymous privacy-conscious analytics, structured feedback inbox, token-protected `/admin` | Prepared in the repository; **not deployed**; the deployed 1.0.0 static site collects nothing by default |
 | Email address for feedback fallback | Copies submissions when no inbox exists | Not set; email shown only if `NEXT_PUBLIC_CONTACT_EMAIL` is configured at build time |
 | External mail, payment, AI or analytics providers | None | No account, purchase or external contact was made |
 
@@ -44,4 +44,4 @@ No restricted or private dataset is included: no MRNet, MURA, FracAtlas, VerSe, 
 
 - The static site was built with `NEXT_PUBLIC_EDUCATION_STATIC=1`; public reference images are separate from the synthetic model exercise.
 - External links on the site (Wikimedia Commons source pages, Creative Commons licence URLs, OpenStax references) are links only; no external content is embedded.
-- The host may inject its own edge/analytics beacon on the deployed domain; that is outside the application bundle. The local preview and local Worker do not include it.
+- Freebuff Sites/Cloudflare injects an Insights beacon script on the deployed domain; that is outside the application bundle. The Worker CSP blocks it, so it does not run and sends no request. The local preview and local Worker do not include it. The static site itself is deployed on Freebuff Sites (build `43222fd5824d`, live 2026-12-24).

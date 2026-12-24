@@ -1,8 +1,8 @@
 # OrthoScope 1.0.0 — analytics and feedback setup instructions
 
-Date: 2026-12-23. Full background: [analytics-access.md](analytics-access.md) and [feedback.md](feedback.md).
+Date: 2026-12-23/24. The static site is deployed (release 1.0.0, build `43222fd5824d`, live since 2026-12-24T00:47:21Z). Full background: [analytics-access.md](analytics-access.md) and [feedback.md](feedback.md).
 
-## Current state (public static build)
+## Current state (public static build, now live)
 
 | Item | Status |
 | --- | --- |
@@ -10,6 +10,7 @@ Date: 2026-12-23. Full background: [analytics-access.md](analytics-access.md) an
 | Public stored feedback inbox | **Not active.** The static site has no server or database. |
 | `/feedback/` page | Present. Shows the structured form, privacy notice and a copy fallback. Email is shown only when `NEXT_PUBLIC_CONTACT_EMAIL` is set at build time. It does not claim delivery. |
 | Owner `/admin` dashboard | Works only in the full FastAPI + Next.js app. `/admin/` returns 404 on the static site. |
+| Host-injected Cloudflare beacon | Freebuff Sites injects a Cloudflare Insights beacon script; the Worker CSP blocks it, so the script does not run and no analytics request is sent. The deployed site remains tracking-free. |
 | Local full-app verification (previous cycle) | FastAPI demo mode + SQLite + `/admin` verified with 27 real test events and one stored feedback row; not rerun for this static build. No production analytics numbers exist. |
 
 No public visitor counts are displayed or claimed. No account, purchase or external service was created for this release.
@@ -55,7 +56,7 @@ Owner only.
 4. In the Freebuff Sites Worker environment, set `ANALYTICS_ORIGIN=https://api.your-domain.example` so the CSP `connect-src` allows that origin. The Worker reads this variable only; the default policy is `connect-src 'self'`.
 5. Republish the static build. In browser developer tools, confirm a real page view returns 202 from the collector, then open the collector host's `/admin` and confirm the event appears. Re-run the build tests, link checks and post-deploy checks because the build ID changes.
 
-If neither option is used, public analytics and on-site feedback remain **not functional** and the site stays tracking-free. That is the current state.
+If neither option is used, public analytics and on-site feedback remain **not functional** and the site stays tracking-free. That is the current state of the deployed 1.0.0 site as of 2026-12-24.
 
 ## Feedback form specifics (full app / collector)
 

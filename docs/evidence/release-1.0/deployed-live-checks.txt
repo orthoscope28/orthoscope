@@ -1,0 +1,69 @@
+OrthoScope 1.0.0 deployed production checks — 2026-12-24T00:48:47Z
+URL: https://orthoscope-education-y65uyy.freebuff.site
+
+version.json:
+{
+  "site": "OrthoScope",
+  "build_id": "43222fd5824d",
+  "built_at": "2026-12-24T00:07:14Z",
+  "static_edition": true
+}
+
+
+Route probes:
+/                                                200 text/html
+/search/                                         200 text/html
+/educators/                                      200 text/html
+/reference/                                      200 text/html
+/review/orthoscope-medical-review-packet.md      200 text/markdown
+/review/orthoscope-review-register.csv           200 text/csv
+/version.json                                    200 application/json
+/robots.txt                                      200 text/plain
+/sitemap.xml                                     200 application/xml
+/atlas/                                          404 text/html; charset=utf-8
+/admin                                           404 text/html; charset=utf-8
+/api/feedback                                    404 text/html; charset=utf-8
+/atlas-data/x                                    404 text/html; charset=utf-8
+/_next/static/nope.js                            404 
+
+Headers:
+--- /
+HTTP/2 200 
+content-type: text/html
+cache-control: no-cache
+content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
+cross-origin-opener-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+--- /version.json
+HTTP/2 200 
+content-type: application/json
+cache-control: no-store
+content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
+cross-origin-opener-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+--- /reference-images/xrays/cervical-spine-lateral.jpg
+HTTP/2 200 
+content-type: image/jpeg
+cache-control: public, max-age=86400
+content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
+cross-origin-opener-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+--- /review/orthoscope-review-register.csv
+HTTP/2 200 
+content-type: text/csv
+cache-control: public, max-age=3600
+content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
+cross-origin-opener-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY

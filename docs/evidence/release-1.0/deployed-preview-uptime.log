@@ -1,0 +1,17 @@
+PASS home 200 0.09s 
+PASS workspace 200 0.18s 
+PASS learn 200 0.04s 
+PASS anatomy 200 0.18s 
+PASS reference 200 0.08s 
+PASS compare 200 0.1s 
+PASS search 200 0.06s 
+PASS educators 200 0.1s 
+PASS about 200 0.05s 
+PASS feedback 200 0.05s 
+PASS version 200 0.05s 
+PASS robots 200 0.15s 
+PASS sitemap 200 0.22s 
+PASS missing-route-404 404 0.07s 
+PASS private-admin-blocked 404 0.05s 
+PASS private-api-blocked 404 0.06s 
+OK

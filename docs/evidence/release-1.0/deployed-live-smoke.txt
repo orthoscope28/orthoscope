@@ -1,0 +1,15 @@
+OrthoScope 1.0.0 live browser smoke 2026-12-24T00:52:35Z
+Chromium 1440x1000; console errors are split into site errors and host-injected Cloudflare beacon CSP block.
+/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+search/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+educators/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+reference/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+anatomy/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+learn/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+workspace/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+compare/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+about/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+feedback/: HTTP 200; h1=1; site_errors=0; failed_responses=0; blocked_host_beacon_messages=1
+reference switch: selected="Shoulder"; broken_images=0
+search: h1="Find an image, structure or lesson"; contains_MRI=True
+Note: the host-injected Cloudflare Insights beacon URL returns a CSP violation before any fetch; no analytics request is sent. The pre-deploy live build showed the same message.

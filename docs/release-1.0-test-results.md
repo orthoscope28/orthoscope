@@ -1,6 +1,6 @@
 # OrthoScope 1.0.0 — test results
 
-Date: 2026-12-23/24 UTC. Final static build: **`43222fd5824d`** (`public-demo/education-build`, 250 files, 11,726,338 bytes, built 2026-12-24T00:07:14Z). Preview: `http://127.0.0.1:3000`; local Worker: `http://127.0.0.1:8799`.
+Date: 2026-12-23/24 UTC. Final static build: **`43222fd5824d`** (`public-demo/education-build`, 250 files, 11,726,338 bytes, built 2026-12-24T00:07:14Z). This build is **live** at `https://orthoscope-education-y65uyy.freebuff.site` and `https://orthoscope-education-y65uyy-preview.freebuff.site` since 2026-12-24T00:46:15Z / 00:47:21Z. Local preview: `http://127.0.0.1:3000`; local Worker: `http://127.0.0.1:8799`.
 
 ## Summary
 
@@ -18,8 +18,12 @@ Date: 2026-12-23/24 UTC. Final static build: **`43222fd5824d`** (`public-demo/ed
 | 10 | `axe-core` WCAG 2.2 A/AA scans | **PASS** — 22 scans, 0 violations | 9 desktop light pages, 9 mobile 390 px pages, 4 desktop dark pages |
 | 11 | Local Worker extra checks (curl) | **PASS** | `/review/orthoscope-medical-review-packet.md` (200, `text/markdown`, 10,613 bytes) and `/review/orthoscope-review-register.csv` (200, `text/csv`, 30,624 bytes); 17 private/source/unknown paths → 404 (including `/admin/`, `/atlas/`, `/api/health`, `/docs/`, `/experiments/`, `/models/`, `/registry/`, `/.env`, `/backend/main.py`); CSP/security headers, `Cache-Control: no-store` for `/version.json`, `public, max-age=86400` for `/reference-images/*`; see `docs/evidence/release-1.0/worker-extra-checks.txt` |
 | 12 | Firefox / WebKit | **SKIPPED** | Browser binaries present, host libraries missing (`libxcb-shm.so.0`, `libX11-xcb.so.1`, GTK/Cairo/Pango for Firefox; GStreamer/GTK4 for WebKit). Not counted as passed. |
-| 13 | Docker / full-app end-to-end suite | **NOT RERUN** | Out of scope for the static 1.0 candidate; unchanged backend from earlier cycles. Earlier full-app E2E was 40/40. |
-| 14 | Live production checks | **NOT RUN** | No deployment performed; live site remains build `8b86287d5f97` |
+| 13 | Docker / full-app end-to-end suite | **NOT RERUN** | Out of scope for the static 1.0 release; unchanged backend from earlier cycles. Earlier full-app E2E was 40/40. |
+| 14 | Sites deployment — preview and production (2026-12-24) | **PASS** | Preview deploy succeeded 00:46:15Z; production deploy succeeded 00:47:21Z; `sites inspect` reported `published: true` for both. Request IDs `orthoscope10preview20261224a1` and `orthoscope10production20261224a1`. |
+| 15 | Deployed preview checks | **PASS** | `version.json` = `43222fd5824d`; `uptime_check.py --expect-build 43222fd5824d` PASS 16/16; `check_links.py --base-url` PASS 23 URLs; `/search/`, `/educators/` and both `/review/` files 200; `/atlas/`, `/admin`, `/api/feedback` 404; CSP/security headers present; Chromium smoke on 10 routes passed with 0 site errors / 0 failed responses. |
+| 16 | Deployed live production checks | **PASS** | `version.json` = `43222fd5824d`; `uptime_check.py --expect-build 43222fd5824d` PASS 16/16; `check_links.py --base-url` PASS 25 URLs; `/search/`, `/educators/`, `/reference/`, both `/review/` files, `/version.json`, `/robots.txt`, `/sitemap.xml` 200; `/atlas/`, `/admin`, `/api/feedback`, `/atlas-data/x`, missing `_next` chunk 404; headers correct (`no-store` version, CSP, `X-Frame-Options: DENY`, cache `public, max-age=86400` for reference images); Chromium 1440×1000 smoke on all 10 public routes: one `h1` each, 0 non-beacon console/page errors, 0 failed responses; `/reference/` switched from Chest CT to Shoulder with 0 broken images; `/search/?q=MRI` showed matching text. |
+| 17 | Host-injected Cloudflare beacon (deployed only) | **OBSERVED — blocked** | On Freebuff Sites, Cloudflare injects an Insights beacon script that the CSP blocks, producing one blocked-script console message per page. The script does not execute and no analytics request is sent. The previous live build showed the same message; local preview/Worker do not. |
+| 18 | Rollback snapshot `8b86287d5f97` | **PASS** | Mirror of the pre-deploy live site: 219 files, 10,776,893 bytes; 72 education-data asset hashes and 97 reference hashes match, and `education-data/manifest.json` is included (73 files); archive `backups/rollback-8b86287d5f97.tar.gz` extracts identically; Chromium loaded all 8 routes on the restored copy with 0 console errors and 0 failed requests. |
 
 ## Commands and logs
 
@@ -56,11 +60,13 @@ Raw evidence copied to `docs/evidence/release-1.0/`:
 - `performance.json` — fresh-context LCP/CLS/resource measurements for 10 pages at desktop and mobile widths.
 - `worker-uptime.log`, `worker-links.log`, `worker-headers.txt`, `worker-extra-checks.txt` — local Worker checks, including `/review/` copies, 404 paths, cache and security headers.
 - `pytest-full.log`, `bun-test.log`, `typecheck.log`, `check-links.log` — shipped test outputs.
+- `deployed-preview-uptime.log`, `deployed-preview-links.log`, `deployed-preview-smoke.txt`, `deployed-live-uptime.log`, `deployed-live-links.log`, `deployed-live-checks.txt`, `deployed-live-smoke.txt`, `live-version.json` — post-deploy checks from 2026-12-24.
+- `rollback-copy-8b86287d5f97.txt` — rollback snapshot verification record.
 
 ## Test gaps and honest limits
 
 - Only Chromium was exercised. Firefox and WebKit were skipped because of host libraries.
 - Human accessibility, screen-reader and physical touch-device testing were not done.
 - Browser suites and axe-core are workspace tooling, not shipped in the source archive; the source archive carries the application, tests, docs, scripts and generated static build, and its shipped tests were rerun from a clean extraction (see [release-1.0-backup-verification.md](release-1.0-backup-verification.md)).
-- No Docker build, no live deployment, no real-user pilot and no qualified medical review were performed.
+- No Docker build, no real-user pilot and no qualified medical review were performed. Deployment and post-deploy checks were performed on 2026-12-24; the deployed host injects a CSP-blocked Cloudflare beacon (benign console message, no data sent).
 - The desktop suite includes one intentional aborted image request to test retry; it is recorded separately and is not an unexpected failure.

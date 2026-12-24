@@ -2,16 +2,16 @@
 
 All notable changes to OrthoScope Research are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org/).
 
-## [1.0.0] — 2026-12-23 — Final Professional Release (prepared, not deployed)
+## [1.0.0] — 2026-12-24 — Final Professional Release (released and deployed)
 
-Candidate static build: `public-demo/education-build`, `build_id` `43222fd5824d`, `built_at` `2026-12-24T00:07:14Z`, 250 files, 11,726,338 bytes, largest file 408,549 bytes; 12 HTML files and 10 sitemap URLs. **Not published.** The live site still serves `8b86287d5f97`. Release report: [docs/release-1.0-report.md](docs/release-1.0-report.md).
+Static build: `public-demo/education-build`, `build_id` `43222fd5824d`, `built_at` `2026-12-24T00:07:14Z`, 250 files, 11,726,338 bytes, largest file 408,549 bytes; 12 HTML files and 10 sitemap URLs. **Published** to preview and production on 2026-12-24 after explicit owner approval (preview 00:46:15Z, production 00:47:21Z; both `published: true`). The live site serves `43222fd5824d`; the previous build `8b86287d5f97` was saved as a complete verified rollback copy (`backups/rollback-8b86287d5f97.tar.gz`). Release report: [docs/release-1.0-report.md](docs/release-1.0-report.md); deployment record: [docs/release-1.0-deployment-rollback.md](docs/release-1.0-deployment-rollback.md).
 
 ### Added
 
 - **Home page rewrite:** exact identity `OrthoScope — Interactive Musculoskeletal Imaging`, version `1.0.0`, tagline “Explore human anatomy, one image at a time.”, three entry points (Reference images, Anatomy Explorer, Learn), dynamic honest counts and a live reference preview with selectable CT slices. No API hooks.
 - **Public search (`/search/`):** local static search over pages, reference images, anatomy structures and 12 lessons, with URL-synced query, type filters, counts and empty states.
 - **Educator area (`/educators/`):** classroom sequence, copyable citations and links, and access to the medical-review packet and register.
-- **Medical review kit:** `docs/medical-review-packet.md`, public `/review/orthoscope-medical-review-packet.md` and an editable 85-row `/review/orthoscope-review-register.csv` (17 images, 2 stacks, 54 anatomy entries, 12 lessons), all `not_reviewed`; generator `scripts/build_review_packet.py` and tests.
+- **Medical review kit:** `docs/medical-review-packet.md`, public `/review/orthoscope-medical-review-packet.md` and an editable 85-row `/review/orthoscope-review-register.csv` (17 images, 2 stacks, 54 anatomy entries, 12 lessons), all `not_reviewed`; generator `scripts/build_review_packet.py` and tests; [docs/medical-review-evidence-guide.md](docs/medical-review-evidence-guide.md) explains how to obtain and keep real review evidence.
 - **Reference images:** two public-domain cervical spine X-rays (AP and lateral) from UC San Diego Health via Bonepit, Wikimedia VRT ticket `2018030210000886`. Coverage is now 14 of 15 regions and 38 of 54 structures; only Skull and jaw is reference-only. Totals: 17 single images (15 X-rays: 13 CC0 + 2 public domain; 2 CC BY-SA 4.0 knee MRI slices), 2 CC0 CT stacks (40 slices each), 19 selections, 99 files, 3,844,075 bytes.
 - **Reference viewer:** view-only zoom and pan, fullscreen, reset, keyboard/touch controls, nearby-slice preload, share links, citations, bookmarks, cache-keyed retry after a failed image, deep links, compact mobile layout with collapsed selector and image fully visible in the first 390×844 viewport, explicit label line (“not DICOM · no measurements · no model output or heatmap · not medically reviewed”) and public-domain licence helper.
 - **Release artifacts:** before/after, coverage matrix, region coverage, imaging inventory and file hashes, licence register, lesson inventory, performance, accessibility, test results, security/privacy review, backup verification, deployment/rollback, external dependencies, analytics/feedback setup and owner-only checklist under `docs/`.
@@ -34,10 +34,11 @@ Candidate static build: `public-demo/education-build`, `build_id` `43222fd5824d`
 - `bun run typecheck` exit 0; `bun test` 84 pass, 0 fail (9 files, 398 expectations); full `pytest` 133 passed in 184.57 s.
 - Desktop Chromium suite 139/139; mobile/responsive suite 70/70; axe-core 22 scans, 0 WCAG 2.2 A/AA violations; widths 320–1920 px and 200% zoom equivalent without horizontal overflow; keyboard, dark theme, reduced motion and touch swipe checks pass.
 - Static build 250 files / 11,726,338 bytes; `check_links.py` PASS (12 HTML files, 683 links, 10 sitemap URLs); local Worker `uptime_check` 16/16 PASS and `check_links.py --base-url` 23 URLs PASS; Firefox/WebKit skipped (host libraries missing).
+- Deployed 2026-12-24: live `version.json` = `43222fd5824d`; preview uptime 16/16 PASS; live uptime 16/16 PASS; live link check PASS 25 URLs; `/search/`, `/educators/` and `/review/` files return 200; private paths 404; live Chromium smoke passed on 10 routes, reference switch and search with 0 site errors and 0 failed responses. Rollback snapshot of `8b86287d5f97` verified on all 8 routes. On the deployed host, Cloudflare's injected Insights beacon is blocked by CSP (one blocked-script console message; no data sent; local tests show zero console errors).
 
 ### Limits
 
-- Not deployed; live site remains `8b86287d5f97`. Deployment needs separate owner approval.
+- Deployment completed 2026-12-24 after owner approval; live site serves `43222fd5824d`. The previous `8b86287d5f97` rollback copy is kept locally. The host-injected Cloudflare beacon is blocked by CSP; enabling analytics remains an owner decision.
 - Public persistent analytics and stored feedback remain unavailable on the static host; owner collector/full-app setup prepared in `docs/analytics-access.md`.
 - No qualified medical review, no human accessibility testing, no real touch-device testing, no human pilot; no reviewer, participant, analytics or feedback data invented.
 - Workspace still has only 3 synthetic knee MRI exams; private atlas and restricted datasets remain excluded.

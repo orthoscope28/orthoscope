@@ -1,6 +1,6 @@
 # OrthoScope 1.0.0 — performance report (local lab)
 
-Date: 2026-12-23/24 UTC. Build measured: **`43222fd5824d`** (`public-demo/education-build`, 250 files, 11,726,338 bytes). Measurement run: `2026-12-24T00:13:23Z`. Raw data: [`docs/evidence/release-1.0/performance.json`](evidence/release-1.0/performance.json); script: workspace `.run/measure_release_1_0.py`.
+Date: 2026-12-23/24 UTC. Build measured: **`43222fd5824d`** (`public-demo/education-build`, 250 files, 11,726,338 bytes), now live at `https://orthoscope-education-y65uyy.freebuff.site` since 2026-12-24T00:47:21Z. Measurement run: `2026-12-24T00:13:23Z`. Raw data: [`docs/evidence/release-1.0/performance.json`](evidence/release-1.0/performance.json); script: workspace `.run/measure_release_1_0.py`.
 
 ## Method
 
@@ -53,16 +53,16 @@ Date: 2026-12-23/24 UTC. Build measured: **`43222fd5824d`** (`public-demo/educat
 
 - 80 CT slice JPEGs plus 17 single images and 2 licence files total 99 reference files, 3,844,075 bytes; a visitor downloads only the selected single image or the nearby CT slices, not the whole gallery.
 - The static build totals 250 files, 11,726,338 bytes; largest file is the 408,549-byte JS chunk. Build assets under `/_next/static/` are content-hashed and cached immutably by the Worker; `/reference-images/*` uses `public, max-age=86400`; HTML revalidates; `/version.json` is `no-store`.
-- No font files are downloaded (system font stacks); no third-party runtime requests.
+- No font files are downloaded (system font stacks). The local run made no third-party runtime requests. On the deployed Freebuff Sites host, Cloudflare injects an Insights beacon script that the CSP blocks before fetch, so it sends no request there either.
 
 ## Limitations
 
-- No field data (no CrUX/RUM, no public analytics), no throttled 3G/4G profile, no real devices, no production CDN/HTTP2/Brotli measurement.
+- No field data (no CrUX/RUM, no public analytics), no throttled 3G/4G profile, no real devices, no production CDN/HTTP2/Brotli measurement. The deployed Freebuff Sites host also injects a Cloudflare Insights beacon that the CSP blocks; this was not part of the local measurement and sends no request.
 - Chromium only; Firefox and WebKit were skipped.
 - Interaction timing covers one synthetic event, not a full INP distribution.
 - The CLS on anatomy, learn, workspace and compare at desktop width is a real lab finding that remains open. A full fix needs hydration/layout changes beyond this release.
-- These numbers describe the candidate build `43222fd5824d`, not the live site `8b86287d5f97`.
+- These numbers describe build `43222fd5824d` on localhost. That build is now deployed, but the measurements are not a production CDN measurement.
 
 ## Comparison with the previous improvement-cycle measurement
 
-Previous cycle (build `25a321e89c8d`, recorded in `docs/improvement-cycle-2026-12.md`) reported its own lab timings for a smaller 7.3 MB build. Direct comparison is limited because measurement scripts, page set and build size changed; the figures above are the authoritative 1.0 numbers. Against the live build `8b86287d5f97`, the build grew from 237 files / 11,168,731 bytes to 250 files / 11,726,338 bytes (+557,607 bytes) for the new pages, review copies, two cervical spine X-rays and documentation updates; the largest single file is unchanged at 408,549 bytes.
+Previous cycle (build `25a321e89c8d`, recorded in `docs/improvement-cycle-2026-12.md`) reported its own lab timings for a smaller 7.3 MB build. Direct comparison is limited because measurement scripts, page set and build size changed; the figures above are the authoritative 1.0 numbers. Against the previous live build `8b86287d5f97`, the build grew from 237 files / 11,168,731 bytes to 250 files / 11,726,338 bytes (+557,607 bytes) for the new pages, review copies, two cervical spine X-rays and documentation updates; the largest single file is unchanged at 408,549 bytes.
