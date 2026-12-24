@@ -38,6 +38,8 @@ services:
         NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-orthoscope28@gmail.com}
         NEXT_PUBLIC_ANALYTICS_ENDPOINT: ${NEXT_PUBLIC_ANALYTICS_ENDPOINT:-}
         NEXT_PUBLIC_FEEDBACK_ENDPOINT: ${NEXT_PUBLIC_FEEDBACK_ENDPOINT:-}
+        # Build-time origin for robots.txt and sitemap.xml (empty -> request host in the app).
+        SITE_URL: ${SITE_URL:-}
     environment:
       # Read at request time by the built-in API proxy, so changing it needs no rebuild.
       BACKEND_URL: http://api:8000

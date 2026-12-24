@@ -1,6 +1,6 @@
 # OrthoScope 1.0.0 — analytics and feedback setup instructions
 
-Date: 2026-12-24. The static site is deployed (release 1.0.0 contact-email rebuild `2283f91c0759`, live since 2026-12-24T01:14:49Z). The owner chose **Option A** (host the full app) on 2026-12-24; it is not hosted yet. Where the full app lives and what hosting needs: [option-a-host-app.md](option-a-host-app.md). Full background: [analytics-access.md](analytics-access.md) and [feedback.md](feedback.md).
+Date: 2026-12-24. The static site is deployed (release 1.0.0 contact-email rebuild `2283f91c0759`, live since 2026-12-24T01:14:49Z). The owner chose **Option A** (host the full app) and the full app is now hosted on Render: web `https://orthoscope-web.onrender.com`, API `https://orthoscope-imi.onrender.com` (see [option-a-host-app.md](option-a-host-app.md)). Full background: [analytics-access.md](analytics-access.md) and [feedback.md](feedback.md).
 
 ## Current state (public static build, now live)
 
@@ -24,7 +24,7 @@ No public visitor counts are displayed or claimed. No account, purchase or exter
 - Excludes automated browsers (`navigator.webdriver`), opt-out browsers and the owner console browser.
 - Retention: anonymous events deleted after 180 days by default (`ORTHOSCOPE_ANALYTICS_RETENTION_DAYS`, minimum 1). Feedback is kept until the owner deletes it.
 
-## Option A — host the full app publicly (chosen by the owner; not hosted yet)
+## Option A — host the full app publicly (chosen by the owner; live on Render since 2026-12-24)
 
 The full app is in `backend/` + `frontend/` with `docker-compose.yml`; Freebuff Sites cannot run it. See [option-a-host-app.md](option-a-host-app.md) for the source map, Render recommendation, environment variables, persistent disk and what the owner must provide. Owner only; on a server/container host with HTTPS and a persistent volume:
 
