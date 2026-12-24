@@ -1,6 +1,6 @@
 # Option A — where the full app is and what hosting needs
 
-Status: the owner chose **Option A** (host the full app for visitor counts, stored feedback and the owner dashboard) on 2026-12-24. **It is not hosted yet.** The public site on Freebuff Sites is still the static edition (build `2283f91c0759`, with the project email visible). Nothing was purchased and no external account was created by the assistant.
+Status: the owner chose **Option A** (host the full app for visitor counts, stored feedback and the owner dashboard) on 2026-12-24. **It is not hosted yet — there is no full-app URL.** The public site on Freebuff Sites is still the static edition (build `2283f91c0759`, with the project email visible). Nothing was purchased and no external account was created by the assistant.
 
 ## Where the full app lives
 
@@ -31,17 +31,19 @@ Render's setup button is shown in the chat. You need to create or open your Rend
    - Optional: `ORTHOSCOPE_GITHUB_URL`, `ORTHOSCOPE_CORS_ORIGINS`
    - Health check path: `/api/health`
 2. **Web service (Docker, root directory `frontend`)**
-   - `BACKEND_URL=<public HTTPS URL of the API service>`
-   - `SITE_URL=<public HTTPS URL of the web service>` (or a custom domain)
-   - `NEXT_PUBLIC_CONTACT_EMAIL=orthoscope28@gmail.com` (also set on the static build; the full frontend reads it at build time)
+   - `BACKEND_URL=<public HTTPS URL of the API service>` (runtime)
+   - `SITE_URL=<public HTTPS URL of the web service>` (runtime; or a custom domain)
+   - `NEXT_PUBLIC_CONTACT_EMAIL=orthoscope28@gmail.com` is a **build-time** value: `frontend/Dockerfile` accepts `ARG NEXT_PUBLIC_CONTACT_EMAIL` and defaults to the public project email, and `docker-compose.yml` passes it as a build arg. On a host that builds the image, set it in the build args / build configuration (for example `--build-arg NEXT_PUBLIC_CONTACT_EMAIL=orthoscope28@gmail.com`); setting it only as a runtime environment variable will not change the already-built browser bundle. The same applies to `NEXT_PUBLIC_ANALYTICS_ENDPOINT` and `NEXT_PUBLIC_FEEDBACK_ENDPOINT` if Option B is used later.
    - Optional: `ORTHOSCOPE_GITHUB_URL` on the API for the About link
 3. **Demo content:** Git builds skip the gitignored `public-demo/experiments`, `public-demo/models` and private atlas, so those pages show honest empty states. The synthetic knee MRI fixture is generated on first API start. For the full experiment bundle, use a Docker build from this machine or run `python scripts/prepare_public_demo.py` before building.
 
 ## After it is hosted
 
-- Open the web URL, then `/admin`, enter your owner token and turn on **Exclude my visits**.
+- Check the API service: `curl https://<api-host>/api/health` should return healthy JSON. The API alone is not a website, so do not run `uptime_check.py` against the API host.
+- Open the web URL, then `/admin`, enter your owner token and turn on **Exclude my visits**. Check `/about/` shows `orthoscope28@gmail.com`.
 - Visit the public site from a second browser, send a test feedback message, and confirm it appears in `/admin`.
-- Run `python scripts/uptime_check.py https://<api-host>` (or with `--full-app` on the full single-origin web host) and `python scripts/check_links.py --base-url https://<web-host>`.
+- Check the full web app: `python scripts/uptime_check.py https://<web-host> --full-app` (the web service proxies `/api/*` to the API; `--full-app` also checks the API health route through that proxy) and `python scripts/check_links.py --base-url https://<web-host>`.
+- Docker was not run in the assistant's cloud environment, so the first image build on the host is the first real Docker check. If it fails, send the build log for a fix.
 - Keep the existing static site on Freebuff Sites unchanged. Option A is a separate full-app deployment. Do **not** point the static site's analytics at the full app unless you also set `ORTHOSCOPE_CORS_ORIGINS`, rebuild with the collector endpoints, and set Worker `ANALYTICS_ORIGIN` (that is Option B).
 
 ## What the assistant needs from you to continue

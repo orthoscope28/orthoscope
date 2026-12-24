@@ -33,10 +33,11 @@ export ORTHOSCOPE_MODE=demo
 export ORTHOSCOPE_OWNER_TOKEN="$(openssl rand -hex 32)"   # keep in a password manager; never commit or paste in chat
 export ORTHOSCOPE_DB_PATH=/persistent/volume/orthoscope.db
 # optional: ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=180, ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN, ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR
-# frontend: BACKEND_URL=http://127.0.0.1:8000, SITE_URL=https://your-domain.example
+# frontend runtime: BACKEND_URL=http://127.0.0.1:8000, SITE_URL=https://your-domain.example
+# frontend build args: NEXT_PUBLIC_CONTACT_EMAIL=orthoscope28@gmail.com (Dockerfile default), optional analytics/feedback endpoints
 ```
 
-Run the FastAPI API and the full Next.js frontend as described in [deployment.md](deployment.md). Open `https://your-domain.example/admin`, unlock with the token, and turn on **Exclude my visits**. Owner routes require `X-Owner-Token`; without `ORTHOSCOPE_OWNER_TOKEN` they return 403. Never put the token, `.env`, SQLite file or feedback text in the static bundle.
+Run the FastAPI API and the full Next.js frontend as described in [deployment.md](deployment.md) and [option-a-host-app.md](option-a-host-app.md). `NEXT_PUBLIC_CONTACT_EMAIL` is inlined at build time by `frontend/Dockerfile` (default `orthoscope28@gmail.com`); a runtime-only variable does not change it. Docker was not run in the assistant's environment, so check the first host build. Open `https://your-domain.example/admin`, unlock with the token, and turn on **Exclude my visits**. Owner routes require `X-Owner-Token`; without `ORTHOSCOPE_OWNER_TOKEN` they return 403. Never put the token, `.env`, SQLite file or feedback text in the static bundle.
 
 ## Option B — keep Freebuff Sites static and host a collector elsewhere
 

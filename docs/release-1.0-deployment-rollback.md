@@ -106,7 +106,7 @@ Rollback was **not** needed for the 2026-12-24 deployment. The archive is kept f
 
 ## Rebuild and redeploy later (optional changes)
 
-Optional owner choices that would change the build: set `NEXT_PUBLIC_CONTACT_EMAIL` for a feedback fallback email address, or configure an external analytics/feedback collector (`NEXT_PUBLIC_ANALYTICS_ENDPOINT`, `NEXT_PUBLIC_FEEDBACK_ENDPOINT`, Worker variable `ANALYTICS_ORIGIN`). Each choice needs a rebuild, full checks, a new build ID, a fresh rollback copy of the current live build and a new owner approval.
+The public email is currently `orthoscope28@gmail.com`. Further owner choices that would change the build: change the contact email (`NEXT_PUBLIC_CONTACT_EMAIL` at build time), or configure an external analytics/feedback collector (`NEXT_PUBLIC_ANALYTICS_ENDPOINT`, `NEXT_PUBLIC_FEEDBACK_ENDPOINT`, Worker variable `ANALYTICS_ORIGIN`). Each choice needs a rebuild, full checks, a new build ID, a fresh rollback copy of the current live build and a new owner approval.
 
 1. Save a complete copy of the current live build before changing it.
 2. Confirm `public-demo/education-build/version.json` shows the expected new `build_id` and the report shows route-allowlist and private-scan pass.

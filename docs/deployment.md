@@ -167,7 +167,7 @@ Notes:
 
 ## Render (Git-based deployment)
 
-Render builds from a Git repository and runs Docker web services. The steps below are a guide; check the current Render dashboard labels.
+Render builds from a Git repository and runs Docker web services. The steps below are a guide; check the current Render dashboard labels. For the owner's current Option A next steps and requirements, see [option-a-host-app.md](option-a-host-app.md).
 
 1. Put the repository on GitHub. Do not commit `data/`, `models/` checkpoints, `public-demo/experiments/`, `public-demo/models/`, `.env` or `*.db` (the `.gitignore` already excludes them).
 2. **API**: create a Web Service from the repository with the Docker runtime, root Dockerfile `Dockerfile`, and health check path `/api/health`. Add environment variables:
@@ -176,7 +176,7 @@ Render builds from a Git repository and runs Docker web services. The steps belo
    - `ORTHOSCOPE_GITHUB_URL` = your repository URL
    - optional `SITE_URL`
    Add a persistent disk mounted at `/app/data` if you want analytics and feedback to survive restarts and deploys. Persistent disks need a paid instance type; on the free instance type storage is ephemeral and counts reset on restart or deploy.
-3. **Web**: create a second Web Service with Docker runtime, root directory `frontend`, Dockerfile `Dockerfile` (the Dockerfile path is relative to the root directory, which contains `frontend/.dockerignore`). Set `BACKEND_URL` to the API's public URL (for example `https://orthoscope-api.onrender.com`) and optional `SITE_URL` to the web service URL or your custom domain. No disk is needed.
+3. **Web**: create a second Web Service with Docker runtime, root directory `frontend`, Dockerfile `Dockerfile` (the Dockerfile path is relative to the root directory, which contains `frontend/.dockerignore`). Set `BACKEND_URL` to the API's public URL (for example `https://orthoscope-api.onrender.com`) and optional `SITE_URL` to the web service URL or your custom domain. No disk is needed. `NEXT_PUBLIC_CONTACT_EMAIL` is baked into the browser bundle at build time; the Dockerfile defaults it to `orthoscope28@gmail.com`, and you can override it with the Docker build arg `NEXT_PUBLIC_CONTACT_EMAIL`. Setting only a runtime environment variable will not change the built pages.
 4. Git-based builds do not include the gitignored `public-demo/` bundle. The site works: the anatomy explorer, dataset library, synthetic case viewer, feedback and owner console are available, while the Experiments, Model Comparison and explanation-overlay pages show empty states. For the full demo with the 15 synthetic runs, deploy on a Docker host as described above.
 
 ## Environment variables
@@ -197,6 +197,8 @@ Render builds from a Git repository and runs Docker web services. The steps belo
 | `ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR` | `20` | Feedback submissions per hour per client address |
 | `BACKEND_URL` (web) | `http://127.0.0.1:8000` | API origin used by the web server's `/api/*` proxy (read at request time) |
 | `SITE_URL` (web, optional) | request host | Public origin for canonical links, Open Graph, sitemap, robots.txt and JSON-LD |
+| `NEXT_PUBLIC_CONTACT_EMAIL` (web build arg) | `orthoscope28@gmail.com` | Public contact email on About and the feedback mail-app fallback; read at build time only |
+| `NEXT_PUBLIC_ANALYTICS_ENDPOINT` / `NEXT_PUBLIC_FEEDBACK_ENDPOINT` (web build args) | empty | Optional external collector origins; read at build time only |
 | `PORT` | `8000` (API) / `3000` (web) | Port set by most hosting platforms |
 
 Generate secrets with a password manager or `openssl rand -hex 32`. Keep them in the hosting provider's secret settings or a local `.env` file. Never commit them.
