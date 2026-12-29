@@ -7,13 +7,17 @@ import { analyticsEndpointUrl } from "@/lib/contact";
 /**
  * Privacy notice and local opt-out control. Shown on the About page and inside
  * the footer disclosure.
+ *
+ * `configured` is derived from the build-time analytics endpoint during render
+ * (not only in useEffect), so the server-rendered HTML and the first client
+ * render say the same thing. The earlier version started as "no analytics"
+ * and only switched after hydration.
  */
 export function PrivacyControls({ showToggle = true }: { showToggle?: boolean }) {
-  const [configured, setConfigured] = useState(false);
+  const [configured] = useState<boolean>(() => analyticsEndpointUrl() !== null);
   const [optedOut, setOptedOut] = useState(false);
 
   useEffect(() => {
-    setConfigured(analyticsEndpointUrl() !== null);
     setOptedOut(isAnalyticsOptedOut());
   }, []);
 
@@ -27,10 +31,11 @@ export function PrivacyControls({ showToggle = true }: { showToggle?: boolean })
       <p>
         {configured ? (
           <>
-            This edition can send <span className="font-medium text-ink">anonymous, aggregate usage events</span> (page path, event
-            name, synthetic case number, coarse device type, a random per-tab session id). It never sends answers, search text, IP
-            addresses, fingerprints, names or medical information. Owner visits and automated tests are excluded. Data is kept in
-            the owner database for up to 180 days and only aggregate counts are reviewed.
+            This edition sends <span className="font-medium text-ink">anonymous, aggregate usage events</span> (page path, event
+            name, content id such as a region, image or lesson id, coarse device type, and a random per-tab session id). It never
+            sends free-text answers, search text, IP addresses, fingerprints, names or medical information. Owner visits and automated
+            tests are excluded. Data stays in the owner database so that visitor totals and historical usage records are preserved;
+            only aggregate counts are reviewed.
           </>
         ) : (
           <>

@@ -10,6 +10,7 @@ import { usePageView } from "@/lib/hooks";
 import { REFERENCE_IMAGES, REFERENCE_STACKS } from "@/lib/referenceImages";
 import { ANATOMY_EDUCATION } from "@/lib/anatomyEducation";
 import { LESSON_CATALOG } from "@/lib/lessons.data";
+import { COUNTS } from "@/lib/contentCounts";
 import { SITE_CREATOR, SITE_LAST_UPDATED, SITE_VERSION } from "@/lib/site";
 
 const COLLECTIONS = [
@@ -136,9 +137,11 @@ const ACTIVITIES = [
 ];
 
 const REVIEW_COUNTS = [
-  { label: "Reference images", value: REFERENCE_IMAGES.length, note: "15 X-rays + 2 knee MRI slices" },
+  { label: "Reference images", value: REFERENCE_IMAGES.length, note: `${COUNTS.xrayImages} X-rays + ${COUNTS.mriImages} MRI + ${COUNTS.ctSliceImages} CT slices` },
   { label: "CT stacks", value: REFERENCE_STACKS.length, note: "40 sampled slices each" },
-  { label: "Anatomy entries", value: Object.keys(ANATOMY_EDUCATION).length, note: "38 have a viewable example" },
+  { label: "Labelled volumes", value: COUNTS.volumes, note: `${COUNTS.volumeLabels} dataset labels · ${COUNTS.threeDModels} 3D surfaces` },
+  { label: "Documented cases", value: COUNTS.cases, note: `${COUNTS.caseImages} images, kept apart from normal anatomy` },
+  { label: "Anatomy entries", value: Object.keys(ANATOMY_EDUCATION).length, note: "41 have a viewable example" },
   { label: "Lessons", value: LESSON_CATALOG.length, note: "Each with activity and knowledge check" },
 ];
 const REVIEW_TOTAL = REVIEW_COUNTS.reduce((sum, item) => sum + item.value, 0);

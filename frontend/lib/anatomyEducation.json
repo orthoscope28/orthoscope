@@ -37,7 +37,7 @@
         "cervical_spine"
       ],
       "biomechanics": "A rigid vault and facial buttresses protect soft tissue and transfer chewing forces to the cranial base.",
-      "imaging_examples": "CT shows skull bone in detail; MRI shows the brain and soft tissues. OrthoScope has no viewable skull image yet (reference only).",
+      "imaging_examples": "CT shows skull bone in detail; MRI shows the brain and soft tissues. OrthoScope shows public reference head CT, brain MRI and skull X-ray images for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Find the skull on the Anatomy Explorer body map and locate the mandible and upper neck below it.",
       "references": [
         {
@@ -54,7 +54,7 @@
         "skull"
       ],
       "biomechanics": "A lever pulled by jaw-closing muscles generates bite force at the teeth.",
-      "imaging_examples": "X-ray and CT show jaw bone; MRI can show the jaw joint. OrthoScope has no viewable mandible image yet (reference only).",
+      "imaging_examples": "X-ray and CT show jaw bone; MRI can show the jaw joint. OrthoScope shows a public reference panoramic jaw X-ray and a historical lateral skull X-ray for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Search 'jaw' in the Anatomy Explorer and select the mandible to see where it meets the skull.",
       "references": [
         {
@@ -845,7 +845,7 @@
         "foot"
       ],
       "biomechanics": "It forms the heel lever for the calf muscles and carries impact at heel strike.",
-      "imaging_examples": "X-ray and CT show the calcaneus; MRI shows marrow and soft tissue. OrthoScope has no viewable calcaneus image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the calcaneus; MRI shows marrow and soft tissue. OrthoScope shows public reference X-ray images (foot and ankle) and includes the ankle in its documented Achilles avulsion case for this structure in this edition; reference images are not medically reviewed here.",
       "learning_activities": "Select the calcaneus in the Anatomy Explorer and locate it below the talus on the body map.",
       "references": [
         {

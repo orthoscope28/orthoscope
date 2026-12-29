@@ -11,13 +11,18 @@ import {
   COMPARE_PRESETS,
   EXPLORE_REGIONS,
   INTERACTIVE_IMAGE_IDS,
+  defaultVolumeForRegion,
   exploreRegionById,
   exploreRegionForImage,
   exploreRegionForStack,
+  exploreRegionForVolume,
   regionHasAnnotations,
   type ExploreRegion,
 } from "@/lib/explore";
+import { caseById } from "@/lib/cases";
 import { referenceImageById, referenceStackById } from "@/lib/referenceImages";
+import { volumeById, VOLUME_COUNT, VOLUME_LABEL_COUNT, VOLUME_MESH_COUNT } from "@/lib/volumes";
+import { VolumeViewer } from "@/components/explore/VolumeViewer";
 import { track, trackOnce } from "@/lib/analytics";
 import { usePageView } from "@/lib/hooks";
 
@@ -29,6 +34,14 @@ function humanize(id: string): string {
 
 function defaultImageForRegion(region: ExploreRegion): string | null {
   return region.imageIds.find((id) => annotationForImage(id) !== null) ?? region.imageIds[0] ?? null;
+}
+
+function defaultView(region: ExploreRegion): { imageId: string | null; stackId: string | null; volumeId: string | null } {
+  const imageId = defaultImageForRegion(region);
+  if (imageId) return { imageId, stackId: null, volumeId: null };
+  const volumeId = defaultVolumeForRegion(region);
+  if (volumeId) return { imageId: null, stackId: null, volumeId };
+  return { imageId: null, stackId: region.stackIds[0] ?? null, volumeId: null };
 }
 
 /* ------------------------------------------------------------- Stack viewer */
@@ -247,6 +260,7 @@ interface InitialState {
   regionId: string;
   imageId: string | null;
   stackId: string | null;
+  volumeId: string | null;
   structureId: string | null;
   tour: boolean;
 }
@@ -255,41 +269,45 @@ function resolveInitial(params: URLSearchParams | null): InitialState {
   const regionParam = params?.get("region") ?? "";
   const imageParam = params?.get("image") ?? "";
   const stackParam = params?.get("stack") ?? "";
+  const volumeParam = params?.get("volume") ?? "";
   const structureParam = params?.get("structure") ?? "";
   const tour = params?.get("tour") === "1";
   let region: ExploreRegion | null = null;
   if (tour) {
-    region = exploreRegionById("knee");
-    return { regionId: "knee", imageId: "knee-ap", stackId: null, structureId: null, tour: true };
+    return { regionId: "knee", imageId: "knee-ap", stackId: null, volumeId: null, structureId: null, tour: true };
   }
   if (imageParam) {
     const r = exploreRegionForImage(imageParam);
     if (r) {
-      region = r;
       const annotated = annotationForImage(imageParam);
       return {
         regionId: r.id,
         imageId: imageParam,
         stackId: null,
+        volumeId: null,
         structureId: structureParam && annotated?.structures.some((s) => s.id === structureParam) ? structureParam : null,
         tour: false,
       };
     }
   }
+  if (volumeParam) {
+    const vol = volumeById(volumeParam);
+    // Keep the requested region when it lists this volume (for example the
+    // torso CT under "Abdomen and pelvis"); otherwise use the volume's home region.
+    const requested = regionParam ? exploreRegionById(regionParam) : null;
+    const r = requested && requested.volumeIds.includes(volumeParam) ? requested : exploreRegionForVolume(volumeParam);
+    if (r && vol) {
+      const valid = structureParam && vol.structures.some((st) => String(st.id) === structureParam);
+      return { regionId: r.id, imageId: null, stackId: null, volumeId: volumeParam, structureId: valid ? structureParam : null, tour: false };
+    }
+  }
   if (stackParam) {
     const r = exploreRegionForStack(stackParam);
-    if (r) return { regionId: r.id, imageId: null, stackId: stackParam, structureId: null, tour: false };
+    if (r) return { regionId: r.id, imageId: null, stackId: stackParam, volumeId: null, structureId: null, tour: false };
   }
   if (regionParam) region = exploreRegionById(regionParam);
   if (!region) region = exploreRegionById("knee") ?? EXPLORE_REGIONS[0];
-  const defaultImage = defaultImageForRegion(region);
-  return {
-    regionId: region.id,
-    imageId: defaultImage,
-    stackId: defaultImage ? null : region.stackIds[0] ?? null,
-    structureId: null,
-    tour: false,
-  };
+  return { regionId: region.id, ...defaultView(region), structureId: null, tour: false };
 }
 
 export function ExploreClient() {
@@ -298,6 +316,7 @@ export function ExploreClient() {
   const [regionId, setRegionId] = useState(initial.regionId);
   const [imageId, setImageId] = useState<string | null>(initial.imageId);
   const [stackId, setStackId] = useState<string | null>(initial.stackId);
+  const [volumeId, setVolumeId] = useState<string | null>(initial.volumeId);
   const [structureId, setStructureId] = useState<string | null>(initial.structureId);
   const [tourStep, setTourStep] = useState<number | null>(initial.tour ? 0 : null);
   const tourFirstRef = useRef<string | null>(initial.structureId);
@@ -328,6 +347,7 @@ export function ExploreClient() {
     setRegionId(next.regionId);
     setImageId(next.imageId);
     setStackId(next.stackId);
+    setVolumeId(next.volumeId);
     setStructureId(next.structureId);
     tourFirstRef.current = next.structureId;
     setTourStep(next.tour ? 0 : null);
@@ -337,7 +357,7 @@ export function ExploreClient() {
   const region = useMemo(() => exploreRegionById(regionId) ?? EXPLORE_REGIONS[0], [regionId]);
   const annotated = imageId ? annotationForImage(imageId) : null;
 
-  const syncUrl = useCallback((next: { regionId: string; imageId: string | null; stackId: string | null; structureId: string | null }) => {
+  const syncUrl = useCallback((next: { regionId: string; imageId: string | null; stackId: string | null; volumeId?: string | null; structureId: string | null }) => {
     try {
       const url = new URL(window.location.href);
       url.searchParams.set("region", next.regionId);
@@ -345,6 +365,8 @@ export function ExploreClient() {
       else url.searchParams.delete("image");
       if (next.stackId) url.searchParams.set("stack", next.stackId);
       else url.searchParams.delete("stack");
+      if (next.volumeId) url.searchParams.set("volume", next.volumeId);
+      else url.searchParams.delete("volume");
       if (next.structureId) url.searchParams.set("structure", next.structureId);
       else url.searchParams.delete("structure");
       url.searchParams.delete("tour");
@@ -358,37 +380,48 @@ export function ExploreClient() {
   const chooseRegion = (id: string) => {
     const r = exploreRegionById(id);
     if (!r) return;
-    const nextImage = defaultImageForRegion(r);
-    const nextStack = nextImage ? null : r.stackIds[0] ?? null;
+    const next = defaultView(r);
     setRegionId(id);
-    setImageId(nextImage);
-    setStackId(nextStack);
+    setImageId(next.imageId);
+    setStackId(next.stackId);
+    setVolumeId(next.volumeId);
     setStructureId(null);
-    syncUrl({ regionId: id, imageId: nextImage, stackId: nextStack, structureId: null });
+    syncUrl({ regionId: id, ...next, structureId: null });
     track("view_changed", "explore", { view: "region", region: id });
   };
 
   const chooseImage = (id: string) => {
     setImageId(id);
     setStackId(null);
+    setVolumeId(null);
     setStructureId(null);
-    syncUrl({ regionId, imageId: id, stackId: null, structureId: null });
+    syncUrl({ regionId, imageId: id, stackId: null, volumeId: null, structureId: null });
     track("view_changed", "explore", { view: "image", image: id });
   };
 
   const chooseStack = (id: string) => {
     setImageId(null);
     setStackId(id);
+    setVolumeId(null);
     setStructureId(null);
-    syncUrl({ regionId, imageId: null, stackId: id, structureId: null });
+    syncUrl({ regionId, imageId: null, stackId: id, volumeId: null, structureId: null });
     track("view_changed", "explore", { view: "stack", stack: id });
+  };
+
+  const chooseVolume = (id: string) => {
+    setImageId(null);
+    setStackId(null);
+    setVolumeId(id);
+    setStructureId(null);
+    syncUrl({ regionId, imageId: null, stackId: null, volumeId: id, structureId: null });
+    track("view_changed", "explore", { view: "volume", volume: id });
   };
 
   const onStructureChange = useCallback(
     (s: { id: string } | null) => {
       const nextId = s ? s.id : null;
       setStructureId(nextId);
-      syncUrl({ regionId, imageId, stackId, structureId: nextId });
+      syncUrl({ regionId, imageId, stackId, volumeId, structureId: nextId });
       if (!s) return;
       if (tourStep === 0) {
         tourFirstRef.current = s.id;
@@ -397,17 +430,18 @@ export function ExploreClient() {
         setTourStep(2);
       }
     },
-    [imageId, regionId, stackId, syncUrl, tourStep],
+    [imageId, regionId, stackId, syncUrl, tourStep, volumeId],
   );
 
   const startTour = () => {
     setRegionId("knee");
     setImageId("knee-ap");
     setStackId(null);
+    setVolumeId(null);
     setStructureId(null);
     tourFirstRef.current = null;
     setTourStep(0);
-    syncUrl({ regionId: "knee", imageId: "knee-ap", stackId: null, structureId: null });
+    syncUrl({ regionId: "knee", imageId: "knee-ap", stackId: null, volumeId: null, structureId: null });
     track("onboarding_started", "explore", { entry: "explore_button" });
   };
 
@@ -455,7 +489,7 @@ export function ExploreClient() {
             Pick a body part. See what you are looking at.
           </h1>
           <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">
-            Real public X-rays, CT slices and MRI images. Hover or tap a structure to identify it. Outline labels are draft, unreviewed annotations on {interactiveCount} images; every other image is shown as published, without invented labels.
+            Real public X-rays, CT and MRI. Hover or tap to identify structures: draft outlines cover {interactiveCount} X-rays, and {VOLUME_COUNT} real volumes carry {VOLUME_LABEL_COUNT} dataset labels across three planes. Every image without labels is shown as published, without invented boundaries.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -473,7 +507,7 @@ export function ExploreClient() {
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
           {EXPLORE_REGIONS.map((r) => {
             const active = r.id === region.id;
-            const count = r.imageIds.length + r.stackIds.length;
+            const count = r.imageIds.length + r.stackIds.length + r.volumeIds.length + r.caseIds.length;
             return (
               <button
                 key={r.id}
@@ -497,6 +531,8 @@ export function ExploreClient() {
                     new Set([
                       ...r.imageIds.map((id) => referenceImageById(id)?.modality).filter(Boolean),
                       ...r.stackIds.map((id) => referenceStackById(id)?.modality).filter(Boolean),
+                      ...r.volumeIds.map((id) => (volumeById(id) ? `${volumeById(id)!.modality} volume` : null)).filter(Boolean),
+                      ...(r.caseIds.length ? ["case"] : []),
                     ]),
                   ).join(" + ")}
                 </span>
@@ -533,6 +569,26 @@ export function ExploreClient() {
             </button>
           );
         })}
+        {region.volumeIds.map((id) => {
+          const vol = volumeById(id);
+          if (!vol) return null;
+          const active = volumeId === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => chooseVolume(id)}
+              aria-pressed={active}
+              className={clsx(
+                "inline-flex min-h-10 items-center gap-2 rounded-md border px-3 text-[12px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                active ? "border-teal bg-teal-soft text-ink" : "border-line bg-surface text-muted hover:border-line-strong hover:text-ink",
+              )}
+            >
+              <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-faint">{vol.modality}</span>
+              {vol.shortTitle} · {vol.structures.length} labels · 3 planes
+            </button>
+          );
+        })}
         {region.stackIds.map((id) => {
           const stack = referenceStackById(id);
           if (!stack) return null;
@@ -555,6 +611,26 @@ export function ExploreClient() {
         })}
       </div>
 
+      {region.caseIds.length > 0 ? (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label={`Documented cases for ${region.name}`}>
+          <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">Documented cases (not normal anatomy):</span>
+          {region.caseIds.map((id) => {
+            const item = caseById(id);
+            if (!item) return null;
+            return (
+              <Link
+                key={id}
+                href={`/cases#${id}`}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-warn/40 bg-warn-soft/50 px-2.5 text-[12px] font-medium text-ink hover:border-warn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              >
+                {item.shortTitle}
+                <ArrowUpRight size={11} aria-hidden />
+              </Link>
+            );
+          })}
+        </div>
+      ) : null}
+
       {/* Viewer */}
       <section aria-label="Image viewer" className="mt-4">
         {annotated && imageId ? (
@@ -567,11 +643,34 @@ export function ExploreClient() {
             onStructureChange={onStructureChange}
             heightClass="h-[380px] sm:h-[540px] xl:h-[600px]"
           />
+        ) : volumeId ? (
+          <VolumeViewer key={volumeId} volumeId={volumeId} initialStructureId={structureId} onStructureChange={(id) => onStructureChange(id ? { id } : null)} />
         ) : stackId ? (
           <StackExplorer stackId={stackId} />
         ) : imageId ? (
           <PlainImageViewer imageId={imageId} />
-        ) : null}
+        ) : (
+          <div className="rounded-lg border border-line bg-surface p-5">
+            <div className="eyebrow">{region.name}</div>
+            <h2 className="mt-1.5 font-display text-[20px] font-semibold text-ink">
+              {region.caseIds.length > 0 ? "A documented case is the viewable example for this region" : "No viewable example yet"}
+            </h2>
+            <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted">{region.blurb}</p>
+            {region.caseIds.length > 0 ? (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {region.caseIds.map((id) => {
+                  const item = caseById(id);
+                  if (!item) return null;
+                  return (
+                    <Link key={id} href={`/cases#${id}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-line bg-surface px-3.5 text-[12.5px] font-medium text-ink hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+                      Open the case: {item.title} <ArrowUpRight size={12} aria-hidden />
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+        )}
       </section>
 
       {/* Below viewer */}
@@ -579,7 +678,8 @@ export function ExploreClient() {
         <div>
           <h2 className="font-display text-[19px] font-semibold text-ink">About these outlines</h2>
           <ul className="mt-2 space-y-1.5 text-[12.5px] leading-relaxed text-muted">
-            <li>• {ANNOTATED_IMAGES.length} images carry {ANNOTATION_STRUCTURE_COUNT} draft outlines in total. Each outline is marked <span className="font-medium text-ink">not medically reviewed</span>.</li>
+            <li>• {ANNOTATED_IMAGES.length} X-rays carry {ANNOTATION_STRUCTURE_COUNT} draft outlines in total. Each outline is marked <span className="font-medium text-ink">not medically reviewed</span>.</li>
+            <li>• {VOLUME_COUNT} real volumes carry {VOLUME_LABEL_COUNT} labels from the source dataset&apos;s automatic segmentation (CT: {volumeById("ct-torso")?.structures.length ?? 0} structures; MRI: {volumeById("mri-spine")?.structures.length ?? 0} structures), plus {VOLUME_MESH_COUNT} simplified 3D surfaces derived from the CT labels. They are unreviewed dataset output, not expert annotations.</li>
             <li>• Methods used: {Array.from(new Set(ANNOTATED_IMAGES.map((i) => annotationMethodLabel(i.annotationMethod)))).join("; ")}.</li>
             <li>• Dashed outlines mark a structure that overlaps another on that view (for example the patella over the femur on the knee AP view).</li>
             <li>• Adjacent unlabelled images and CT stacks stay available without outlines. No boundaries are invented for them.</li>
@@ -596,6 +696,9 @@ export function ExploreClient() {
             ) : null}
             <Link href="/learn#daily-challenge" className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-line bg-surface px-3.5 text-[12.5px] font-medium text-ink hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
               Daily anatomy challenge <ArrowRight size={13} aria-hidden />
+            </Link>
+            <Link href="/cases" className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-line bg-surface px-3.5 text-[12.5px] font-medium text-muted hover:border-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+              Documented cases <ArrowUpRight size={13} aria-hidden />
             </Link>
             <Link href="/reference" className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-line bg-surface px-3.5 text-[12.5px] font-medium text-muted hover:border-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
               Full reference gallery <ArrowUpRight size={13} aria-hidden />

@@ -1,12 +1,17 @@
 import { describe, expect, test } from "bun:test";
 import { buildSearchIndex, EMPTY_SEARCH_FILTERS, searchFacets, searchItems } from "./search";
+import { COUNTS } from "./contentCounts";
 
 const items = buildSearchIndex(null);
 
 describe("local search index", () => {
-  test("includes all public reference selections and lessons", () => {
-    expect(items.filter((i) => i.kind === "imaging").length).toBe(19);
-    expect(items.filter((i) => i.kind === "lesson").length).toBe(12);
+  test("includes all public reference selections, volumes, cases and lessons", () => {
+    expect(items.filter((i) => i.kind === "imaging").length).toBe(
+      COUNTS.referenceImages + COUNTS.ctStacks + COUNTS.volumes + COUNTS.cases,
+    );
+    expect(items.some((i) => i.id === "imaging:ct-torso")).toBe(true);
+    expect(items.some((i) => i.id === "case:acl-tear")).toBe(true);
+    expect(items.filter((i) => i.kind === "lesson").length).toBe(COUNTS.lessons);
     expect(items.filter((i) => i.kind === "research").length).toBeGreaterThanOrEqual(5);
   });
 
@@ -19,12 +24,15 @@ describe("local search index", () => {
 
   test("filters by kind, modality, region and view", () => {
     const xrays = searchItems(items, "", { ...EMPTY_SEARCH_FILTERS, kind: "imaging", modality: "X-ray" });
-    expect(xrays.length).toBe(15);
+    expect(xrays.length).toBe(COUNTS.xrayImages);
     const knee = searchItems(items, "", { ...EMPTY_SEARCH_FILTERS, kind: "imaging", region: "Knee" });
-    expect(knee.length).toBe(4);
+    expect(knee.length).toBe(10); // 4 reference slices + 6 knee cases
+    expect(knee.some((i) => i.id === "case:acl-tear")).toBe(true);
     const axial = searchItems(items, "", { ...EMPTY_SEARCH_FILTERS, view: "Axial" });
     expect(axial.every((i) => i.kind === "imaging")).toBe(true);
-    expect(axial.length).toBe(2);
+    expect(axial.length).toBeGreaterThanOrEqual(3);
+    const mpr = searchItems(items, "", { ...EMPTY_SEARCH_FILTERS, view: "MPR" });
+    expect(mpr.map((i) => i.id).sort()).toEqual(["imaging:ct-torso", "imaging:mri-spine"]);
   });
 
   test("facets only include values present in the data", () => {
@@ -60,13 +68,13 @@ describe("local search index", () => {
           limitations: "",
         },
         {
-          id: "skull",
-          name: "Skull",
-          latin_name: "Cranium",
+          id: "scaphoid",
+          name: "Scaphoid",
+          latin_name: "Os scaphoideum",
           kind: "bone",
           region: "axial_skeleton",
-          aliases: ["cranium"],
-          description: "Skull",
+          aliases: ["carpal navicular"],
+          description: "Scaphoid",
           coverage: { status: "anatomy_reference_only", label: "Reference only", summary: "" },
           datasets: [],
           models: [],
@@ -80,9 +88,9 @@ describe("local search index", () => {
     const index = buildSearchIndex(anatomy as never);
     const neck = searchItems(index, "neck");
     expect(neck.some((i) => i.id === "anatomy:cervical_spine")).toBe(true);
-    const cranium = searchItems(index, "cranium");
-    expect(cranium.some((i) => i.id === "anatomy:skull")).toBe(true);
-    expect(cranium.find((i) => i.id === "anatomy:skull")?.availability).toBe("reference-only");
-    expect(searchItems(index, "skull", { ...EMPTY_SEARCH_FILTERS, availability: "reference-only" }).some((i) => i.id === "anatomy:skull")).toBe(true);
+    const navicular = searchItems(index, "carpal navicular");
+    expect(navicular.some((i) => i.id === "anatomy:scaphoid")).toBe(true);
+    expect(navicular.find((i) => i.id === "anatomy:scaphoid")?.availability).toBe("reference-only");
+    expect(searchItems(index, "scaphoid", { ...EMPTY_SEARCH_FILTERS, availability: "reference-only" }).some((i) => i.id === "anatomy:scaphoid")).toBe(true);
   });
 });

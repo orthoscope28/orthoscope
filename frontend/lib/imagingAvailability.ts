@@ -1,17 +1,19 @@
 /**
- * Public imaging availability. Mirrors configs/imaging_availability.json (the
- * source of truth for content review). Only public, cleared content is listed:
+ * Public imaging availability (OrthoScope 2.0, second pass).
+ * Mirrors configs/imaging_availability.json, which is kept in sync by
+ * tests/test_reference_images.py. Only public, cleared content is listed:
  * private atlas preview entries must never be added here.
  *
  * Public viewable content:
- * - 3 synthetic knee MRI exams (model exercise with verified heatmaps)
+ * - 3 synthetic knee MRI exams (Research model exercise with verified heatmaps)
  * - 2 public CT slice stacks (chest; abdomen and pelvis) on /reference
- * - 15 public X-rays (chest, shoulder, elbow, wrist, hand, knee, ankle, foot, cervical spine)
- * - 2 public knee MRI reference slices (CC BY-SA 4.0)
- * Reference images are normal-anatomy examples from Wikimedia Commons and are
- * not medically reviewed by OrthoScope.
+ * - 1 real CT volume (70 labelled structures) and 1 real MRI volume (10 labels)
+ * - 41 reference images: 32 X-rays, 6 MRI slices and 3 CT slices
+ * - 13 documented pathology cases (21 images) on /cases
+ * Reference images, volumes and cases are from public sources and are not
+ * medically reviewed by OrthoScope unless stated otherwise (nowhere, yet).
  */
-export type AvailabilityCategoryId = "real_ct" | "real_mri" | "xray" | "bone_model" | "simulated" | "reference_only";
+export type AvailabilityCategoryId = "real_ct" | "real_mri" | "xray" | "three_d" | "simulated" | "reference_only";
 
 export interface AvailabilityCategory {
   id: AvailabilityCategoryId;
@@ -37,27 +39,28 @@ export const IMAGING_CATEGORIES: AvailabilityCategory[] = [
     label: "Real CT imaging",
     state: "available",
     detail:
-      "Two public normal-anatomy CT slice stacks on Reference images: chest, and abdomen/pelvis. Each shows 40 evenly spaced axial slices, not DICOM, with no measurements and no OrthoScope medical review.",
+      "Two 40-slice CT stacks (chest; abdomen and pelvis) and one real CT volume (Torso CT, TotalSegmentator CT-Lite case s0147, CC BY 4.0) with 70 labelled structures, axial/coronal/sagittal planes, shared crosshair and window/level controls. Three single head CT slices are also online. Not DICOM; not medically reviewed.",
   },
   {
     id: "real_mri",
     label: "Real MRI imaging",
     state: "available",
     detail:
-      "Two public single-slice knee MRI reference images (CC BY-SA 4.0) on Reference images. They are separate from the simulated knee MRI model exercise; no real diagnostic stack or heatmap is included.",
+      "Six single MRI slices (knee T1 and PD fat-suppressed; brain T1 and T2; two shoulder labrum variants) and one real sagittal spine MRI volume (TotalSegmentator MRI v3 case s0666, CC BY 4.0) with 10 labelled structures. Separate from the simulated knee MRI model exercise.",
   },
   {
     id: "xray",
     label: "X-ray imaging",
     state: "available",
     detail:
-      "15 public normal-anatomy X-rays on Reference images: chest, shoulder, elbow, wrist, hand, knee, ankle, foot and cervical spine. 13 are CC0 1.0; the 2 cervical spine views are public domain under US medical-imaging rules (Wikimedia VRT ticket 2018030210000886). X-rays are never converted into MRI-like slices.",
+      "32 public normal-anatomy X-rays covering chest, shoulder (Grashey, Y and axial), elbow, wrist, hand, fingers, pelvis, hip, femur, knee, tibia, ankle, foot, toes, lumbar spine, cervical spine, skull and jaw. Licences: CC0 1.0, public domain (UC San Diego Health, Wikimedia VRT ticket 2018030210000886; 1924 print), CC BY 4.0 and CC BY-SA 4.0/3.0. X-rays are never converted into MRI-like slices.",
   },
   {
-    id: "bone_model",
-    label: "Anatomical bone model",
-    state: "none_public",
-    detail: "No bone model is public yet; finger and foot models are unreviewed and private.",
+    id: "three_d",
+    label: "3D surface models",
+    state: "available",
+    detail:
+      "10 simplified surfaces derived from the CT dataset label masks (marching cubes with decimation; liver, spleen, kidneys, stomach, heart, aorta, pancreas, bladder, one lumbar vertebra, right hip bone, left femur). Teaching aids only; not measured anatomy and not medically reviewed.",
   },
   {
     id: "simulated",
@@ -67,9 +70,10 @@ export const IMAGING_CATEGORIES: AvailabilityCategory[] = [
   },
   {
     id: "reference_only",
-    label: "Reference only",
+    label: "Documented cases",
     state: "reference",
-    detail: "Anatomy entries with no viewable image in this edition.",
+    detail:
+      "13 documented pathology cases (21 images) on /cases, kept separate from normal-anatomy references. Text is general teaching based on the source descriptions; not medically reviewed.",
   },
 ];
 
@@ -78,33 +82,33 @@ export const IMAGING_REGIONS: AvailabilityRegion[] = [
     priority: 1,
     id: "knee",
     name: "Knee",
-    modality: "simulated MRI, X-ray, MRI slice",
-    category: "simulated",
+    modality: "X-ray, MRI slices, cases",
+    category: "xray",
     available: true,
     structure_ids: ["knee_joint", "femur", "tibia", "fibula", "patella", "ligaments", "menisci", "cartilage", "tendons"],
     detail:
-      "Simulated knee MRI: 3 synthetic exams, 3 planes, with model heatmaps. Public reference: 2 knee X-rays (CC0 1.0) and 2 single knee MRI slices (CC BY-SA 4.0).",
+      "2 annotated knee X-rays, 2 knee MRI slices, 6 documented cases (tibial plateau fracture X-ray vs CT, ACL tear, Baker cyst, discoid meniscus, osteoarthritis, patellar dislocation). Simulated knee MRI in Research.",
   },
   {
     priority: 2,
     id: "shoulder",
     name: "Shoulder",
-    modality: "X-ray, CT stack",
+    modality: "X-ray, MRI slices, case",
     category: "xray",
     available: true,
     structure_ids: ["shoulder_joint", "scapula", "clavicle", "humerus"],
     detail:
-      "2 public shoulder X-rays (Grashey and Y views, CC0 1.0); shoulders also appear in the chest CT stack. Source notes a history of recurrent dislocation with no abnormality on these views.",
+      "3 public shoulder X-rays (Grashey, Y and axial; axial by Hellerhoff), 2 MRI slices of normal labrum variants (sublabral recess, Buford complex), 1 dislocation case with Bankart and Hill-Sachs lesions, and the shoulder AP vs axial comparison.",
   },
   {
     priority: 3,
     id: "elbow",
     name: "Elbow",
-    modality: "X-ray",
+    modality: "X-ray, case",
     category: "xray",
     available: true,
     structure_ids: ["elbow_joint", "humerus", "radius", "ulna"],
-    detail: "2 public elbow X-rays (AP and lateral, CC0 1.0). Source reports normal anatomy and no injury.",
+    detail: "2 public elbow X-rays (AP and lateral, CC0 1.0) and 1 case of a child's healing supracondylar fracture.",
   },
   {
     priority: 4,
@@ -114,8 +118,7 @@ export const IMAGING_REGIONS: AvailabilityRegion[] = [
     category: "xray",
     available: true,
     structure_ids: ["wrist", "radius", "ulna", "scaphoid", "lunate", "triquetrum", "pisiform", "trapezium", "trapezoid", "capitate", "hamate"],
-    detail:
-      "2 public wrist X-rays (dorsoplantar and lateral, CC0 1.0) covering the wrist, distal radius and distal ulna. The source reports normal anatomy; individual carpal bones are not labelled in this edition.",
+    detail: "2 public wrist X-rays (dorsoplantar and lateral, CC0 1.0). Individual carpal bones are not labelled.",
   },
   {
     priority: 5,
@@ -125,70 +128,72 @@ export const IMAGING_REGIONS: AvailabilityRegion[] = [
     category: "xray",
     available: true,
     structure_ids: ["hand", "metacarpals", "hand_phalanges", "thumb"],
-    detail: "1 public hand X-ray (dorsoplantar, CC0 1.0), normal per source. Finger bone shape models stay private and unreviewed.",
+    detail:
+      "3 public hand X-rays (dorsoplantar annotated, lateral, oblique) and 1 fifth-finger X-ray showing a normal nutrient canal. Hand oblique vs lateral comparison available.",
   },
   {
     priority: 6,
     id: "cervical_spine",
     name: "Cervical spine",
-    modality: "X-ray",
+    modality: "X-ray, CT volume",
     category: "xray",
     available: true,
     structure_ids: ["cervical_spine", "vertebral_column"],
     detail:
-      "2 public normal-anatomy cervical spine X-rays (anteroposterior and lateral; public domain under US medical-imaging rules, Wikimedia VRT ticket 2018030210000886), from UC San Diego Health via Bonepit. The source describes a normal cervical spine in a 20-year-old male. Not medically reviewed by OrthoScope.",
+      "2 public cervical spine X-rays (AP and lateral; public domain under US medical-imaging rules, Wikimedia VRT ticket 2018030210000886), from UC San Diego Health. C1–C7 are also labelled in the CT volume.",
   },
   {
     priority: 7,
     id: "thoracic_spine",
     name: "Thoracic spine",
-    modality: "CT stack, chest X-ray",
+    modality: "X-ray, CT stack, CT volume",
     category: "real_ct",
     available: true,
     structure_ids: ["thoracic_spine", "ribs", "vertebral_column"],
     detail:
-      "Thoracic spine appears in the chest CT stack and chest X-ray. The CT source notes mild degenerative vertebral changes. Not medically reviewed by OrthoScope.",
+      "Thoracic spine on the lateral chest radiograph, in the chest CT stack, and labelled as T8–T12 in the CT volume (dataset labels, unreviewed).",
   },
   {
     priority: 8,
     id: "lumbar_spine",
     name: "Lumbar spine",
-    modality: "CT stack",
-    category: "real_ct",
+    modality: "X-ray, MRI volume, CT volume",
+    category: "xray",
     available: true,
     structure_ids: ["lumbar_spine", "sacrum", "intervertebral_discs", "vertebral_column"],
-    detail: "Lumbar spine and sacrum appear in lower slices of the abdomen and pelvis CT stack (40-slice sample). Not medically reviewed by OrthoScope.",
+    detail:
+      "AP and lateral lumbar spine X-rays of a 34-year-old man (CC BY-SA 4.0), plus a sagittal spine MRI volume (vertebrae, discs, spinal cord) and T12–L5, S1 and sacrum labels in the CT volume.",
   },
   {
     priority: 9,
     id: "pelvis",
     name: "Pelvis",
-    modality: "CT stack",
-    category: "real_ct",
+    modality: "X-ray, CT stack, CT volume",
+    category: "xray",
     available: true,
     structure_ids: ["pelvis", "ilium", "ischium", "pubis", "sacrum"],
-    detail: "Pelvis, ilium, ischium, pubis and sacrum appear in the abdomen and pelvis CT stack. Not medically reviewed by OrthoScope.",
+    detail: "AP pelvis X-ray of an 18-year-old man (public domain, UC San Diego Health), the abdomen/pelvis CT stack and the CT volume (sacrum and both hip bones labelled).",
   },
   {
     priority: 10,
     id: "hip",
     name: "Hip",
-    modality: "CT stack",
-    category: "real_ct",
+    modality: "X-ray, CT stack, CT volume, case",
+    category: "xray",
     available: true,
     structure_ids: ["hip_joint", "femur", "pelvis"],
-    detail: "Hip joints and proximal femora appear in lower slices of the abdomen and pelvis CT stack. No dedicated hip X-ray yet. Not medically reviewed by OrthoScope.",
+    detail:
+      "Dedicated AP hip X-ray (CC0 1.0, small 330 × 280 source), hip joints in the CT stack and volume (hip bones and femora labelled), and 1 hip fracture case with X-ray and CT.",
   },
   {
     priority: 11,
     id: "ankle",
     name: "Ankle",
-    modality: "X-ray",
+    modality: "X-ray, cases",
     category: "xray",
     available: true,
     structure_ids: ["ankle_joint", "tibia", "fibula", "talus"],
-    detail:
-      "2 public ankle X-rays (frontal and lateral, CC0 1.0). Source reports no injury; the lateral view is noted as somewhat suboptimal.",
+    detail: "3 public ankle X-rays (frontal, lateral, lateral oblique; CC0 1.0), 1 ankle fracture case (Danis-Weber) and 1 Achilles tendon rupture case.",
   },
   {
     priority: 12,
@@ -198,40 +203,39 @@ export const IMAGING_REGIONS: AvailabilityRegion[] = [
     category: "xray",
     available: true,
     structure_ids: ["foot", "talus", "calcaneus", "navicular", "cuboid", "cuneiforms", "metatarsals", "toe_phalanges"],
-    detail:
-      "1 public foot X-ray (dorsoplantar, CC0 1.0) covering the foot, metatarsals and phalanges, normal per source. The foot bone model stays private and unreviewed.",
+    detail: "2 public foot X-rays (dorsoplantar and lateral) and 1 lateral second-toe X-ray showing the flexion angle at the proximal interphalangeal joint (CC0 1.0).",
   },
   {
     priority: 13,
     id: "ribs_sternum",
     name: "Ribs and sternum",
-    modality: "CT stack, chest X-ray",
+    modality: "X-ray, CT stack, CT volume, case",
     category: "real_ct",
     available: true,
     structure_ids: ["ribs", "sternum", "thoracic_spine"],
-    detail:
-      "Ribs and sternum appear on the chest CT stack; ribs, clavicles and scapulae appear on the chest X-ray. Not medically reviewed by OrthoScope.",
+    detail: "Ribs and sternum on the chest X-rays, CT stack and CT volume (ribs, sternum and costal cartilages labelled), plus 1 rib fracture case.",
   },
   {
     priority: 14,
     id: "skull_jaw",
     name: "Skull and jaw",
-    modality: null,
-    category: "reference_only",
-    available: false,
+    modality: "X-ray, CT slices, MRI slices",
+    category: "xray",
+    available: true,
     structure_ids: ["skull", "mandible"],
-    detail: "Reference only. No skull or jaw reference image is included yet.",
+    detail:
+      "Historical lateral skull X-ray of a normal adult (1924), panoramic jaw X-ray (CC BY 4.0), 3 single head CT slices (axial, coronal, sagittal) and 2 brain MRI slices (T1, T2).",
   },
   {
     priority: 15,
     id: "other_extremities",
     name: "Remaining extremity structures",
-    modality: "X-ray, CT stack",
+    modality: "X-ray, CT volume, case",
     category: "xray",
     available: true,
     structure_ids: ["clavicle", "radius", "ulna", "metacarpals", "hand_phalanges", "metatarsals", "toe_phalanges"],
     detail:
-      "Clavicle, radius, ulna, metacarpals, hand phalanges, metatarsals and toe phalanges appear in the region-specific X-ray and CT reference images.",
+      "Humerus (upper arm X-ray and CT volume labels), femur (X-ray and CT volume labels), radius and ulna (elbow and wrist X-rays), and a forearm fracture case. No openly licensed normal forearm X-ray was found.",
   },
 ];
 

@@ -1,0 +1,778 @@
+{
+  "schema": "orthoscope-cases/1",
+  "generated": "2026-12-29",
+  "note": "Documented pathology cases built from images whose source page describes the finding. OrthoScope has not had these cases reviewed by a clinician.",
+  "images": [
+    {
+      "id": "tibial-plateau-xray",
+      "caseId": "tibial-plateau-fracture",
+      "title": "Tibial plateau fracture — X-ray",
+      "modality": "X-ray",
+      "file": "/reference-images/cases/tibial-plateau-xray.jpg",
+      "width": 836,
+      "height": 1000,
+      "bytes": 93580,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Lateral_Tibial_Plateau_fracture_XRay_with_Depression.jpg",
+      "sourceFile": "Lateral Tibial Plateau fracture XRay with Depression.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Lateral_Tibial_Plateau_fracture_XRay_with_Depression.jpg",
+      "author": "LottieLattes",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "LottieLattes (Wikimedia Commons), CC BY-SA 4.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Lateral knee radiograph of a lateral tibial plateau fracture with a depressed articular fragment. The source image does not say which knee or give the patient's age.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Lateral Tibial Plateau fracture XRay with Depression"
+    },
+    {
+      "id": "tibial-plateau-ct",
+      "caseId": "tibial-plateau-fracture",
+      "title": "Tibial plateau fracture — CT 3D view",
+      "modality": "CT, 3D bone reconstruction",
+      "file": "/reference-images/cases/tibial-plateau-ct.jpg",
+      "width": 680,
+      "height": 680,
+      "bytes": 24503,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Lateral_Tibial_Plateau_fracture_CT_with_Depression.jpg",
+      "sourceFile": "Lateral Tibial Plateau fracture CT with Depression.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/99/Lateral_Tibial_Plateau_fracture_CT_with_Depression.jpg",
+      "author": "LottieLattes",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "LottieLattes (Wikimedia Commons), CC BY-SA 4.0",
+      "changes": "Converted to grayscale JPEG, metadata removed.",
+      "description": "Three-dimensional CT bone reconstruction of a lateral tibial plateau fracture with depression, from the same case as the X-ray. The source does not include slice images or measurements.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Lateral Tibial Plateau fracture CT with Depression Scan"
+    },
+    {
+      "id": "acl-t1",
+      "caseId": "acl-tear",
+      "title": "Torn anterior cruciate ligament — T1 MRI",
+      "modality": "MRI, T1-weighted",
+      "file": "/reference-images/cases/acl-t1.jpg",
+      "width": 817,
+      "height": 1000,
+      "bytes": 93691,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:MRT_VKB-Riss_T1.jpg",
+      "sourceFile": "MRT VKB-Riss T1.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/74/MRT_VKB-Riss_T1.jpg",
+      "author": "Hellerhoff",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Hellerhoff (Wikimedia Commons), CC BY-SA 3.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Sagittal T1-weighted MRI of a knee with a torn anterior cruciate ligament (VKB-Riss). The source page gives no clinical details.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Ruptur des vorderen Kreuzbandes in der MRT T1."
+    },
+    {
+      "id": "acl-pd",
+      "caseId": "acl-tear",
+      "title": "Torn anterior cruciate ligament — PD MRI",
+      "modality": "MRI, proton density",
+      "file": "/reference-images/cases/acl-pd.jpg",
+      "width": 867,
+      "height": 967,
+      "bytes": 65031,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:MRT_VKB-Riss_PDW.jpg",
+      "sourceFile": "MRT VKB-Riss PDW.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/51/MRT_VKB-Riss_PDW.jpg",
+      "author": "Hellerhoff",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Hellerhoff (Wikimedia Commons), CC BY-SA 3.0",
+      "changes": "Converted to grayscale JPEG, metadata removed.",
+      "description": "Sagittal proton density (PD) MRI of a knee with a torn anterior cruciate ligament, from the same case as the T1 image. The normal dark band of the ligament is interrupted and the ligament looks swollen and irregular.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Ruptur des vorderen Kreuzbandes in der MRT PDW."
+    },
+    {
+      "id": "acl-t1-pd-panel",
+      "caseId": "acl-tear",
+      "title": "Torn anterior cruciate ligament — T1 and PD side by side",
+      "modality": "MRI, T1 (left) and PD (right)",
+      "file": "/reference-images/cases/acl-t1-pd-panel.jpg",
+      "width": 1000,
+      "height": 797,
+      "bytes": 96298,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:VKB-Riss_MRT_T1_PDW_sag.jpg",
+      "sourceFile": "VKB-Riss MRT T1 PDW sag.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bd/VKB-Riss_MRT_T1_PDW_sag.jpg",
+      "author": "Hellerhoff",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Hellerhoff (Wikimedia Commons), CC BY-SA 3.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "One side-by-side image from the source: sagittal T1-weighted MRI on the left and sagittal proton density MRI on the right, showing a torn anterior cruciate ligament.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Vorderer Kreuzbandriss in der Magnetresonanztomographie. Links T1, rechts PDW."
+    },
+    {
+      "id": "baker-cyst-mri",
+      "caseId": "baker-cyst",
+      "title": "Baker cyst — knee MRI",
+      "modality": "MRI, four views",
+      "file": "/reference-images/cases/baker-cyst-mri.jpg",
+      "width": 842,
+      "height": 1000,
+      "bytes": 101473,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Grosse_lobulierte_Baker-Zyste_an_typischer_Stelle_26W_-_MR_-_001.jpg",
+      "sourceFile": "Grosse lobulierte Baker-Zyste an typischer Stelle 26W - MR - 001.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/03/Grosse_lobulierte_Baker-Zyste_an_typischer_Stelle_26W_-_MR_-_001.jpg",
+      "author": "Hellerhoff",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "Hellerhoff (Wikimedia Commons), CC BY-SA 4.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Four-panel knee MRI of a 26-year-old woman with a large lobulated Baker cyst between the semimembranosus tendon and the medial head of the gastrocnemius muscle at the back of the knee. The exact MRI weighting is not stated on the source page.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Große, lobulierte Baker-Zyste an typischer Stelle zwischen den Sehnen des M. semimembranosus und M. gastrocnemius caput mediale nach dorsal hindurchtretende. Eine Probepunktion war aufgrund der extremen Viskosität des gallertigen Inhaltes zur Entlastung nicht erfolgreich."
+    },
+    {
+      "id": "discoid-meniscus-mri",
+      "caseId": "discoid-meniscus",
+      "title": "Discoid meniscus — coronal PD MRI",
+      "modality": "MRI, proton density coronal",
+      "file": "/reference-images/cases/discoid-meniscus-mri.jpg",
+      "width": 639,
+      "height": 981,
+      "bytes": 71073,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Scheibenmeniskus_MRT_PDW_cor.jpg",
+      "sourceFile": "Scheibenmeniskus MRT PDW cor.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Scheibenmeniskus_MRT_PDW_cor.jpg",
+      "author": "Hellerhoff",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Hellerhoff (Wikimedia Commons), CC BY-SA 3.0",
+      "changes": "Converted to grayscale JPEG, metadata removed.",
+      "description": "Coronal proton density MRI of a knee showing a discoid meniscus (a thicker, disc-shaped meniscus). The source describes a discoid meniscus, not a tear.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Scheibenmeniskus in der MRT. PDW coronar."
+    },
+    {
+      "id": "shoulder-disloc-ap",
+      "caseId": "shoulder-dislocation",
+      "title": "Anterior shoulder dislocation — AP view before reduction",
+      "modality": "X-ray, anteroposterior",
+      "file": "/reference-images/cases/shoulder-disloc-ap.jpg",
+      "width": 622,
+      "height": 1000,
+      "bytes": 61473,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Shoulder_dislocation,_anteroposterior_before_reduction.jpg",
+      "sourceFile": "Shoulder dislocation, anteroposterior before reduction.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/34/Shoulder_dislocation%2C_anteroposterior_before_reduction.jpg",
+      "author": "Mikael Häggström, M.D.",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Mikael Häggström, M.D. (Wikimedia Commons), CC0 1.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Anteroposterior X-ray of the left shoulder of a 25-year-old man before reduction. The humeral head lies below and in front of the glenoid (anterior dislocation).",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "edit X-rays of the left shoulder of a 25 year old male who had a dislocation when trying to get up from his bed. Anteroposterior projection shows a shoulder dislocation. Y-projection shows anterior dislocation Anteroposterior projection after reduction, with internal rotation, showing a bony Bankart lesion and a Hill–Sachs lesion. Y-projection. Both before and after reduction, with lesions labeled. Vector (.svg) version is available. The bony Bankart lesion is new, as evidenced by lack of cortex on the superior part of the fragment, and is presumed to be caused by glenohumeral ligaments pulling the humerus towards the glenoid as the shoulder dislocates, causing a fracture even without significant external forces. The Hill-Sachs lesion may be old, since the patient had previous shoulder dislocations."
+    },
+    {
+      "id": "shoulder-disloc-y-after",
+      "caseId": "shoulder-dislocation",
+      "title": "Shoulder after reduction — Y view",
+      "modality": "X-ray, scapular Y view",
+      "file": "/reference-images/cases/shoulder-disloc-y-after.jpg",
+      "width": 533,
+      "height": 1000,
+      "bytes": 62715,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Shoulder_dislocation,_Y-projection_after_reduction.jpg",
+      "sourceFile": "Shoulder dislocation, Y-projection after reduction.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Shoulder_dislocation%2C_Y-projection_after_reduction.jpg",
+      "author": "Mikael Häggström, M.D.",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Mikael Häggström, M.D. (Wikimedia Commons), CC0 1.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Scapular Y view of the same left shoulder after the joint was put back in place. The humeral head is centred over the glenoid.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "edit X-rays of the left shoulder of a 25 year old male who had a dislocation when trying to get up from his bed. Anteroposterior projection shows a shoulder dislocation. Y-projection shows anterior dislocation Anteroposterior projection after reduction, with internal rotation, showing a bony Bankart lesion and a Hill–Sachs lesion. Y-projection. Both before and after reduction, with lesions labeled. Vector (.svg) version is available. The bony Bankart lesion is new, as evidenced by lack of cortex on the superior part of the fragment, and is presumed to be caused by glenohumeral ligaments pulling the humerus towards the glenoid as the shoulder dislocates, causing a fracture even without significant external forces. The Hill-Sachs lesion may be old, since the patient had previous shoulder dislocations."
+    },
+    {
+      "id": "shoulder-bankart-hillsachs-panel",
+      "caseId": "shoulder-dislocation",
+      "title": "Dislocation with Bankart and Hill-Sachs lesions — before and after reduction",
+      "modality": "X-ray, anteroposterior before and after reduction",
+      "file": "/reference-images/cases/shoulder-bankart-hillsachs-panel.jpg",
+      "width": 927,
+      "height": 573,
+      "bytes": 59557,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Shoulder_dislocation_with_Bankart_and_Hill-Sachs_lesion,_before_and_after_reduction.jpg",
+      "sourceFile": "Shoulder dislocation with Bankart and Hill-Sachs lesion, before and after reduction.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Shoulder_dislocation_with_Bankart_and_Hill-Sachs_lesion%2C_before_and_after_reduction.jpg",
+      "author": "Mikael Häggström, M.D.",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Mikael Häggström, M.D. (Wikimedia Commons), CC0 1.0",
+      "changes": "Converted to grayscale JPEG, metadata removed.",
+      "description": "Two anteroposterior views of the same left shoulder before and after reduction. The source describes a Bankart lesion (front of the glenoid rim) and a Hill-Sachs lesion (dent in the back of the humeral head) after dislocation.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "edit X-rays of the left shoulder of a 25 year old male who had a dislocation when trying to get up from his bed. Anteroposterior projection shows a shoulder dislocation. Y-projection shows anterior dislocation Anteroposterior projection after reduction, with internal rotation, showing a bony Bankart lesion and a Hill–Sachs lesion. Y-projection. Both before and after reduction, with lesions labeled. Vector (.svg) version is available. The bony Bankart lesion is new, as evidenced by lack of cortex on the superior part of the fragment, and is presumed to be caused by glenohumeral ligaments pulling the humerus towards the glenoid as the shoulder dislocates, causing a fracture even without significant external forces. The Hill-Sachs lesion may be old, since the patient had previous shoulder dislocations."
+    },
+    {
+      "id": "bankart-mri",
+      "caseId": "shoulder-dislocation",
+      "title": "Bankart lesion — axial shoulder MRI",
+      "modality": "MRI, axial",
+      "file": "/reference-images/cases/bankart-mri.jpg",
+      "width": 669,
+      "height": 683,
+      "bytes": 64523,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Bankart_L%C3%A4sion.jpg",
+      "sourceFile": "Bankart Läsion.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/76/Bankart_L%C3%A4sion.jpg",
+      "author": "Braegel",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Braegel (Wikimedia Commons), CC BY-SA 3.0",
+      "changes": "Converted to grayscale JPEG, metadata removed.",
+      "description": "Axial MRI of a shoulder. The arrow points to a tear of the front (anterior) labrum and glenoid rim, a Bankart lesion, as described by the source.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "MRT der Schulter. Der Pfeil zeigt auf einen Riß im ventralen Glenoid also in der vorderen Gelenklippe. Die ist eine typische Verletzung nach Schulterluxation. Bankart-Läsion."
+    },
+    {
+      "id": "hip-fracture-xray",
+      "caseId": "hip-fracture",
+      "title": "Hip fracture — AP X-ray",
+      "modality": "X-ray, anteroposterior",
+      "file": "/reference-images/cases/hip-fracture-xray.jpg",
+      "width": 1000,
+      "height": 707,
+      "bytes": 80957,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Laterale_Schenkelhalsfraktur_links_44W_-_CR_ap_-_001.jpg",
+      "sourceFile": "Laterale Schenkelhalsfraktur links 44W - CR ap - 001.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Laterale_Schenkelhalsfraktur_links_44W_-_CR_ap_-_001.jpg",
+      "author": "Hellerhoff",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "Hellerhoff (Wikimedia Commons), CC BY-SA 4.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Anteroposterior X-ray of the left hip of a 44-year-old with a lateral femoral neck fracture, Garden grade III (complete fracture, partly displaced). A calibration ball is included in the image.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Laterale Schenkelhalsfraktur, Garden III (komplette Fraktur, partiell disloziert) links. Mit abgebildete Kalibrierungskugel für eventuelle Planung einer Prothese."
+    },
+    {
+      "id": "hip-fracture-ct",
+      "caseId": "hip-fracture",
+      "title": "Hip fracture — coronal CT",
+      "modality": "CT, coronal reconstruction",
+      "file": "/reference-images/cases/hip-fracture-ct.jpg",
+      "width": 579,
+      "height": 581,
+      "bytes": 19497,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:CT_of_mildly_compressed_hip_fracture,_annotated.png",
+      "sourceFile": "CT of mildly compressed hip fracture, annotated.png",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2a/CT_of_mildly_compressed_hip_fracture%2C_annotated.png",
+      "author": "Mikael Häggström, M.D.",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Mikael Häggström, M.D. (Wikimedia Commons), CC0 1.0",
+      "changes": "Converted to grayscale JPEG, metadata removed.",
+      "description": "Coronal CT reconstruction of the hip of a 77-year-old after a fall, with a mildly compressed hip fracture. This image is from a different patient than the X-ray in this case.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "editA 77-year old had fallen indoors earlier the same day and presented with pain upon moving and palpation. X-ray shows a suspected mildly compressed hip fracture. Annotated image. CT scan confirms the diagnosis. Annotated image. The patient underwent surgery with Hansson pins."
+    },
+    {
+      "id": "knee-oa-xray",
+      "caseId": "knee-osteoarthritis",
+      "title": "Knee osteoarthritis — X-ray",
+      "modality": "X-ray, AP",
+      "file": "/reference-images/cases/knee-oa-xray.jpg",
+      "width": 804,
+      "height": 1000,
+      "bytes": 47196,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Osteoarthritis_on_X-ray.jpg",
+      "sourceFile": "Osteoarthritis on X-ray.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Osteoarthritis_on_X-ray.jpg",
+      "author": "James Heilman, MD",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "James Heilman, MD (Wikimedia Commons), CC BY-SA 4.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Anteroposterior X-ray of a left knee with osteoarthritis. The source points to osteophytes, narrowed joint space and increased subchondral bone density.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Osteoarthritis of the left knee. Note the osteophytes, narrowing of the joint space, and increased subchondral bone density. This is an edited version of the source image made for use in the \"Anatomist\" iOS and Android app and shared here under the terms of the source image's Share Alike Creative Commons license."
+    },
+    {
+      "id": "patella-dislocation",
+      "caseId": "patellar-dislocation",
+      "title": "Lateral patellar dislocation — before and after reduction",
+      "modality": "X-ray, AP before and after reduction",
+      "file": "/reference-images/cases/patella-dislocation.jpg",
+      "width": 1000,
+      "height": 449,
+      "bytes": 61303,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Patellaluxation.jpg",
+      "sourceFile": "Patellaluxation.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/45/Patellaluxation.jpg",
+      "author": "Hellerhoff",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Hellerhoff (Wikimedia Commons), CC BY-SA 3.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Two radiographs of the knees of one patient, left before treatment and right after reduction of a lateral patellar dislocation. The source notes that the patella is still displaced slightly outward after reduction.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Radiograph of lateral luxation of the patella. Left before treatment, right after reduction. Even after reduction, the patella is still displaced to the outside."
+    },
+    {
+      "id": "elbow-supracondylar-xray",
+      "caseId": "elbow-supracondylar-fracture",
+      "title": "Healing supracondylar humeral fracture — child",
+      "modality": "X-ray, lateral",
+      "file": "/reference-images/cases/elbow-supracondylar-xray.jpg",
+      "width": 525,
+      "height": 649,
+      "bytes": 39517,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Healing_supracondylar_fracture.jpg",
+      "sourceFile": "Healing supracondylar fracture.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Healing_supracondylar_fracture.jpg",
+      "author": "Lindsaydavidson",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Lindsaydavidson (Wikimedia Commons), CC BY-SA 3.0",
+      "changes": "Converted to grayscale JPEG, metadata removed.",
+      "description": "Lateral radiograph of a child's healing supracondylar humeral fracture after closed reduction and pinning, taken three weeks after treatment. Two metal pins are visible.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "AP radiograph of a child's healing supracondylar humeral fracture that has been treated with closed reduction and pinning. This image, taken three weeks post injury, demonstrates the benign periosteal reaction of normal healing bone."
+    },
+    {
+      "id": "achilles-avulsion-xray",
+      "caseId": "achilles-tendon-rupture",
+      "title": "Achilles tendon avulsion — lateral ankle X-ray",
+      "modality": "X-ray, lateral",
+      "file": "/reference-images/cases/achilles-avulsion-xray.jpg",
+      "width": 599,
+      "height": 725,
+      "bytes": 39652,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:AchillesTendon.jpg",
+      "sourceFile": "AchillesTendon.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/51/AchillesTendon.jpg",
+      "author": "Doc James",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "Doc James (Wikimedia Commons), CC BY-SA 4.0",
+      "changes": "Converted to grayscale JPEG, metadata removed.",
+      "description": "Lateral ankle radiograph showing a small bone fragment pulled off the heel where the Achilles tendon attaches (avulsion fracture). The source describes an avulsion fracture of the Achilles tendon.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Avulsion fracture of the Achilles tendon"
+    },
+    {
+      "id": "achilles-rupture-ultrasound",
+      "caseId": "achilles-tendon-rupture",
+      "title": "Achilles tendon rupture — ultrasound and radiograph",
+      "modality": "Ultrasound, with radiograph inset",
+      "file": "/reference-images/cases/achilles-rupture-ultrasound.jpg",
+      "width": 810,
+      "height": 1000,
+      "bytes": 128971,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Achillessehnenruptur_Sono.jpg",
+      "sourceFile": "Achillessehnenruptur Sono.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/96/Achillessehnenruptur_Sono.jpg",
+      "author": "Hellerhoff",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Hellerhoff (Wikimedia Commons), CC BY-SA 3.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Ultrasound of an Achilles tendon rupture, with a red line marking the gap over several centimetres, next to an ankle radiograph with no fracture or avulsion. This is a different patient from the avulsion X-ray in this case.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Achilles tendon rupture seen at sonography: discontinuity over several centimeters (red line). No fracture or avulsion (radiograph)."
+    },
+    {
+      "id": "rib-fracture-xray",
+      "caseId": "rib-fracture",
+      "title": "Rib fracture — chest X-ray",
+      "modality": "X-ray, frontal chest",
+      "file": "/reference-images/cases/rib-fracture-xray.jpg",
+      "width": 1000,
+      "height": 889,
+      "bytes": 74166,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:PfracturedribX.png",
+      "sourceFile": "PfracturedribX.png",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ef/PfracturedribX.png",
+      "author": "James Heilman, MD",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "James Heilman, MD (Wikimedia Commons), CC BY-SA 3.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Frontal chest X-ray with an arrow pointing to a rib fracture on the left side.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Rib fracture as seen on CXR"
+    },
+    {
+      "id": "ankle-fracture-weber",
+      "caseId": "ankle-fracture",
+      "title": "Ankle fracture — Danis-Weber classification",
+      "modality": "X-ray, frontal with coloured overlay",
+      "file": "/reference-images/cases/ankle-fracture-weber.jpg",
+      "width": 875,
+      "height": 1000,
+      "bytes": 106239,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Danis%E2%80%93Weber_classification_on_X-ray.jpg",
+      "sourceFile": "Danis–Weber classification on X-ray.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Danis%E2%80%93Weber_classification_on_X-ray.jpg",
+      "author": "Mikael Häggström, M.D.",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Mikael Häggström, M.D. (Wikimedia Commons), CC0 1.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Ankle radiograph with coloured areas showing the Danis-Weber classes A, B and C. These classes describe how high the fibula fracture sits in relation to the ankle joint line.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Danis–Weber classification on X-ray."
+    },
+    {
+      "id": "forearm-fracture-xray",
+      "caseId": "forearm-fracture",
+      "title": "Radius and ulna shaft fractures — X-ray",
+      "modality": "X-ray, forearm",
+      "file": "/reference-images/cases/forearm-fracture-xray.jpg",
+      "width": 764,
+      "height": 808,
+      "bytes": 41680,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:FracRadUlna.png",
+      "sourceFile": "FracRadUlna.png",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/72/FracRadUlna.png",
+      "author": "James Heilman, MD",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "James Heilman, MD (Wikimedia Commons), CC BY-SA 4.0",
+      "changes": "Converted to grayscale JPEG, metadata removed.",
+      "description": "Radiograph of midshaft fractures of the radius and ulna.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Midshaft fracture of the radius and ulna"
+    }
+  ],
+  "cases": [
+    {
+      "id": "tibial-plateau-fracture",
+      "title": "Tibial plateau fracture: X-ray vs CT",
+      "shortTitle": "Tibial plateau",
+      "region": "Knee",
+      "summary": "A lateral tibial plateau fracture with a depressed piece of the joint surface. The X-ray shows the fracture line and the step in the joint surface; the CT 3D view shows the shape of the plateau and the depression in three dimensions.",
+      "findings": [
+        "The tibial plateau is the flat top of the shin bone (tibia) that meets the femur in the knee joint.",
+        "A depressed fracture means a piece of the joint surface is pushed down into the bone below.",
+        "X-ray is the first test. CT shows the joint surface and the number of fragments more clearly and helps surgeons plan treatment.",
+        "A 3D CT view is a surface picture made from CT slices, not a new type of scan."
+      ],
+      "pointsToNotice": [
+        "On the X-ray, look at the outer (lateral) edge of the tibial plateau and the step under the joint line.",
+        "On the CT 3D view, look at the dent in the plateau surface and compare it with the smooth inner (medial) side."
+      ],
+      "relatedPresetId": "knee-views",
+      "normalImageIds": [
+        "knee-ap",
+        "knee-lateral"
+      ],
+      "disclosure": "Both images are by LottieLattes (Wikimedia Commons, CC BY-SA 4.0) and show the same case as described by the source. The CT is a single 3D reconstruction, not a full stack. The source does not give the patient's age, side or mechanism.",
+      "imageIds": [
+        "tibial-plateau-xray",
+        "tibial-plateau-ct"
+      ]
+    },
+    {
+      "id": "acl-tear",
+      "title": "Torn anterior cruciate ligament (ACL) on MRI",
+      "shortTitle": "ACL tear",
+      "region": "Knee",
+      "summary": "The anterior cruciate ligament (ACL) keeps the shin bone from sliding forward under the thigh bone. On MRI it runs diagonally through the middle of the knee. A torn ACL looks interrupted, swollen and irregular.",
+      "findings": [
+        "These images come from one knee. The T1-weighted image shows anatomy clearly; the proton density (PD) image gives good contrast for ligaments and fluid.",
+        "On the PD image, follow the dark band of the ACL. A normal ACL is a tight, continuous band; here it is interrupted.",
+        "ACL tears often happen during sport when the knee twists or bends sideways. MRI is used to confirm the tear and to look for other injured structures."
+      ],
+      "pointsToNotice": [
+        "Find the diagonal dark line of the ACL between the femur and tibia on both images.",
+        "Compare the outline of the ligament on T1 with the PD image. The PD image makes the swollen, irregular ligament easier to see."
+      ],
+      "relatedPresetId": "knee-mri-sequences",
+      "normalImageIds": [
+        "knee-mri-t1",
+        "knee-mri-pd-fs"
+      ],
+      "disclosure": "T1, PD and the side-by-side panel are by Hellerhoff (Wikimedia Commons, CC BY-SA 3.0) and come from the same case as described by the source. No PCL, MCL or LCL tear image with a suitable open licence was found for this release.",
+      "imageIds": [
+        "acl-t1",
+        "acl-pd",
+        "acl-t1-pd-panel"
+      ]
+    },
+    {
+      "id": "baker-cyst",
+      "title": "Baker cyst and MRI weighting",
+      "shortTitle": "Baker cyst",
+      "region": "Knee",
+      "summary": "A Baker cyst is a fluid-filled sac at the back of the knee, between two muscles. Its brightness on MRI depends on the sequence (weighting): fluid is bright on T2-weighted images and dark on T1-weighted images.",
+      "findings": [
+        "A Baker cyst sits between the tendon of the semimembranosus muscle and the medial head of the gastrocnemius muscle.",
+        "On fluid-sensitive sequences (such as T2 or PD fat-suppressed) a cyst is bright, because it contains fluid.",
+        "On T1-weighted images fluid is dark and fat is bright. A cyst can then be hard to separate from the surrounding tissue without a fluid-sensitive sequence.",
+        "The source image is a four-panel MRI of a large lobulated Baker cyst. The source page does not state the exact sequence of each panel, so no image here is labelled T1 or T2."
+      ],
+      "pointsToNotice": [
+        "Look at the multilobulated bright structure at the back of the knee on the panel where it stands out best.",
+        "Then open the knee MRI comparison (normal knee, T1 vs PD fat-suppressed) to see how fat, fluid and ligament change brightness between sequences."
+      ],
+      "relatedPresetId": "knee-mri-sequences",
+      "normalImageIds": [
+        "knee-mri-t1",
+        "knee-mri-pd-fs"
+      ],
+      "disclosure": "The Baker cyst image is by Hellerhoff (Wikimedia Commons, CC BY-SA 4.0), a 26-year-old woman, as described by the source. The weighting of each panel is not recorded in the source, so this case links to a separate normal knee pair for the T1 vs PD teaching point.",
+      "imageIds": [
+        "baker-cyst-mri"
+      ]
+    },
+    {
+      "id": "discoid-meniscus",
+      "title": "Discoid meniscus on MRI",
+      "shortTitle": "Discoid meniscus",
+      "region": "Knee",
+      "summary": "A discoid meniscus is a meniscus shaped like a thick disc instead of a C-shaped ring. It covers more of the tibial plateau and is easier to injure. This image is a coronal PD MRI that shows the discoid shape, not a tear.",
+      "findings": [
+        "The menisci are two C-shaped pads of cartilage that spread load across the knee joint.",
+        "On a coronal slice a normal meniscus looks like a small dark triangle at the edge of the joint. A discoid meniscus extends across much of the joint surface.",
+        "The source describes a discoid meniscus. It does not report a tear in this image."
+      ],
+      "pointsToNotice": [
+        "Look at the dark band of the meniscus and how far it reaches across the joint space between femur and tibia."
+      ],
+      "normalImageIds": [
+        "knee-mri-pd-fs"
+      ],
+      "disclosure": "Image by Hellerhoff (Wikimedia Commons, CC BY-SA 3.0), coronal PD MRI of a discoid meniscus as described by the source. No openly licensed, clearly documented meniscus tear image was found for this release.",
+      "imageIds": [
+        "discoid-meniscus-mri"
+      ]
+    },
+    {
+      "id": "shoulder-dislocation",
+      "title": "Anterior shoulder dislocation with Bankart and Hill-Sachs lesions",
+      "shortTitle": "Shoulder dislocation",
+      "region": "Shoulder",
+      "summary": "In an anterior shoulder dislocation the ball of the upper arm bone slips out of the socket, usually forward and down. The injury can tear the labrum at the front of the socket (Bankart lesion) and dent the back of the humeral head (Hill-Sachs lesion).",
+      "findings": [
+        "On the AP view before reduction, the humeral head sits below the glenoid instead of opposite it.",
+        "After reduction, the Y view shows the humeral head centred over the glenoid.",
+        "The labrum is a ring of cartilage around the socket. A Bankart lesion is a tear of its front (anterior) part; the axial MRI shows the arrow at the front of the glenoid.",
+        "A Hill-Sachs lesion is a dent in the back of the humeral head that appears when the head presses against the front edge of the socket during dislocation.",
+        "A normal sublabral recess or a Buford complex can look like a tear at the front of the labrum. Radiologists learn to recognise these normal variants."
+      ],
+      "pointsToNotice": [
+        "Compare the AP view before reduction with the AP views after reduction: find the humeral head and the glenoid in each.",
+        "On the axial MRI, find the arrow at the front rim of the glenoid."
+      ],
+      "relatedPresetId": "shoulder-ap-axial",
+      "normalImageIds": [
+        "shoulder-grashey",
+        "shoulder-y",
+        "shoulder-mri-sublabral",
+        "shoulder-mri-buford"
+      ],
+      "disclosure": "X-rays are by Mikael Häggström, M.D. (CC0 1.0); the axial MRI is by Braegel (CC BY-SA 3.0), all Wikimedia Commons. The X-rays and the MRI are separate patients. Normal labrum variants are in the Shoulder reference gallery with their own sources.",
+      "imageIds": [
+        "shoulder-disloc-ap",
+        "shoulder-disloc-y-after",
+        "shoulder-bankart-hillsachs-panel",
+        "bankart-mri"
+      ]
+    },
+    {
+      "id": "hip-fracture",
+      "title": "Hip fracture: X-ray vs CT",
+      "shortTitle": "Hip fracture",
+      "region": "Hip",
+      "summary": "A hip fracture is a break in the top of the femur. The X-ray shows the break in the femoral neck; CT shows the same region in cross-section and helps show how far the bone is compressed.",
+      "findings": [
+        "Hip fractures usually follow a fall in older people, or a high-energy injury in younger people.",
+        "On the AP X-ray, follow the smooth curve of the femoral neck. A break shows as a line or step across it.",
+        "CT gives cross-sectional slices. On the coronal view the fracture line and the compressed bone can be seen from front to back.",
+        "Treatment depends on where the break is and how far it is displaced. Some fractures need a metal implant or a joint replacement."
+      ],
+      "pointsToNotice": [
+        "Find the break in the femoral neck on the X-ray, next to the calibration ball.",
+        "On the CT, look for the line across the femoral neck and the change in shape of the head."
+      ],
+      "normalImageIds": [
+        "hip-normal",
+        "pelvis-ap"
+      ],
+      "disclosure": "X-ray by Hellerhoff (CC BY-SA 4.0), a 44-year-old with a left lateral femoral neck fracture. CT by Mikael Häggström, M.D. (CC0 1.0), a 77-year-old, annotated with an arrow. These are two different patients, not a matched case.",
+      "imageIds": [
+        "hip-fracture-xray",
+        "hip-fracture-ct"
+      ]
+    },
+    {
+      "id": "knee-osteoarthritis",
+      "title": "Knee osteoarthritis vs a normal knee",
+      "shortTitle": "Knee osteoarthritis",
+      "region": "Knee",
+      "summary": "Osteoarthritis is wear of the joint cartilage with changes in the bone below it. On X-ray it shows as less joint space, extra bone at the joint edges (osteophytes) and denser bone under the cartilage.",
+      "findings": [
+        "Cartilage does not show on X-ray. Its thickness is judged from the gap between the femur and tibia.",
+        "Osteophytes are small bony spurs at the edge of the joint.",
+        "Subchondral sclerosis is denser (whiter) bone just below the joint surface.",
+        "Open the normal knee X-ray in Compare to check the same features on a healthy knee."
+      ],
+      "pointsToNotice": [
+        "Compare the width of the joint space on the inner side and the outer side of the knee.",
+        "Look for spikes of bone at the edges of the femur and tibia."
+      ],
+      "relatedPresetId": "knee-oa-normal",
+      "normalImageIds": [
+        "knee-ap"
+      ],
+      "disclosure": "Case image by James Heilman, MD (Wikimedia Commons, CC BY-SA 4.0), edited version of a knee osteoarthritis X-ray. Normal knee X-ray by Mikael Häggström, M.D. (CC0 1.0). Different people.",
+      "imageIds": [
+        "knee-oa-xray"
+      ]
+    },
+    {
+      "id": "patellar-dislocation",
+      "title": "Lateral patellar dislocation",
+      "shortTitle": "Patellar dislocation",
+      "region": "Knee",
+      "summary": "In a lateral patellar dislocation the kneecap slips out of its groove to the outer side of the knee. The image shows the same patient before and after the kneecap was put back.",
+      "findings": [
+        "The patella sits in a groove on the front of the femur and slides up and down as the knee bends.",
+        "When it dislocates sideways, the knee looks deformed and cannot bend smoothly.",
+        "After reduction the patella usually returns to its groove, but the source notes it was still slightly displaced outward in this patient."
+      ],
+      "pointsToNotice": [
+        "On the left image, find the patella and see that it lies to the outer side of the femur.",
+        "On the right image, check that the patella is back in front of the femur."
+      ],
+      "normalImageIds": [
+        "knee-ap"
+      ],
+      "disclosure": "Image by Hellerhoff (Wikimedia Commons, CC BY-SA 3.0). The source shows the same patient before treatment (left) and after reduction (right).",
+      "imageIds": [
+        "patella-dislocation"
+      ]
+    },
+    {
+      "id": "elbow-supracondylar-fracture",
+      "title": "Supracondylar humeral fracture in a child",
+      "shortTitle": "Elbow fracture",
+      "region": "Elbow",
+      "summary": "A supracondylar fracture is a break of the humerus just above the elbow. It is a common elbow fracture in children. This X-ray shows the elbow three weeks after treatment with pins.",
+      "findings": [
+        "The fracture line runs across the humerus above the two condyles, where the bone is thin.",
+        "Treatment can be closed reduction (moving the bone back without surgery) and pinning with metal wires.",
+        "Callus (new bone) forms as the fracture heals, so the outline becomes less sharp over weeks."
+      ],
+      "pointsToNotice": [
+        "Find the two bright straight metal pins crossing the humerus above the elbow joint."
+      ],
+      "normalImageIds": [
+        "elbow-ap",
+        "elbow-lateral"
+      ],
+      "disclosure": "Image by Lindsaydavidson (Wikimedia Commons, CC BY-SA 3.0), as described by the source. A child's elbow, not an adult one.",
+      "imageIds": [
+        "elbow-supracondylar-xray"
+      ]
+    },
+    {
+      "id": "achilles-tendon-rupture",
+      "title": "Achilles tendon rupture",
+      "shortTitle": "Achilles rupture",
+      "region": "Ankle",
+      "summary": "The Achilles tendon joins the calf muscles to the heel bone. It can tear in the middle of the tendon, or pull a small piece of bone off the heel. Ultrasound and X-ray show different parts of this injury.",
+      "findings": [
+        "An avulsion fracture means the tendon pulls off a piece of its bony attachment; the lateral ankle X-ray shows the small bone fragment behind the heel.",
+        "An ultrasound scan can show the tendon itself: a rupture appears as a gap or dark break in the tendon fibres.",
+        "Not every Achilles rupture has a bone fragment. A normal X-ray does not rule out a torn tendon, so ultrasound or MRI may be used."
+      ],
+      "pointsToNotice": [
+        "Find the small bone fragment at the back of the heel on the X-ray.",
+        "On the ultrasound, look at the red line that marks the gap in the tendon, and at the radiograph inset with no fracture."
+      ],
+      "normalImageIds": [
+        "ankle-lateral",
+        "ankle-frontal",
+        "foot-lateral"
+      ],
+      "disclosure": "X-ray by Doc James (CC BY-SA 4.0) shows an Achilles avulsion fracture. Ultrasound and radiograph inset by Hellerhoff (CC BY-SA 3.0) show an Achilles tendon rupture with no fracture. Different patients, different tests.",
+      "imageIds": [
+        "achilles-avulsion-xray",
+        "achilles-rupture-ultrasound"
+      ]
+    },
+    {
+      "id": "rib-fracture",
+      "title": "Rib fracture on chest X-ray",
+      "shortTitle": "Rib fracture",
+      "region": "Ribs",
+      "summary": "A rib fracture is a break in one of the bones that curve around the chest. On a chest X-ray it appears as a line or step in the rib, sometimes with a shift in the rib edge.",
+      "findings": [
+        "Ribs overlap with lungs, heart and other ribs on a chest X-ray, so some fractures are hard to see.",
+        "A fracture may show as a sharp step or break in the smooth white edge of the rib.",
+        "Rib fractures often follow a fall or a direct blow to the chest."
+      ],
+      "pointsToNotice": [
+        "Follow the arrow to the fracture, then trace the same rib up and down to compare its edges."
+      ],
+      "relatedPresetId": "chest-lateral-pa",
+      "normalImageIds": [
+        "chest-pa",
+        "chest-lateral"
+      ],
+      "disclosure": "Case image by James Heilman, MD (Wikimedia Commons, CC BY-SA 3.0). Normal chest X-rays by Mikael Häggström, M.D. (CC0 1.0). Different people.",
+      "imageIds": [
+        "rib-fracture-xray"
+      ]
+    },
+    {
+      "id": "ankle-fracture",
+      "title": "Ankle fracture and the Danis-Weber classification",
+      "shortTitle": "Ankle fracture",
+      "region": "Ankle",
+      "summary": "The Danis-Weber classification groups ankle fractures by how high the fibula is broken relative to the ankle joint. The coloured areas on this X-ray show the three classes.",
+      "findings": [
+        "Weber A: the fibula is broken below the level of the ankle joint line. The syndesmosis (the band between tibia and fibula) is usually intact.",
+        "Weber B: the break is at the level of the joint line. The syndesmosis may be partly injured.",
+        "Weber C: the break is above the joint line. The syndesmosis is usually torn, and the ankle is less stable.",
+        "The higher the fracture, the more likely the ankle needs surgery."
+      ],
+      "pointsToNotice": [
+        "Find the ankle joint line, then compare it with the coloured zones on the fibula."
+      ],
+      "normalImageIds": [
+        "ankle-frontal",
+        "ankle-lateral"
+      ],
+      "disclosure": "Image by Mikael Häggström, M.D. (Wikimedia Commons, CC0 1.0). The coloured zones are drawn by the author to explain the classification.",
+      "imageIds": [
+        "ankle-fracture-weber"
+      ]
+    },
+    {
+      "id": "forearm-fracture",
+      "title": "Radius and ulna shaft fractures",
+      "shortTitle": "Forearm fracture",
+      "region": "Forearm",
+      "summary": "The radius and ulna are the two bones of the forearm. Both have broken across their middle part (midshaft) in this X-ray.",
+      "findings": [
+        "The radius is on the thumb side; the ulna is on the little-finger side.",
+        "Fractures of both bones change the shape of the forearm and can affect how the hand rotates.",
+        "A normal forearm X-ray is not yet in this library. The wrist and elbow X-rays show the ends of both bones."
+      ],
+      "pointsToNotice": [
+        "Find both breaks. Compare the line-up of the two bone ends above and below each break."
+      ],
+      "normalImageIds": [
+        "wrist-dorsoplantar",
+        "elbow-ap"
+      ],
+      "disclosure": "Image by James Heilman, MD (Wikimedia Commons, CC BY-SA 4.0): midshaft fractures of the radius and ulna. The source gives no patient details.",
+      "imageIds": [
+        "forearm-fracture-xray"
+      ]
+    }
+  ]
+}

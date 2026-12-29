@@ -16,13 +16,24 @@ def _read_rows() -> list[dict[str, str]]:
 
 def test_register_has_every_public_item_and_none_reviewed():
     rows = _read_rows()
-    counts = {kind: sum(1 for r in rows if r["item_type"] == kind) for kind in ("reference_image", "reference_stack", "anatomy_entry", "lesson")}
-    assert counts == {"reference_image": 17, "reference_stack": 2, "anatomy_entry": 54, "lesson": 12}
-    assert len(rows) == 85
+    counts = {
+        kind: sum(1 for r in rows if r["item_type"] == kind)
+        for kind in ("reference_image", "reference_stack", "draft_annotation", "volume", "case", "anatomy_entry", "lesson")
+    }
+    assert counts == {
+        "reference_image": 41,
+        "reference_stack": 2,
+        "draft_annotation": 3,
+        "volume": 2,
+        "case": 13,
+        "anatomy_entry": 54,
+        "lesson": 18,
+    }
+    assert len(rows) == 133
     assert all(r["review_status"] == "not_reviewed" for r in rows)
     assert all(r["reviewer_name"] == "" and r["reviewer_qualifications"] == "" and r["review_date"] == "" for r in rows)
-    assert all(r["content_version"] == "1.0.0" for r in rows)
-    assert len({r["item_id"] for r in rows}) == 85
+    assert all(r["content_version"] == "2.0.0" for r in rows)
+    assert len({(r["item_type"], r["item_id"]) for r in rows}) == 133
     assert list(rows[0].keys()) == packet.CSV_COLUMNS
 
 
@@ -33,24 +44,37 @@ def test_generated_files_match_the_generator_and_each_other():
     assert packet.DOCS_OUT.read_text(encoding="utf-8") == markdown
     assert packet.PUBLIC_MD.read_text(encoding="utf-8") == markdown
     assert packet.PUBLIC_CSV.read_text(encoding="utf-8") == csv_text
-    assert counts == {"reference_images": 17, "reference_stacks": 2, "anatomy_entries": 54, "lessons": 12, "total": 85}
+    assert counts == {
+        "reference_images": 41,
+        "reference_stacks": 2,
+        "draft_annotations": 3,
+        "volumes": 2,
+        "cases": 13,
+        "anatomy_entries": 54,
+        "lessons": 18,
+        "total": 133,
+    }
 
 
 def test_packet_states_honest_scope_and_no_invented_review():
     text = packet.PUBLIC_MD.read_text(encoding="utf-8")
     for needle in (
         "No content has qualified medical review yet",
-        "19 public reference selections",
-        "15 (13 CC0 1.0",
-        "2 unmodified single knee slices",
-        "14 of 15 prioritized regions",
-        "Reference only: Skull and jaw",
+        "43 public reference selections",
+        "X-rays: 32 (CC0 1.0: 21",
+        "MRI slices: 6 (4 CC BY-SA 4.0, 2 CC BY-SA 3.0)",
+        "Labelled volumes: 2 from TotalSegmentator",
+        "Documented cases: 13 cases with 21 images",
+        "Draft outlines: 22 outlines on 3 X-rays",
+        "15 of 15 prioritized regions",
+        "Lessons: 18 (6 beginner, 8 intermediate, 4 advanced)",
+        "automatic dataset segmentation",
         "not a diagnostic system",
         "No reviewer, qualification, endorsement or affiliation is invented",
     ):
         assert needle in text
     # Current counts must be present; stale counts must not.
-    for stale in ("13 X-rays", "36 of 54", "13 of 15", "cervical spine and skull and jaw"):
+    for stale in ("17 single images", "15 X-rays", "12 (4 beginner", "14 of 15 prioritized regions", "Reference only: Skull and jaw"):
         assert stale not in text
 
 

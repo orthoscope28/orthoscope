@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, CheckCircle2, Printer, 
 import { clsx } from "clsx";
 import { Button } from "@/components/ui/Button";
 import { AnatomyChallenge } from "@/components/learn/AnatomyChallenge";
+import { ExploreActivity } from "@/components/learn/ExploreActivity";
 import { ErrorPanel, LoadingBlock } from "@/components/ui/States";
 import {
   AggregationActivity,
@@ -163,6 +164,13 @@ function LessonActivity({ lesson, caps, technical }: { lesson: LessonContent; ca
       return <OverlayActivity {...props} />;
     case "validation":
       return <EvidenceCheckActivity {...props} />;
+    case "shoulder_labrum":
+    case "mri_weighting":
+    case "knee_ligaments":
+    case "fracture_xray_ct":
+    case "volumetric_planes":
+    case "normal_abnormal":
+      return <ExploreActivity lessonId={lesson.id} />;
     default:
       return <NoActivity text="No interactive activity is available for this lesson in this deployment." />;
   }

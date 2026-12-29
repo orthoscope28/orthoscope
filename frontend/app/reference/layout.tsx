@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "Reference images",
   description:
-    "Explore 15 public normal-anatomy X-rays including the cervical spine, chest and abdomen/pelvis CT slice stacks, and two knee MRI slices. Zoom, bookmark, cite and share exact slices. Normal-anatomy examples; not a medical device.",
+    "Explore public normal-anatomy reference images from Wikimedia Commons: X-rays across 25 body regions, MRI slices of the knee and brain, single CT slices of the head, and two chest and abdomen/pelvis CT slice stacks. Zoom, bookmark, cite and share exact images. Normal-anatomy examples; not a medical device.",
   path: "/reference",
 });
 

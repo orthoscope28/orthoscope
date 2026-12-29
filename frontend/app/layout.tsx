@@ -22,7 +22,7 @@ async function siteUrlForMetadata(): Promise<string | null> {
 const atlasEnabledForMetadata = process.env.NEXT_PUBLIC_ATLAS_PREVIEW === "1" || !staticEducationBuild;
 
 const DESCRIPTION_STATIC =
-  "Explore anatomy through interactive X-rays, CT scans and MRI images. Identify structures on real public images, compare views and methods, and test your understanding. Includes public reference images, draft anatomical outlines, a daily anatomy challenge and 12 lessons. Education only; not a medical device.";
+  "Explore anatomy through interactive X-rays, CT and MRI volumes. Identify structures on real public images, compare views, read documented cases and test your understanding. Includes public reference images, labelled CT and MRI volumes, draft anatomical outlines, a daily anatomy challenge and 18 lessons. Education only; not a medical device.";
 const DESCRIPTION_FULL =
   "Explore anatomy through interactive X-rays, CT scans and MRI images. Identify structures on real public images, compare views and methods, test your understanding, and use clearly separated research tools, datasets and a model comparison. Education and research only; not a medical device.";
 
@@ -126,7 +126,7 @@ function structuredData(siteUrl: string, atlasEnabled: boolean) {
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         creator: { "@type": "Person", name: SITE_CREATOR },
-        description: `${SITE_TAGLINE} ${SITE_DESCRIPTION} Real public reference images, draft anatomical outlines and clearly separated synthetic research demonstrations; for education and research, not diagnosis.` +
+        description: `${SITE_TAGLINE} ${SITE_DESCRIPTION} Real public reference images, labelled CT and MRI volumes, documented cases, draft anatomical outlines and clearly separated synthetic research demonstrations; for education and research, not diagnosis.` +
           (atlasEnabled ? " Includes a separate owner-preview slice atlas." : ""),
       },
     ],

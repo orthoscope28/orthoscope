@@ -14,9 +14,9 @@ import {
 } from "./learnProgress";
 
 describe("learn progress v3", () => {
-  test("catalog has twelve lessons with four options and one valid answer each", () => {
-    expect(LESSON_IDS.length).toBe(12);
-    expect(new Set(LESSON_IDS).size).toBe(12);
+  test("catalog has eighteen lessons with four options and one valid answer each", () => {
+    expect(LESSON_IDS.length).toBe(18);
+    expect(new Set(LESSON_IDS).size).toBe(18);
     for (const id of LESSON_IDS) {
       expect(ANSWER_IDS[id].length).toBe(4);
       expect(new Set(ANSWER_IDS[id]).size).toBe(4);

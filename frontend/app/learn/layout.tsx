@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Learn",
-  description: "Interactive musculoskeletal imaging lessons: MRI basics, anatomical planes, slices, CT, MRI and X-ray differences, anatomy, joints, preprocessing, models and validation.",
+  description: "18 interactive medical imaging lessons: MRI basics and weighting, anatomical planes and real CT volumes, CT, MRI and X-ray differences, anatomy, joints, the shoulder labrum, knee ligaments, fractures on X-ray and CT, normal variants, preprocessing, models and validation.",
   path: "/learn",
 });
 

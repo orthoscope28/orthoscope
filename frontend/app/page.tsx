@@ -6,6 +6,7 @@ import { AnnotatedXray } from "@/components/explore/AnnotatedXray";
 import { usePageView } from "@/lib/hooks";
 import { ANNOTATED_IMAGES, ANNOTATION_STRUCTURE_COUNT } from "@/lib/annotations";
 import { EXPLORE_REGIONS, regionHasAnnotations } from "@/lib/explore";
+import { COUNTS } from "@/lib/contentCounts";
 import { LESSON_CATALOG } from "@/lib/lessons.data";
 import { REFERENCE_IMAGES, REFERENCE_STACKS, referenceImageById } from "@/lib/referenceImages";
 import { SITE_CREATOR } from "@/lib/site";
@@ -119,7 +120,7 @@ export default function HomePage() {
           ))}
         </div>
         <p className="mt-2 text-[11px] text-faint">
-          <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-teal align-middle" aria-hidden /> marks a region with interactive draft outlines. All images are public normal-anatomy references from Wikimedia Commons ({REFERENCE_IMAGES.length} images and {REFERENCE_STACKS.length} scrollable CT stacks).
+          <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-teal align-middle" aria-hidden /> marks a region with interactive labels (draft outlines on X-rays or a labelled volume). The library holds {COUNTS.referenceImages} public reference images, {COUNTS.ctStacks} scrollable CT stacks, {COUNTS.volumes} real labelled volumes ({COUNTS.ctVolumes} CT, {COUNTS.mriVolumes} MRI) and {COUNTS.cases} documented cases.
         </p>
       </section>
 
@@ -129,7 +130,7 @@ export default function HomePage() {
           {
             n: "01",
             title: "Identify what you see",
-            body: `Hover or tap a structure on a real image, lock it, and read its name, common name, function and related structures. ${ANNOTATED_IMAGES.length} images carry ${ANNOTATION_STRUCTURE_COUNT} draft outlines; images without reviewed outlines stay unlabelled.`,
+            body: `Hover or tap a structure on a real image, lock it, and read about it. ${ANNOTATED_IMAGES.length} X-rays carry ${ANNOTATION_STRUCTURE_COUNT} draft outlines, and ${COUNTS.volumes} real volumes carry ${COUNTS.volumeLabels} dataset labels across axial, coronal and sagittal planes. Images without reviewed labels stay unlabelled.`,
             href: "/explore",
             cta: "Open Explore",
           },
@@ -226,8 +227,10 @@ export default function HomePage() {
             <h3 className="font-display text-[17px] font-semibold text-ink">What is real here, and what is draft</h3>
             <ul className="mt-2.5 space-y-1.5 text-[12.5px] leading-relaxed text-muted">
               {[
-                `${REFERENCE_IMAGES.length} public X-ray and MRI images and ${REFERENCE_STACKS.length} sampled CT stacks from Wikimedia Commons (CC0 1.0, public domain, CC BY-SA 4.0).`,
-                `${ANNOTATION_STRUCTURE_COUNT} draft outlines on ${ANNOTATED_IMAGES.length} X-rays: traced with AI help and computer-assisted contours. Not medically reviewed.`,
+                `${COUNTS.referenceImages} public reference images (${COUNTS.xrayImages} X-rays, ${COUNTS.mriImages} MRI slices, ${COUNTS.ctSliceImages} CT slices) and ${COUNTS.ctStacks} sampled CT stacks from Wikimedia Commons.`,
+                `${COUNTS.volumes} real volumes from TotalSegmentator (CC BY 4.0) with ${COUNTS.volumeLabels} dataset labels, a three-plane viewer and ${COUNTS.threeDModels} simplified 3D surfaces. Labels are automatic segmentations, not medically reviewed.`,
+                `${COUNTS.draftOutlines} draft outlines on ${COUNTS.labelledImages} X-rays: traced with AI help and computer-assisted contours. Not medically reviewed.`,
+                `${COUNTS.cases} documented pathology cases with ${COUNTS.caseImages} public source images, kept separate from normal anatomy.`,
                 "3 simulated knee MRI exams and the model comparison are synthetic research demonstrations, kept separate from real images.",
                 "No patient uploads, no accounts, no diagnoses. Nothing here is a medical device.",
               ].map((line) => (

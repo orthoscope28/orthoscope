@@ -12,16 +12,28 @@ import {
   compareItemImage,
   compareItemLabel,
   comparePresetById,
-  exploreRegionById,
-  exploreRegionForImage,
-  exploreRegionForStack,
+  compareRegionForSide,
   type ComparePreset,
   type CompareSide,
 } from "@/lib/explore";
-import { referenceImageById, referenceStackById } from "@/lib/referenceImages";
+import { caseImageById } from "@/lib/cases";
+import { licenseTextHref, referenceImageById, referenceStackById } from "@/lib/referenceImages";
 import { track, trackOnce } from "@/lib/analytics";
 
 function CreditLine({ side }: { side: CompareSide }) {
+  if (side.kind === "case") {
+    const image = caseImageById(side.id);
+    if (!image) return null;
+    return (
+      <p className="mt-2 text-[10.5px] leading-relaxed text-faint">
+        <span className="font-medium text-muted">{image.author}</span> · {image.license} ·{" "}
+        <a href={image.sourcePage} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-accent">
+          Wikimedia Commons source
+        </a>{" "}
+        · Documented case image · {image.changes}
+      </p>
+    );
+  }
   const item = side.kind === "stack" ? referenceStackById(side.id) : referenceImageById(side.id);
   if (!item) return null;
   const isStack = "sliceCount" in item;
@@ -30,6 +42,10 @@ function CreditLine({ side }: { side: CompareSide }) {
       <span className="font-medium text-muted">{item.author}</span> · {item.license} ·{" "}
       <a href={item.sourcePage} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-accent">
         Wikimedia Commons source
+      </a>{" "}
+      ·{" "}
+      <a href={licenseTextHref(item.licenseUrl)} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-accent">
+        licence
       </a>
       {isStack ? ` · ${item.sliceCount}-slice sample of ${item.sourceSlicesTotal} source slices` : ""} · {item.changes}
     </p>
@@ -135,7 +151,7 @@ export function CompareExperience() {
 
   const renderPane = (side: CompareSide, caption: string) => {
     const annotated = side.kind === "image" && annotationForImage(side.id) !== null;
-    const region = side.kind === "stack" ? exploreRegionForStack(side.id) : exploreRegionForImage(side.id);
+    const region = compareRegionForSide(side);
     return (
       <div className="min-w-0">
         <div className="overflow-hidden rounded-lg border border-line bg-[#070a0d]">
@@ -164,14 +180,13 @@ export function CompareExperience() {
               {(() => {
                 const img = compareItemImage(side);
                 const ref = side.kind === "image" ? referenceImageById(side.id) : undefined;
-                return img ? (
-                  <img
-                    src={img.file}
-                    alt={ref ? `${ref.title} — ${ref.subtitle}. ${ref.modality} public reference image.` : "Public reference image"}
-                    className="max-h-full max-w-full object-contain"
-                    draggable={false}
-                  />
-                ) : null;
+                const caseImage = side.kind === "case" ? caseImageById(side.id) : undefined;
+                const alt = ref
+                  ? `${ref.title} — ${ref.subtitle}. ${ref.modality} public reference image.`
+                  : caseImage
+                    ? `${caseImage.title}. Documented pathology case image, not medically reviewed.`
+                    : "Public reference image";
+                return img ? <img src={img.file} alt={alt} className="max-h-full max-w-full object-contain" draggable={false} /> : null;
               })()}
             </div>
           )}
@@ -186,7 +201,7 @@ export function CompareExperience() {
     );
   };
 
-  const region = exploreRegionById(preset.left.kind === "image" ? exploreRegionForImage(preset.left.id)?.id ?? "" : exploreRegionForStack(preset.left.id)?.id ?? "");
+  const region = compareRegionForSide(preset.left);
 
   return (
     <div className="mx-auto max-w-[1180px]">

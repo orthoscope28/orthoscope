@@ -1,0 +1,870 @@
+{
+  "schema": "orthoscope-volumes/1",
+  "reviewStatus": "Dataset-generated segmentations. Not medically reviewed.",
+  "note": "Binary files hold real source geometry. Intensities are Int16; labels are Uint8. Axes are RAS (x right-left, y posterior-anterior, z inferior-superior). Binary order is C order with shape (x, y, z), so z varies fastest: index = (x * dy + y) * dz + z.",
+  "volumes": [
+    {
+      "id": "ct-torso",
+      "title": "Thorax, abdomen and pelvis CT with structure labels",
+      "shortTitle": "Torso CT",
+      "modality": "CT",
+      "sourceName": "TotalSegmentator CT-Lite, case s0147",
+      "sourceUrl": "https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite",
+      "sourcePaper": "Wasserthal et al., Radiology: Artificial Intelligence 2023, doi:10.1148/ryai.230024",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "author": "TotalSegmentator team (University Hospital Basel)",
+      "changes": "Cropped to the labelled region with a 6-voxel margin, resampled to max 176 voxels per side (trilinear image, nearest-neighbour labels), labels renumbered and compacted.",
+      "description": "A real CT examination of the chest, abdomen and pelvis. The labels are the dataset's automatic segmentations: organs, bones, vessels and muscles.",
+      "review": "Automatic dataset segmentation. Not checked by a clinician for this release.",
+      "image": "/volumes/ct-torso-image.bin",
+      "labels": "/volumes/ct-torso-labels.bin",
+      "meshes": "/volumes/ct-torso-meshes.json",
+      "dims": [
+        125,
+        95,
+        176
+      ],
+      "spacingMm": [
+        2.642,
+        2.642,
+        2.642
+      ],
+      "valueRange": [
+        -1097,
+        1509
+      ],
+      "window": {
+        "default": {
+          "width": 400,
+          "level": 40
+        },
+        "presets": [
+          {
+            "id": "soft",
+            "label": "Soft tissue",
+            "width": 400,
+            "level": 40
+          },
+          {
+            "id": "abdomen",
+            "label": "Abdomen",
+            "width": 350,
+            "level": 50
+          },
+          {
+            "id": "lung",
+            "label": "Lung",
+            "width": 1500,
+            "level": -500
+          },
+          {
+            "id": "bone",
+            "label": "Bone",
+            "width": 2000,
+            "level": 300
+          }
+        ]
+      },
+      "structures": [
+        {
+          "id": 1,
+          "key": "spleen",
+          "name": "Spleen",
+          "group": "Organ",
+          "voxels": 21187,
+          "sourceLabel": 1,
+          "color": "#49d47c"
+        },
+        {
+          "id": 2,
+          "key": "kidney_right",
+          "name": "Right kidney",
+          "group": "Organ",
+          "voxels": 9259,
+          "sourceLabel": 2,
+          "color": "#84dceb"
+        },
+        {
+          "id": 3,
+          "key": "kidney_left",
+          "name": "Left kidney",
+          "group": "Organ",
+          "voxels": 9327,
+          "sourceLabel": 3,
+          "color": "#5aede3"
+        },
+        {
+          "id": 4,
+          "key": "gallbladder",
+          "name": "Gallbladder",
+          "group": "Organ",
+          "voxels": 342,
+          "sourceLabel": 4,
+          "color": "#49d4ad"
+        },
+        {
+          "id": 5,
+          "key": "liver",
+          "name": "Liver",
+          "group": "Organ",
+          "voxels": 104754,
+          "sourceLabel": 5,
+          "color": "#84ebb8"
+        },
+        {
+          "id": 6,
+          "key": "stomach",
+          "name": "Stomach",
+          "group": "Organ",
+          "voxels": 22688,
+          "sourceLabel": 6,
+          "color": "#5ac3ed"
+        },
+        {
+          "id": 7,
+          "key": "pancreas",
+          "name": "Pancreas",
+          "group": "Organ",
+          "voxels": 6434,
+          "sourceLabel": 7,
+          "color": "#49cbd4"
+        },
+        {
+          "id": 8,
+          "key": "adrenal_gland_right",
+          "name": "Right adrenal gland",
+          "group": "Organ",
+          "voxels": 303,
+          "sourceLabel": 8,
+          "color": "#84ebdc"
+        },
+        {
+          "id": 9,
+          "key": "adrenal_gland_left",
+          "name": "Left adrenal gland",
+          "group": "Organ",
+          "voxels": 249,
+          "sourceLabel": 9,
+          "color": "#5aedb7"
+        },
+        {
+          "id": 10,
+          "key": "lung_upper_lobe_left",
+          "name": "Left upper lung lobe",
+          "group": "Organ",
+          "voxels": 2746,
+          "sourceLabel": 10,
+          "color": "#49d483"
+        },
+        {
+          "id": 11,
+          "key": "lung_lower_lobe_left",
+          "name": "Left lower lung lobe",
+          "group": "Organ",
+          "voxels": 23015,
+          "sourceLabel": 11,
+          "color": "#84d6eb"
+        },
+        {
+          "id": 12,
+          "key": "lung_middle_lobe_right",
+          "name": "Right middle lung lobe",
+          "group": "Organ",
+          "voxels": 3967,
+          "sourceLabel": 13,
+          "color": "#5aedea"
+        },
+        {
+          "id": 13,
+          "key": "lung_lower_lobe_right",
+          "name": "Right lower lung lobe",
+          "group": "Organ",
+          "voxels": 24365,
+          "sourceLabel": 14,
+          "color": "#49d4b4"
+        },
+        {
+          "id": 14,
+          "key": "esophagus",
+          "name": "Esophagus",
+          "group": "Organ",
+          "voxels": 780,
+          "sourceLabel": 15,
+          "color": "#84ebbd"
+        },
+        {
+          "id": 15,
+          "key": "small_bowel",
+          "name": "Small bowel",
+          "group": "Organ",
+          "voxels": 63218,
+          "sourceLabel": 18,
+          "color": "#5abced"
+        },
+        {
+          "id": 16,
+          "key": "duodenum",
+          "name": "Duodenum",
+          "group": "Organ",
+          "voxels": 3988,
+          "sourceLabel": 19,
+          "color": "#49c4d4"
+        },
+        {
+          "id": 17,
+          "key": "colon",
+          "name": "Colon",
+          "group": "Organ",
+          "voxels": 36388,
+          "sourceLabel": 20,
+          "color": "#84ebe1"
+        },
+        {
+          "id": 18,
+          "key": "urinary_bladder",
+          "name": "Urinary bladder",
+          "group": "Organ",
+          "voxels": 9230,
+          "sourceLabel": 21,
+          "color": "#5aedbe"
+        },
+        {
+          "id": 19,
+          "key": "prostate",
+          "name": "Prostate",
+          "group": "Organ",
+          "voxels": 2106,
+          "sourceLabel": 22,
+          "color": "#49d48a"
+        },
+        {
+          "id": 20,
+          "key": "kidney_cyst_right",
+          "name": "Right kidney cyst",
+          "group": "Organ",
+          "voxels": 6086,
+          "sourceLabel": 23,
+          "color": "#84d1eb"
+        },
+        {
+          "id": 21,
+          "key": "sacrum",
+          "name": "Sacrum",
+          "group": "Bone",
+          "voxels": 10271,
+          "sourceLabel": 25,
+          "color": "#edca5a"
+        },
+        {
+          "id": 22,
+          "key": "vertebra_L12",
+          "name": "Lumbar vertebra L12",
+          "group": "Bone",
+          "voxels": 2476,
+          "sourceLabel": 26,
+          "color": "#d49649"
+        },
+        {
+          "id": 23,
+          "key": "vertebra_L11",
+          "name": "Lumbar vertebra L11",
+          "group": "Bone",
+          "voxels": 3800,
+          "sourceLabel": 27,
+          "color": "#eba684"
+        },
+        {
+          "id": 24,
+          "key": "vertebra_L10",
+          "name": "Lumbar vertebra L10",
+          "group": "Bone",
+          "voxels": 3897,
+          "sourceLabel": 28,
+          "color": "#ed6b5a"
+        },
+        {
+          "id": 25,
+          "key": "vertebra_L9",
+          "name": "Lumbar vertebra L9",
+          "group": "Bone",
+          "voxels": 4169,
+          "sourceLabel": 29,
+          "color": "#d4c649"
+        },
+        {
+          "id": 26,
+          "key": "vertebra_L8",
+          "name": "Lumbar vertebra L8",
+          "group": "Bone",
+          "voxels": 3821,
+          "sourceLabel": 30,
+          "color": "#ebca84"
+        },
+        {
+          "id": 27,
+          "key": "vertebra_L7",
+          "name": "Lumbar vertebra L7",
+          "group": "Bone",
+          "voxels": 3176,
+          "sourceLabel": 31,
+          "color": "#ed9e5a"
+        },
+        {
+          "id": 28,
+          "key": "vertebra_L6",
+          "name": "Lumbar vertebra L6",
+          "group": "Bone",
+          "voxels": 2813,
+          "sourceLabel": 32,
+          "color": "#d46c49"
+        },
+        {
+          "id": 29,
+          "key": "vertebra_L5",
+          "name": "Lumbar vertebra L5",
+          "group": "Bone",
+          "voxels": 2630,
+          "sourceLabel": 33,
+          "color": "#e8eb84"
+        },
+        {
+          "id": 30,
+          "key": "vertebra_L4",
+          "name": "Lumbar vertebra L4",
+          "group": "Bone",
+          "voxels": 2732,
+          "sourceLabel": 34,
+          "color": "#edd25a"
+        },
+        {
+          "id": 31,
+          "key": "vertebra_L3",
+          "name": "Lumbar vertebra L3",
+          "group": "Bone",
+          "voxels": 285,
+          "sourceLabel": 35,
+          "color": "#d49d49"
+        },
+        {
+          "id": 32,
+          "key": "vertebra_C0",
+          "name": "Cervical vertebra C0",
+          "group": "Bone",
+          "voxels": 19336,
+          "sourceLabel": 51,
+          "color": "#ebac84"
+        },
+        {
+          "id": 33,
+          "key": "vertebra_C-1",
+          "name": "Cervical vertebra C-1",
+          "group": "Bone",
+          "voxels": 5335,
+          "sourceLabel": 52,
+          "color": "#ed725a"
+        },
+        {
+          "id": 34,
+          "key": "inferior_vena_cava",
+          "name": "Inferior vena cava",
+          "group": "Vessel",
+          "voxels": 4572,
+          "sourceLabel": 63,
+          "color": "#d45e49"
+        },
+        {
+          "id": 35,
+          "key": "portal_vein_and_splenic_vein",
+          "name": "Portal and splenic vein",
+          "group": "Vessel",
+          "voxels": 2085,
+          "sourceLabel": 64,
+          "color": "#eb848b"
+        },
+        {
+          "id": 36,
+          "key": "iliac_artery_left",
+          "name": "Left iliac artery",
+          "group": "Vessel",
+          "voxels": 1300,
+          "sourceLabel": 65,
+          "color": "#ed5a83"
+        },
+        {
+          "id": 37,
+          "key": "iliac_artery_right",
+          "name": "Right iliac artery",
+          "group": "Vessel",
+          "voxels": 1341,
+          "sourceLabel": 66,
+          "color": "#d4498f"
+        },
+        {
+          "id": 38,
+          "key": "iliac_vena_left",
+          "name": "Left iliac vein",
+          "group": "Vessel",
+          "voxels": 1615,
+          "sourceLabel": 67,
+          "color": "#eba184"
+        },
+        {
+          "id": 39,
+          "key": "iliac_vena_right",
+          "name": "Right iliac vein",
+          "group": "Vessel",
+          "voxels": 1580,
+          "sourceLabel": 68,
+          "color": "#ed645a"
+        },
+        {
+          "id": 40,
+          "key": "femur_left",
+          "name": "Left femur",
+          "group": "Bone",
+          "voxels": 9899,
+          "sourceLabel": 75,
+          "color": "#d4a449"
+        },
+        {
+          "id": 41,
+          "key": "femur_right",
+          "name": "Right femur",
+          "group": "Bone",
+          "voxels": 9765,
+          "sourceLabel": 76,
+          "color": "#ebb184"
+        },
+        {
+          "id": 42,
+          "key": "hip_left",
+          "name": "Left hip bone",
+          "group": "Bone",
+          "voxels": 22539,
+          "sourceLabel": 77,
+          "color": "#ed7a5a"
+        },
+        {
+          "id": 43,
+          "key": "hip_right",
+          "name": "Right hip bone",
+          "group": "Bone",
+          "voxels": 22743,
+          "sourceLabel": 78,
+          "color": "#d4d449"
+        },
+        {
+          "id": 44,
+          "key": "spinal_cord",
+          "name": "Spinal cord",
+          "group": "Nervous",
+          "voxels": 3357,
+          "sourceLabel": 79,
+          "color": "#e6eb84"
+        },
+        {
+          "id": 45,
+          "key": "gluteus_maximus_left",
+          "name": "Left gluteus maximus",
+          "group": "Muscle",
+          "voxels": 26444,
+          "sourceLabel": 80,
+          "color": "#8b5aed"
+        },
+        {
+          "id": 46,
+          "key": "gluteus_maximus_right",
+          "name": "Right gluteus maximus",
+          "group": "Muscle",
+          "voxels": 27827,
+          "sourceLabel": 81,
+          "color": "#5949d4"
+        },
+        {
+          "id": 47,
+          "key": "gluteus_medius_left",
+          "name": "Left gluteus medius",
+          "group": "Muscle",
+          "voxels": 12712,
+          "sourceLabel": 82,
+          "color": "#848eeb"
+        },
+        {
+          "id": 48,
+          "key": "gluteus_medius_right",
+          "name": "Right gluteus medius",
+          "group": "Muscle",
+          "voxels": 12509,
+          "sourceLabel": 83,
+          "color": "#be5aed"
+        },
+        {
+          "id": 49,
+          "key": "gluteus_minimus_left",
+          "name": "Left gluteus minimus",
+          "group": "Muscle",
+          "voxels": 3939,
+          "sourceLabel": 84,
+          "color": "#8a49d4"
+        },
+        {
+          "id": 50,
+          "key": "gluteus_minimus_right",
+          "name": "Right gluteus minimus",
+          "group": "Muscle",
+          "voxels": 3675,
+          "sourceLabel": 85,
+          "color": "#9e84eb"
+        },
+        {
+          "id": 51,
+          "key": "autochthon_left",
+          "name": "Left deep back muscles",
+          "group": "Muscle",
+          "voxels": 22331,
+          "sourceLabel": 86,
+          "color": "#5f5aed"
+        },
+        {
+          "id": 52,
+          "key": "autochthon_right",
+          "name": "Right deep back muscles",
+          "group": "Muscle",
+          "voxels": 21975,
+          "sourceLabel": 87,
+          "color": "#bb49d4"
+        },
+        {
+          "id": 53,
+          "key": "iliopsoas_left",
+          "name": "Left iliopsoas",
+          "group": "Muscle",
+          "voxels": 16592,
+          "sourceLabel": 88,
+          "color": "#c284eb"
+        },
+        {
+          "id": 54,
+          "key": "iliopsoas_right",
+          "name": "Right iliopsoas",
+          "group": "Muscle",
+          "voxels": 17976,
+          "sourceLabel": 89,
+          "color": "#925aed"
+        },
+        {
+          "id": 55,
+          "key": "rib_left_6",
+          "name": "Left rib 6",
+          "group": "Bone",
+          "voxels": 306,
+          "sourceLabel": 97,
+          "color": "#d48149"
+        },
+        {
+          "id": 56,
+          "key": "rib_left_7",
+          "name": "Left rib 7",
+          "group": "Bone",
+          "voxels": 465,
+          "sourceLabel": 98,
+          "color": "#eb9784"
+        },
+        {
+          "id": 57,
+          "key": "rib_left_8",
+          "name": "Left rib 8",
+          "group": "Bone",
+          "voxels": 465,
+          "sourceLabel": 99,
+          "color": "#ede85a"
+        },
+        {
+          "id": 58,
+          "key": "rib_left_9",
+          "name": "Left rib 9",
+          "group": "Bone",
+          "voxels": 900,
+          "sourceLabel": 100,
+          "color": "#d4b249"
+        },
+        {
+          "id": 59,
+          "key": "rib_left_10",
+          "name": "Left rib 10",
+          "group": "Bone",
+          "voxels": 898,
+          "sourceLabel": 101,
+          "color": "#ebbb84"
+        },
+        {
+          "id": 60,
+          "key": "rib_left_11",
+          "name": "Left rib 11",
+          "group": "Bone",
+          "voxels": 466,
+          "sourceLabel": 102,
+          "color": "#ed885a"
+        },
+        {
+          "id": 61,
+          "key": "rib_left_12",
+          "name": "Left rib 12",
+          "group": "Bone",
+          "voxels": 181,
+          "sourceLabel": 103,
+          "color": "#d45749"
+        },
+        {
+          "id": 62,
+          "key": "rib_right_6",
+          "name": "Right rib 6",
+          "group": "Bone",
+          "voxels": 192,
+          "sourceLabel": 109,
+          "color": "#ebdf84"
+        },
+        {
+          "id": 63,
+          "key": "rib_right_7",
+          "name": "Right rib 7",
+          "group": "Bone",
+          "voxels": 379,
+          "sourceLabel": 110,
+          "color": "#edbc5a"
+        },
+        {
+          "id": 64,
+          "key": "rib_right_8",
+          "name": "Right rib 8",
+          "group": "Bone",
+          "voxels": 455,
+          "sourceLabel": 111,
+          "color": "#d48849"
+        },
+        {
+          "id": 65,
+          "key": "rib_right_9",
+          "name": "Right rib 9",
+          "group": "Bone",
+          "voxels": 769,
+          "sourceLabel": 112,
+          "color": "#eb9c84"
+        },
+        {
+          "id": 66,
+          "key": "rib_right_10",
+          "name": "Right rib 10",
+          "group": "Bone",
+          "voxels": 922,
+          "sourceLabel": 113,
+          "color": "#eaed5a"
+        },
+        {
+          "id": 67,
+          "key": "rib_right_11",
+          "name": "Right rib 11",
+          "group": "Bone",
+          "voxels": 502,
+          "sourceLabel": 114,
+          "color": "#d4b949"
+        },
+        {
+          "id": 68,
+          "key": "rib_right_12",
+          "name": "Right rib 12",
+          "group": "Bone",
+          "voxels": 129,
+          "sourceLabel": 115,
+          "color": "#ebc084"
+        },
+        {
+          "id": 69,
+          "key": "sternum",
+          "name": "Sternum",
+          "group": "Bone",
+          "voxels": 37,
+          "sourceLabel": 116,
+          "color": "#ed905a"
+        },
+        {
+          "id": 70,
+          "key": "costal_cartilages",
+          "name": "Costal cartilages",
+          "group": "Bone",
+          "voxels": 3307,
+          "sourceLabel": 117,
+          "color": "#d45e49"
+        }
+      ],
+      "meshKeys": [
+        "liver",
+        "spleen",
+        "kidney_right",
+        "kidney_left",
+        "stomach",
+        "heart",
+        "aorta",
+        "urinary_bladder",
+        "pancreas",
+        "vertebra_L3",
+        "hip_right",
+        "femur_left"
+      ],
+      "meshLabels": [
+        5,
+        1,
+        2,
+        3,
+        6,
+        18,
+        7,
+        31,
+        43,
+        40
+      ]
+    },
+    {
+      "id": "mri-spine",
+      "title": "Whole-spine MRI, sagittal slices with structure labels",
+      "shortTitle": "Spine MRI",
+      "modality": "MRI",
+      "sourceName": "TotalSegmentator MRI v3, case s0666 (Zenodo record 22688334)",
+      "sourceUrl": "https://zenodo.org/records/22688334",
+      "sourcePaper": "D'Antonoli et al., TotalSegmentator MRI, Radiology: Artificial Intelligence 2025",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "author": "TotalSegmentator MRI team (University Hospital Basel)",
+      "changes": "In-plane resampled from 768x768 to 192x192 (trilinear image, nearest-neighbour labels), 50 binary masks merged into one label map, sequence name as given by the dataset (MRI, spine protocol).",
+      "description": "A real sagittal spine MRI in 15 slices. The dataset states the sequence only as an MRI spine protocol; the exact weighting (for example T1 or T2) is not recorded in the source metadata.",
+      "review": "Automatic dataset segmentation. Not checked by a clinician for this release.",
+      "image": "/volumes/mri-spine-image.bin",
+      "labels": "/volumes/mri-spine-labels.bin",
+      "meshes": null,
+      "dims": [
+        15,
+        192,
+        192
+      ],
+      "spacingMm": [
+        2.2,
+        1.823,
+        1.823
+      ],
+      "valueRange": [
+        0,
+        988
+      ],
+      "window": {
+        "default": {
+          "width": 492,
+          "level": 246
+        },
+        "presets": [
+          {
+            "id": "default",
+            "label": "Default",
+            "width": 492,
+            "level": 246
+          },
+          {
+            "id": "narrow",
+            "label": "Higher contrast",
+            "width": 319,
+            "level": 246
+          },
+          {
+            "id": "wide",
+            "label": "Wider range",
+            "width": 738,
+            "level": 246
+          }
+        ]
+      },
+      "structures": [
+        {
+          "id": 1,
+          "key": "aorta",
+          "name": "Aorta",
+          "group": "Vessel",
+          "voxels": 616,
+          "color": "#d4497a"
+        },
+        {
+          "id": 2,
+          "key": "autochthon_left",
+          "name": "Left deep back muscles",
+          "group": "Muscle",
+          "voxels": 1322,
+          "color": "#8484eb"
+        },
+        {
+          "id": 3,
+          "key": "autochthon_right",
+          "name": "Right deep back muscles",
+          "group": "Muscle",
+          "voxels": 1256,
+          "color": "#cd5aed"
+        },
+        {
+          "id": 4,
+          "key": "brain",
+          "name": "Brain",
+          "group": "Organ",
+          "voxels": 6046,
+          "color": "#49cbd4"
+        },
+        {
+          "id": 5,
+          "key": "esophagus",
+          "name": "Esophagus",
+          "group": "Organ",
+          "voxels": 213,
+          "color": "#84ebdc"
+        },
+        {
+          "id": 6,
+          "key": "intervertebral_discs",
+          "name": "Intervertebral discs",
+          "group": "Organ",
+          "voxels": 1910,
+          "color": "#5aedb7"
+        },
+        {
+          "id": 7,
+          "key": "liver",
+          "name": "Liver",
+          "group": "Organ",
+          "voxels": 23811,
+          "color": "#49d483"
+        },
+        {
+          "id": 8,
+          "key": "lung_right",
+          "name": "Right lung",
+          "group": "Organ",
+          "voxels": 10602,
+          "color": "#84d6eb"
+        },
+        {
+          "id": 9,
+          "key": "spinal_cord",
+          "name": "Spinal cord",
+          "group": "Nervous",
+          "voxels": 3457,
+          "color": "#edea5a"
+        },
+        {
+          "id": 10,
+          "key": "vertebrae",
+          "name": "Vertebrae (merged mask)",
+          "group": "Bone",
+          "voxels": 5981,
+          "color": "#d48f49"
+        }
+      ],
+      "meshKeys": []
+    }
+  ]
+}

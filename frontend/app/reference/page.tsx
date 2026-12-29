@@ -539,7 +539,7 @@ export default function ReferenceImagesPage() {
         subtitle={
           <>
             <span className="sm:hidden">{`${REFERENCE_IMAGES.length} public images and ${REFERENCE_STACKS.length} CT stacks. Normal-anatomy examples; not medically reviewed.`}</span>
-            <span className="hidden sm:inline">{`${REFERENCE_IMAGES.length} public single images (${REFERENCE_IMAGES.filter((i) => i.modality === "X-ray").length} X-rays and ${REFERENCE_IMAGES.filter((i) => i.modality === "MRI").length} MRI slices) and ${REFERENCE_STACKS.length} scrollable CT stacks from Wikimedia Commons. Normal-anatomy examples, separate from the simulated model exercise. Every image shows its source and licence.`}</span>
+            <span className="hidden sm:inline">{`${REFERENCE_IMAGES.length} public single images (${REFERENCE_IMAGES.filter((i) => i.modality === "X-ray").length} X-rays, ${REFERENCE_IMAGES.filter((i) => i.modality === "MRI").length} MRI slices and ${REFERENCE_IMAGES.filter((i) => i.modality === "CT").length} CT slices) and ${REFERENCE_STACKS.length} scrollable CT slice stacks from Wikimedia Commons. Normal-anatomy examples, separate from the simulated model exercise. Every image shows its source and licence.`}</span>
           </>
         }
       />
@@ -993,15 +993,23 @@ export default function ReferenceImagesPage() {
                   </details>
 
                   <p className="text-[11.5px] leading-relaxed text-muted">
-                    Licence texts:{" "}
+                    Licences used:{" "}
                     <a href="/reference-images/licenses/CC0-1.0.txt" className="font-medium text-accent hover:underline">
                       CC0 1.0
-                    </a>{" "}
-                    and{" "}
+                    </a>
+                    ,{" "}
                     <a href="/reference-images/licenses/CC-BY-SA-4.0.txt" className="font-medium text-accent hover:underline">
                       CC BY-SA 4.0
                     </a>
-                    . The two cervical spine X-rays are public domain under US medical-imaging rules (Wikimedia VRT ticket 2018030210000886) and link to the Public Domain Mark. Images are displayed with browser scaling and view-only zoom. No patient-uploaded images are accepted anywhere on OrthoScope.
+                    ,{" "}
+                    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">
+                      CC BY 4.0
+                    </a>{" "}
+                    and{" "}
+                    <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">
+                      CC BY-SA 3.0
+                    </a>
+                    . Public-domain items are the two cervical spine X-rays and the pelvis X-ray (UC San Diego Health, US medical-imaging rules, Wikimedia VRT ticket 2018030210000886) and the 1924 skull print. Images are displayed with browser scaling and view-only zoom. No patient-uploaded images are accepted anywhere on OrthoScope.
                   </p>
                 </div>
               </>
@@ -1015,7 +1023,7 @@ export default function ReferenceImagesPage() {
               <p>{REFERENCE_IMAGES_NOTE}</p>
               <p className="mt-2">
                 X-rays, CT slices and MRI slices are different measurements and are never converted into each other. The two CT stacks show 40 evenly
-                spaced axial slices of larger public series. Do not use these images for diagnosis or treatment decisions.
+                spaced axial slices of larger public series. Documented pathology cases are kept apart from this normal-anatomy gallery on the <Link href="/cases" className="font-medium text-accent hover:underline">Cases page</Link>. Do not use these images for diagnosis or treatment decisions.
               </p>
               <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]">
                 <Link href="/anatomy?has_view=1" className="inline-flex min-h-9 items-center gap-1 font-medium text-accent hover:underline">

@@ -10,6 +10,9 @@ import type { AnatomyResponse, AnatomyStructure } from "@/lib/api";
 import { educationFor } from "@/lib/anatomyEducation";
 import { IMAGING_REGIONS } from "@/lib/imagingAvailability";
 import { LESSON_CATALOG } from "@/lib/lessons.data";
+import { CASES } from "@/lib/cases";
+import { exploreRegionForVolume } from "@/lib/explore";
+import { VOLUMES } from "@/lib/volumes";
 import {
   REFERENCE_IMAGES,
   REFERENCE_STACKS,
@@ -208,6 +211,55 @@ export function buildSearchIndex(anatomy?: Pick<AnatomyResponse, "structures" | 
     });
   }
 
+  for (const volume of VOLUMES) {
+    const region = exploreRegionForVolume(volume.id);
+    items.push({
+      id: `imaging:${volume.id}`,
+      kind: "imaging",
+      title: volume.title,
+      subtitle: `${volume.modality} volume · ${volume.structures.length} labelled structures · three planes · ${volume.license}`,
+      description: `${volume.description} Labels are the dataset's automatic segmentation and are not medically reviewed.`,
+      href: `/explore?region=${region?.id ?? "abdomen-pelvis"}&volume=${encodeURIComponent(volume.id)}`,
+      keywords: Array.from(
+        new Set(
+          [
+            volume.title,
+            volume.shortTitle,
+            volume.modality,
+            "volume volumetric mpr multiplanar axial coronal sagittal crosshair window level hounsfield orientation 3d surface",
+            ...volume.structures.map((s) => s.name),
+          ].flatMap((v) => tokens(v)),
+        ),
+      ),
+      modality: volume.modality,
+      region: region?.name ?? "Whole body",
+      view: "MPR",
+      availability: "viewable",
+      meta: [`${volume.modality} volume`, `${volume.structures.length} labels`, volume.license],
+    });
+  }
+
+  for (const caseItem of CASES) {
+    items.push({
+      id: `case:${caseItem.id}`,
+      kind: "imaging",
+      title: caseItem.title,
+      subtitle: `Documented case · ${caseItem.region} · not medically reviewed`,
+      description: caseItem.summary,
+      href: `/cases#${caseItem.id}`,
+      keywords: Array.from(
+        new Set(
+          [caseItem.title, caseItem.shortTitle, caseItem.region, "case pathology fracture tear injury abnormal documented example", caseItem.summary, ...caseItem.findings, ...caseItem.pointsToNotice].flatMap((v) => tokens(v)),
+        ),
+      ),
+      modality: "Case",
+      region: caseItem.region,
+      view: "Case",
+      availability: "viewable",
+      meta: ["Documented case", caseItem.region, "Not medically reviewed"],
+    });
+  }
+
   for (const lesson of LESSON_CATALOG) {
     items.push({
       id: `lesson:${lesson.id}`,
@@ -256,12 +308,12 @@ export function buildSearchIndex(anatomy?: Pick<AnatomyResponse, "structures" | 
       title: "Explore medical images — hover and tap anatomy",
       subtitle: "X-ray · CT · MRI · interactive structure identification",
       description:
-        "Choose a body part and explore real public X-ray, CT and MRI examples. Hover or tap a structure to identify it. Outline labels are draft annotations and marked as unreviewed.",
+        "Choose a body part and explore real public X-ray, CT and MRI examples. Hover or tap draft outlines on X-rays, or use a real labelled CT or MRI volume in three planes with synchronized crosshairs, window and level controls and a 3D surface view.",
       href: "/explore",
-      keywords: tokens("explore anatomy xray CT MRI knee hand shoulder chest elbow wrist ankle foot cervical spine interactive identify hover tap patella femur tibia fibula metacarpal outline"),
+      keywords: tokens("explore anatomy xray CT MRI volume mpr axial coronal sagittal crosshair window level 3d knee hand shoulder chest elbow wrist ankle foot spine liver brain interactive identify hover tap patella femur tibia fibula metacarpal outline"),
       modality: "X-ray, CT, MRI",
       region: "Whole body",
-      meta: ["Interactive", "Draft outlines"],
+      meta: ["Interactive", "Draft outlines", "Volumes"],
     },
     {
       id: "explore:compare",

@@ -7,7 +7,10 @@ import { usePageView } from "@/lib/hooks";
 import { ANNOTATED_IMAGES, ANNOTATION_STRUCTURE_COUNT, annotationMethodLabel } from "@/lib/annotations";
 import { EXPLORE_REGIONS, INTERACTIVE_IMAGE_COUNT } from "@/lib/explore";
 import { LESSON_CATALOG } from "@/lib/lessons.data";
+import { COUNTS } from "@/lib/contentCounts";
+import { CASE_IMAGES } from "@/lib/cases";
 import { REFERENCE_IMAGES, REFERENCE_STACKS } from "@/lib/referenceImages";
+import { VOLUMES } from "@/lib/volumes";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { SITE_CREATOR, SITE_VERSION } from "@/lib/site";
 
@@ -88,10 +91,11 @@ export default function AboutPage() {
             </thead>
             <tbody className="text-muted">
               {[
-                [`${REFERENCE_IMAGES.length} X-ray and MRI reference images; ${REFERENCE_STACKS.length} CT slice stacks (${REFERENCE_STACKS.reduce((n, s) => n + s.sliceCount, 0)} slices)`, "Wikimedia Commons; CC0 1.0, public domain or CC BY-SA 4.0", "Real public normal-anatomy examples. Not DICOM. Not medically reviewed by OrthoScope. Not for diagnosis."],
-                [`${ANNOTATION_STRUCTURE_COUNT} outline labels on ${ANNOTATED_IMAGES.length} X-rays`, `${methods.map(annotationMethodLabel).join("; ")}`, "Draft, unreviewed. Shown with a visible draft warning and dashed lines where structures overlap."],
-                ["3D models, anatomical sections, CT/MRI labelled stacks", "Not integrated in 2.0", "Absent. No placeholder or invented content is shown."],
-                ["Pathology / injury cases", "Not integrated in 2.0", "Absent. Normal anatomy is taught first; no diagnosis is claimed."],
+                [`${COUNTS.referenceImages} reference images (${COUNTS.xrayImages} X-rays, ${COUNTS.mriImages} MRI slices, ${COUNTS.ctSliceImages} CT slices); ${COUNTS.ctStacks} CT slice stacks (${COUNTS.stackSlices} slices)`, "Wikimedia Commons; CC0 1.0, public domain, CC BY 4.0, CC BY-SA 4.0 or CC BY-SA 3.0", "Real public normal-anatomy examples. Not DICOM. Not medically reviewed by OrthoScope. Not for diagnosis."],
+                [`${COUNTS.volumes} real volumetric series (${COUNTS.ctVolumes} CT, ${COUNTS.mriVolumes} MRI) with ${COUNTS.volumeLabels} dataset labels`, "TotalSegmentator CT-Lite case s0147; TotalSegmentator MRI v3 case s0666 (CC BY 4.0)", "Real volumes shown in three planes with a shared crosshair, windowing and orientation markers. Labels are the dataset's automatic segmentations: unreviewed, not expert annotations."],
+                [`${COUNTS.draftOutlines} outline labels on ${COUNTS.labelledImages} X-rays`, `${methods.map(annotationMethodLabel).join("; ")}`, "Draft, unreviewed. Shown with a visible draft warning and dashed lines where structures overlap."],
+                [`${COUNTS.threeDModels} simplified 3D surfaces`, "Derived from the CT dataset label masks (marching cubes, decimated)", "Teaching aids only. Unreviewed, simplified and not measurements."],
+                [`${COUNTS.cases} documented pathology cases (${COUNTS.caseImages} images)`, "Wikimedia Commons files whose source pages describe the finding (CC0 1.0, CC BY 4.0, CC BY-SA 3.0 or 4.0)", "Kept apart from normal references. General teaching based on the source. Not medically reviewed; not a diagnosis."],
                 ["Knee MRI workspace and model comparison (Research)", "Project-generated synthetic fixture", "Computer-generated demo. Tests software and teaching only. No clinical evidence."],
                 [`${LESSON_CATALOG.length} interactive lessons and the daily challenge`, "Original OrthoScope content using the images above", "Educational. Not medically reviewed."],
               ].map((row) => (
@@ -105,7 +109,7 @@ export default function AboutPage() {
           </table>
         </div>
         <p className="mt-2 text-[11.5px] leading-relaxed text-faint">
-          {EXPLORE_REGIONS.length} body regions are browsable. {INTERACTIVE_IMAGE_COUNT} of {REFERENCE_IMAGES.length} reference images currently carry interactive draft outlines. Images without reviewed outlines stay visible without labels.
+          {COUNTS.regions} body regions are browsable. {COUNTS.labelledImages} of {COUNTS.referenceImages} reference images carry {COUNTS.draftOutlines} interactive draft outlines, and {COUNTS.volumes} real volumes carry {COUNTS.volumeLabels} dataset labels. Together they cover {COUNTS.uniqueLabelledStructures} unique anatomical structures. Images without labels stay visible without labels. Externally reviewed annotations: {COUNTS.externallyReviewedAnnotations}.
         </p>
       </section>
 
@@ -116,7 +120,11 @@ export default function AboutPage() {
           Every reference image is a public Wikimedia Commons file. The author, licence, source page and changes are listed below and are also shown next to each image in Explore and Compare. Licence texts are available in the <code className="font-mono text-[11px]">/reference-images/licenses/</code> folder.
         </p>
         <ul className="mt-4 divide-y divide-line border-y border-line">
-          {[...REFERENCE_IMAGES, ...REFERENCE_STACKS].map((item) => (
+          {[
+            ...[...REFERENCE_IMAGES, ...REFERENCE_STACKS].map((item) => ({ id: item.id, title: item.title, subtitle: item.subtitle, changes: item.changes, author: item.author, license: item.license, sourcePage: item.sourcePage })),
+            ...VOLUMES.map((v) => ({ id: `vol-${v.id}`, title: v.title, subtitle: `${v.modality} volume`, changes: v.changes, author: v.author, license: v.license, sourcePage: v.sourceUrl })),
+            ...CASE_IMAGES.map((c) => ({ id: `case-${c.id}`, title: c.title, subtitle: `Documented case image · ${c.modality}`, changes: c.changes, author: c.author, license: c.license, sourcePage: c.sourcePage })),
+          ].map((item) => (
             <li key={item.id} className="grid gap-x-6 gap-y-0.5 py-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
               <div className="min-w-0">
                 <div className="text-[13px] font-semibold text-ink">
@@ -136,7 +144,7 @@ export default function AboutPage() {
           ))}
         </ul>
         <p className="mt-2 text-[11.5px] leading-relaxed text-faint">
-          Wikimedia Commons images are reused under their stated licences. Changes are limited to resizing, grayscale conversion, cropping, JPEG conversion and metadata removal, as listed. CC BY-SA 4.0 images remain under CC BY-SA 4.0. Draft outlines are original OrthoScope work.
+          Wikimedia Commons images are reused under their stated licences. Changes are limited to resizing, grayscale conversion, cropping, JPEG conversion and metadata removal, as listed. CC BY-SA 4.0, CC BY-SA 3.0 and CC BY 4.0 material remains under the same licence. The two volumes are CC BY 4.0 data from TotalSegmentator, cropped, resampled and renumbered as listed. Draft outlines are original OrthoScope work.
         </p>
       </section>
 
@@ -243,7 +251,7 @@ export default function AboutPage() {
           <li className="grid gap-x-6 gap-y-1 sm:grid-cols-[150px_minmax(0,1fr)]">
             <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-teal">v{SITE_VERSION} · 2026-12-29</div>
             <div className="text-[13px] leading-relaxed text-muted">
-              <span className="font-medium text-ink">Preview build.</span> New Explore with hover/tap identification on {ANNOTATED_IMAGES.length} X-rays ({ANNOTATION_STRUCTURE_COUNT} draft outlines), new Compare with 9 side-by-side presets and an MRI weighting question, daily anatomy challenge, simplified top navigation with five destinations, new visual system, new About and sources page, resource review document. Visitor records and the owner console are preserved.
+              <span className="font-medium text-ink">Preview build, second development pass.</span> The library grows to {COUNTS.referenceImages} reference images ({COUNTS.xrayImages} X-rays, {COUNTS.mriImages} MRI slices, {COUNTS.ctSliceImages} CT slices), {COUNTS.volumes} real labelled volumes ({COUNTS.ctVolumes} CT with {VOLUMES.find((v) => v.id === "ct-torso")?.structures.length ?? 0} structures, {COUNTS.mriVolumes} MRI with {VOLUMES.find((v) => v.id === "mri-spine")?.structures.length ?? 0} structures), {COUNTS.threeDModels} simplified 3D surfaces, {COUNTS.cases} documented pathology cases, {COUNTS.comparisons} comparison activities, {COUNTS.regions} body regions and {COUNTS.lessons} lessons. New three-plane viewer with synchronized crosshairs, window and level, orientation markers and 3D surfaces. Draft outlines stay on {COUNTS.labelledImages} X-rays ({COUNTS.draftOutlines} outlines). Fixed the misleading &quot;no analytics&quot; message and outdated synthetic-only wording in lessons. Visitor records and the owner console are preserved.
             </div>
           </li>
           <li className="grid gap-x-6 gap-y-1 sm:grid-cols-[150px_minmax(0,1fr)]">

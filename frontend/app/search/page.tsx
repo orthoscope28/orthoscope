@@ -12,6 +12,8 @@ import type { AnatomyResponse } from "@/lib/api";
 import { LESSON_CATALOG } from "@/lib/lessons.data";
 import { ANATOMY_EDUCATION } from "@/lib/anatomyEducation";
 import { REFERENCE_IMAGES, REFERENCE_SELECTION_COUNT, REFERENCE_STACKS } from "@/lib/referenceImages";
+import { CASES, CASE_IMAGE_COUNT } from "@/lib/cases";
+import { VOLUMES } from "@/lib/volumes";
 import {
   buildSearchIndex,
   EMPTY_SEARCH_FILTERS,
@@ -327,6 +329,10 @@ export default function SearchPage() {
               <li>
                 <span className="font-medium text-ink">{REFERENCE_IMAGES.length} public reference images and {REFERENCE_STACKS.length} CT stacks</span>{" "}
                 ({REFERENCE_SELECTION_COUNT} selections) across X-ray, CT and MRI. Modality, region and view filters apply.
+              </li>
+              <li>
+                <span className="font-medium text-ink">{VOLUMES.length} labelled volumes and {CASES.length} documented cases</span>{" "}
+                ({CASE_IMAGE_COUNT} case images): CT and MRI volumes in three planes, and fracture, tear and osteoarthritis cases. Labels and cases are not medically reviewed.
               </li>
               <li>
                 <span className="font-medium text-ink">{LESSON_CATALOG.length} interactive lessons</span> from MRI basics to validation,

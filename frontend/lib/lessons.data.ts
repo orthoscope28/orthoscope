@@ -1,16 +1,18 @@
 /**
- * Lesson catalog for the public educational edition.
+ * Lesson catalog for the public educational edition (OrthoScope 2.0).
  *
- * Twelve interactive lessons use only assets that exist in the public edition:
- * the three synthetic knee MRI examinations (raw, preprocessed and model-input
- * slices, verified Grad-CAM overlays), the matched mean-pooling vs attention
- * comparison, and the schematic anatomy reference explorer. No real patient
- * images are used and no lesson teaches anatomical identification from the
- * synthetic phantom.
+ * Eighteen interactive lessons use assets that exist in the public edition:
+ * the three synthetic knee MRI examinations in the Research workspace, the
+ * matched model comparison, and the real public reference material (X-rays,
+ * MRI slices, three highlighted X-rays, two labelled volumes, compare presets
+ * and documented cases). Lessons about MRI, planes, modalities, fractures and
+ * normal variants now point at real public images wherever one exists; the
+ * synthetic phantom is only used for software and model lessons.
  *
  * The three original lesson ids ("slices", "preprocessing", "overlay") keep
  * their exact option ids, order and correct answers so stored progress from
- * earlier versions stays valid.
+ * earlier versions stays valid. Earlier lesson ids and quiz option ids never
+ * change; new lessons are appended with new ids.
  */
 
 export type CatalogLessonId =
@@ -25,7 +27,13 @@ export type CatalogLessonId =
   | "model_basics"
   | "aggregation"
   | "overlay"
-  | "validation";
+  | "validation"
+  | "shoulder_labrum"
+  | "mri_weighting"
+  | "knee_ligaments"
+  | "fracture_xray_ct"
+  | "volumetric_planes"
+  | "normal_abnormal";
 
 export type LessonLevel = "Beginner" | "Intermediate" | "Advanced";
 
@@ -76,7 +84,7 @@ export const LESSON_CATALOG: LessonContent[] = [
     explanation: [
       "MRI stands for magnetic resonance imaging. An MRI scanner uses a strong magnet, magnetic field gradients and short radiofrequency pulses. It does not use ionising radiation such as X-rays. Hydrogen nuclei in water and fat inside the body respond to the pulses, and the scanner detects the returning signal.",
       "Different tissues return different signal strengths, so the image shows contrast between tissues. Pulse settings called weighting (for example T1-weighted or T2-weighted) change which tissues look bright or dark. The scanner does not take a single photograph: it builds a series of thin two-dimensional slices, and together those slices describe a three-dimensional volume.",
-      "You can move through those slices, change the viewing plane, and compare what a model receives. Every public scan in this edition is a computer-generated synthetic phantom, not a real patient scan. Use this lesson to understand the viewer, not to learn anatomy from the phantom."
+      "You can move through those slices, change the viewing plane, and compare what a model receives. The Research workspace uses computer-generated synthetic phantom scans to test software. That phantom is not a real patient scan. The public reference images in Explore, Compare and Cases are real X-rays, CT and MRI; use those to learn anatomy."
     ],
     activityTitle: "Look at one slice, then the whole stack",
     activitySteps: [
@@ -129,13 +137,14 @@ export const LESSON_CATALOG: LessonContent[] = [
     explanation: [
       "A plane is a flat cut through a three-dimensional body or volume. Anatomists use three standard planes relative to the body in the standard anatomical position. The sagittal plane divides the body into left and right parts. A midsagittal cut passes through the middle and divides left from right almost equally.",
       "The coronal plane divides the body into front (anterior) and back (posterior) parts. The axial plane, also called the transverse plane, divides the body into top (superior) and bottom (inferior) parts.",
-      "In an MRI viewer, each plane usually shows a separate series of slices. Switching plane loads another series, not just the next slice. In this edition the planes are reformats of the synthetic fixture, so the labels describe geometry, not real patient anatomy."
+      "In an MRI viewer, each plane usually shows a separate series of slices. Switching plane loads another series, not just the next slice. In the Research workspace the planes are reformats of a synthetic fixture, so there the labels describe geometry, not patient anatomy. Explore also has a real CT volume (Abdomen and pelvis, Torso CT) whose axial, coronal and sagittal planes are true reformats of one real scan."
     ],
     activityTitle: "Switch planes and predict the change",
     activitySteps: [
       "Open the Imaging Workspace on a simulated knee exam.",
       "Start on the Sagittal tab. Before you click, predict which direction the cut divides: left from right, or front from back?",
       "Click Coronal and then Axial. Look at how the outline of the phantom changes in each plane.",
+      "Then open Explore, choose Abdomen and pelvis, open Torso CT and switch on All three to see real reformats of one scan.",
       "Return to Sagittal and confirm that you can explain the three plane names in your own words."
     ],
     quiz: {
@@ -229,7 +238,7 @@ export const LESSON_CATALOG: LessonContent[] = [
       "CT (computed tomography) uses a rotating X-ray tube and detectors around the body. It measures how strongly tissue attenuates X-rays from many angles and reconstructs cross-sectional slices. Attenuation is reported in Hounsfield units (HU), with water at about 0 HU and air at about -1000 HU. CT is fast and shows bone well, but it uses ionising radiation.",
       "MRI uses a strong magnet and radiofrequency pulses, with no ionising radiation. It gives strong contrast between soft tissues and can show slices in any plane, but scans take longer and some implants or conditions need careful screening.",
       "An X-ray radiograph is a single two-dimensional projection of a body part onto a detector. Structures overlap along the beam path, so depth is lost. It uses ionising radiation and is fast and low-dose.",
-      "A 2D X-ray must never be turned into artificial MRI slices: they are different measurements. The model exercise in this public edition uses synthetic knee MRI images only. Separate public normal-anatomy X-rays, CT slices and MRI slices are available on the Reference images page, not as model inputs."
+      "A 2D X-ray must never be turned into artificial MRI slices: they are different measurements. The model exercise in this public edition uses synthetic knee MRI images only. Real public normal-anatomy X-rays, CT and MRI images are in Explore, Compare and the Reference gallery, and documented pathology cases are on the Cases page. They are never used as model inputs."
     ],
     activityTitle: "Match each property to MRI, CT or X-ray",
     activitySteps: [
@@ -282,7 +291,7 @@ export const LESSON_CATALOG: LessonContent[] = [
     explanation: [
       "Many structures have a common name and a scientific (Latin-derived) name. For example, the knee joint is also called articulatio genus, and the kneecap is the patella. The Anatomy Explorer lets you search both.",
       "The explorer is a reference index: each of its 54 entries states whether this edition has a viewable example. Many link to simulated knee MRI cases or public reference X-rays, CT slices and MRI slices from Wikimedia Commons; the rest are Reference only because no linked public image covers them yet. The schematic body map shows roughly where structures sit; it is simplified and not to scale.",
-      "Do not learn anatomy from the synthetic knee phantom. It is a test pattern made for software checks and does not represent authentic anatomy. Use the explorer's reference entries and the schematic map instead. The anatomical text has not yet been reviewed by a qualified clinician or anatomist."
+      "Do not learn anatomy from the synthetic knee phantom in the Research workspace. It is a test pattern made for software checks and does not represent authentic anatomy. Use the Anatomy Explorer, Explore and the public reference images instead. The anatomical text has not yet been reviewed by a qualified clinician or anatomist."
     ],
     activityTitle: "Find and compare three structures",
     activitySteps: [
@@ -338,7 +347,7 @@ export const LESSON_CATALOG: LessonContent[] = [
       "Open the Anatomy Explorer and select Knee joint.",
       "Use the Related structures links to open Menisci, Ligaments, Cartilage and Tendons.",
       "For each entry, note whether it is bone, joint, group or soft tissue, and read its description.",
-      "Open the Workspace and look at a simulated knee slice. Remember that the phantom is a test pattern, not a real anatomical specimen."
+      "Open Explore, choose Knee and look at the knee X-ray and the knee MRI. The Workspace phantom is only a test pattern, not a real anatomical specimen."
     ],
     quiz: {
       question: "Which description matches a meniscus?",
@@ -380,12 +389,12 @@ export const LESSON_CATALOG: LessonContent[] = [
     explanation: [
       "A three-dimensional structure looks different depending on the direction of the cut. A plane along the length of a structure shows its long outline, while a plane across it shows a cross-section. That is why one view can hide a feature that another shows clearly.",
       "In this viewer, the Sagittal, Coronal and Axial tabs each load a separate series. Slice numbers do not match one-to-one between planes: slice 10 in Coronal is not the same location as slice 10 in Sagittal. Within one plane, the slice slider moves through the stack.",
-      "The planes shown here are reformats of a synthetic fixture. Reading all three planes together is a basic habit in radiology, but it does not replace review by a qualified professional."
+      "In the Research workspace the planes are reformats of a synthetic fixture. Explore also shows a real CT volume in three planes (Abdomen and pelvis, Torso CT). Reading all three planes together from one volume is a basic habit in radiology, but it does not replace review by a qualified professional."
     ],
     activityTitle: "Compare the same exam in three planes",
     activitySteps: [
       "Open the Imaging Workspace and choose one simulated knee exam.",
-      "In Sagittal, move to a middle slice and observe the outline of the phantom.",
+      "In the Sagittal tab, move to a middle slice and observe the outline of the phantom. Then open Explore's Torso CT volume and move the crosshair: the other two planes follow the same point.",
       "Switch to Coronal and then Axial, and move to a middle slice in each. Each plane cuts the volume in a different direction.",
       "Switch back to Sagittal and confirm that the series label and slice count belong to that plane."
     ],
@@ -666,6 +675,274 @@ export const LESSON_CATALOG: LessonContent[] = [
       {
         label: "Liu X, Faes L, Kale AU, et al. A comparison of deep learning performance against health-care professionals in detecting diseases from medical imaging: a systematic review and meta-analysis. Lancet Digital Health. 2019;1(6):e271-e297."
       }
+    ],
+    next: "shoulder_labrum"
+  },
+  {
+    id: "shoulder_labrum",
+    order: 13,
+    title: "The shoulder labrum: normal variants and tears",
+    shortTitle: "Shoulder labrum",
+    level: "Intermediate",
+    minutes: 5,
+    objective:
+      "Describe what the shoulder labrum does, name two normal variants that can mimic a tear, and explain what a Bankart lesion is.",
+    explanation: [
+      "The shoulder joint is a ball and socket. The socket (glenoid) is shallow, and a ring of cartilage called the labrum sits around its edge to make it deeper and more stable. The biceps tendon and the shoulder ligaments attach to the labrum.",
+      "Some people have a labrum that looks unusual but is normal. An anterior sublabral recess is a small fluid gap between the labrum and the glenoid cartilage at the front. A Buford complex is a missing front labrum with a thick, cord-like ligament in its place. Neither is an injury.",
+      "After an anterior shoulder dislocation, the front labrum can tear off the glenoid rim. This is a Bankart lesion. The same injury can dent the back of the humeral head, called a Hill-Sachs lesion. Telling a normal variant from a Bankart tear is a core skill in shoulder MRI."
+    ],
+    activityTitle: "Compare two normal variants with a real Bankart lesion",
+    activitySteps: [
+      "Open Explore, choose Shoulder and pick the MRI of the Buford complex and the MRI of the anterior sublabral recess.",
+      "Open Compare and choose Shoulder labrum: normal Buford variant vs Bankart lesion. Find the arrow on each image.",
+      "Open the shoulder dislocation case on the Cases page and follow how the injury happens: dislocation, Bankart lesion and Hill-Sachs lesion.",
+      "Say out loud which of the three MRI findings is an injury and which two are normal variants."
+    ],
+    quiz: {
+      question: "On shoulder MRI, which finding is a normal variant rather than a tear?",
+      options: [
+        { id: "buford", label: "Buford complex (absent front labrum with a cord-like ligament)." },
+        { id: "bankart", label: "Bankart lesion." },
+        { id: "hill-sachs", label: "Hill-Sachs lesion." },
+        { id: "bony-bankart", label: "Fracture of the front glenoid rim after dislocation." }
+      ],
+      correct: "buford",
+      feedback: {
+        "buford": "Yes. A Buford complex and an anterior sublabral recess are normal variants. They must not be reported as tears.",
+        "bankart": "Not quite. A Bankart lesion is a tear of the front labrum and glenoid rim after dislocation.",
+        "hill-sachs": "Not quite. A Hill-Sachs lesion is a dent in the back of the humeral head caused by dislocation, so it is an injury.",
+        "bony-bankart": "Not quite. That is an injury: a piece of bone pulled off the front glenoid rim."
+      },
+      success: "A Buford complex is a normal variant. Bankart and Hill-Sachs lesions follow dislocation."
+    },
+    references: [
+      { label: "MRI of an anterior sublabral recess (RSatUSZ, Wikimedia Commons, CC BY-SA 3.0).", url: "https://commons.wikimedia.org/wiki/File:MRI._Anterior_sublabral_recess..jpg" },
+      { label: "MRI of a Buford complex (RSatUSZ, Wikimedia Commons, CC BY-SA 3.0).", url: "https://commons.wikimedia.org/wiki/File:MRI._Buford_complex..jpg" },
+      { label: "Axial MRI of a Bankart lesion (Braegel, Wikimedia Commons, CC BY-SA 3.0).", url: "https://commons.wikimedia.org/wiki/File:Bankart_L%C3%A4sion.jpg" }
+    ],
+    next: "mri_weighting"
+  },
+  {
+    id: "mri_weighting",
+    order: 14,
+    title: "MRI weighting: T1, T2 and proton density",
+    shortTitle: "MRI weighting",
+    level: "Beginner",
+    minutes: 5,
+    objective:
+      "Predict whether fluid and fat look bright or dark on T1-weighted, T2-weighted and proton density images, and explain why a Baker cyst changes brightness.",
+    explanation: [
+      "An MRI scanner can weight the same slice in different ways by changing the timing of its radiofrequency pulses. Weighting changes which tissues look bright and which look dark.",
+      "On a T1-weighted image, fat is bright and fluid (such as cerebrospinal fluid or joint fluid) is dark. T1 gives a clear picture of anatomy. On a T2-weighted image, fluid is bright. Fluid-sensitive sequences, such as PD fat-suppressed, turn fat dark so that fluid and swelling stand out.",
+      "A Baker cyst is a fluid-filled sac at the back of the knee. Because it holds fluid, it is bright on T2-weighted or fluid-sensitive images and dark on T1-weighted images. Compare the T1 and T2 brain images, and the T1 and PD fat-suppressed knee images, to see the same rule in two body parts."
+    ],
+    activityTitle: "Check the brightness rule on brain and knee MRI",
+    activitySteps: [
+      "Open Compare and choose Brain T1 vs T2. Find the ventricles in the middle of the brain on both images: dark on T1, bright on T2.",
+      "Switch to Knee MRI sequences (T1-weighted vs PD fat-suppressed) and compare fat under the skin with the fluid-sensitive tissue.",
+      "Open the Baker cyst case on the Cases page. Read which sequences are named and which are not.",
+      "Explain in one sentence why a cyst looks bright on a fluid-sensitive sequence."
+    ],
+    quiz: {
+      question: "A rounded structure at the back of the knee is bright on T2-weighted MRI and dark on T1-weighted MRI. What is it most likely to contain?",
+      options: [
+        { id: "fluid", label: "Fluid." },
+        { id: "fat", label: "Fat." },
+        { id: "calcium", label: "Calcium." },
+        { id: "air", label: "Air." }
+      ],
+      correct: "fluid",
+      feedback: {
+        "fluid": "Yes. Fluid is bright on T2-weighted images and dark on T1-weighted images, which fits a Baker cyst.",
+        "fat": "Not quite. Fat is bright on T1-weighted images and gets darker on fat-suppressed or T2-weighted images.",
+        "calcium": "Not quite. Calcium and dense bone are dark on both T1 and T2.",
+        "air": "Not quite. Air has no signal and looks black on every MRI sequence."
+      },
+      success: "Fluid is bright on T2-weighted images and dark on T1-weighted images. A Baker cyst contains fluid."
+    },
+    references: [
+      { label: "National Institute of Biomedical Imaging and Bioengineering (NIBIB). Magnetic Resonance Imaging (MRI).", url: "https://www.nibib.nih.gov/science-education/science-topics/magnetic-resonance-imaging-mri" },
+      { label: "MRI Brain T1 Axial (11) and T2 Axial (11) (511KeV, Wikimedia Commons, CC BY-SA 4.0).", url: "https://commons.wikimedia.org/wiki/File:MRI_Brain_T1_Axial_(11).jpg" },
+      { label: "Baker cyst MRI (Hellerhoff, Wikimedia Commons, CC BY-SA 4.0).", url: "https://commons.wikimedia.org/wiki/File:Grosse_lobulierte_Baker-Zyste_an_typischer_Stelle_26W_-_MR_-_001.jpg" }
+    ],
+    next: "knee_ligaments"
+  },
+  {
+    id: "knee_ligaments",
+    order: 15,
+    title: "Knee ligaments, menisci and MRI sequences",
+    shortTitle: "Knee ligaments",
+    level: "Intermediate",
+    minutes: 6,
+    objective:
+      "Name the four main knee ligaments and the menisci, say what each one limits, and explain why fluid-sensitive MRI sequences help find tears.",
+    explanation: [
+      "Four ligaments hold the knee together. The anterior cruciate ligament (ACL) and posterior cruciate ligament (PCL) cross inside the joint and stop the tibia from sliding forward or backward. The medial collateral ligament (MCL) and lateral collateral ligament (LCL) sit on the sides and resist sideways opening.",
+      "Two menisci (medial and lateral) are C-shaped pads of cartilage between the femur and tibia. They spread load and deepen the joint surface. A discoid meniscus is a normal variant shaped like a thick disc instead of a C.",
+      "Ligaments and menisci are dark on MRI. Fluid-sensitive sequences such as proton density (PD) or PD fat-suppressed make fluid and swelling bright, so a tear shows as a bright line or gap inside the dark structure. This edition has a documented ACL tear and a discoid meniscus. No openly licensed PCL, MCL or LCL tear image was found for this release, so those are taught with text only."
+    ],
+    activityTitle: "Find the ACL on a real tear case",
+    activitySteps: [
+      "Open the ACL tear case on the Cases page. On the PD image, follow the diagonal dark band of the ACL from the femur to the tibia.",
+      "Open Compare and choose ACL T1 vs PD. Describe how the torn ligament looks on each image.",
+      "Open the discoid meniscus case and compare the dark meniscus shape with what a C-shaped meniscus should look like.",
+      "On the knee X-ray in Explore, switch on outlines and find where the ACL would sit between the femur and tibia."
+    ],
+    quiz: {
+      question: "Which knee ligament runs inside the joint from the femur to the tibia and stops the shin bone from sliding forward?",
+      options: [
+        { id: "acl", label: "Anterior cruciate ligament (ACL)." },
+        { id: "mcl", label: "Medial collateral ligament (MCL)." },
+        { id: "lcl", label: "Lateral collateral ligament (LCL)." },
+        { id: "patellar", label: "Patellar tendon." }
+      ],
+      correct: "acl",
+      feedback: {
+        "acl": "Yes. The ACL crosses inside the knee joint and limits forward sliding of the tibia. The PCL does the opposite job.",
+        "mcl": "Not quite. The MCL is on the inner side of the knee and resists sideways opening.",
+        "lcl": "Not quite. The LCL is on the outer side of the knee and also resists sideways opening.",
+        "patellar": "Not quite. The patellar tendon joins the kneecap to the tibia and is not inside the joint."
+      },
+      success: "The ACL is the inside ligament that stops the tibia sliding forward. Tears show as a bright gap on fluid-sensitive MRI."
+    },
+    references: [
+      { label: "ACL tear, T1-weighted MRI (Hellerhoff, Wikimedia Commons, CC BY-SA 3.0).", url: "https://commons.wikimedia.org/wiki/File:MRT_VKB-Riss_T1.jpg" },
+      { label: "ACL tear, proton density MRI (Hellerhoff, Wikimedia Commons, CC BY-SA 3.0).", url: "https://commons.wikimedia.org/wiki/File:MRT_VKB-Riss_PDW.jpg" },
+      { label: "Discoid meniscus, coronal PD MRI (Hellerhoff, Wikimedia Commons, CC BY-SA 3.0).", url: "https://commons.wikimedia.org/wiki/File:Scheibenmeniskus_MRT_PDW_cor.jpg" }
+    ],
+    next: "fracture_xray_ct"
+  },
+  {
+    id: "fracture_xray_ct",
+    order: 16,
+    title: "When X-ray is not enough: CT in fractures",
+    shortTitle: "X-ray vs CT",
+    level: "Beginner",
+    minutes: 5,
+    objective:
+      "Explain what CT adds to an X-ray for a tibial plateau or hip fracture, and what a 3D CT reconstruction is.",
+    explanation: [
+      "An X-ray projects the whole body part onto one flat image. It is fast and good at showing a fracture line, but the bones overlap. A fracture can be hidden, and the shape of a joint surface is hard to judge.",
+      "CT takes X-rays from many angles and reconstructs cross-sections. For a tibial plateau fracture, CT shows how far the joint surface is pushed down (depressed) and how many pieces there are. Surgeons use this to plan how to lift the surface back into place.",
+      "A 3D CT view is a surface picture computed from the CT slices. It helps you see the whole plateau at once, but it is not a different scan, and it is not a photograph of the bone. A CT still cannot show ligament tears; that needs MRI."
+    ],
+    activityTitle: "Compare an X-ray and a CT of the same tibial plateau fracture",
+    activitySteps: [
+      "Open Compare and choose Tibial plateau X-ray vs CT. The two images come from the same case as described by the source.",
+      "On the X-ray, find the break in the top of the tibia. On the CT 3D view, find the dent where the joint surface is pushed down.",
+      "Open the Tibial plateau case on the Cases page and read the findings.",
+      "Then open the hip fracture case and compare the X-ray with the coronal CT. Remember that those two images come from different patients."
+    ],
+    quiz: {
+      question: "What does CT add to the X-ray in a tibial plateau fracture?",
+      options: [
+        { id: "depression", label: "It shows the joint surface in cross-section and in 3D, so the depression and fragments are clearer." },
+        { id: "ligaments", label: "It shows whether the ACL and menisci are torn." },
+        { id: "treatment", label: "It replaces the need for treatment planning." },
+        { id: "nothing", label: "Nothing: a single X-ray is always enough." }
+      ],
+      correct: "depression",
+      feedback: {
+        "depression": "Yes. CT shows the joint surface without overlap and helps measure the depression, which guides surgery.",
+        "ligaments": "Not quite. Ligaments and menisci are soft tissue and need MRI.",
+        "treatment": "Not quite. CT helps plan treatment, but it does not replace the examination, the patient's symptoms or the surgeon's judgement.",
+        "nothing": "Not quite. X-rays overlap bones, so a depressed plateau fracture can be underestimated."
+      },
+      success: "CT shows the joint surface and fracture fragments in cross-section and 3D. A 3D view is built from CT slices."
+    },
+    references: [
+      { label: "Tibial plateau fracture X-ray and CT 3D reconstruction (LottieLattes, Wikimedia Commons, CC BY-SA 4.0).", url: "https://commons.wikimedia.org/wiki/File:Lateral_Tibial_Plateau_fracture_XRay_with_Depression.jpg" },
+      { label: "Coronal CT of a hip fracture (Mikael Häggström, M.D., Wikimedia Commons, CC0 1.0).", url: "https://commons.wikimedia.org/wiki/File:CT_of_mildly_compressed_hip_fracture,_annotated.png" }
+    ],
+    next: "volumetric_planes"
+  },
+  {
+    id: "volumetric_planes",
+    order: 17,
+    title: "Real volumes: axial, coronal and sagittal planes",
+    shortTitle: "Real CT volume",
+    level: "Intermediate",
+    minutes: 6,
+    objective:
+      "Explain how one real CT volume gives three planes, why the crosshair keeps them in the same place, and what window width and level do to Hounsfield units.",
+    explanation: [
+      "A CT scanner measures X-ray attenuation in every point of a volume and stores the values in a 3D grid of voxels. In a CT volume, each voxel carries a Hounsfield unit (HU): air is about -1000 HU, water is 0 HU and dense bone is above +400 HU.",
+      "A single volume can be cut in any plane. The axial plane is horizontal (a cross-section from below), the coronal plane is vertical from front to back, and the sagittal plane is vertical from side to side. Each plane shows the same voxels from a different direction and at true scale, because the slice position uses the real voxel spacing in millimetres.",
+      "The crosshair is one point in the volume. Click a structure on one plane, and the other two planes jump to the same point. Window width sets the range of HU shown from black to white, and window level sets the middle of that range. A lung window shows lung detail; a bone window shows bone detail; soft tissue needs a narrow window."
+    ],
+    activityTitle: "Drive the three-plane CT viewer",
+    activitySteps: [
+      "Open Explore, choose Abdomen and pelvis and open Torso CT. All three planes open together.",
+      "Click the liver on the axial plane. Watch the crosshair jump to the same point in the coronal and sagittal planes.",
+      "Choose 'Liver' in the labelled structures list to lock it and dim the other labels.",
+      "Switch the window preset from Soft tissue to Lung and then to Bone. Watch which structures become visible.",
+      "Open the 3D surfaces tab and drag to rotate the models, then select one structure to highlight it."
+    ],
+    quiz: {
+      question: "You click the liver on the axial plane of the CT volume. What happens to the coronal and sagittal planes?",
+      options: [
+        { id: "same-point", label: "They move to slices that contain the same point, so all three planes share one crosshair." },
+        { id: "reload", label: "They load a different scan from the internet." },
+        { id: "nothing", label: "They stay exactly where they were and ignore the click." },
+        { id: "xray", label: "They are replaced by a chest X-ray." }
+      ],
+      correct: "same-point",
+      feedback: {
+        "same-point": "Yes. All three planes come from one volume. The click sets one (x, y, z) voxel position, and every plane shows the slice that contains that voxel, so the crosshair stays in sync.",
+        "reload": "Not quite. All three planes are rendered from the same volume that is already loaded in your browser.",
+        "nothing": "Not quite. The click moves the shared crosshair, so the other two planes change their slice.",
+        "xray": "Not quite. X-rays are 2D projection images and are never mixed into the CT volume."
+      },
+      success: "The three planes are reformats of one real volume. The crosshair keeps them on the same voxel, and the spacing is measured in millimetres."
+    },
+    references: [
+      { label: "Wasserthal J, Breit HC, Meyer MT, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence. 2023. doi:10.1148/ryai.230024.", url: "https://doi.org/10.1148/ryai.230024" },
+      { label: "TotalSegmentator CT-Lite, case s0147 (Hugging Face, CC BY 4.0).", url: "https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite" }
+    ],
+    next: "normal_abnormal"
+  },
+  {
+    id: "normal_abnormal",
+    order: 18,
+    title: "Normal variant or disease?",
+    shortTitle: "Normal vs abnormal",
+    level: "Intermediate",
+    minutes: 5,
+    objective:
+      "Give three examples of normal variants that can look like disease on imaging, and explain why the source description and the clinical picture both matter.",
+    explanation: [
+      "Not everything unusual on an image is disease. A nutrient canal is a channel for a blood vessel and looks like a thin dark line in a bone, often in a finger phalanx or the tibia. A prominent deltoid tuberosity is a normal bump where the deltoid muscle attaches to the humerus. An anterior sublabral recess and a Buford complex are normal variants of the shoulder labrum.",
+      "Injury and disease also have typical appearances. Osteoarthritis narrows the joint space, adds bone spurs (osteophytes) and makes the bone under the cartilage denser. Fractures show as a break or step in the bone outline. Dislocation puts the joint surfaces out of line.",
+      "One view is rarely enough. A normal variant on one image can be recognised only when you know the anatomy and check other views. This is why every case here names its source, and why a clinician combines the image with the history and the examination."
+    ],
+    activityTitle: "Spot the normal variants and separate them from the cases",
+    activitySteps: [
+      "Open Explore, choose Fingers and look at the fifth finger X-ray. Find the thin dark nutrient canal in the proximal phalanx.",
+      "Choose Upper arm and Shoulder to see a prominent deltoid tuberosity, a normal variant on the humerus.",
+      "Open Compare and choose Normal vs osteoarthritis of the knee. Name two signs that make the right image abnormal.",
+      "Open the Cases page and pick one case. Read the source description and say what makes it abnormal rather than a variant."
+    ],
+    quiz: {
+      question: "A thin dark line is seen in the proximal phalanx of a healthy adult's finger on X-ray, with no pain or injury. What is the most likely explanation?",
+      options: [
+        { id: "canal", label: "A nutrient canal, a normal variant." },
+        { id: "fracture", label: "A fracture that always needs surgery." },
+        { id: "tumour", label: "A bone tumour." },
+        { id: "infection", label: "Bone infection." }
+      ],
+      correct: "canal",
+      feedback: {
+        "canal": "Yes. A nutrient canal is a normal channel for a blood vessel. It is a classic normal variant in finger and toe phalanges and in the tibia.",
+        "fracture": "Not quite. A nutrient canal has smooth, thin margins and follows a typical line. With no injury or pain, a fracture is unlikely.",
+        "tumour": "Not quite. There is no destructive mass or new bone formation described.",
+        "infection": "Not quite. Infection would usually bring pain, swelling and other X-ray signs."
+      },
+      success: "Nutrient canals, prominent deltoid tuberosities, sublabral recesses and Buford complexes are normal variants, not disease."
+    },
+    references: [
+      { label: "Fifth-finger radiograph showing a normal nutrient canal (Hellerhoff, Wikimedia Commons, CC BY-SA 4.0).", url: "https://commons.wikimedia.org/wiki/File:Nutritialkanal_Grundphalanx_D5_33M_-_CR_-_001.jpg" },
+      { label: "Knee osteoarthritis X-ray (James Heilman, MD, Wikimedia Commons, CC BY-SA 4.0).", url: "https://commons.wikimedia.org/wiki/File:Osteoarthritis_on_X-ray.jpg" }
     ],
     next: "mri_basics"
   }

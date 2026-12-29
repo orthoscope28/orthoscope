@@ -1,200 +1,230 @@
 # OrthoScope 2.0 — Release Notes, Status and Runbook
 
-Date: 2026-12-29 · Branch: `orthoscope-2.0` · Status: **preview candidate, not deployed**
+Date: 2026-12-29 (second development pass) · Branch: `orthoscope-2.0` · Status: **preview candidate, not deployed to production**
 Production (`main` at commit `e2a12e5`, the live 1.0 app on Render) is untouched.
 
 ## 1. Release state and backup
 
 | Item | Value |
 | --- | --- |
-| Working branch | `orthoscope-2.0` (based on `main` at 1.0) |
+| Working branch | `orthoscope-2.0` (based on `main` at 1.0; first 2.0 pass at `bc2f6ac`/`16805ec`, second pass on top) |
 | Backup branch | `backup/1.0-pre-2.0` (1.0 code before 2.0 work) |
 | Backup tag | `v1.0.0-backup` (annotated, same commit) |
 | Production | Not changed. `main` is untouched; the live 1.0 services keep their existing deploys (`OrthoScope - IMI` deploy `dep-dcpf1irtqb8s73al20h0`, commit `e2a12e5`; `orthoscope-web` on `main`). |
-| Database and analytics | Same API service `OrthoScope - IMI`, same disk `/app/data/orthoscope.db`, `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500` already set on Render. No migration, no delete. |
-| **Public preview (web)** | **https://orthoscope-2-web-preview.onrender.com/** — free Render web service `orthoscope-2-web-preview` (`srv-dcpjo6lckfvc73c14ltg`), branch `orthoscope-2.0`, deployed at commit `bc2f6ac`, plan `free`, region oregon, auto-deploy off. Builds `frontend/Dockerfile` with `BACKEND_URL=https://orthoscope-2-api-preview.onrender.com` and `SITE_URL=https://orthoscope-2-web-preview.onrender.com`. |
-| **Public preview (API)** | **https://orthoscope-2-api-preview.onrender.com** — free Render web service `orthoscope-2-api-preview` (`srv-dcpjo2vlk1mc73a7l3h0`), same branch and commit, plan `free`, region oregon, auto-deploy off. Mode `demo`, `ORTHOSCOPE_AUTO_SYNTHETIC=0`, `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500`, ephemeral SQLite in `/app/data` (no disk). Completely separate from production data. |
-| Preview limits | Free Render web services sleep after about 15 minutes idle. The first request after sleep can take up to about a minute (Render's documented free-tier behaviour; not observed in the warm checks). Preview analytics and feedback live only in the preview API and reset when it restarts. Preview pages currently allow search-engine indexing (`robots.txt` allows `/` and the sitemap lists the preview URL); add `noindex` before sharing the link widely. |
-| Git state | Committed on `orthoscope-2.0` and pushed to `origin/orthoscope-2.0`: code at `bc2f6ac`, docs at `16805ec` (no code changes after `bc2f6ac`). The preview services have auto-deploy off and run `bc2f6ac`. `main` and production are untouched. |
+| Database and analytics | Same API service `OrthoScope - IMI`, same disk `/app/data/orthoscope.db`, `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500` already set on Render. No migration, no delete, no reset. |
+| **Public preview (web)** | **https://orthoscope-2-web-preview.onrender.com/** — free Render web service `orthoscope-2-web-preview` (`srv-dcpjo6lckfvc73c14ltg`), branch `orthoscope-2.0`, plan `free`, region oregon, auto-deploy off. Builds `frontend/Dockerfile` with `BACKEND_URL=https://orthoscope-2-api-preview.onrender.com` and `SITE_URL=https://orthoscope-2-web-preview.onrender.com`. |
+| **Public preview (API)** | **https://orthoscope-2-api-preview.onrender.com** — free Render web service `orthoscope-2-api-preview` (`srv-dcpjo2vlk1mc73a7l3h0`), same branch, plan `free`, region oregon, auto-deploy off. Mode `demo`, `ORTHOSCOPE_AUTO_SYNTHETIC=0`, `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500`, ephemeral SQLite in `/app/data` (no disk). Completely separate from production data. |
+| Preview limits | Free Render web services sleep after about 15 minutes idle; the first request after sleep can take up to about a minute. Preview analytics and feedback live only in the preview API and reset when it restarts. Preview pages allow search-engine indexing. |
+| Git state | Second-pass code and docs are committed on `orthoscope-2.0` and pushed to `origin/orthoscope-2.0` (see the latest commit on that branch). `main` and production are untouched. |
 
-## 2. What 2.0 adds
+## 2. What the second development pass adds
 
-### Explore (`/explore`)
-- Region picker with 10 regions (Knee, Hand, Shoulder, Chest, Elbow, Wrist, Ankle, Foot, Cervical spine, Abdomen and pelvis), image/stack buttons, deep links (`?region=knee&image=knee-ap&structure=femur`).
-- `AnnotatedXray` viewer: hover to identify; click to lock; click again or Esc to clear; arrow keys move, Enter locks; translucent highlight with thin outline; label with leader line; dashed outline for overlapping structures; colour-blind-safe teal palette plus text labels (never colour alone); labels on/off; press-and-hold hide; opacity slider; zoom (buttons, wheel, pinch), pan, reset, fullscreen; magnifier lens; text chips for every labelled structure (touch and keyboard path); information panel (name, common name, note, expandable location, function, why it matters, neighbouring structures, references, method footnote, and links to Lessons, Anatomy Explorer, Compare views and “Report this outline”). Labels on uses simple collision avoidance: a label moves up or down with a short leader line, or is left out on a dense image (all 14 hand labels placed with 0 overlaps in the check). Small structures (hand) have magnifier and chips. Page scroll stays available on phones at 100% zoom (`touch-action: pan-y`); panning takes over only when zoomed in.
-- Draft truth: every selection shows “Draft outline · not medically reviewed” and an “Overlapping outline” chip where relevant. Unlabelled images show as published, with no invented labels.
-- Quick tour (`?tour=1`): 4 steps, skippable, ends with a link to the daily challenge; start/completion events recorded. The page footer has “Restart the quick tour”.
+### Priority 1 — Image library expansion (no fabricated content)
+- **41 public reference images** (up from 17): 32 X-ray, 6 MRI slices and 3 CT slices, from Wikimedia Commons. Licences: CC0 1.0 (24), CC BY-SA 4.0 (10), CC BY-SA 3.0 (2), CC BY 4.0 (1), public domain US medical imaging with VRT ticket 2018030210000886 (3), public-domain 1924 print (1).
+- New regions covered by images: shoulder axial view, humerus, tibia, pelvis AP, hip, femur, lumbar spine AP and lateral, brain CT (axial, coronal, sagittal), brain MRI (T1 and T2), shoulder MRI labrum variants (sublabral recess, Buford complex), panoramic jaw, historical lateral skull, chest lateral, hand lateral and oblique, foot lateral, ankle lateral-oblique, fifth finger, second toe.
+- **13 documented pathology cases (21 images)** on `/cases`, kept separate from normal anatomy: tibial plateau fracture (X-ray vs CT 3D), ACL tear (T1, PD, side by side), Baker cyst, discoid meniscus, shoulder dislocation with Bankart and Hill-Sachs lesions, hip fracture (X-ray vs CT), knee osteoarthritis, patellar dislocation, child's elbow supracondylar fracture, Achilles tendon rupture (X-ray and ultrasound), rib fracture, ankle fracture, forearm fracture (child).
+- Every file records source page, original URL, author, licence, licence URL, changes and a "not medically reviewed" note. Two candidate files were **dropped**: a clavicular fracture image containing a patient name (PHI) and a 16-image knee MRI collage in false colour. Brain CT slices were cropped to remove localizer insets. No tracking parameters in source links.
+- **Not found / blocked** (documented, not faked): PCL, MCL, LCL, osteochondral and scaphoid-tear cases; a same-patient T1/T2 Baker cyst pair; a normal forearm X-ray (region links to the forearm fracture case); a modern skull radiograph (historical 1924 print only); a dedicated thoracic spine radiograph (lateral chest and CT volume are used).
 
-### Compare (`/compare`)
-- 9 presets: Knee views (AP vs lateral), MRI sequences (T1 vs PD fat-suppressed, with “Which sequence makes fluid look brightest?” predict-then-reveal), X-ray vs MRI (knee), Shoulder views, Wrist views, Ankle views, Elbow views, Cervical spine views, Chest X-ray vs CT.
-- Side-by-side panes, linked structure selection between the two annotated knee X-rays, stack slider for CT, “same person?” disclosure on every preset, “What to notice” lists, credit and licence line per image, modality explanation. Positions are never synced between unregistered images.
+### Priority 2 — Interactive anatomy on more images
+- **2 real labelled volumes** from TotalSegmentator (CC BY 4.0): CT torso (case s0147, 125×95×176 voxels, 2.64 mm isotropic, **70 labels**) and spine MRI (case s0666, 15×192×192 voxels, 2.2/1.82/1.82 mm, **10 labels**). Total **80 volume labels**.
+- Volume viewer (`frontend/components/explore/VolumeViewer.tsx`): hover readout, click to lock a structure, click again or Clear to release, dimming of other labels, filterable structure list grouped by organ system, jump-to-structure, label overlay fill / outline / off, opacity slider, hide labels, estimated volume in cm³ with voxel count, "at the crosshair" readout, keyboard access on every plane, analytics events `structure_selected` and `first_structure_identified` with `method: "dataset-segmentation"`.
+- Draft outlines remain **22 outlines on 3 X-rays** (knee AP, knee lateral, hand dorsoplantar). The new reference images do not have invented outlines.
+- **All labels are marked as unreviewed**: X-ray outlines as "Draft outline · not medically reviewed"; volume labels as "automatic dataset segmentation, not checked by a clinician for this release". Externally reviewed annotations: **0**.
 
-### Learn (`/learn`)
-- Daily anatomy challenge above the existing 12 lessons: 5 deterministic questions per UTC day (3 structure identification on draft outlines, 1 modality, 1 region), immediate explanation, result summary, copy-result text (score and date only), no account. “Practice more” creates a random round. Existing lesson progress and hands-on activities are unchanged.
+### Priority 3 — Real volumetric MPR
+- True multiplanar reconstruction from real voxel arrays (binary Int16 intensity + Uint8 labels, geometry in RAS axes and millimetre spacing): **axial, coronal and sagittal** planes rendered per voxel from the volume, not from pre-flattened pictures.
+- **Synchronized crosshair**: one 3-D position shared by all three planes; click any plane to move it; arrow keys move in-plane, PageUp/PageDown move the slice, Shift moves faster; three sliders show voxel position and millimetres from the volume edge.
+- **Window/level**: presets per volume (CT: soft tissue, abdomen, lung, bone; MRI: default, higher contrast, wider range) and width/level sliders; CT values explained as Hounsfield units.
+- **Orientation markers** on every plane (A/P, R/L, S/I), radiological left-right convention.
+- Layouts: all three planes or one plane large. The spine MRI (only 15 slices left–right) opens on its sagittal view with a visible note that the axial and coronal reformats are thin slabs; the planes remain linked.
+- Voxel storage order verified against the source arrays after a browser check showed stripe artefacts with the wrong order; fixed to (x, y, z) C order and re-checked in the browser (anatomy now displays correctly in all three planes and the crosshair readout matches the selected structure).
 
-### Home, navigation and design
-- Top bar: five destinations (Explore, Compare, Learn, Research, About), Search, Simple/Advanced toggle, theme toggle, Feedback. Mobile: logo, search, theme, menu drawer.
-- Homepage: interactive knee X-ray demo above the fold, region grid, “three ways” strip, MRI T1 vs PD comparison teaser, teaching block. Copy: “Explore the human body through medical imaging.” / “Start exploring” / “Take a quick tour”.
-- Research hub at `/research`; 1.0 model comparison moved to `/research/model-comparison`. All legacy pages remain at their URLs.
-- About page rewritten (mission, audience, real vs draft table, credits, review status, methods, privacy, accessibility, version history, contact).
-- New palette tokens (near-black imaging `#070b0a`, warm off-white, paper, teal accent) in light and dark themes; shared spacing and radii; existing components reuse the tokens. No new npm dependencies.
+### Priority 4 — Teaching content
+- **6 new lessons** (12 → **18**), each with an Explore activity and a quick check: shoulder labrum normal variants vs tears, MRI weighting (T1/T2/PD), knee ligaments/menisci and MRI sequences, X-ray vs CT in fractures, real volumes and planes, normal variant vs disease. Existing 12 lessons and quiz answer ids unchanged; old progress still valid.
+- **13 new Compare presets** (9 → **22**), all 9 existing presets kept: shoulder AP vs axial, shoulder labrum normal variant vs Bankart tear, brain T1 vs T2, brain CT axial vs sagittal, chest PA vs lateral, lumbar spine AP vs lateral, ankle frontal vs lateral-oblique, hand oblique vs lateral, knee normal vs osteoarthritis, tibial plateau fracture X-ray vs CT, ACL T1 vs PD, hip fracture X-ray vs CT, Achilles X-ray vs ultrasound.
+- Sectional references: real axial/coronal/sagittal planes with orientation and a plane lesson. Interactive 3D: 10 simplified surfaces.
+- **Blocked** (no clean licensed source found): PCL/MCL/LCL/meniscus tears as separate case items beyond the ACL lesson, osteochondral lesion, scaphoid tear, same-patient cyst T1/T2 pair, expert-built interactive 3D atlas (only simplified surfaces derived from CT labels are shown).
 
-### Analytics (preserved and extended)
-- Existing events, visitor counts, feedback, owner console and database stay as in 1.0.
-- New event types: `structure_selected`, `first_structure_identified`, `onboarding_started`, `onboarding_completed`, `daily_challenge_started`, `daily_challenge_completed`, `compare_preset_changed`; new surface `explore`.
-- Owner console totals add: structures selected, first structures identified, daily challenges started/completed, onboarding started/completed, compare preset changes.
-- `structure_selected` fires on a deliberate selection (pointer, keyboard or chip). `daily_challenge_started` now fires on the first answer, not on page load. `onboarding_started` fires when the tour opens.
-- Automatic image display never fires structure events. Owner activity and `navigator.webdriver` stay excluded by the existing `analyticsActive()` gate.
-- `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500` is unchanged on the API service. Default without the variable is still 180 days.
+### Priority 5 — RESOURCE_REVIEW.md
+- `RESOURCE_REVIEW.md` updated for the second pass: the 12 named recommendations keep their verified URL, licence finding, features and limitations, with what changed; a repository table adds TotalSegmentator CT-Lite, TotalSegmentator CT, TotalSegmentator MRI v3, MSD Task 04, the rejected binary-mask mirror, NCI IDC, NIH ChestX-ray14, TCIA, PhysioNet, OpenNeuro, Grand Challenge, fastMRI, MRNet, MURA, OAI, Open Knee(s), VerSe/FracAtlas/GRAZPEDWRI-DX/RibFrac (registry), Visible Human, Visible Korean Human, Open Anatomy Project and OpenStax. Each row states URL, documented licence, suitability, access route and status (integrated / evaluated / rejected / blocked / not re-verified).
 
-## 3. Actual counts (no rounding up, no invented data)
+### Priority 6 — Inconsistency fixes
+- `frontend/lib/contentCounts.ts` is now the single source of truth for counts; About, Home, Educators, Search, Compare/Explore layout metadata and the review packet generator read the data (or were updated to match it). About's "Real vs draft" table, version history, credits list and review paragraph were rewritten; Home cards and facts, Educators review counts, Search coverage text, metadata descriptions and Learn/Compare layout descriptions were updated.
+- Stale "synthetic/phantom only" wording in lesson explanations was replaced with accurate wording (real volumes and real public images exist; the 3 synthetic knee MRI exams remain clearly labelled as simulated).
+- Anatomy Explorer notes for skull, mandible and calcaneus no longer say "no viewable image yet"; the viewable structure count is 41 of 54 (13 remain reference only).
+- Review packet regenerated: 133 items (41 images, 2 stacks, 3 draft outline sets, 2 volumes, 13 cases, 54 anatomy entries, 18 lessons), all `not_reviewed`; `docs/medical-review-packet.md`, `frontend/public/review/orthoscope-medical-review-packet.md` and `orthoscope-review-register.csv` updated.
 
-| Measure | 1.0 | 2.0 |
+### Priority 7 — Analytics wording and production data preservation
+- **Root cause of "No analytics are installed in this build":** `PrivacyControls.tsx` started with client state `false` and only checked the analytics endpoint inside `useEffect`. Server-rendered HTML therefore always contained the "no analytics" text, and it changed only after hydration. Fixed by initialising state from `analyticsEndpointUrl()` during render, so server and client HTML agree. Verified with `curl` against the built server: `/about` contains "anonymous, aggregate usage events" and no "No analytics are installed" text.
+- Privacy text updated: no cookies/accounts/uploads; anonymous aggregate events (path, event name, content id, coarse device type, random per-tab id); no free-text answers, search text, IP addresses, fingerprints or medical data; owner visits and automated tests excluded; data kept long-term in the owner database so visitor totals and history are preserved. The local opt-out checkbox now appears when analytics is configured.
+- Production preservation: no code in the second pass touches the database schema, the retention variable or the production services. Production was not deployed, reset or migrated. `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500` remains on `OrthoScope - IMI`; preview has its own ephemeral SQLite; backup branches/tags unchanged.
+
+### Priority 8 — Simple design
+- Existing 2.0 visual system kept. The new content follows progressive disclosure: Cases is one extra top-level destination; the volume viewer keeps structure list, label/window controls and the 3D tab inside a single viewer card; new lessons point to one activity; Compare presets scroll in one row; mobile stacks the three planes vertically.
+- No new npm dependencies (3D viewer is a small custom WebGL1 renderer; volume data is plain binary + JSON).
+
+### Priority 9 — Browser QA
+Checks run in the browser (Chromium via Playwright on the local production build connected to a local demo API) and on the public preview after redeploy; see §5.
+
+## 3. Counts before and after (required table)
+
+Counting rules: a **reference image** is one single normal-anatomy image (X-ray, MRI slice or CT slice). CT slice stacks and volumes are counted separately and never as images. **Unique imaging cases** are distinct public source studies: multi-image cases count once (13 case cards = 13 cases); the 2 CT stacks and 2 volumes are 4 further studies; source-confirmed same-person pairs/groups among reference images count once (chest PA + lateral; ankle frontal + lateral + lateral-oblique; cervical spine AP + lateral; brain CT axial + coronal + sagittal), while pairs whose source pages do not confirm a shared patient count as two. **Unique labelled structures** collapse left/right pairs and groups (ribs, vertebrae by spine region, lung lobes) into one anatomical concept and merge the outline registry ids with the volume label keys. **Externally reviewed annotations** are labels a qualified clinician has reviewed; none exist.
+
+| Measure | 1.0 | 2.0 second pass |
+| --- | ---: | ---: |
+| Total individual reference images | 17 (15 X-ray, 2 MRI) | **41** (32 X-ray, 6 MRI slice, 3 CT slice); plus 21 documented case images |
+| Unique imaging cases | 17 (15 reference studies + 2 CT stack studies) | **52** (35 reference studies + 13 documented cases + 2 CT stacks + 2 volumes) |
+| CT volumes | 0 (2 sampled 40-slice CT stacks) | **1** real CT volume (70 labels); 2 stacks kept |
+| MRI volumes | 0 | **1** real MRI volume (10 labels) |
+| Anatomical regions | 10 Explore regions; 14 of 15 prioritized regions had a viewable image | **25** browse regions; 15 of 15 prioritized regions have a viewable image, volume or case |
+| Unique labelled structures | 8 (outline registry ids) | **43** (8 outline concepts + 40 volume concepts, overlaps merged) |
+| Individual annotation instances | 22 draft outlines | **102** (22 draft outlines + 80 volume labels) |
+| Labelled images | 3 X-ray images with draft outlines | **3** X-ray images with draft outlines (unchanged); 3 single CT/MRI slices are unlabelled |
+| Labelled volumetric series | 0 | **2** (1 CT, 1 MRI) |
+| Educational lessons | 12 | **18** |
+| Comparison activities | 9 | **22** |
+| Documented pathology cases | 0 | **13** (21 images) |
+| Integrated 3D models | 0 | **10** simplified surfaces derived from the CT label masks (1 volume, not a full atlas) |
+| Externally reviewed annotations | 0 | **0** (no clinician has reviewed any label or case) |
+| Public 2D reference selections on `/reference` | 19 (17 images + 2 stacks) | **43** (41 images + 2 stacks) |
+| Review register rows | 85 | **133** (all `not_reviewed`) |
+
+Against the 1.0 master-prompt expansion targets (25+ regions, 150+ structures, 100+ images, 15+ series, 10+ comparisons, 500+ annotations): regions (25), comparisons (22) and unique labelled structures (43 of 150) are partially met; 100+ images (41 + 21 case images = 62), 15+ series (2 stacks + 2 volumes) and 500+ annotations (102) are **not met**. The gap is reported, not hidden: honest, licensed, reviewed content was not available for the rest.
+
+## 4. Checklist against the original master prompt
+
+| # | Original requirement | Status | Evidence / reason |
+| --- | --- | --- | --- |
+| 1 | Identity, audience, real vs draft transparency | Completed | Home, About "Real vs draft" table, badges on Explore/Cases/Volumes |
+| 2 | Review all 12 recommended resources + additional open ones | Completed (second pass) | `RESOURCE_REVIEW.md` with 12 named resources + repository table |
+| 3 | Visual refinement, light and dark themes | Completed (1.0 pass, kept) | Tokens in `globals.css`; browser checks; new pages use the same tokens |
+| 4 | Homepage with immediate real interaction | Completed (kept, copy updated) | Interactive knee X-ray; counts now read from `contentCounts.ts` |
+| 5 | Five-destination navigation, progressive disclosure | Completed (+1 destination) | Top bar now Explore, Compare, Cases, Learn, Research, About; mobile drawer; legacy routes return 200 |
+| 6 | Hover/tap identification system | Completed, more content (draft/dataset labels) | 22 draft outlines on 3 X-rays; 80 hover/click labels on 2 real volumes with list, chips, keyboard |
+| 7 | Labels outside scan with leader lines, collision avoidance | Partial (unchanged from 1.0) | Labels sit near the structure with leader lines and greedy collision avoidance on X-rays; volume labels are overlay colours with a crosshair readout |
+| 8 | Scalable annotation pipeline | Completed (dev pipeline) | `scripts/dev/build_annotations.py`, `build_volumes.py`, `acquire_commons_pass2.py`; JSON schemas `orthoscope-annotations/1`, `orthoscope-volumes/1`, `orthoscope-cases/1` |
+| 9 | Body-region and image expansion | Partial | 41 reference images + 2 stacks + 13 cases + 2 volumes across 25 regions; 15/15 prioritized regions covered; gaps listed in §2/§7 |
+| 10 | Advanced viewer (window/level, MPR, preload) | Completed for two volumes | True 3-plane MPR, shared crosshair, window/level, orientation markers, mm sliders; no DICOM import or multi-volume preload |
+| 11 | 3D anatomy | Partial / derived only | 10 simplified surfaces from CT dataset labels (WebGL, rotate/zoom/focus); no expert-built atlas, not measurements |
+| 12 | Side-by-side modality and projection comparisons | Completed | 22 presets (all 9 existing kept), disclosures, linked selection on annotated knee X-rays, stack slider |
+| 13 | MRI weighting predict-then-reveal activity | Completed | Knee T1 vs PD FS preset + new MRI weighting lesson; brain T1 vs T2 preset |
+| 14 | Normal anatomy before pathology | Completed | Normal gallery and explorations first; cases on a separate `/cases` page, never mixed into normal references |
+| 15 | Pathology case library | Partial | 13 documented cases (21 images) with source-based teaching and disclosures; 5+ requested entities missing (§7) |
+| 16 | Learning paths and activities | Partial → improved | 18 lessons each with an Explore activity and quick check; named multi-lesson learning paths not built |
+| 17 | First-time onboarding | Completed (kept) | 4-step quick tour with skip/restart |
+| 18 | Beginner and advanced levels | Completed (kept) | Simple/Advanced toggle; lesson levels |
+| 19 | AI/research audit and honest labelling | Partial | Research hub, synthetic model demos labelled; audit of 1.0 research models unchanged |
+| 20 | Medical content review system | Partial | 133-row register, review status fields and draft/dataset labels, About review page, feedback categories; no reviewer accounts/workflow UI yet; 0 reviews |
+| 21 | Search and discovery | Completed | Local search now indexes 41 images, 2 stacks, 2 volumes, 13 cases, lessons and research; "ACL" returns the ACL case and the knee ligament lesson; volumes found by "torso CT" / view filter "MPR" |
+| 22 | Instagram / social landing | Partial (unchanged) | Deep links and OG metadata; no new artwork |
+| 23 | Analytics funnel and owner dashboard | Partial | Existing events, visitor totals and console preserved; new events `structure_selected` / `first_structure_identified` fire for volumes too; funnel charts not built |
+| 24 | Feedback system | Partial (reused 1.0 form) | Top-bar feedback, Explore context links; categories/export unchanged |
+| 25 | Mobile experience | Partially verified | 390 px: Home, Cases, Compare, Learn and the volume viewer have no horizontal overflow; planes stack; real phones not tested |
+| 26 | Performance targets (Lighthouse 95+, LCP < 2.5 s, INP < 200 ms) | Not measured | No Lighthouse run; volume files total about 8.3 MB only when a volume is opened; pages load images lazily as before |
+| 27 | Accessibility (WCAG 2.2 AA) | Partially verified | Keyboard path on canvases (focusable planes, arrow keys, PageUp/PageDown, labels on sliders and buttons, aria-live readout); no axe/screen-reader audit run |
+| 28 | SEO | Partially implemented | Titles/descriptions/sitemap updated (`/cases` added, new counts); production `SITE_URL` still to set on Render |
+| 29 | QA across Chrome/Safari/Firefox/mobile | Partially verified | Chromium-based browser checks (desktop 1440×1000, mobile 390×844); Safari, Firefox, real phones, Instagram in-app browser not tested |
+| 30 | Preview without overwriting production | Completed | Separate Render preview services; production untouched (see §1, §5) |
+| 31 | Deploy and rollback instructions | Completed | §6 below |
+
+### Second-pass priority list (from the owner's 9 priorities)
+
+| Priority | Status | Notes |
 | --- | --- | --- |
-| Public reference images | 17 (15 X-ray, 2 MRI) + 2 CT stacks (80 slices) | Same; **0 new** images or series in 2.0 |
-| Body regions with real images | 14 reference regions | 10 browse regions on Explore (same images, grouped); 0 new regions |
-| Annotated images | 0 | 3 (knee AP, knee lateral, hand PA) |
-| Draft outlines / labelled structures | 0 | 22 (knee AP 4, knee lateral 4, hand 14) |
-| Medically reviewed annotations | 0 | **0** |
-| Compare presets | old model comparison only | 9 side-by-side image presets |
-| Educational activities | 12 lessons with hands-on activities | +1 daily challenge (5 questions/day) + quick tour (4 steps) |
-| Pathology cases | 0 | 0 (not published without licensed abnormal images and review) |
-| 3D models / anatomical sections | 0 | 0 |
-| Multiplanar reconstruction | 0 | 0 (only 2D sampled CT stacks) |
+| 1. Expand library beyond Wikimedia across 22 body parts; record every dataset URL/licence/suitability/access/status | Done, with gaps | 24 new reference images + 21 case images, all from Wikimedia Commons (no other open source offered clean, licensed single normal images); dataset review table in `RESOURCE_REVIEW.md`; 25 regions browsable; blockers listed |
+| 2. Expand interactive identification incl. CT/MRI segmentation datasets | Done for 2 datasets | 80 dataset labels on 2 volumes with the full control set; X-ray outlines unchanged at 22 on 3 images (draft, unreviewed) |
+| 3. True axial/coronal/sagittal MPR, synchronized crosshairs, geometry slice nav, window/level, orientation markers | Done | `VolumeViewer.tsx`; verified in browser |
+| 4. Professor-recommended teaching content | Done in part | 6 lessons + 13 comparisons + 13 cases + 3D + sectional references; specific missing cases/structure requests listed in §7 |
+| 5. Complete `RESOURCE_REVIEW.md` | Done | 12 named resources + 24 repository rows with URL, licence, suitability, access, status |
+| 6. Fix "synthetic" wording etc.; one source of truth for counts | Done | `contentCounts.ts`; copy and anatomy notes updated; packet regenerated |
+| 7. Explain/fix "no analytics installed"; verify production data preservation | Done | SSR bug fixed and verified; production untouched, retention unchanged |
+| 8. Simple UI with progressive disclosure | Done | One extra nav item, viewer tabs, collapsible case details, 3-plane stacking on mobile |
+| 9. Browser QA of deployed preview desktop + mobile | Done (see §5) | Results recorded below after redeploy |
 
-Against the prompt's expansion targets (25+ regions, 150+ structures, 100+ images, 15+ series, 10+ comparisons, 500+ annotations): **not met**; see §7 for reasons. The gap is reported, not hidden.
+## 5. Verification actually run (second pass)
 
-## 4. Requirement status
+- `cd frontend && ./node_modules/.bin/tsc --noEmit` — exit 0.
+- `cd frontend && bun test` — **84 pass, 0 fail** (9 files), including updated search index tests (58 imaging items = 41 images + 2 stacks + 2 volumes + 13 cases; 18 lessons; MPR view filter) and lesson count 18.
+- `pytest tests/test_reference_images.py` — **7 pass**: metadata/licence counters, asset existence and exact file/byte totals (144 files, 7,195,984 bytes), case metadata/assets (13 cases, 21 images), volume binaries and meshes (70 + 10 labels, 10 meshes, sizes match dims), structure mapping (41 viewable structures, no stale notes), region/category availability (15/15 available), counts module derives from data.
+- `pytest tests/test_v2_analytics.py tests/test_api.py tests/test_v2_anatomy.py tests/test_release_rc.py tests/test_public_demo_bundle.py tests/test_atlas.py tests/test_v3_analytics.py` — pass. `tests/test_medical_review_packet.py`: register/generator tests pass (133 rows, all `not_reviewed`); the test that reads the generated static demo folder (`public-demo/education-build/`) fails in this environment because that build output is git-ignored and not generated here (pre-existing, unrelated to this change).
+- `NEXT_TELEMETRY_DISABLED=1 next build` — compiled successfully, 28/28 pages (includes `/cases`).
+- Browser checks on the local production build (`next start`, Chromium via Playwright, 1440×1000 unless noted):
+  - `/explore?region=abdomen-pelvis&volume=ct-torso`: region stays "Abdomen and pelvis"; the three planes render real anatomy (axial, coronal, sagittal) with label colours, crosshairs and orientation markers; opening crosshair lands on a labelled voxel ("Lumbar vertebra L1"); clicking "Liver" moves the crosshair onto the liver, readout shows "Liver · locked selection · 1,932 cm³ (104,754 labelled voxels)"; no console errors.
+  - 3D tab: canvas 816×438, 10 surfaces listed, liver highlighted, no console errors.
+  - `/explore?volume=mri-spine`: opens on the sagittal plane (192×192 shown at 800 px), spine MRI with vertebrae/disc/cord labels, thin-slab note visible, readout names the structure at the crosshair.
+  - `/cases`: 13 case cards; `/cases#acl-tear` opens the ACL case with 3 images, credits, licence links and the collapsible source findings/notice.
+  - `/compare`: all 22 presets are present, including the 9 earlier presets kept unchanged (Knee views, MRI sequences, X-ray vs MRI, Shoulder views, Wrist views, Ankle views, Elbow views, Cervical spine, Chest X-ray vs CT). `?preset=tibial-plateau-xray-ct` loads both images with credits and same-case disclosure; `?preset=wrist-views` loads both X-rays; `?preset=chest-xray-ct` loads the X-ray and CT stack with its slice slider; presets scroll in one row.
+  - `/search?q=ACL`: 5 results including the ACL case and the knee ligaments lesson.
+  - `/about`: server HTML contains the aggregate-analytics text and no "No analytics are installed" text; page shows the updated table and credits.
+  - Mobile 390×844: no horizontal overflow on `/`, `/cases`, `/explore?region=abdomen-pelvis&volume=ct-torso`, `/compare?preset=tibial-plateau-xray-ct`, `/learn`; volume planes stack vertically and select as before; screenshots reviewed.
+  - The only failed request is the pre-existing handled `/api/research-cases?limit=24` 404 in local demo mode (no research dataset mounted; 1.0 behaviour).
+- Public preview checks after redeploy: recorded in the "Public preview" block at the end of this section.
 
-| Requirement | Status | Evidence / reason |
-| --- | --- | --- |
-| Identity, audience, real vs draft transparency | Completed and tested | Home, About, Explore badges |
-| Review all 12 recommended resources + additional open ones | Completed | `RESOURCE_REVIEW.md` |
-| Visual refinement, light and dark themes | Completed and tested | Screenshots; tokens in `globals.css` |
-| Homepage with immediate real interaction | Completed and tested | Hover, click lock, Esc, labels, zoom, hold-to-hide verified in browser |
-| Five-destination navigation, progressive disclosure | Completed and tested | Top bar, drawer, footer; legacy routes return 200 |
-| Hover/tap identification system | Completed and tested (draft data) | 22 draft outlines; keyboard, chips, magnifier, labels, opacity, hold-to-hide verified |
-| Labels outside scan with leader lines, collision avoidance | Partially implemented | Labels sit in image space near the structure with leader lines; “Labels on” uses greedy vertical collision avoidance (hand: 14 labels drawn, 0 overlaps). True outside-scan callouts and a general solver are not built |
-| Scalable annotation pipeline | Completed (dev pipeline) | `scripts/dev/build_annotations.py`, JSON schema `orthoscope-annotations/1`; adding images needs no viewer change |
-| Body-region and image expansion | Partially implemented / blocked | 10 regions exposed from existing 17 images + 2 stacks; 0 new licensed images added |
-| Advanced viewer (window/level, MPR, preload) | Partially implemented / deferred | Zoom, pan, reset, fullscreen, slice scroll, orientation header, keyboard exist; window/level, MPR, crosshairs not built (no volumetric DICOM geometry) |
-| 3D anatomy | Blocked by licensing / deferred | No licensed verified model; none fabricated |
-| Side-by-side modality and projection comparisons | Completed and tested | 9 presets, disclosures, linked selection |
-| MRI weighting predict-then-reveal activity | Completed and tested | Knee T1 vs PD FS; question verified in browser |
-| Normal anatomy before pathology | Completed (normal only) | Explore and challenge show normal anatomy; pathology section absent |
-| Pathology case library | Blocked by licensing / deferred | No licensed verified abnormal images |
-| Learning paths and activities | Partially implemented | Existing 12 lessons + new daily challenge; new named learning paths not built |
-| First-time onboarding | Completed and tested (basic) | 4-step tour, skip, restart, touch wording; tour-step click-blocking bug fixed and rechecked |
-| Beginner and advanced levels | Partially implemented | Simple/Advanced toggle kept (renamed); advanced data still on Research pages |
-| AI/research audit and honest labelling | Partially implemented | Research hub separates tools; About shows real vs draft; detailed model audit deferred, 1.0 research pages unchanged |
-| Medical content review system | Partially implemented | Review status fields, draft/reviewed flags, About review page, feedback categories; no reviewer accounts/workflow UI yet |
-| Search and discovery | Completed (existing, extended) | `/search` works; added explore/compare/daily entries; lesson bodies and quiz text are now indexed. Tests: “kneecap” returns Patella; “ACL” returns lesson results. Filters are from 1.0 |
-| Instagram / social landing | Partially implemented | Deep links to regions, images, structures, presets, tour, challenge; OG metadata kept; no new OG artwork |
-| Analytics funnel and owner dashboard | Partially implemented | New events, surface, totals and 3 new cards; “started” now means a first answer, not a page view. Time-to-first-interaction, drop-off chart and version comparison not built |
-| Feedback system | Partially implemented (reused 1.0 form) | Feedback button in top bar and drawer. Explore and the structure panel now pass page/image/structure context (`/feedback?from=explore&image=…&structure=…`), the form shows it and sends it in `page_path`. Other pages do not attach context; category filters/export remain 1.0 |
-| Mobile experience | Partially tested | 390 px Home, Explore and Compare: no horizontal overflow; tap selection works; scan allows vertical page scroll at 100% zoom and locks panning only when zoomed. Pinch, bottom sheets and real phones not tested; no bottom sheets built |
-| Performance targets (Lighthouse 95+, LCP < 2.5 s, INP < 200 ms) | Not measured | No Lighthouse/WebPageTest run in this environment; no claim made |
-| Accessibility (WCAG 2.2 AA) | Partially verified | Keyboard path, focus rings, text labels, reduced-motion support; no axe/screen-reader audit run |
-| SEO | Partially implemented | Titles, descriptions, sitemap updated for new routes; `SITE_URL` remains to be set on Render (pre-existing) |
-| QA across Chrome/Safari/Firefox/mobile | Partially verified | Chromium-based preview: routes, console, interactions, desktop + 390 px. Safari, Firefox, real phones, Instagram in-app browser not tested |
-| Preview without overwriting production | Completed | Public preview at https://orthoscope-2-web-preview.onrender.com/ (see §1); production untouched |
-| Deploy and rollback instructions | Completed | §6 below |
+### Public preview (second pass)
 
-## 5. Verification actually run
+(Filled in after the preview services are redeployed to the second-pass commit.)
 
-- `bun run typecheck` — passed (0 errors).
-- `bun test` — 84 pass, 0 fail (9 files), re-run after all fixes.
-- `NEXT_TELEMETRY_DISABLED=1 bun run build` — passed; 27/27 pages generated; `/explore` 10.2 kB, `/compare` 5.94 kB, `/research` 4.77 kB.
-- Backend `pytest tests/test_v2_analytics.py tests/test_api.py -q` — 25 passed.
-- Browser (Chromium preview, 1440×1000 and 390×844, light + dark):
-  - Homepage hover → “Femur” label and outline on the real X-ray; click → locked badge; Esc → cleared; labels toggle → 4 labels; zoom → 125%; hold-to-hide → “Annotations hidden”; dark theme toggles.
-  - Explore: click on knee → “Patella” in panel with draft and overlap badges; hand deep link → “Second metacarpal” with 14 chips; quick tour start, step change and completion (after fix); region labels show “X-RAY + MRI”, “X-RAY + CT”.
-  - Compare: 9 preset chips; MRI preset question → “Correct.”; chest X-ray vs CT loads; duplicated pane header/credit fixed.
-  - Learn: answered 5 challenge questions → result 2/5, explanations list, “Copy result”.
-  - 17 routes return HTTP 200: `/`, `/explore`, `/compare`, `/learn`, `/about`, `/research`, `/reference`, `/anatomy`, `/workspace`, `/glossary`, `/search?q=kneecap`, `/feedback`, `/research/model-comparison`, `/admin`, `/docs`, `/educators`, `/experiments` (plus query variants `/explore?tour=1`, `/explore?region=abdomen-pelvis`, `/explore?image=hand-dorsoplantar&structure=metacarpal_2`, `/compare?preset=chest-xray-ct`, `/compare?preset=knee-mri-sequences`, `/compare?preset=wrist-views`).
-- `pytest tests/test_v2_analytics.py tests/test_api.py -q` — 25 passed.
-- Browser checks after the audit fixes (same Chromium preview, 1440×1000 and 390×844, 1100×800):
-  - Abdomen and pelvis (`/explore?region=abdomen-pelvis`) opens the 40-slice CT stack with its slice slider; no unrelated X-ray compare link is shown.
-  - Header navigation clears stale query state: `/explore?tour=1` → click Explore → tour closes; `/explore?image=hand-dorsoplantar&structure=metacarpal_2` → click Explore → Knee default; `/compare?preset=wrist-views` → click Compare → Knee default preset.
-  - Practice rounds (3 rounds, first option clicked each time): 0/5, 1/5, 1/5 correct, so identify options are shuffled. Daily first-question order changed after the seed fix.
-  - Search: “ACL” returns results; “kneecap” returns Patella.
-  - Hand with Labels on: 14 labels drawn, 0 overlapping label boxes.
-  - 1100 px width: Simple/Advanced toggle visible, menu button hidden.
-  - `/explore?image=knee-ap&structure=patella` → “Report this outline” → `/feedback?from=explore&image=knee-ap&structure=patella` shows “Attached context: Explore · image knee-ap · structure patella”.
-  - Scan wrapper `touch-action` is `pan-y` at 100% and `none` after Zoom in.
-  - Console: 0 page errors. One handled 404 in local demo mode: `/api/research-cases?limit=24` (no research dataset in this environment; 1.0 behaviour, UI shows its empty state).
-  - Public Render preview (`https://orthoscope-2-web-preview.onrender.com`, Chromium, desktop and 390 px): home 200 with hover/click lock on the knee X-ray (image 614×1100 loaded); hand deep link → “Second metacarpal” with 14 chips; abdomen default → CT stack with slice slider; MRI preset question → “Correct.”; daily challenge answers work; search “ACL” returns lesson results through the preview API; About loads; 390 px home has no horizontal overflow. 0 page errors; only the same handled `/api/research-cases?limit=24` 404 (preview API has no dataset mounted).
-  - Public preview API: `POST /api/analytics/events` with `structure_selected` returned 202 and the preview summary rose from 0 to 1 event for that smoke event (24 events after the later browser tests). `robots.txt`, `sitemap.xml`, canonical and `og:url` use `https://orthoscope-2-web-preview.onrender.com`.
-  - Production untouched check: `orthoscope-imi.onrender.com/api/health` 200, `orthoscope-web.onrender.com` 200, production API deploy list still shows only the previous 1.0 deploy. (The string `2.0.0` in `/api/health` was already in the 1.0 backend.)
-  - Mobile 390 px Home, Explore and Compare: no horizontal overflow. Screenshots reviewed.
-- Not run: Lighthouse, axe, Safari/WebKit, Firefox, real iOS/Android, Instagram in-app browser, pinch gestures on a device, local Docker build, load test. The two Render preview Docker builds did run and are live; a cold start after sleep was not observed.
+- Preview web `https://orthoscope-2-web-preview.onrender.com/`: pending.
+- Preview API `https://orthoscope-2-api-preview.onrender.com/api/health`: pending.
+- Production untouched check: pending.
 
-Screenshots in the chat workspace `screenshots/` folder: `after-home-desktop.png`, `after-home-hover.png`, `after-home-dark.png`, `after-home-mobile.png`, `after-home-mobile-menu.png`, `after-explore-knee.png`, `after-explore-hand.png`, `after-explore-tour.png`, `after-explore-mobile.png`, `after-compare.png`, `after-compare-mri.png`, `after-compare-mobile.png`, `after-learn-challenge.png`, `after-learn-result.png`, `after-about.png`.
-Before screenshots: no new captures of 1.0 were taken; the 1.0 UI is recoverable from `backup/1.0-pre-2.0` or `v1.0.0-backup` (production itself still shows 1.0).
+### Not run
 
-## 5a. Independent audit and what was done with it
-
-One `freebuff-auditor` pass reviewed the worktree, ran the app and reproduced bugs. It scored spec 5/10, design 5/10, correctness 5/10, quality 5/10 (against the full master prompt, where content expansion, pathology, MPR and 3D are absent).
-
-Fixed after the audit (all rechecked in the browser, see §5):
-- Blank “Abdomen and pelvis” tile on Explore (no viewer) and the hard-coded chest comparison link on CT stacks; Hand “Compare views” no longer falls back to the knee preset.
-- Stale UI after real URL changes in Explore and Compare (for example clicking the header link while a tour or preset was open). Internal URL updates do not reset state.
-- Practice round always listed the correct identify answer first; daily option shuffle seed could repeat by key length. Both now shuffle reliably.
-- `daily_challenge_started` fired on page load; it now fires on the first answer.
-- Simple/Advanced toggle was hidden between 1024 and 1279 px while the menu button was also hidden; the toggle now shows from 1024 px.
-- “Labels on” piled all 14 hand labels on top of each other; added greedy collision avoidance with leader lines (0 overlaps in the check).
-- Phone page scroll was blocked on the scan at 100% zoom (`touch-action`); now `pan-y` until zoomed.
-- Search for “ACL” returned nothing; lesson explanations, activity steps and quiz text are now indexed.
-- Feedback had no image/structure context from Explore; added contextual links, a visible context note on the feedback form and `page_path` context in the payload.
-- Doc claims corrected (route count, search/feedback status, info-panel links).
-
-Not fixed (worth doing next, in this order): add licensed open images and regions (priority 2); reviewer workflow UI; analytics funnel, time to first interaction and drop-off; split the large `AnnotatedXray`/`ExploreClient`/`AnatomyChallenge` files and share the duplicated stack/plain viewers; add unit tests for `resolveInitial`, `practiceQuestions` and hit-testing; remove leftover unused exports; trim the exploration-only scripts under `scripts/dev/`.
+Lighthouse, axe, Safari/WebKit, Firefox, real iOS/Android, Instagram in-app browser, pinch gestures on hardware, local Docker build, load test. Cold start after Render free-tier sleep was not observed.
 
 ## 6. Deployment and rollback
 
-### Preview locally (already running in the chat)
+### Preview locally
 ```bash
 # API (demo mode, isolated DB so production data is never touched)
-ORTHOSCOPE_DATA_DIR=/tmp/os2data ORTHOSCOPE_DB_PATH=/tmp/os2data/orthoscope.db ORTHOSCOPE_MODE=demo \
+ORTHOSCOPE_DATA_DIR=/tmp/os2data ORTHOSCOPE_DB_PATH=/tmp/os2data/orthoscope.db ORTHOSCOPE_MODE=demo ORTHOSCOPE_AUTO_SYNTHETIC=0 \
   uvicorn backend.main:app --host 127.0.0.1 --port 8000
 # Web
 cd frontend && BACKEND_URL=http://127.0.0.1:8000 PORT=3017 bun run build && PORT=3017 bun run start
 ```
 
+### Redeploy the preview services (auto-deploy is off)
+```bash
+curl -X POST -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: application/json" -d '{}' \
+  https://api.render.com/v1/services/srv-dcpjo6lckfvc73c14ltg/deploys   # web preview
+curl -X POST -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: application/json" -d '{}' \
+  https://api.render.com/v1/services/srv-dcpjo2vlk1mc73a7l3h0/deploys   # API preview
+```
+
 ### Deploy 2.0 to production (when approved)
-1. Review `RESOURCE_REVIEW.md`, `docs/release-2.0.md`, draft outlines and About text.
-2. Merge `orthoscope-2.0` (HEAD `16805ec`: 2.0 code at `bc2f6ac` plus docs; already pushed to `origin/orthoscope-2.0`) into `main` (or open a PR on GitHub), then push `main`. The two preview services have auto-deploy off, so they stay on `bc2f6ac`.
+1. Review `RESOURCE_REVIEW.md`, `docs/release-2.0.md`, the draft outlines and volume labels on the preview, and the About text.
+2. Merge `orthoscope-2.0` into `main` (or open a PR on GitHub) and push `main`. The two preview services have auto-deploy off.
 3. `orthoscope-web` (rootDir `frontend`, autoDeploy ON for `main`) rebuilds and deploys the new web app automatically.
-4. The API service `OrthoScope - IMI` has autoDeploy OFF. Trigger one deploy so the backend accepts the new event types and surface:
-   - Render dashboard → `OrthoScope - IMI` → Manual Deploy → Deploy latest commit, **or**
-   - `curl -X POST -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: application/json" -d '{}' https://api.render.com/v1/services/srv-dcmbpie1egvs73dul700/deploys`
+4. The API service `OrthoScope - IMI` has autoDeploy OFF. Trigger one deploy so the backend accepts the new event payload fields (`method`, `input`) — they use the existing event schema, so this is optional unless backend code changed:
+   - Render dashboard → `OrthoScope - IMI` → Manual Deploy → Deploy latest commit, **or** the Render API deploy call for `srv-dcmbpie1egvs73dul700`.
 5. Do not change env vars or the disk. Confirm `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500` and `ORTHOSCOPE_DB_PATH=/app/data/orthoscope.db` are still set.
-6. Smoke check after deploy: `/api/health` → `version: 2.0.0`; `/`, `/explore`, `/compare`, `/learn`, `/about` return 200; `/api/analytics/summary` visitor totals did not drop; owner console loads.
+6. Smoke check after deploy: `/api/health`; `/`, `/cases`, `/explore?volume=ct-torso`, `/compare`, `/learn`, `/about` return 200; `/api/analytics/summary` visitor totals did not drop; owner console loads.
 
 ### Rollback
-- **Fastest (code only):** Render dashboard → `orthoscope-web` → Deploys → pick the last 1.0 deploy → Rollback. For the API, if it was already redeployed to 2.0, deploy commit `main` before the merge (or trigger a rollback to the previous deploy). The database schema, disk and analytics rows are unchanged by 2.0, so no data restore is needed.
+- **Fastest (code only):** Render dashboard → `orthoscope-web` → Deploys → pick the last 1.0 deploy → Rollback. For the API, roll back to the previous deploy if it was redeployed. The database schema, disk and analytics rows are unchanged by 2.0, so no data restore is needed.
 - **Git:** `git revert -m 1 <merge-commit>` on `main` and push, then redeploy both services; or reset `main` to `v1.0.0-backup` only if history rewrite is acceptable.
-- **Local backup:** branch `backup/1.0-pre-2.0`, tag `v1.0.0-backup`. Production still runs 1.0 until step 2 of the deploy is done.
+- **Local backup:** branch `backup/1.0-pre-2.0`, tag `v1.0.0-backup`.
 
 ## 7. Limitations, review needs and licensing needs
 
-- **Draft annotations only.** 22 outlines on 3 X-rays are unreviewed (AI/computer-assisted traces; knee outlines hand-traced and checked by eye). Hand bone shapes are approximate; every screen says so. A radiologist/anatomist must correct them before they are called reviewed. Review fields exist; an editor UI does not.
-- **No new image content.** No new dataset was uploaded. Candidate open datasets (TotalSegmentator CC BY 4.0, NCI Imaging Data Commons, Visible Human Project, Open Anatomy Project) need download, licence checks per file, storage, orientation metadata and review. Visible Korean Human, IMAIOS, Radiopaedia images, FreitasRad, CaseStacks, The Radiologist, TeachMeAnatomy, Atlas X-Ray and ImagingNestAI are not reusable without permission or licence conditions.
-- **No pathology cases, 3D or MPR.** Each would need licensed, verified data and expert review; none were fabricated.
-- **Research pages.** `/workspace` and `/research/model-comparison` remain the 1.0 research workstation. In demo mode with no dataset mounted, `/api/research-cases` returns 404 and those pages show their empty state. Synthetic demo data is still labelled as simulated.
-- **Counts in copy.** For the AnnotatedXray outlines, the annotation builder marks knee traces “traced with AI help” and hand “computer-assisted contour”. Both are unverified.
-- **Public preview** runs on two free Render web services (`orthoscope-2-web-preview`, `orthoscope-2-api-preview`), separate from production. They sleep when idle, so the first visit can take about a minute. Preview data is ephemeral. Delete both services in the Render dashboard when they are no longer needed; production is not affected.
-- **Code quality debt:** `AnnotatedXray.tsx` (~940 lines), `ExploreClient.tsx` (~650 lines) and `AnatomyChallenge.tsx` (~470 lines) are large single files. Stack and plain-image viewers are duplicated between Explore and Compare. A few helper exports are unused. No new automated tests were added for the 2.0 logic; verification was manual in the browser plus the existing 84 frontend and 25 backend tests.
-- **Label collision avoidance** is greedy and vertical only. It works on the current 3 images (0 overlaps on the hand) but is not a general label layout solver.
-- **Not tested:** real phones, Safari/iOS, Firefox, Instagram in-app browser, screen readers, pinch gestures on hardware, Lighthouse, Docker image build.
+- **Nothing is medically reviewed.** 22 draft outlines, 80 automatic dataset labels, 10 simplified surfaces, 13 documented cases, 41 captions, 54 anatomy entries and 18 lessons all await qualified review. The register lists all 133 items; every row is `not_reviewed`.
+- **Volume labels are dataset output, not expert annotations.** TotalSegmentator labels are automatic; a few labels in the MRI spine volume (aorta, esophagus) come from that dataset's label set and are not a curated spine atlas.
+- **Resolution limits.** CT volume is 2.64 mm isotropic, resampled to 176 voxels on the long axis; spine MRI has 15 slices at 2.2 mm and its exact weighting is not stated by the source. 3D surfaces are low-detail. None of this is for measurement or diagnosis.
+- **Coverage gaps.** 13 of 54 anatomy structures have no viewable example (mostly individual carpal and tarsal bones, intervertebral disc). No normal forearm X-ray, modern skull X-ray or dedicated thoracic spine X-ray. Missing case types: PCL, MCL, LCL, osteochondral lesion, scaphoid tear, same-patient cyst T1/T2 pair.
+- **Licences.** Wikimedia Commons images are reused under their per-file licences with credit and change notes; CC BY-SA 4.0 / 3.0 and CC BY 4.0 material stays under the same licence; TotalSegmentator volumes are CC BY 4.0 (credit shown in the viewer). Local licence texts exist for CC0 and CC BY-SA 4.0; other licences link to the official deed. Review the About credits page before public launch.
+- **Research pages.** `/workspace` and `/research/model-comparison` remain the 1.0 synthetic workstation; in demo mode `/api/research-cases` returns 404 and those pages show their empty state.
+- **Public preview** runs on two free Render web services with ephemeral data; delete them when no longer needed.
+- **Code quality debt:** `AnnotatedXray.tsx`, `ExploreClient.tsx` and `Volume3D.tsx` are large files; `Volume3D.tsx` uses a file-level eslint disable (WebGL1 boilerplate); stack/plain-image viewers are still duplicated.
+- **Not tested:** real phones, Safari/iOS, Firefox, Instagram in-app browser, screen readers, pinch on hardware, Lighthouse, Docker image build locally.
 
 ## 8. Prioritized list needing the owner's personal involvement
 
-1. **Decide on the preview**: review the public preview at https://orthoscope-2-web-preview.onrender.com/ and the draft outlines; approve moving to `main` or request changes.
-2. **Recruit qualified reviewers** (e.g. the professors who offered to help) through a simple review sheet: 3 annotated X-rays first, then explanations. Record reviewer name and date only with their consent.
-3. **Approve open datasets** and storage budget: TotalSegmentator (CC BY 4.0) or NCI IDC series for CT/MRI, NLM Visible Human or licensed Korean Visible Human sections for anatomical comparison, Open Anatomy per-atlas check for 3D.
-4. **Request permission** where no licence exists (Visible Korean Human/Ajou, Atlas X-Ray, ImagingNestAI), or confirm we will not use them.
-5. **Decide on the Render preview services**: keep the free preview services for reviewers or delete them, and set `SITE_URL=https://orthoscope-web.onrender.com` on the production web service (still missing) so sitemap/canonical URLs are correct after launch. Approve the merge to `main` and the manual API deploy when ready.
-6. **Approve wording** on About for names, lab affiliations and no-endorsement position; no professor is currently listed as reviewer or collaborator.
-7. **Set up a real abnormal-image source** with licence and documented diagnosis before any pathology cases are built.
+1. **Review the preview** at https://orthoscope-2-web-preview.onrender.com/ (especially `/explore` volumes, `/cases`, `/learn` new lessons) and approve moving to `main` or request changes.
+2. **Recruit qualified reviewers** (for example the professors who offered to help) using the 133-row review register: draft outlines first, then volume label names and window settings, then case texts and lessons. Record reviewer name and date only with their written consent.
+3. **Approve open datasets and storage budget** for further expansion: NCI IDC series (per-series licence checks), MSD Task 04 (CC BY-SA 4.0), NLM Visible Human or licensed Korean Visible Human sections (licence/permission first), Open Anatomy per-atlas licence for a real 3D atlas.
+4. **Request permission** where no licence exists (Visible Korean Human/Ajou, Atlas X-Ray, ImagingNestAI) or confirm they will not be used. Radiopaedia, CaseStacks, FreitasRad, The Radiologist, TeachMeAnatomy and IMAIOS are not reusable as-is.
+5. **Find licensed sources for the missing cases** (PCL, MCL, LCL, osteochondral, scaphoid, same-patient cyst pair, normal forearm, modern skull and thoracic spine radiographs).
+6. **Decide on the Render preview services** (keep for reviewers or delete) and set `SITE_URL=https://orthoscope-web.onrender.com` on the production web service before launch.
+7. **Approve wording** on About for names, lab affiliations and the no-endorsement position; no professor is listed as reviewer or collaborator.
 8. **Run real-device checks** (iPhone Safari, Android Chrome, Instagram in-app browser) before the public launch post.

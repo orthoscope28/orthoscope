@@ -1,5 +1,8 @@
 # Feature status — improvement cycle (2026-12-23)
 
+> **Historical 1.0 status.** The numbers and phases below describe release 1.0.0 and its static host.
+> For the 2.0 second development pass (preview branch `orthoscope-2.0`), see [release-2.0.md](release-2.0.md).
+
 Status words used here:
 
 - **Implemented and tested** — code is in the working tree and an automated or browser check passed locally on 2026-12-23.

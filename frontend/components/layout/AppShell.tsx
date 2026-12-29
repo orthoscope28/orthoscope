@@ -26,6 +26,7 @@ type PrimaryLink = { href: string; label: string; match: string[] };
 const PRIMARY: PrimaryLink[] = [
   { href: "/explore", label: "Explore", match: ["/explore", "/reference", "/anatomy", "/atlas"] },
   { href: "/compare", label: "Compare", match: ["/compare"] },
+  { href: "/cases", label: "Cases", match: ["/cases"] },
   { href: "/learn", label: "Learn", match: ["/learn", "/educators"] },
   { href: "/research", label: "Research", match: ["/research", "/datasets", "/experiments", "/registry", "/validation", "/docs", "/glossary", "/workspace"] },
   { href: "/about", label: "About", match: ["/about", "/feedback"] },
@@ -40,6 +41,7 @@ function footerGroups(staticMode: boolean): FooterGroup[] {
       { href: "/explore", label: "Explore images" },
       { href: "/compare", label: "Compare views" },
       { href: "/reference", label: "Reference gallery" },
+      { href: "/cases", label: "Documented cases" },
       { href: "/anatomy", label: "Anatomy Explorer" },
       ...(ATLAS_ENABLED && !staticMode ? [{ href: "/atlas", label: "Slice atlas (owner preview)" }] : []),
     ],

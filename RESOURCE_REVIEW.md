@@ -1,34 +1,45 @@
 # OrthoScope 2.0 — Resource Review
 
-Internal working document, 2026-12-29. Each recommended resource was checked live.
-“Not verified” means no licence or reuse statement was found on the pages read.
-Public accessibility is not a licence to copy content. No restricted content,
-image, text or design from these resources is included in OrthoScope 2.0.
+Internal working document, 2026-12-29 (second development pass). The 12 recommended
+resources were checked live in the first 2.0 pass; each section below keeps that
+reading and states what the second pass changed. The open imaging repositories
+below were evaluated again for the second pass. “Not verified” means no licence or
+reuse statement was found on the pages read. Public accessibility is not a licence
+to copy content. No restricted content, image, text or design from these resources
+is included in OrthoScope 2.0.
 
 ## Summary
 
-- **Reusable with conditions:** MRIcroGL (BSD, software), Clinical Anatomy
-  (CC BY-NC-SA 4.0), TotalSegmentator dataset (CC BY 4.0), NLM Visible Human
-  Project (NLM acknowledgement terms), NCI Imaging Data Commons (>95% CC BY,
-  per series), Wikimedia Commons (per-file licences), OpenStax A&P 2e
+- **Reusable with conditions and now used:** Wikimedia Commons (per-file licences;
+  source of every public 2D image: 41 reference images, 2 sampled CT stacks, 13
+  documented cases = 21 case images) and TotalSegmentator (CC BY 4.0; CT-Lite case
+  s0147 and MRI v3 case s0666; source of both labelled volumes, 80 dataset labels
+  and the 10 simplified 3D surfaces derived from the CT labels).
+- **Reusable with conditions, evaluated:** MRIcroGL (BSD, software), Clinical
+  Anatomy (CC BY-NC-SA 4.0), NLM Visible Human Project (NLM acknowledgement terms),
+  NCI Imaging Data Commons (>95% CC BY, per series), OpenStax A&P 2e
   (CC BY-NC-SA 4.0 per the current details page; preface still says CC BY),
-  Open Anatomy Project (intended open; per-atlas licence not verified).
+  Open Anatomy Project (intended open; per-atlas licence not verified),
+  MSD Task 04 WholeBody (CC BY-SA 4.0; held as a backup, not downloaded for the build).
 - **Citation / limited reuse only:** MRI Essentials, IMAIOS e-Anatomy,
   Radiopaedia (images only, non-commercial, attributed).
 - **Not reusable without written permission:** FreitasRad, CaseStacks,
   The Radiologist, TeachMeAnatomy, Visible Korean Human (no licence visible),
   Atlas X-Ray (no licence visible), ImagingNestAI (no licence visible).
-- **Implemented from this review:** the interaction patterns and design ideas
-  below (hover/tap identification, one-at-a-time highlight, label toggles,
-  opacity slider, press-and-hold hide, magnifier, side-by-side comparison,
+- **Implemented from this review:** interaction patterns and design ideas
+  (hover/tap identification, one-at-a-time highlight, label toggles, opacity
+  slider, press-and-hold hide, magnifier, side-by-side comparison,
   predict-then-reveal MRI weighting activity, honest “real vs draft” labels,
-  daily five-question challenge, source/credit lines, review-status fields).
-  No third-party images, models or text were copied.
-- **Datasets not integrated in 2.0:** the public 2.0 image set is still the 17
-  Wikimedia Commons reference images and 2 sampled CT stacks from 1.0. New
-  training/segmentation datasets were evaluated but not downloaded or added,
-  because verified public redistribution, storage, preprocessing and expert
-  review were not all in place. Nothing was fabricated to meet numeric targets.
+  daily five-question challenge, source/credit lines, review-status fields), plus
+  in the second pass: true three-plane MPR with synchronized crosshairs, window
+  and level, orientation markers, a filterable structure list for real volumes,
+  and 10 transparently derived CT-mask 3D surfaces. No third-party images, models
+  code or text were copied.
+- **Second-pass result in one line:** the public library is now 41 reference
+  images (32 X-ray, 6 MRI slice, 3 CT slice), 2 CT stacks, 2 real labelled volumes
+  (1 CT with 70 labels and 1 MRI with 10 labels), 10 simplified 3D surfaces, 13
+  documented pathology cases and 18 lessons. Nothing was fabricated to meet a
+  numeric target; missing content is listed as blocked in the last section.
 
 ## Recommended resources
 
@@ -42,14 +53,16 @@ image, text or design from these resources is included in OrthoScope 2.0.
   clear slice navigation, orientation markers, contrast/window controls.
 - **Licensing:** BSD for the software; licence for exported screenshots not
   verified. No MRIcroGL code or images are bundled.
-- **Implemented in 2.0:** orientation header on every scan, zoom/pan/reset,
-  keyboard shortcuts, full-screen mode, CT slice stack viewer. Not implemented:
-  true multiplanar reconstruction from a volume. 1.0 ships sampled 2D slices
-  only (no DICOM geometry, voxel spacing or registered orthogonal planes), so
-  fabricating synchronized axial/sagittal/coronal planes would be inaccurate.
-- **Unavailable / limitation:** no volumetric DICOM/NIfTI dataset is licensed
-  and hosted in the public build; the private owner-preview atlas remains
-  unreviewed and is not part of the public 2.0 experience.
+- **Implemented in 2.0 (second pass):** true multiplanar reconstruction from two
+  public volumes (CT torso, spine MRI): axial, coronal and sagittal planes built
+  from voxel geometry (real voxel spacing in mm), a shared crosshair on every
+  plane, click-to-move crosshair, per-plane sliders with a millimetre readout,
+  window/level presets and sliders, orientation markers (A/P, R/L, S/I) and
+  single-plane layouts. No MRIcroGL code or images are bundled.
+- **Unavailable / limitation:** no DICOM import (web-native NIfTI-derived
+  arrays only); the volumes are cropped/resampled public research cases with
+  automatic dataset labels, not medically reviewed. The private owner-preview
+  atlas remains excluded.
 
 ### 2. Visible Korean Human / Ajou University
 - **Verified URL:** https://sites.google.com/ajou.ac.kr/anatomy/%ED%99%88?authuser=0
@@ -78,12 +91,16 @@ image, text or design from these resources is included in OrthoScope 2.0.
 - **Licensing:** image contributions CC BY-NC-SA 3.0 (as modified by the site
   terms); article text excluded; attribution required; no bulk copying or AI
   training use.
-- **Implemented in 2.0:** case structure documented for future pathology
-  cases; no Radiopaedia content copied. Draft pathology cases were **not**
-  published because no suitably licensed, verified abnormal image with
-  documented diagnosis was available. Normal anatomy stays first.
-- **Unavailable / limitation:** no abnormal teaching cases in 2.0; a real
-  case library needs licensed abnormal images and qualified review.
+- **Implemented in 2.0 (second pass):** the case structure (introduction →
+  normal reference images → abnormal example → what to notice → disclosure) is
+  live on `/cases` with 13 documented pathology cases built from Wikimedia
+  Commons files whose source descriptions state the finding. No Radiopaedia
+  content copied. Normal anatomy stays first and cases stay separate from
+  normal references.
+- **Unavailable / limitation:** the 13 cases are unreviewed teaching examples
+  from Commons, not a comprehensive case library. No PCL, MCL, LCL,
+  osteochondral or scaphoid-tear case, and no same-patient T1/T2 Baker cyst
+  pair, was found with a clear open licence.
 
 ### 4. FreitasRad
 - **Verified URL:** https://freitasrad.net/ — reached. (Author: Alex Freitas,
@@ -124,12 +141,19 @@ image, text or design from these resources is included in OrthoScope 2.0.
   panel, keyboard access, magnifier for small bones.
 - **Licensing:** IMAIOS proprietary; personal non-commercial use; credited
   extracts only with notification and limits. No open licence.
-- **Implemented in 2.0:** our own annotation engine (`annotations.json` +
-  `AnnotatedXray.tsx`) supports polygons, per-structure metadata, overlap
-  flags, draft/reviewed states and source references. 22 draft outlines exist
-  on 3 X-rays; no IMAIOS content is used.
+- **Implemented in 2.0 (second pass):** our own annotation engine
+  (`annotations.json` + `AnnotatedXray.tsx`) supports polygons, overlap flags,
+  draft/reviewed states and source references. The new `VolumeViewer.tsx` adds
+  the list-driven identification model for real volumes: a filterable structure
+  list grouped by organ system, jump-to-structure, label fill/outline/off,
+  opacity slider, hide labels, one-at-a-time highlight and keyboard control.
+  Totals: 22 draft outlines on 3 X-rays and 80 dataset labels on 2 real volumes
+  (102 label instances, 43 unique anatomical structure concepts). No IMAIOS
+  content is used.
 - **Unavailable / limitation:** no licensed expert-labelled multi-structure
-  atlas data; the rest of the reference images have no outlines yet.
+  atlas data. The volume labels are the source dataset's automatic
+  segmentations (TotalSegmentator), marked unreviewed and not expert
+  annotations; the remaining X-rays have no outlines.
 
 ### 7. CaseStacks Anatomy
 - **Verified URL:** https://casestacks.com/anatomy — reached.
@@ -144,7 +168,8 @@ image, text or design from these resources is included in OrthoScope 2.0.
   from the old Explore/Research labels to avoid confusion with navigation),
   and beginner/advanced lesson levels.
 - **Unavailable / limitation:** no CaseStacks cases or images; its interactive
-  case player is not replicated.
+  case player is not replicated. The 13 `/cases` entries are static teaching
+  cards from Wikimedia Commons files, not an interactive case player.
 
 ### 8. Clinical Anatomy (UBC)
 - **Verified URL:** https://www.clinicalanatomy.ca/radiology.html — reached.
@@ -211,43 +236,86 @@ image, text or design from these resources is included in OrthoScope 2.0.
   observe → model → recall structure, and distinguishing source data from
   derived models.
 - **Licensing:** no licence or terms found — not verified; no reuse assumed.
-- **Implemented in 2.0:** visible “Draft outline · not medically reviewed”
-  badges, method disclosure per outline, and “Real vs draft” table on About.
-  3D models were **not** added because no licensed model was available and we
-  will not use anatomically unverified models for display.
-- **Unavailable / limitation:** no public 3D content in 2.0.
+- **Implemented in 2.0 (second pass):** visible “Draft outline · not medically
+  reviewed” badges, method disclosure per outline and per volume label, and the
+  “Real vs draft” table on About. Ten simplified 3D surfaces now appear in the
+  CT volume viewer; they are derived transparently from that dataset's CT label
+  masks (marching cubes, then decimated) and labelled as simplified, unreviewed
+  teaching aids. No third-party model is used.
+- **Unavailable / limitation:** no expert-built or measured 3D anatomy model.
+  The surfaces are low-detail derivations of automatic labels, not
+  measurements, and not medically reviewed.
 
 ## Independently researched open resources
 
-| Resource | URL | Licence verified | Use in 2.0 |
-| --- | --- | --- | --- |
-| Wikimedia Commons — medical imaging | https://commons.wikimedia.org/wiki/Category:Medical_imaging | Per file (CC0, CC BY, CC BY-SA, PD) | **Source of all 17 reference images and 2 CT stacks** (from 1.0); 3 of these images carry new draft outlines. |
-| OpenStax Anatomy & Physiology 2e | https://openstax.org/details/books/anatomy-and-physiology-2e | CC BY-NC-SA 4.0 per book page (preface inconsistency noted) | Referenced in anatomy notes and lesson reading; no text copied. |
-| TotalSegmentator CT dataset | https://doi.org/10.5281/zenodo.22688904 | CC BY 4.0 (DataCite) | Evaluated for future expert segmentation layers; not downloaded in 2.0. |
-| NLM Visible Human Project | https://www.nlm.nih.gov/research/visible/ | NLM terms; acknowledgement required | Future cross-section comparison source; not integrated. |
-| NCI Imaging Data Commons | https://portal.imaging.datacommons.cancer.gov/ | Per series; >95% CC BY | Future source for labelled CT/MRI series with verified per-series licences; not integrated. |
-| Open Anatomy Project | https://www.openanatomy.org/ | Intended open; per-atlas licence not verified | Future 3D atlas candidate; not integrated. |
+Status legend: **Integrated** = files shipped in the public build; **Evaluated,
+not integrated** = licence/access read, no files shipped; **Not re-verified** =
+listed in the project dataset registry only, terms not re-checked in this pass.
 
-## What was implemented, in one line each
+| Resource | URL | Licence documented | Suitability for this project | Access | Status in 2.0 (second pass) |
+| --- | --- | --- | --- | --- | --- |
+| Wikimedia Commons — medical imaging | https://commons.wikimedia.org/wiki/Category:Medical_imaging | Per file (CC0 1.0, CC BY 4.0, CC BY-SA 3.0/4.0, public domain) | Real 2D X-ray, MRI and CT teaching images; single images and documented cases | Public API and file pages; VRT ticket recorded where needed | **Integrated.** Source of all 41 reference images, 2 CT stacks (80 sampled slices) and 21 case images for 13 documented cases. |
+| TotalSegmentator CT-Lite (Hugging Face mirror of the CT dataset) | https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite | CC BY 4.0 | Real CT volumes with multi-organ, bone, vessel and muscle labels; basis for MPR and derived 3D surfaces | Public download without registration | **Integrated.** Case s0147 used for the CT torso volume: 125×95×176 voxels, 2.64 mm isotropic, 70 labels, 10 simplified surfaces. Labels renumbered, not reviewed. |
+| TotalSegmentator dataset (original release) | https://doi.org/10.5281/zenodo.22688904 | CC BY 4.0 (DataCite) | Same source data as the CT-Lite mirror | Public Zenodo download (large files) | **Not downloaded separately.** The CT-Lite mirror above was used to keep the workspace small. |
+| TotalSegmentator MRI v3 | https://zenodo.org/records/22688334 | CC BY 4.0 | Real MRI volumes with multi-structure labels (vertebrae, discs, cord, organs) | Public Zenodo download | **Integrated.** Case s0666 used for the spine MRI volume: 15×192×192 voxels, 2.2/1.82/1.82 mm, 10 labels. Exact MRI weighting is not stated by the source and is not claimed. |
+| MSD Task 04 WholeBody | https://msd-for-monai.s3.amazonaws.com/Task04_WholeBody.tar | CC BY-SA 4.0 (dataset description) | Whole-body CT with a small set of organ labels | Public AWS Open Data bucket | **Evaluated, not integrated.** Held as a backup CT source; fewer labels than TotalSegmentator and share-alike terms; no download for the public build. |
+| TotalSegmentator mask mirror on Hugging Face (other community mirrors) | — | Mirrors vary; not verified | Binary single-structure masks | Public downloads | **Rejected in this pass.** The alternate mirror inspected stored binary masks only, which do not fit a multi-label viewer; not used. |
+| NCI Imaging Data Commons | https://portal.imaging.datacommons.cancer.gov/ | Per series; >95% CC BY | Large labelled CT/MRI collections, including some with expert annotations | Public Google Cloud buckets + IDC portal | **Evaluated, not integrated.** Needs per-series licence checks, de-identification review, storage budget and qualified review. |
+| NIH ChestX-ray14 | https://nihcc.app.box.com/v/ChestXray-NIHCC | Public domain / CC0 as published (not re-verified in this pass) | 112,120 frontal chest X-rays with 14 text-mined findings | Public Box/Kaggle download (large) | **Evaluated, not integrated.** No anatomical structure labels and findings are NLP-derived from reports; unsuited to identification teaching without expert labels and review. |
+| The Cancer Imaging Archive (TCIA) | https://www.cancerimagingarchive.net/ | Per collection (often CC BY 3.0/4.0; some restricted) | Oncology CT/MRI with clinical data | Public collections + restricted ones with DUA | **Evaluated, not integrated.** Per-collection licence, patient privacy and storage review needed. |
+| PhysioNet | https://physionet.org/ | Per dataset; some need credentialed access (e.g. MIMIC-CXR) | ICU and chest imaging datasets | Open and credentialed projects | **Evaluated, not integrated.** Credentialed datasets are incompatible with anonymous public redistribution. |
+| OpenNeuro | https://openneuro.org/ | Per dataset (CC0 / CC BY / PDDL) | Brain MRI datasets | Public | **Evaluated, not integrated.** No labelled anatomical ground truth for structure identification in the reviewed listings; not needed for 2.0. |
+| Grand Challenge | https://grand-challenge.org/ | Per challenge (data use agreements) | Challenge datasets, often with expert segmentations | Per challenge registration | **Evaluated, not integrated.** Terms usually restrict redistribution; not used. |
+| fastMRI | https://fastmri.med.nyu.edu/ | Research registration and data use agreement | Knee and brain MRI; raw k-space | Registration required | **Evaluated, not integrated.** Registration and non-redistribution terms. |
+| MRNet (Stanford) | https://stanfordmlgroup.github.io/competitions/mrnet/ | Research registration; research-only | Knee MRI with expert labels (abnormal, ACL, meniscus) | Registration agreement | **Evaluated, not integrated.** Restricted dataset; already listed as restricted in the project registry. |
+| MURA (Stanford) | https://stanfordmlgroup.github.io/competitions/mura/ | Research registration; research-only | Musculoskeletal radiographs with abnormality labels | Registration agreement | **Evaluated, not integrated.** Restricted dataset; no patient-level anatomical labels. |
+| Osteoarthritis Initiative (OAI) | https://oai.nih.gov/ | Registration and data use agreement | Knee X-ray and MRI cohort | Registration required | **Evaluated, not integrated.** Needs registration, large storage and clinical data handling. |
+| Open Knee(s) | https://simtk.org/projects/openknee | Registration / site terms (not re-verified) | Knee biomechanics and imaging | Registration | **Not re-verified.** Not used. |
+| VerSe / FracAtlas / GRAZPEDWRI-DX / RibFrac | project registry | Dataset-specific terms (registered in `configs/dataset_permissions.json`) | Spine, fracture and rib datasets for research models | Mostly registration or request | **Not re-verified in this pass.** Listed as restricted in the project registry; not published. |
+| NLM Visible Human Project | https://www.nlm.nih.gov/research/visible/ | NLM terms; acknowledgement required | Cross-sectional colour photographs with CT/MRI | Public download (large) | **Evaluated, not integrated.** Future source for section ↔ CT ↔ MRI comparison; not used. |
+| Visible Korean Human / Ajou University | https://sites.google.com/ajou.ac.kr/anatomy/ | No licence visible — not verified | Cadaver sections with CT/MRI | Browsing website | **Blocked.** No licence, no reuse; ethical review needed. |
+| Open Anatomy Project | https://www.openanatomy.org/ | Intended open; per-atlas licence not verified | 3D atlases | Public site | **Evaluated, not integrated.** Per-atlas licence not verified. |
+| OpenStax Anatomy & Physiology 2e | https://openstax.org/details/books/anatomy-and-physiology-2e | CC BY-NC-SA 4.0 per book page (preface says CC BY) | Anatomy text explanations | Public | **Referenced** in anatomy notes and lesson reading; no text copied. |
 
-- Hover/tap identification on real X-rays with precise polygon hit-testing; no
-  rectangular hover zones.
-- One structure highlighted at a time; label; leader line; dashed outline for
-  overlapping structures; opacity slider; Labels toggle; press-and-hold hide;
-  magnifier; zoom/pan/pinch; reset; fullscreen; keyboard navigation; text
-  buttons for every structure.
-- Draft method and review status shown on every selection; nothing is called
-  reviewed or authoritative. No expert-annotated or approved dataset was
-  available, so the initial outlines are explicitly computer-assisted or
-  AI-assisted traces awaiting review.
-- Body-region Explore map, side-by-side Compare presets with “same person?”
-  disclosures and predict-then-reveal MRI weighting check, five-question daily
-  challenge with explanations, simplified five-destination navigation, new
-  visual tokens, About/sources/review page.
-- Not implemented: labelled pathology cases, ultrasound, multiplanar
-  reconstruction, public 3D models, additional licensed datasets. Each is
-  blocked by licensing, missing verified data, or review capacity, and is not
-  faked.
+## What the second pass implemented (one line each)
+
+- Library: 41 public reference images (32 X-ray, 6 MRI slice, 3 CT slice) and
+  2 sampled CT stacks on `/reference`; full credits, licences and source links.
+- Documented cases: 13 pathology cases (21 images) on `/cases`, kept separate
+  from normal anatomy, with what the source shows, what to notice and a
+  disclosure on every case; no diagnosis claim and no review claim.
+- Labelled volumes: 2 real volumes from TotalSegmentator (CT torso 70 labels,
+  spine MRI 10 labels) shown in `/explore` with a purpose-built MPR viewer:
+  axial/coronal/sagittal planes from real voxel geometry, shared crosshair,
+  click-to-move, keyboard arrows and PageUp/PageDown, millimetre slice readout,
+  window/level presets and sliders, Hounsfield explanation for CT, orientation
+  markers, single-plane layout, label fill/outline/off, opacity, hide labels,
+  hover readout, structure list with filter and jump-to-structure, and
+  estimated volume with voxel count.
+- 3D: 10 simplified surfaces (marching cubes on the CT label masks, decimated)
+  in a WebGL viewer (rotate by drag or arrow keys, zoom, reset, focus on one
+  structure). Explicitly simplified, derived from automatic labels, not
+  medically reviewed, not measurements.
+- Identification content: 22 draft outlines on 3 X-rays remain; volume labels
+  are dataset segmentations marked “automatic dataset segmentation, not
+  medically reviewed”; nothing is presented as expert-reviewed.
+- Teaching: 6 new lessons (shoulder labrum, MRI weighting, knee ligaments and
+  MRI sequences, fractures on X-ray vs CT, real volumes and planes, normal
+  variant vs disease) → 18 lessons, each with an Explore activity and a quick
+  check; 13 new Compare presets → 22 side-by-side comparisons; quick links from
+  each new lesson to the matching image, volume or case.
+- Honest content and counts: one counts module (`frontend/lib/contentCounts.ts`)
+  drives About, Home, Educators, Search and the review packet; fixed misleading
+  “no analytics installed” server-rendered text and outdated “synthetic phantom
+  only” wording in lessons; review register now covers all 133 public items
+  (41 images, 2 stacks, 3 draft outline sets, 2 volumes, 13 cases, 54 anatomy
+  entries, 18 lessons) and every row stays `not_reviewed`.
+- Not implemented / still blocked: expert-reviewed annotations (0), PCL / MCL /
+  LCL / osteochondral / scaphoid-tear cases, a same-patient T1/T2 Baker cyst
+  pair, a normal forearm X-ray, a modern skull radiograph, a dedicated thoracic
+  spine radiograph (lateral chest and CT volume are used instead), any
+  expert-built 3D model, and any restricted dataset. Each is blocked by
+  licence, missing verified data, or review capacity, and is not faked.
 
 ## Note on the 3 annotated images
 
@@ -255,4 +323,6 @@ The three annotated images are the **knee AP X-ray**, **knee lateral X-ray**
 (hand-traced, AI-assisted, checked by eye) and **hand dorsoplantar X-ray**
 (computer-assisted bone contours, 14 partial outlines). All three were already
 part of the 1.0 public reference set (Wikimedia Commons, CC0 1.0). No new
-third-party image was added in 2.0 code.
+third-party image was added for the outlines. The volume labels are separate:
+they are the source dataset's automatic segmentations, not project outlines and
+not expert annotations.

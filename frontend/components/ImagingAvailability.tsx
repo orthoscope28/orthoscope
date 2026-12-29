@@ -8,6 +8,7 @@ import {
   REFERENCE_ONLY_REGIONS,
 } from "@/lib/imagingAvailability";
 import { REFERENCE_IMAGES, REFERENCE_STACKS } from "@/lib/referenceImages";
+import { COUNTS } from "@/lib/contentCounts";
 
 const STATE_STYLES: Record<string, string> = {
   available: "border-teal/60 bg-teal-soft text-ink",
@@ -26,16 +27,20 @@ export function ImagingAvailability({ compact = false }: { compact?: boolean }) 
       <div>
         <div className="eyebrow mb-1">Imaging availability</div>
         <h2 id="imaging-availability-heading" className="font-display text-[22px] font-semibold leading-snug text-ink sm:text-[26px]">
-          What you can view now, and what is still reference only
+          What you can view now
         </h2>
         <p className="mt-1.5 max-w-3xl text-[13px] leading-relaxed text-muted">
           <span className="font-medium text-ink">
             {AVAILABLE_REGIONS.length} of {IMAGING_REGIONS.length} prioritized regions have viewable images.
           </span>{" "}
-          The model exercise has 3 simulated knee MRI exams. Separate public reference images add {REFERENCE_IMAGES.length} X-ray and MRI
-          images and {REFERENCE_STACKS.length} scrollable CT slice stacks from Wikimedia Commons. Those references are normal-anatomy
-          examples, not a diagnostic case library, and are not medically reviewed here. {REFERENCE_ONLY_REGIONS.length} prioritized
-          regions remain reference only, and no public bone models are included yet.
+          The model exercise has 3 simulated knee MRI exams. Separate public material adds {COUNTS.referenceImages} reference images
+          ({COUNTS.xrayImages} X-rays, {COUNTS.mriImages} MRI slices, {COUNTS.ctSliceImages} CT slices), {REFERENCE_STACKS.length} scrollable CT slice stacks,{" "}
+          {COUNTS.volumes} real labelled volumes ({COUNTS.volumeLabels} dataset labels, {COUNTS.threeDModels} simplified 3D surfaces) and {COUNTS.cases} documented
+          pathology cases. Reference images and volumes are public normal-anatomy examples or labelled datasets, not a diagnostic case library, and are not
+          medically reviewed here.{" "}
+          {REFERENCE_ONLY_REGIONS.length === 0
+            ? "Every prioritized region has at least one viewable normal image, labelled volume or documented case."
+            : `${REFERENCE_ONLY_REGIONS.length} prioritized regions remain reference only.`}
         </p>
       </div>
 
@@ -63,7 +68,7 @@ export function ImagingAvailability({ compact = false }: { compact?: boolean }) 
         <summary className="flex min-h-9 cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px] font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
           <span>Prioritized regions ({IMAGING_REGIONS.length})</span>
           <span className="text-[11.5px] font-normal text-muted">
-            {AVAILABLE_REGIONS.length} available · {REFERENCE_ONLY_REGIONS.length} reference only
+            {AVAILABLE_REGIONS.length} available · {REFERENCE_ONLY_REGIONS.length} without a viewable example
           </span>
         </summary>
         <ul className="mt-3 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
