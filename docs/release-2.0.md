@@ -10,10 +10,12 @@ Production (`main`, commit `4807436`-era 1.0 app on Render) is untouched.
 | Working branch | `orthoscope-2.0` (based on `main` at 1.0) |
 | Backup branch | `backup/1.0-pre-2.0` (1.0 code before 2.0 work) |
 | Backup tag | `v1.0.0-backup` (annotated, same commit) |
-| Production | Not changed. No push, no merge, no Render deploy was done. |
+| Production | Not changed. `main` is untouched; the live 1.0 services keep their existing deploys (`OrthoScope - IMI` deploy `dep-dcpf1irtqb8s73al20h0`, commit `e2a12e5`; `orthoscope-web` on `main`). |
 | Database and analytics | Same API service `OrthoScope - IMI`, same disk `/app/data/orthoscope.db`, `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500` already set on Render. No migration, no delete. |
-| Preview | Chat preview server (port 3017, `next start` + local API in demo mode): `https://pv-c032b15cde70-agent37-6ad82b1c-9984-4562-8e65-ec70b0aa2f8c.freebuff.site/` (available while this chat session runs). |
-| Uncommitted work | All 2.0 edits are in the worktree on branch `orthoscope-2.0`, not committed. |
+| **Public preview (web)** | **https://orthoscope-2-web-preview.onrender.com/** — free Render web service `orthoscope-2-web-preview` (`srv-dcpjo6lckfvc73c14ltg`), branch `orthoscope-2.0`, commit `bc2f6ac`, plan `free`, region oregon, auto-deploy off. Builds `frontend/Dockerfile` with `BACKEND_URL=https://orthoscope-2-api-preview.onrender.com` and `SITE_URL=https://orthoscope-2-web-preview.onrender.com`. |
+| **Public preview (API)** | **https://orthoscope-2-api-preview.onrender.com** — free Render web service `orthoscope-2-api-preview` (`srv-dcpjo2vlk1mc73a7l3h0`), same branch and commit, plan `free`, region oregon, auto-deploy off. Mode `demo`, `ORTHOSCOPE_AUTO_SYNTHETIC=0`, `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500`, ephemeral SQLite in `/app/data` (no disk). Completely separate from production data. |
+| Preview limits | Free Render web services sleep after about 15 minutes idle. The first request after sleep can take up to about a minute. Preview analytics and feedback live only in the preview API and reset when it restarts. |
+| Git state | All 2.0 work is committed as `bc2f6ac` on `orthoscope-2.0` and pushed to `origin/orthoscope-2.0`. `main` and production are untouched. |
 
 ## 2. What 2.0 adds
 
@@ -121,6 +123,9 @@ Against the prompt's expansion targets (25+ regions, 150+ structures, 100+ image
   - `/explore?image=knee-ap&structure=patella` → “Report this outline” → `/feedback?from=explore&image=knee-ap&structure=patella` shows “Attached context: Explore · image knee-ap · structure patella”.
   - Scan wrapper `touch-action` is `pan-y` at 100% and `none` after Zoom in.
   - Console: 0 page errors. One handled 404 in local demo mode: `/api/research-cases?limit=24` (no research dataset in this environment; 1.0 behaviour, UI shows its empty state).
+  - Public Render preview (`https://orthoscope-2-web-preview.onrender.com`, Chromium, desktop and 390 px): home 200 with hover/click lock on the knee X-ray (image 614×1100 loaded); hand deep link → “Second metacarpal” with 14 chips; abdomen default → CT stack with slice slider; MRI preset question → “Correct.”; daily challenge answers work; search “ACL” returns lesson results through the preview API; About loads; 390 px home has no horizontal overflow. 0 page errors; only the same handled `/api/research-cases?limit=24` 404 (preview API has no dataset mounted).
+  - Public preview API: `POST /api/analytics/events` with `structure_selected` returned 202 and the event appeared in the preview summary (`events_total: 1`). `robots.txt`, `sitemap.xml`, canonical and `og:url` use `https://orthoscope-2-web-preview.onrender.com`.
+  - Production untouched check: `orthoscope-imi.onrender.com/api/health` 200, `orthoscope-web.onrender.com` 200, production API deploy list still shows only the previous 1.0 deploy. (The string `2.0.0` in `/api/health` was already in the 1.0 backend.)
   - Mobile 390 px Home, Explore and Compare: no horizontal overflow. Screenshots reviewed.
 - Not run: Lighthouse, axe, Safari/WebKit, Firefox, real iOS/Android, Instagram in-app browser, pinch gestures on a device, Docker build, Render preview deploy, production smoke, load test.
 
@@ -158,8 +163,7 @@ cd frontend && BACKEND_URL=http://127.0.0.1:8000 PORT=3017 bun run build && PORT
 
 ### Deploy 2.0 to production (when approved)
 1. Review `RESOURCE_REVIEW.md`, `docs/release-2.0.md`, draft outlines and About text.
-2. Commit the 2.0 work on `orthoscope-2.0` (it is left uncommitted in the worktree), push the branch and merge it into `main` (or open a PR):
-   `git add -A && git commit -m "OrthoScope 2.0 preview candidate"` → `git push -u origin orthoscope-2.0` → merge → `git push origin main`.
+2. Merge `orthoscope-2.0` (commit `bc2f6ac`, already pushed to `origin/orthoscope-2.0`) into `main` (or open a PR on GitHub), then push `main`. The two preview services have auto-deploy off, so they stay on `bc2f6ac`.
 3. `orthoscope-web` (rootDir `frontend`, autoDeploy ON for `main`) rebuilds and deploys the new web app automatically.
 4. The API service `OrthoScope - IMI` has autoDeploy OFF. Trigger one deploy so the backend accepts the new event types and surface:
    - Render dashboard → `OrthoScope - IMI` → Manual Deploy → Deploy latest commit, **or**
@@ -179,7 +183,7 @@ cd frontend && BACKEND_URL=http://127.0.0.1:8000 PORT=3017 bun run build && PORT
 - **No pathology cases, 3D or MPR.** Each would need licensed, verified data and expert review; none were fabricated.
 - **Research pages.** `/workspace` and `/research/model-comparison` remain the 1.0 research workstation. In demo mode with no dataset mounted, `/api/research-cases` returns 404 and those pages show their empty state. Synthetic demo data is still labelled as simulated.
 - **Counts in copy.** For the AnnotatedXray outlines, the annotation builder marks knee traces “traced with AI help” and hand “computer-assisted contour”. Both are unverified.
-- **Preview URL** is the chat-hosted preview. For a public preview URL on Render a branch/preview deploy must be created (not done to keep production untouched).
+- **Public preview** runs on two free Render web services (`orthoscope-2-web-preview`, `orthoscope-2-api-preview`), separate from production. They sleep when idle, so the first visit can take about a minute. Preview data is ephemeral. Delete both services in the Render dashboard when they are no longer needed; production is not affected.
 - **Code quality debt:** `AnnotatedXray.tsx` (~940 lines), `ExploreClient.tsx` (~650 lines) and `AnatomyChallenge.tsx` (~470 lines) are large single files. Stack and plain-image viewers are duplicated between Explore and Compare. A few helper exports are unused. No new automated tests were added for the 2.0 logic; verification was manual in the browser plus the existing 84 frontend and 25 backend tests.
 - **Label collision avoidance** is greedy and vertical only. It works on the current 3 images (0 overlaps on the hand) but is not a general label layout solver.
 - **Not tested:** real phones, Safari/iOS, Firefox, Instagram in-app browser, screen readers, pinch gestures on hardware, Lighthouse, Docker image build.
@@ -190,7 +194,7 @@ cd frontend && BACKEND_URL=http://127.0.0.1:8000 PORT=3017 bun run build && PORT
 2. **Recruit qualified reviewers** (e.g. the professors who offered to help) through a simple review sheet: 3 annotated X-rays first, then explanations. Record reviewer name and date only with their consent.
 3. **Approve open datasets** and storage budget: TotalSegmentator (CC BY 4.0) or NCI IDC series for CT/MRI, NLM Visible Human or licensed Korean Visible Human sections for anatomical comparison, Open Anatomy per-atlas check for 3D.
 4. **Request permission** where no licence exists (Visible Korean Human/Ajou, Atlas X-Ray, ImagingNestAI), or confirm we will not use them.
-5. **Create the Render preview deploy** (or approve branch push) and set `SITE_URL=https://orthoscope-web.onrender.com` on the web service so sitemap/canonical URLs are correct.
+5. **Decide on the Render preview services**: keep the free preview services for reviewers or delete them, and set `SITE_URL=https://orthoscope-web.onrender.com` on the production web service (still missing) so sitemap/canonical URLs are correct after launch. Approve the merge to `main` and the manual API deploy when ready.
 6. **Approve wording** on About for names, lab affiliations and no-endorsement position; no professor is currently listed as reviewer or collaborator.
 7. **Set up a real abnormal-image source** with licence and documented diagnosis before any pathology cases are built.
 8. **Run real-device checks** (iPhone Safari, Android Chrome, Instagram in-app browser) before the public launch post.
