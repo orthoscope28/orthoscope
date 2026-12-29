@@ -32,15 +32,23 @@ import {
 /** Collapse a volume label key to an anatomical concept id used for de-duplication. */
 export function volumeConceptKey(key: string): string {
   const base = key.replace(/_(left|right)$/, "");
-  if (base.startsWith("rib")) return "ribs";
-  if (base.startsWith("vertebra_L")) return "lumbar_spine";
-  if (base.startsWith("vertebra_T")) return "thoracic_spine";
-  if (base.startsWith("vertebra_C")) return "cervical_spine";
+  if (base.startsWith("rib_")) return "ribs";
+  if (base.startsWith("vertebrae_")) {
+    // Official TotalSegmentator keys: vertebrae_S1, vertebrae_L1..L5, T1..T12, C1..C7.
+    const code = base.slice("vertebrae_".length);
+    if (code.startsWith("S")) return "sacrum";
+    if (code.startsWith("L")) return "lumbar_spine";
+    if (code.startsWith("T")) return "thoracic_spine";
+    if (code.startsWith("C")) return "cervical_spine";
+    return "vertebrae";
+  }
   if (base === "hip") return "pelvis";
   if (base === "clavicula") return "clavicle";
+  if (base === "kidney_cyst") return "kidney_cyst";
   if (base.startsWith("gluteus")) return "gluteal_muscles";
   if (base.startsWith("autochthon")) return "deep_back_muscles";
   if (base.startsWith("lung_") && base.endsWith("lobe")) return "lung_lobes";
+  if (base === "lung") return "lungs";
   return base;
 }
 

@@ -13,6 +13,9 @@ Outputs (committed, derived data only):
   frontend/public/volumes/<id>-meshes.json Simplified surface meshes for selected labels
   frontend/lib/volumes.json                Metadata, geometry, windows and label dictionary
 
+CT label names come from the official TotalSegmentator "total" class map stored in
+scripts/dev/totalsegmentator_total_map.json (no hand-typed names).
+
 Geometry: arrays are in RAS order (x = right->left, y = posterior->anterior, z = inferior->superior).
 Spacing is taken from the source affine; label maps are resampled with nearest neighbour so
 every labelled voxel keeps its structure ID. Nothing here is invented: structure boundaries
@@ -34,49 +37,72 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT_PUBLIC = ROOT / "frontend" / "public" / "volumes"
 OUT_META = ROOT / "frontend" / "lib" / "volumes.json"
 
-CT_NAMES = {
-    1: ("spleen", "Spleen"), 2: ("kidney_right", "Right kidney"), 3: ("kidney_left", "Left kidney"),
-    4: ("gallbladder", "Gallbladder"), 5: ("liver", "Liver"), 6: ("stomach", "Stomach"),
-    7: ("pancreas", "Pancreas"), 8: ("adrenal_gland_right", "Right adrenal gland"),
-    9: ("adrenal_gland_left", "Left adrenal gland"),
-    10: ("lung_upper_lobe_left", "Left upper lung lobe"), 11: ("lung_lower_lobe_left", "Left lower lung lobe"),
-    12: ("lung_upper_lobe_right", "Right upper lung lobe"), 13: ("lung_middle_lobe_right", "Right middle lung lobe"),
-    14: ("lung_lower_lobe_right", "Right lower lung lobe"), 15: ("esophagus", "Esophagus"),
-    16: ("trachea", "Trachea"), 17: ("thyroid_gland", "Thyroid gland"), 18: ("small_bowel", "Small bowel"),
-    19: ("duodenum", "Duodenum"), 20: ("colon", "Colon"), 21: ("urinary_bladder", "Urinary bladder"),
-    22: ("prostate", "Prostate"), 23: ("kidney_cyst_right", "Right kidney cyst"),
-    24: ("kidney_cyst_left", "Left kidney cyst"), 25: ("sacrum", "Sacrum"),
-    51: ("heart", "Heart"), 52: ("aorta", "Aorta"), 53: ("pulmonary_vein", "Pulmonary vein"),
-    54: ("brachiocephalic_vein_left", "Left brachiocephalic vein"),
-    55: ("brachiocephalic_vein_right", "Right brachiocephalic vein"),
-    56: ("brachiocephalic_trunk", "Brachiocephalic trunk"),
-    57: ("subclavian_artery_left", "Left subclavian artery"), 58: ("subclavian_artery_right", "Right subclavian artery"),
-    59: ("common_carotid_artery_left", "Left common carotid artery"),
-    60: ("common_carotid_artery_right", "Right common carotid artery"),
-    61: ("atrial_appendage_left", "Left atrial appendage"), 62: ("superior_vena_cava", "Superior vena cava"),
-    63: ("inferior_vena_cava", "Inferior vena cava"),
-    64: ("portal_vein_and_splenic_vein", "Portal and splenic vein"),
-    65: ("iliac_artery_left", "Left iliac artery"), 66: ("iliac_artery_right", "Right iliac artery"),
-    67: ("iliac_vena_left", "Left iliac vein"), 68: ("iliac_vena_right", "Right iliac vein"),
-    69: ("humerus_left", "Left humerus"), 70: ("humerus_right", "Right humerus"),
-    71: ("scapula_left", "Left scapula"), 72: ("scapula_right", "Right scapula"),
-    73: ("clavicula_left", "Left clavicle"), 74: ("clavicula_right", "Right clavicle"),
-    75: ("femur_left", "Left femur"), 76: ("femur_right", "Right femur"),
-    77: ("hip_left", "Left hip bone"), 78: ("hip_right", "Right hip bone"),
-    79: ("spinal_cord", "Spinal cord"), 80: ("gluteus_maximus_left", "Left gluteus maximus"),
-    81: ("gluteus_maximus_right", "Right gluteus maximus"), 82: ("gluteus_medius_left", "Left gluteus medius"),
-    83: ("gluteus_medius_right", "Right gluteus medius"), 84: ("gluteus_minimus_left", "Left gluteus minimus"),
-    85: ("gluteus_minimus_right", "Right gluteus minimus"), 86: ("autochthon_left", "Left deep back muscles"),
-    87: ("autochthon_right", "Right deep back muscles"), 88: ("iliopsoas_left", "Left iliopsoas"),
-    89: ("iliopsoas_right", "Right iliopsoas"), 90: ("brain", "Brain"), 91: ("skull", "Skull"),
-    116: ("sternum", "Sternum"), 117: ("costal_cartilages", "Costal cartilages"),
+TOTAL_MAP_PATH = Path(__file__).with_name("totalsegmentator_total_map.json")
+TOTAL_MAP = {int(k): v for k, v in json.loads(TOTAL_MAP_PATH.read_text(encoding="utf-8"))["labels"].items()}
+
+# Keys whose display name is not a simple "Left/Right <base>" form.
+SPECIAL_NAMES = {
+    "kidney_cyst_left": "Left kidney cyst",
+    "kidney_cyst_right": "Right kidney cyst",
+    "hip_left": "Left hip bone",
+    "hip_right": "Right hip bone",
+    "autochthon_left": "Left deep back muscles",
+    "autochthon_right": "Right deep back muscles",
+    "lung_upper_lobe_left": "Left upper lung lobe",
+    "lung_lower_lobe_left": "Left lower lung lobe",
+    "lung_upper_lobe_right": "Right upper lung lobe",
+    "lung_middle_lobe_right": "Right middle lung lobe",
+    "lung_lower_lobe_right": "Right lower lung lobe",
+    "portal_vein_and_splenic_vein": "Portal and splenic vein",
+    "brachiocephalic_trunk": "Brachiocephalic trunk",
+    "atrial_appendage_left": "Left atrial appendage",
+    "superior_vena_cava": "Superior vena cava",
+    "inferior_vena_cava": "Inferior vena cava",
+    "urinary_bladder": "Urinary bladder",
+    "thyroid_gland": "Thyroid gland",
+    "adrenal_gland_left": "Left adrenal gland",
+    "adrenal_gland_right": "Right adrenal gland",
+    "small_bowel": "Small bowel",
+    "gallbladder": "Gallbladder",
+    "spinal_cord": "Spinal cord",
+    "costal_cartilages": "Costal cartilages",
+    "iliac_vein_left": "Left iliac vein",
+    "iliac_vein_right": "Right iliac vein",
+    "iliac_vena_left": "Left iliac vein",
+    "iliac_vena_right": "Right iliac vein",
 }
-for _i in range(1, 13):
-    CT_NAMES[25 + _i] = (f"vertebra_L{13 - _i}", f"Lumbar vertebra L{13 - _i}")
-    CT_NAMES[31 + _i] = (f"vertebra_T{13 - _i}", f"Thoracic vertebra T{13 - _i}")
-    CT_NAMES[43 + _i] = (f"vertebra_C{8 - _i}", f"Cervical vertebra C{8 - _i}")
-    CT_NAMES[91 + _i] = (f"rib_left_{_i}", f"Left rib {_i}")
-    CT_NAMES[103 + _i] = (f"rib_right_{_i}", f"Right rib {_i}")
+
+SIDE_KEYS = {
+    "kidney", "humerus", "scapula", "clavicula", "femur", "hip", "iliopsoas",
+    "gluteus_maximus", "gluteus_medius", "gluteus_minimus", "autochthon",
+    "iliac_artery", "iliac_vena", "subclavian_artery", "common_carotid_artery",
+    "brachiocephalic_vein", "kidney_cyst",
+}
+
+
+def label_key(source_label: int) -> str:
+    """Official TotalSegmentator key for a source label id."""
+    if source_label not in TOTAL_MAP:
+        raise KeyError(f"source label {source_label} is not in the official TotalSegmentator map")
+    return TOTAL_MAP[source_label]
+
+
+def pretty_name(key: str) -> str:
+    """Human-readable name derived from the official key by rule."""
+    if key in SPECIAL_NAMES:
+        return SPECIAL_NAMES[key]
+    if key.startswith("vertebrae_"):
+        return "Vertebra " + key.split("_", 1)[1]
+    if key.startswith("rib_"):
+        _, side, number = key.split("_")
+        return f"{side.capitalize()} rib {number}"
+    for side in ("left", "right"):
+        suffix = "_" + side
+        if key.endswith(suffix) and key[: -len(suffix)] in SIDE_KEYS:
+            base = key[: -len(suffix)].replace("_", " ")
+            return f"{side.capitalize()} {base}"
+    return key.replace("_", " ").capitalize()
+
 
 GROUPS = [
     ("Organ", ("spleen", "kidney", "gallbladder", "liver", "stomach", "pancreas", "adrenal", "lung", "esophagus",
@@ -152,8 +178,9 @@ def build_ct(src: Path, max_dim: int) -> dict:
     structures = []
     for new_id, (v, count) in enumerate(present, start=1):
         lab_out[lab_src == v] = new_id
-        key, name = CT_NAMES.get(v, (f"structure_{v}", f"Structure {v}"))
-        group = group_for(key if "vertebra" not in key and "rib" not in key else ("vertebra" if "vertebra" in key else "rib"))
+        key = label_key(v)
+        name = pretty_name(key)
+        group = group_for(key)
         structures.append({"id": new_id, "key": key, "name": name, "group": group, "voxels": count, "sourceLabel": v})
     for i, st in enumerate(structures):
         st["color"] = color_for(st["group"], i)
@@ -165,7 +192,11 @@ def build_ct(src: Path, max_dim: int) -> dict:
         {"id": "bone", "label": "Bone", "width": 2000, "level": 300},
     ]
     mesh_keys = ["liver", "spleen", "kidney_right", "kidney_left", "stomach", "heart", "aorta", "urinary_bladder",
-                 "pancreas", "vertebra_L3", "hip_right", "femur_left"]
+                 "pancreas", "vertebrae_L3", "hip_right", "femur_left"]
+    present_keys = {st["key"] for st in structures}
+    missing_mesh_keys = [key for key in mesh_keys if key not in present_keys]
+    if missing_mesh_keys:
+        raise RuntimeError(f"meshKeys not present as labels in this CT crop: {missing_mesh_keys}")
     return {
         "id": "ct-torso",
         "title": "Thorax, abdomen and pelvis CT with structure labels",

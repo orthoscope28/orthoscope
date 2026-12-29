@@ -37,7 +37,7 @@ Download the editable register: [`orthoscope-review-register.csv`](/review/ortho
 - MRI slices: 6 (4 CC BY-SA 4.0, 2 CC BY-SA 3.0): two knee, two brain and two shoulder labrum variants.
 - CT slices: 3 single head CT slices, CC0 1.0.
 - CT stacks: 2 by Mikael Häggström, M.D., CC0 1.0 (chest 40 of 118 slices; abdomen/pelvis 40 of 320 slices).
-- Labelled volumes: 2 from TotalSegmentator, CC BY 4.0: CT torso (case s0147, 70 dataset labels, 10 simplified 3D surfaces) and spine MRI (case s0666, 10 dataset labels, 15 sagittal slices, exact sequence weighting not stated by the source).
+- Labelled volumes: 2 from TotalSegmentator, CC BY 4.0: CT torso (case s0147, 70 dataset labels, 12 simplified 3D surfaces) and spine MRI (case s0666, 10 dataset labels, 15 sagittal slices, exact sequence weighting not stated by the source).
 - Documented cases: 13 cases with 21 images from Wikimedia Commons (CC0 1.0, CC BY-SA 3.0 or CC BY-SA 4.0).
 - Draft outlines: 22 outlines on 3 X-rays (knee AP, knee lateral, hand dorsoplantar).
 - Anatomy: 54 entries; 41 have a viewable example; 13 are reference only.

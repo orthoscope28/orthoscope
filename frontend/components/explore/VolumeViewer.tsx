@@ -46,19 +46,27 @@ function voxelIndex(vol: VolumeDef, x: number, y: number, z: number): number {
   return (x * dy + y) * dz + z;
 }
 
-/** Map a voxel index to the (column, row) of the displayed slice. RAS data, radiological view. */
+/**
+ * Map a voxel position to the (column, row) of the displayed slice.
+ *
+ * Data axes are RAS: x increases toward the patient's right, y toward the
+ * front (anterior) and z toward the head (superior). Axial and coronal slices
+ * are shown in the radiological convention, so the patient's right side
+ * (high x) is drawn on the viewer's left: column = dx - 1 - x. The sagittal
+ * view is drawn with anterior on the left and superior at the top.
+ */
 function pixelOf(vol: VolumeDef, plane: PlaneId, pos: [number, number, number]): [number, number] {
-  const [, dy, dz] = vol.dims;
-  if (plane === "axial") return [pos[0], dy - 1 - pos[1]];
-  if (plane === "coronal") return [pos[0], dz - 1 - pos[2]];
+  const [dx, dy, dz] = vol.dims;
+  if (plane === "axial") return [dx - 1 - pos[0], dy - 1 - pos[1]];
+  if (plane === "coronal") return [dx - 1 - pos[0], dz - 1 - pos[2]];
   return [dy - 1 - pos[1], dz - 1 - pos[2]];
 }
 
 /** Inverse of pixelOf for the fixed axis value. */
 function voxelOf(vol: VolumeDef, plane: PlaneId, col: number, row: number, pos: [number, number, number]): [number, number, number] {
-  const [, dy, dz] = vol.dims;
-  if (plane === "axial") return [col, dy - 1 - row, pos[2]];
-  if (plane === "coronal") return [col, pos[1], dz - 1 - row];
+  const [dx, dy, dz] = vol.dims;
+  if (plane === "axial") return [dx - 1 - col, dy - 1 - row, pos[2]];
+  if (plane === "coronal") return [dx - 1 - col, pos[1], dz - 1 - row];
   return [pos[0], dy - 1 - col, dz - 1 - row];
 }
 
@@ -107,11 +115,11 @@ function PlaneCanvas({ vol, plane, img, lab, colors, pos, win, overlayMode, opac
       let y: number;
       let z: number;
       if (plane === "axial") {
-        x = col;
+        x = dx - 1 - col;
         y = dy - 1 - row;
         z = fixed;
       } else if (plane === "coronal") {
-        x = col;
+        x = dx - 1 - col;
         z = dz - 1 - row;
         y = fixed;
       } else {
@@ -128,11 +136,11 @@ function PlaneCanvas({ vol, plane, img, lab, colors, pos, win, overlayMode, opac
         let y: number;
         let z: number;
         if (plane === "axial") {
-          x = col;
+          x = dx - 1 - col;
           y = dy - 1 - row;
           z = fixed;
         } else if (plane === "coronal") {
-          x = col;
+          x = dx - 1 - col;
           z = dz - 1 - row;
           y = fixed;
         } else {

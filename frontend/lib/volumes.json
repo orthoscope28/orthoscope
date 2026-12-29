@@ -240,8 +240,8 @@
         },
         {
           "id": 20,
-          "key": "kidney_cyst_right",
-          "name": "Right kidney cyst",
+          "key": "kidney_cyst_left",
+          "name": "Left kidney cyst",
           "group": "Organ",
           "voxels": 6086,
           "sourceLabel": 23,
@@ -258,8 +258,8 @@
         },
         {
           "id": 22,
-          "key": "vertebra_L12",
-          "name": "Lumbar vertebra L12",
+          "key": "vertebrae_S1",
+          "name": "Vertebra S1",
           "group": "Bone",
           "voxels": 2476,
           "sourceLabel": 26,
@@ -267,8 +267,8 @@
         },
         {
           "id": 23,
-          "key": "vertebra_L11",
-          "name": "Lumbar vertebra L11",
+          "key": "vertebrae_L5",
+          "name": "Vertebra L5",
           "group": "Bone",
           "voxels": 3800,
           "sourceLabel": 27,
@@ -276,8 +276,8 @@
         },
         {
           "id": 24,
-          "key": "vertebra_L10",
-          "name": "Lumbar vertebra L10",
+          "key": "vertebrae_L4",
+          "name": "Vertebra L4",
           "group": "Bone",
           "voxels": 3897,
           "sourceLabel": 28,
@@ -285,8 +285,8 @@
         },
         {
           "id": 25,
-          "key": "vertebra_L9",
-          "name": "Lumbar vertebra L9",
+          "key": "vertebrae_L3",
+          "name": "Vertebra L3",
           "group": "Bone",
           "voxels": 4169,
           "sourceLabel": 29,
@@ -294,8 +294,8 @@
         },
         {
           "id": 26,
-          "key": "vertebra_L8",
-          "name": "Lumbar vertebra L8",
+          "key": "vertebrae_L2",
+          "name": "Vertebra L2",
           "group": "Bone",
           "voxels": 3821,
           "sourceLabel": 30,
@@ -303,8 +303,8 @@
         },
         {
           "id": 27,
-          "key": "vertebra_L7",
-          "name": "Lumbar vertebra L7",
+          "key": "vertebrae_L1",
+          "name": "Vertebra L1",
           "group": "Bone",
           "voxels": 3176,
           "sourceLabel": 31,
@@ -312,8 +312,8 @@
         },
         {
           "id": 28,
-          "key": "vertebra_L6",
-          "name": "Lumbar vertebra L6",
+          "key": "vertebrae_T12",
+          "name": "Vertebra T12",
           "group": "Bone",
           "voxels": 2813,
           "sourceLabel": 32,
@@ -321,8 +321,8 @@
         },
         {
           "id": 29,
-          "key": "vertebra_L5",
-          "name": "Lumbar vertebra L5",
+          "key": "vertebrae_T11",
+          "name": "Vertebra T11",
           "group": "Bone",
           "voxels": 2630,
           "sourceLabel": 33,
@@ -330,8 +330,8 @@
         },
         {
           "id": 30,
-          "key": "vertebra_L4",
-          "name": "Lumbar vertebra L4",
+          "key": "vertebrae_T10",
+          "name": "Vertebra T10",
           "group": "Bone",
           "voxels": 2732,
           "sourceLabel": 34,
@@ -339,8 +339,8 @@
         },
         {
           "id": 31,
-          "key": "vertebra_L3",
-          "name": "Lumbar vertebra L3",
+          "key": "vertebrae_T9",
+          "name": "Vertebra T9",
           "group": "Bone",
           "voxels": 285,
           "sourceLabel": 35,
@@ -348,21 +348,21 @@
         },
         {
           "id": 32,
-          "key": "vertebra_C0",
-          "name": "Cervical vertebra C0",
-          "group": "Bone",
+          "key": "heart",
+          "name": "Heart",
+          "group": "Organ",
           "voxels": 19336,
           "sourceLabel": 51,
-          "color": "#ebac84"
+          "color": "#84ebc7"
         },
         {
           "id": 33,
-          "key": "vertebra_C-1",
-          "name": "Cervical vertebra C-1",
-          "group": "Bone",
+          "key": "aorta",
+          "name": "Aorta",
+          "group": "Vessel",
           "voxels": 5335,
           "sourceLabel": 52,
-          "color": "#ed725a"
+          "color": "#ed5ab7"
         },
         {
           "id": 34,
@@ -708,7 +708,7 @@
         "aorta",
         "urinary_bladder",
         "pancreas",
-        "vertebra_L3",
+        "vertebrae_L3",
         "hip_right",
         "femur_left"
       ],
@@ -718,9 +718,11 @@
         2,
         3,
         6,
+        32,
+        33,
         18,
         7,
-        31,
+        25,
         43,
         40
       ]

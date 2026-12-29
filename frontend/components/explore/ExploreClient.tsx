@@ -683,7 +683,7 @@ export function ExploreClient() {
             <li>• Methods used: {Array.from(new Set(ANNOTATED_IMAGES.map((i) => annotationMethodLabel(i.annotationMethod)))).join("; ")}.</li>
             <li>• Dashed outlines mark a structure that overlaps another on that view (for example the patella over the femur on the knee AP view).</li>
             <li>• Adjacent unlabelled images and CT stacks stay available without outlines. No boundaries are invented for them.</li>
-            <li>• Spotted a label that looks wrong? Tell us on the <Link href={`/feedback?from=explore&image=${encodeURIComponent(imageId ?? "")}${structureId ? `&structure=${encodeURIComponent(structureId)}` : ""}`} className="font-medium text-accent hover:underline">feedback page</Link> and name the image and structure.</li>
+            <li>• Spotted a label that looks wrong? Tell us on the <Link href={`/feedback?from=explore${imageId ? `&image=${encodeURIComponent(imageId)}` : volumeId ? `&volume=${encodeURIComponent(volumeId)}` : stackId ? `&stack=${encodeURIComponent(stackId)}` : ""}${structureId ? `&structure=${encodeURIComponent(structureId)}` : ""}`} className="font-medium text-accent hover:underline">feedback page</Link> and name the image and structure.</li>
           </ul>
         </div>
         <div>

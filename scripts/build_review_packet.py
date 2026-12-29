@@ -284,7 +284,7 @@ def build_markdown(rows: list[dict[str, str]], counts: dict[str, int]) -> str:
     add(f"- CT slices: {len(cts)} single head CT slices, CC0 1.0.")
     add("- CT stacks: 2 by Mikael Häggström, M.D., CC0 1.0 (chest 40 of 118 slices; abdomen/pelvis 40 of 320 slices).")
     add(
-        "- Labelled volumes: 2 from TotalSegmentator, CC BY 4.0: CT torso (case s0147, 70 dataset labels, 10 simplified 3D surfaces) and spine MRI (case s0666, 10 dataset labels, 15 sagittal slices, exact sequence weighting not stated by the source)."
+        "- Labelled volumes: 2 from TotalSegmentator, CC BY 4.0: CT torso (case s0147, 70 dataset labels, 12 simplified 3D surfaces) and spine MRI (case s0666, 10 dataset labels, 15 sagittal slices, exact sequence weighting not stated by the source)."
     )
     add(f"- Documented cases: {counts['cases']} cases with 21 images from Wikimedia Commons (CC0 1.0, CC BY-SA 3.0 or CC BY-SA 4.0).")
     add(f"- Draft outlines: {sum(int(re.search(r'(\d+) draft outlines', r['title']).group(1)) for r in draft_rows)} outlines on {counts['draft_annotations']} X-rays (knee AP, knee lateral, hand dorsoplantar).")

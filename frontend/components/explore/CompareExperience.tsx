@@ -331,7 +331,9 @@ export function CompareExperience() {
 
       <footer className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line pt-4 text-[12px] text-muted">
         <p>
-          These are normal-anatomy teaching images from Wikimedia Commons. They are not a diagnosis and not medically reviewed. Localization outlines are draft annotations.
+          {[preset.left, preset.right].some((side) => side.kind === "case")
+            ? "This comparison contains documented pathology case images from Wikimedia Commons (see the disclosure above). They are teaching examples, not a diagnosis, and not medically reviewed. Draft outlines are separate unreviewed annotations."
+            : "These are normal-anatomy teaching images from Wikimedia Commons. They are not a diagnosis and not medically reviewed. Localization outlines are draft annotations."}
         </p>
         <Link href="/research/model-comparison" className="inline-flex min-h-9 shrink-0 items-center gap-1 font-medium text-accent hover:underline">
           Compare research models <ArrowUpRight size={12} aria-hidden />

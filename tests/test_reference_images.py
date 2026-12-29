@@ -12,6 +12,7 @@ import json
 import re
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -237,15 +238,20 @@ def test_volumes_assets_metadata_and_labels() -> None:
         low, high = volume["valueRange"]
         assert low < high
 
-    # Derived 3D meshes: CT only, 10 surfaces, all keys refer to real labels.
+    # Derived 3D meshes: CT only, 12 surfaces, all keys refer to real labels.
     assert mri.get("meshes") is None
     assert ct["meshes"] == "/volumes/ct-torso-meshes.json"
     mesh_doc = load(PUBLIC / ct["meshes"].lstrip("/"))
     assert mesh_doc["version"] == 1 and mesh_doc["unit"] == "mm"
     meshes = mesh_doc["meshes"]
-    assert len(meshes) == 10
+    assert len(meshes) == 12
+    assert len(ct["meshLabels"]) == 12
     ct_ids = {str(s["id"]) for s in ct["structures"]}
+    ct_keys = {s["key"] for s in ct["structures"]}
     assert set(meshes) <= ct_ids
+    # Every requested surface must resolve to a real label in this volume.
+    assert set(ct["meshKeys"]) <= ct_keys, sorted(set(ct["meshKeys"]) - ct_keys)
+    assert set(meshes) == {str(i) for i in ct["meshLabels"]}
     expected_mesh_ids = {str(s["id"]) for s in ct["structures"] if s["key"] in ct["meshKeys"]}
     assert set(meshes) == expected_mesh_ids
     for mesh_id, mesh in meshes.items():
@@ -254,6 +260,49 @@ def test_volumes_assets_metadata_and_labels() -> None:
         assert len(indices) % 3 == 0 and len(indices) > 0
         assert max(indices) < len(positions) // 3, mesh_id
         assert all(abs(v) < 10_000 for v in positions[:30])
+
+
+def test_volume_labels_follow_the_official_totalsegmentator_map() -> None:
+    """CT label keys and names must come from the official TotalSegmentator map, not hand-typed tables."""
+    official = load(ROOT / "scripts" / "dev" / "totalsegmentator_total_map.json")
+    assert official["class_map"] == "total"
+    labels = official["labels"]
+    assert len(labels) == 117
+    ct = load(VOLUMES_PATH)["volumes"][0]
+    by_source = {int(k): v for k, v in labels.items()}
+    for structure in ct["structures"]:
+        source = structure["sourceLabel"]
+        assert by_source[source] == structure["key"], f"label {source}: {structure['key']} != {by_source[source]}"
+        assert structure["name"]
+    # Spot-check the labels that the first hand-typed table got wrong.
+    names = {s["key"]: s["name"] for s in ct["structures"]}
+    assert names["heart"] == "Heart"
+    assert names["aorta"] == "Aorta"
+    assert names["vertebrae_L3"] == "Vertebra L3"
+    assert names["vertebrae_T12"] == "Vertebra T12"
+    assert names["kidney_cyst_left"] == "Left kidney cyst"
+    assert names["hip_right"] == "Right hip bone"
+    assert names["rib_left_12"] == "Left rib 12"
+    assert names["autochthon_left"] == "Left deep back muscles"
+    assert not any(key.startswith("vertebra_L") or key.startswith("vertebra_C") for key in names)
+    assert not any("C0" in s["name"] or "C-1" in s["name"] for s in ct["structures"])
+    # The cervical labels of the official map are absent from this crop, so they must not appear.
+    assert not any(labels[str(i)] in names for i in range(44, 51))
+    # Orientation: data axes are RAS (x increases toward the patient's right).
+    # Liver and right kidney sit on the patient's right (x > dx/2); spleen on the left.
+    dx, dy, dz = ct["dims"]
+    lab = np.fromfile(PUBLIC / ct["labels"].lstrip("/"), dtype=np.uint8).reshape(dx, dy, dz)
+    for key, side in (("liver", "right"), ("kidney_right", "right"), ("spleen", "left"), ("kidney_left", "left")):
+        sid = next(s["id"] for s in ct["structures"] if s["key"] == key)
+        counts = (lab == sid).sum(axis=(1, 2))
+        mean_x = float(counts @ np.arange(dx)) / float(counts.sum())
+        assert (mean_x > dx / 2) if side == "right" else (mean_x < dx / 2), f"{key} mean x={mean_x:.1f} of {dx}"
+    # The MRI volume uses the MRI label set (not the CT one) and never invents names.
+    mri = load(VOLUMES_PATH)["volumes"][1]
+    assert {s["key"] for s in mri["structures"]} == {
+        "aorta", "autochthon_left", "autochthon_right", "brain", "esophagus",
+        "intervertebral_discs", "liver", "lung_right", "spinal_cord", "vertebrae",
+    }
 
 
 def test_reference_structure_mapping_and_region_counts() -> None:

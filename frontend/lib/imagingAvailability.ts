@@ -60,7 +60,7 @@ export const IMAGING_CATEGORIES: AvailabilityCategory[] = [
     label: "3D surface models",
     state: "available",
     detail:
-      "10 simplified surfaces derived from the CT dataset label masks (marching cubes with decimation; liver, spleen, kidneys, stomach, heart, aorta, pancreas, bladder, one lumbar vertebra, right hip bone, left femur). Teaching aids only; not measured anatomy and not medically reviewed.",
+      "12 simplified surfaces derived from the CT dataset label masks (marching cubes with decimation; liver, spleen, right kidney, left kidney, stomach, heart, aorta, urinary bladder, pancreas, vertebra L3, right hip bone, left femur). Teaching aids only; not measured anatomy and not medically reviewed.",
   },
   {
     id: "simulated",
@@ -140,7 +140,7 @@ export const IMAGING_REGIONS: AvailabilityRegion[] = [
     available: true,
     structure_ids: ["cervical_spine", "vertebral_column"],
     detail:
-      "2 public cervical spine X-rays (AP and lateral; public domain under US medical-imaging rules, Wikimedia VRT ticket 2018030210000886), from UC San Diego Health. C1–C7 are also labelled in the CT volume.",
+      "2 public cervical spine X-rays (AP and lateral; public domain under US medical-imaging rules, Wikimedia VRT ticket 2018030210000886), from UC San Diego Health. The CT volume labels only the lower thoracic to sacral spine, so the cervical spine uses the X-rays alone.",
   },
   {
     priority: 7,
@@ -151,7 +151,7 @@ export const IMAGING_REGIONS: AvailabilityRegion[] = [
     available: true,
     structure_ids: ["thoracic_spine", "ribs", "vertebral_column"],
     detail:
-      "Thoracic spine on the lateral chest radiograph, in the chest CT stack, and labelled as T8–T12 in the CT volume (dataset labels, unreviewed).",
+      "Thoracic spine on the lateral chest radiograph, in the chest CT stack, and labelled as T9–T12 in the CT volume (dataset labels, unreviewed).",
   },
   {
     priority: 8,
@@ -162,7 +162,7 @@ export const IMAGING_REGIONS: AvailabilityRegion[] = [
     available: true,
     structure_ids: ["lumbar_spine", "sacrum", "intervertebral_discs", "vertebral_column"],
     detail:
-      "AP and lateral lumbar spine X-rays of a 34-year-old man (CC BY-SA 4.0), plus a sagittal spine MRI volume (vertebrae, discs, spinal cord) and T12–L5, S1 and sacrum labels in the CT volume.",
+      "AP and lateral lumbar spine X-rays of a 34-year-old man (CC BY-SA 4.0), plus a sagittal spine MRI volume (vertebrae as one merged mask, discs, spinal cord) and T9–T12, L1–L5, S1 and sacrum labels in the CT volume.",
   },
   {
     priority: 9,
@@ -235,7 +235,7 @@ export const IMAGING_REGIONS: AvailabilityRegion[] = [
     available: true,
     structure_ids: ["clavicle", "radius", "ulna", "metacarpals", "hand_phalanges", "metatarsals", "toe_phalanges"],
     detail:
-      "Humerus (upper arm X-ray and CT volume labels), femur (X-ray and CT volume labels), radius and ulna (elbow and wrist X-rays), and a forearm fracture case. No openly licensed normal forearm X-ray was found.",
+      "Humerus (upper arm X-ray), femur (X-ray and CT volume labels), radius and ulna (elbow and wrist X-rays), and a forearm fracture case. No openly licensed normal forearm X-ray was found.",
   },
 ];
 

@@ -134,7 +134,7 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "lumbar-spine",
     name: "Lumbar spine",
-    blurb: "AP and lateral lumbar spine X-rays, plus a sagittal whole-spine MRI with labelled vertebrae and discs.",
+    blurb: "AP and lateral lumbar spine X-rays of a 34-year-old man, a sagittal whole-spine MRI with labels for the vertebrae (one merged mask) and discs, and a CT volume with T9–T12, L1–L5, S1 and sacrum labels.",
     imageIds: ["lumbar-spine-ap", "lumbar-spine-lateral"],
     stackIds: [],
     volumeIds: ["mri-spine", "ct-torso"],
@@ -143,7 +143,7 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "spine-mri",
     name: "Spine MRI volume",
-    blurb: "A real sagittal spine MRI in 15 slices. Every vertebra, the discs, spinal cord, brain, liver, aorta and right lung carry dataset labels.",
+    blurb: "A real sagittal spine MRI in 15 slices. Dataset labels cover the vertebrae (as one merged mask), intervertebral discs, spinal cord, brain, esophagus, liver, aorta, right lung and the deep back muscles.",
     imageIds: [],
     stackIds: [],
     volumeIds: ["mri-spine"],
@@ -152,7 +152,7 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "thoracic-spine",
     name: "Thoracic spine",
-    blurb: "The thoracic spine on the lateral chest radiograph, and in the labelled CT volume where the automatic segmentation marks thoracic vertebrae T8–T12.",
+    blurb: "The thoracic spine on the lateral chest radiograph, and in the labelled CT volume where the automatic segmentation marks thoracic vertebrae T9–T12.",
     imageIds: ["chest-lateral"],
     stackIds: [],
     volumeIds: ["ct-torso"],
@@ -428,7 +428,7 @@ export const COMPARE_PRESETS: ComparePreset[] = [
       "The lateral view adds the side profile of the talus and calcaneus. The source notes that this lateral view is somewhat suboptimal: it does not look straight through the ankle joint.",
     ],
     disclosure:
-      "Both images are by Mikael Häggström (Wikimedia Commons). The source pages do not confirm that they come from the same person. Positions are not synchronized.",
+      "Both images are by Mikael Häggström (Wikimedia Commons, CC0 1.0) and the source pages describe the ankle of the same 24-year-old man. Positions are not synchronized.",
   },
   {
     id: "elbow-views",

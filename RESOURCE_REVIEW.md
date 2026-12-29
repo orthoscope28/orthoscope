@@ -14,7 +14,7 @@ is included in OrthoScope 2.0.
   source of every public 2D image: 41 reference images, 2 sampled CT stacks, 13
   documented cases = 21 case images) and TotalSegmentator (CC BY 4.0; CT-Lite case
   s0147 and MRI v3 case s0666; source of both labelled volumes, 80 dataset labels
-  and the 10 simplified 3D surfaces derived from the CT labels).
+  and the 12 simplified 3D surfaces derived from the CT labels).
 - **Reusable with conditions, evaluated:** MRIcroGL (BSD, software), Clinical
   Anatomy (CC BY-NC-SA 4.0), NLM Visible Human Project (NLM acknowledgement terms),
   NCI Imaging Data Commons (>95% CC BY, per series), OpenStax A&P 2e
@@ -33,11 +33,11 @@ is included in OrthoScope 2.0.
   daily five-question challenge, source/credit lines, review-status fields), plus
   in the second pass: true three-plane MPR with synchronized crosshairs, window
   and level, orientation markers, a filterable structure list for real volumes,
-  and 10 transparently derived CT-mask 3D surfaces. No third-party images, models
+  and 12 transparently derived CT-mask 3D surfaces. No third-party images, models
   code or text were copied.
 - **Second-pass result in one line:** the public library is now 41 reference
   images (32 X-ray, 6 MRI slice, 3 CT slice), 2 CT stacks, 2 real labelled volumes
-  (1 CT with 70 labels and 1 MRI with 10 labels), 10 simplified 3D surfaces, 13
+  (1 CT with 70 labels and 1 MRI with 10 labels), 12 simplified 3D surfaces, 13
   documented pathology cases and 18 lessons. Nothing was fabricated to meet a
   numeric target; missing content is listed as blocked in the last section.
 
@@ -148,7 +148,7 @@ is included in OrthoScope 2.0.
   list grouped by organ system, jump-to-structure, label fill/outline/off,
   opacity slider, hide labels, one-at-a-time highlight and keyboard control.
   Totals: 22 draft outlines on 3 X-rays and 80 dataset labels on 2 real volumes
-  (102 label instances, 43 unique anatomical structure concepts). No IMAIOS
+  (102 label instances, 44 unique anatomical structure concepts). No IMAIOS
   content is used.
 - **Unavailable / limitation:** no licensed expert-labelled multi-structure
   atlas data. The volume labels are the source dataset's automatic
@@ -238,7 +238,7 @@ is included in OrthoScope 2.0.
 - **Licensing:** no licence or terms found — not verified; no reuse assumed.
 - **Implemented in 2.0 (second pass):** visible “Draft outline · not medically
   reviewed” badges, method disclosure per outline and per volume label, and the
-  “Real vs draft” table on About. Ten simplified 3D surfaces now appear in the
+  “Real vs draft” table on About. Twelve simplified 3D surfaces now appear in the
   CT volume viewer; they are derived transparently from that dataset's CT label
   masks (marching cubes, then decimated) and labelled as simplified, unreviewed
   teaching aids. No third-party model is used.
@@ -255,11 +255,10 @@ listed in the project dataset registry only, terms not re-checked in this pass.
 | Resource | URL | Licence documented | Suitability for this project | Access | Status in 2.0 (second pass) |
 | --- | --- | --- | --- | --- | --- |
 | Wikimedia Commons — medical imaging | https://commons.wikimedia.org/wiki/Category:Medical_imaging | Per file (CC0 1.0, CC BY 4.0, CC BY-SA 3.0/4.0, public domain) | Real 2D X-ray, MRI and CT teaching images; single images and documented cases | Public API and file pages; VRT ticket recorded where needed | **Integrated.** Source of all 41 reference images, 2 CT stacks (80 sampled slices) and 21 case images for 13 documented cases. |
-| TotalSegmentator CT-Lite (Hugging Face mirror of the CT dataset) | https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite | CC BY 4.0 | Real CT volumes with multi-organ, bone, vessel and muscle labels; basis for MPR and derived 3D surfaces | Public download without registration | **Integrated.** Case s0147 used for the CT torso volume: 125×95×176 voxels, 2.64 mm isotropic, 70 labels, 10 simplified surfaces. Labels renumbered, not reviewed. |
+| TotalSegmentator CT-Lite (Hugging Face redistribution of the CT dataset) | https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite | CC BY 4.0 | Real CT volumes with multi-organ, bone, vessel and muscle labels; basis for MPR and derived 3D surfaces | Public download without registration | **Integrated.** Case s0147 used for the CT torso volume: 125×95×176 voxels, 2.64 mm isotropic, 70 labels, 12 simplified surfaces. Label names from the official TotalSegmentator `total` class map; labels renumbered, not reviewed. |
 | TotalSegmentator dataset (original release) | https://doi.org/10.5281/zenodo.22688904 | CC BY 4.0 (DataCite) | Same source data as the CT-Lite mirror | Public Zenodo download (large files) | **Not downloaded separately.** The CT-Lite mirror above was used to keep the workspace small. |
 | TotalSegmentator MRI v3 | https://zenodo.org/records/22688334 | CC BY 4.0 | Real MRI volumes with multi-structure labels (vertebrae, discs, cord, organs) | Public Zenodo download | **Integrated.** Case s0666 used for the spine MRI volume: 15×192×192 voxels, 2.2/1.82/1.82 mm, 10 labels. Exact MRI weighting is not stated by the source and is not claimed. |
 | MSD Task 04 WholeBody | https://msd-for-monai.s3.amazonaws.com/Task04_WholeBody.tar | CC BY-SA 4.0 (dataset description) | Whole-body CT with a small set of organ labels | Public AWS Open Data bucket | **Evaluated, not integrated.** Held as a backup CT source; fewer labels than TotalSegmentator and share-alike terms; no download for the public build. |
-| TotalSegmentator mask mirror on Hugging Face (other community mirrors) | — | Mirrors vary; not verified | Binary single-structure masks | Public downloads | **Rejected in this pass.** The alternate mirror inspected stored binary masks only, which do not fit a multi-label viewer; not used. |
 | NCI Imaging Data Commons | https://portal.imaging.datacommons.cancer.gov/ | Per series; >95% CC BY | Large labelled CT/MRI collections, including some with expert annotations | Public Google Cloud buckets + IDC portal | **Evaluated, not integrated.** Needs per-series licence checks, de-identification review, storage budget and qualified review. |
 | NIH ChestX-ray14 | https://nihcc.app.box.com/v/ChestXray-NIHCC | Public domain / CC0 as published (not re-verified in this pass) | 112,120 frontal chest X-rays with 14 text-mined findings | Public Box/Kaggle download (large) | **Evaluated, not integrated.** No anatomical structure labels and findings are NLP-derived from reports; unsuited to identification teaching without expert labels and review. |
 | The Cancer Imaging Archive (TCIA) | https://www.cancerimagingarchive.net/ | Per collection (often CC BY 3.0/4.0; some restricted) | Oncology CT/MRI with clinical data | Public collections + restricted ones with DUA | **Evaluated, not integrated.** Per-collection licence, patient privacy and storage review needed. |
@@ -292,7 +291,9 @@ listed in the project dataset registry only, terms not re-checked in this pass.
   markers, single-plane layout, label fill/outline/off, opacity, hide labels,
   hover readout, structure list with filter and jump-to-structure, and
   estimated volume with voxel count.
-- 3D: 10 simplified surfaces (marching cubes on the CT label masks, decimated)
+- 3D: 12 simplified surfaces (marching cubes on the CT label masks, decimated;
+  liver, spleen, kidneys, stomach, heart, aorta, pancreas, urinary bladder,
+  vertebra L3, right hip bone, left femur)
   in a WebGL viewer (rotate by drag or arrow keys, zoom, reset, focus on one
   structure). Explicitly simplified, derived from automatic labels, not
   medically reviewed, not measurements.

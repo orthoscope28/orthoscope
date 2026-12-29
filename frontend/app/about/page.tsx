@@ -5,7 +5,6 @@ import { ArrowUpRight, Mail } from "lucide-react";
 import { PrivacyControls } from "@/components/PrivacyControls";
 import { usePageView } from "@/lib/hooks";
 import { ANNOTATED_IMAGES, ANNOTATION_STRUCTURE_COUNT, annotationMethodLabel } from "@/lib/annotations";
-import { EXPLORE_REGIONS, INTERACTIVE_IMAGE_COUNT } from "@/lib/explore";
 import { LESSON_CATALOG } from "@/lib/lessons.data";
 import { COUNTS } from "@/lib/contentCounts";
 import { CASE_IMAGES } from "@/lib/cases";

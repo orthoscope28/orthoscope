@@ -10,7 +10,7 @@ Date: 2026-12-29 (second development pass). Public routes: `/reference`, `/explo
 | Sampled CT slice stacks | **2** | `/reference`, `/explore` | Chest 40 of 118 slices; abdomen/pelvis 40 of 320 slices (80 axial slices). Not volumes; sampled JPEG slices. |
 | Documented pathology cases | **13 cases / 21 images** | `/cases` | Wikimedia Commons files whose source page describes the finding. Kept separate from normal anatomy. |
 | Labelled volumes | **2** (1 CT, 1 MRI) | `/explore` | TotalSegmentator CT torso (70 labels, 125×95×176 voxels, 2.64 mm) and spine MRI (10 labels, 15×192×192 voxels, 2.2/1.82/1.82 mm). CC BY 4.0. |
-| Simplified 3D surfaces | **10** | `/explore` (3D surfaces tab) | Marching cubes on the CT label masks, decimated. Derived teaching aids, not measurements. |
+| Simplified 3D surfaces | **12** | `/explore` (3D surfaces tab) | Marching cubes on the CT label masks, decimated (liver, spleen, kidneys, stomach, heart, aorta, pancreas, urinary bladder, vertebra L3, right hip bone, left femur). Derived teaching aids, not measurements. |
 
 All 2D images are normal-anatomy or documented-case teaching examples from Wikimedia Commons. They are separate from OrthoScope's simulated knee MRI model exercise and are not linked to model predictions.
 
@@ -52,7 +52,7 @@ All 2D images are normal-anatomy or documented-case teaching examples from Wikim
 
 **Volumes:** TotalSegmentator, CC BY 4.0 (CT-Lite case s0147; MRI v3 case s0666, Zenodo record 22688334). Cropped, resampled and label-renumbered; see `frontend/lib/volumes.json` for the exact changes of each volume.
 
-Asset and licence files under `frontend/public/reference-images/` total **144 files, 7,195,984 bytes** (reference images, stack slices, pass-2 images, 21 case images and 2 licence texts). Volume binaries and meshes under `frontend/public/volumes/` add 5 files, about 8.3 MB.
+Asset and licence files under `frontend/public/reference-images/` total **144 files, 7,195,984 bytes** (reference images, stack slices, pass-2 images, 21 case images and 2 licence texts). Volume binaries and meshes under `frontend/public/volumes/` add 5 files, about 8.65 MB.
 
 ### Changes made to the source files
 
@@ -60,7 +60,7 @@ Asset and licence files under `frontend/public/reference-images/` total **144 fi
 - **MRI slices:** resized/converted to JPEG as listed per file; the two original knee slices remain unmodified copies scaled by CSS.
 - **CT stacks:** 40 evenly spaced axial slices from each larger public series, resized to 512 px wide, converted to JPEG and metadata removed; scanner text overlays and localizer insets cropped.
 - **Case images:** resized or converted to grayscale only; original labels and arrows drawn by the source authors are kept and noted.
-- **Volumes:** CT torso cropped to the labelled region with a 6-voxel margin, resampled to max 176 voxels per side (trilinear image, nearest-neighbour labels), labels renumbered; spine MRI resampled in-plane from 768×768 to 192×192, 50 binary masks merged into 10 labels, sequence kept as stated by the source (exact weighting not recorded).
+- **Volumes:** CT torso cropped to the labelled region with a 6-voxel margin, resampled to max 176 voxels per side (trilinear image, nearest-neighbour labels), labels renumbered, label keys and names taken from the official TotalSegmentator `total` class map (`scripts/dev/totalsegmentator_total_map.json`); spine MRI resampled in-plane from 768×768 to 192×192, 50 binary masks merged into 10 labels, sequence kept as stated by the source (exact weighting not recorded).
 
 Exact source pages, source file names, original URLs, per-slice source numbers, authors, changes and notes are in `frontend/lib/referenceImagesData.json`, `frontend/lib/casesData.json` and `frontend/lib/volumes.json`. Licence texts are copied locally to `frontend/public/reference-images/licenses/CC0-1.0.txt` and `CC-BY-SA-4.0.txt`; other licences link to the official deed (CC BY 4.0, CC BY-SA 4.0/3.0, Public Domain Mark, Commons licensing page).
 
@@ -92,10 +92,10 @@ These notes are from the source pages. OrthoScope has **not** medically reviewed
 
 1. `scripts/dev/acquire_commons_pass2.py` downloads/validates the pass-2 Commons images and documented cases (uses cached metadata in `.run/commons-pass2-meta.json`; keeps existing pass-1 images), writes `frontend/public/reference-images/pass2/`, `.../cases/`, and updates `frontend/lib/referenceImagesData.json` and `frontend/lib/casesData.json`.
 2. `scripts/build_reference_images.py` builds the pass-1 images and CT stacks (licence checked through the Commons API; VRT basis recorded for the cervical spine pair).
-3. `scripts/dev/build_volumes.py` builds the two volumes and the CT meshes from the downloaded TotalSegmentator cases, writing `frontend/public/volumes/` and `frontend/lib/volumes.json`. Binary storage order is C order with shape (x, y, z); the viewer indexes voxels as `(x * dy + y) * dz + z`.
+3. `scripts/dev/build_volumes.py` builds the two volumes and the 12 CT meshes from the downloaded TotalSegmentator cases, writing `frontend/public/volumes/` and `frontend/lib/volumes.json`. Label keys and names come from the checked-in official class map `scripts/dev/totalsegmentator_total_map.json`. Binary storage order is C order with shape (x, y, z); the viewer indexes voxels as `(x * dy + y) * dz + z`. Data axes are RAS; axial and coronal views draw the patient's right on the viewer's left.
 4. `scripts/dev/build_annotations.py` rebuilds the 22 draft outlines on 3 X-rays.
 5. `python scripts/build_review_packet.py` regenerates `docs/medical-review-packet.md`, `frontend/public/review/orthoscope-medical-review-packet.md` and `orthoscope-review-register.csv` (133 rows, all `not_reviewed`).
-6. `pytest tests/test_reference_images.py` validates metadata, licences, asset sizes and totals, cases, volumes, meshes, structure mapping and region availability. `frontend` tests (`bun test`) validate the search index and counts in TypeScript.
+6. `pytest tests/test_reference_images.py` validates metadata, licences, asset sizes and totals, cases, volumes, meshes, the official TotalSegmentator label map, RAS orientation, structure mapping and region availability. `frontend` tests (`bun test`) validate the search index, the counts in TypeScript and that `configs/imaging_availability.json` mirrors `frontend/lib/imagingAvailability.ts`.
 
 ## Public and private boundaries
 

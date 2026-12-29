@@ -15,7 +15,7 @@ Production (`main` at commit `e2a12e5`, the live 1.0 app on Render) is untouched
 | **Public preview (web)** | **https://orthoscope-2-web-preview.onrender.com/** — free Render web service `orthoscope-2-web-preview` (`srv-dcpjo6lckfvc73c14ltg`), branch `orthoscope-2.0`, plan `free`, region oregon, auto-deploy off. Builds `frontend/Dockerfile` with `BACKEND_URL=https://orthoscope-2-api-preview.onrender.com` and `SITE_URL=https://orthoscope-2-web-preview.onrender.com`. |
 | **Public preview (API)** | **https://orthoscope-2-api-preview.onrender.com** — free Render web service `orthoscope-2-api-preview` (`srv-dcpjo2vlk1mc73a7l3h0`), same branch, plan `free`, region oregon, auto-deploy off. Mode `demo`, `ORTHOSCOPE_AUTO_SYNTHETIC=0`, `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500`, ephemeral SQLite in `/app/data` (no disk). Completely separate from production data. |
 | Preview limits | Free Render web services sleep after about 15 minutes idle; the first request after sleep can take up to about a minute. Preview analytics and feedback live only in the preview API and reset when it restarts. Preview pages allow search-engine indexing. |
-| Git state | Second-pass code and docs are committed on `orthoscope-2.0` and pushed to `origin/orthoscope-2.0` (see the latest commit on that branch). `main` and production are untouched. |
+| Git state | Second-pass code and docs are committed on `orthoscope-2.0` and pushed to `origin/orthoscope-2.0`: `fb945d6` (first second-pass build) plus the audit-fix commits after it (see `git log --oneline -5`). `main` and production are untouched. |
 
 ## 2. What the second development pass adds
 
@@ -28,6 +28,7 @@ Production (`main` at commit `e2a12e5`, the live 1.0 app on Render) is untouched
 
 ### Priority 2 — Interactive anatomy on more images
 - **2 real labelled volumes** from TotalSegmentator (CC BY 4.0): CT torso (case s0147, 125×95×176 voxels, 2.64 mm isotropic, **70 labels**) and spine MRI (case s0666, 15×192×192 voxels, 2.2/1.82/1.82 mm, **10 labels**). Total **80 volume labels**.
+- **Label names come from the official TotalSegmentator `total` class map**, checked in at `scripts/dev/totalsegmentator_total_map.json` (117 labels); `scripts/dev/build_volumes.py` derives keys, names and groups from it by rule, and a pytest check verifies every CT label against the map. The CT crop labels the heart, aorta, kidneys, left kidney cyst, T9–T12, L1–L5, S1 and sacrum; this crop has no cervical vertebrae.
 - Volume viewer (`frontend/components/explore/VolumeViewer.tsx`): hover readout, click to lock a structure, click again or Clear to release, dimming of other labels, filterable structure list grouped by organ system, jump-to-structure, label overlay fill / outline / off, opacity slider, hide labels, estimated volume in cm³ with voxel count, "at the crosshair" readout, keyboard access on every plane, analytics events `structure_selected` and `first_structure_identified` with `method: "dataset-segmentation"`.
 - Draft outlines remain **22 outlines on 3 X-rays** (knee AP, knee lateral, hand dorsoplantar). The new reference images do not have invented outlines.
 - **All labels are marked as unreviewed**: X-ray outlines as "Draft outline · not medically reviewed"; volume labels as "automatic dataset segmentation, not checked by a clinician for this release". Externally reviewed annotations: **0**.
@@ -36,18 +37,18 @@ Production (`main` at commit `e2a12e5`, the live 1.0 app on Render) is untouched
 - True multiplanar reconstruction from real voxel arrays (binary Int16 intensity + Uint8 labels, geometry in RAS axes and millimetre spacing): **axial, coronal and sagittal** planes rendered per voxel from the volume, not from pre-flattened pictures.
 - **Synchronized crosshair**: one 3-D position shared by all three planes; click any plane to move it; arrow keys move in-plane, PageUp/PageDown move the slice, Shift moves faster; three sliders show voxel position and millimetres from the volume edge.
 - **Window/level**: presets per volume (CT: soft tissue, abdomen, lung, bone; MRI: default, higher contrast, wider range) and width/level sliders; CT values explained as Hounsfield units.
-- **Orientation markers** on every plane (A/P, R/L, S/I), radiological left-right convention.
+- **Orientation markers** on every plane (A/P, R/L, S/I), radiological left-right convention. Axial and coronal slices draw the patient's right side on the viewer's left. The first preview build mirrored these two planes; this pass fixes the column mapping in `pixelOf`, `voxelOf`, the render loop and hit-testing. A pytest check confirms on the raw RAS arrays that liver and right kidney lie on the patient's right (mean x > dx/2) and spleen and left kidney on the patient's left.
 - Layouts: all three planes or one plane large. The spine MRI (only 15 slices left–right) opens on its sagittal view with a visible note that the axial and coronal reformats are thin slabs; the planes remain linked.
 - Voxel storage order verified against the source arrays after a browser check showed stripe artefacts with the wrong order; fixed to (x, y, z) C order and re-checked in the browser (anatomy now displays correctly in all three planes and the crosshair readout matches the selected structure).
 
 ### Priority 4 — Teaching content
 - **6 new lessons** (12 → **18**), each with an Explore activity and a quick check: shoulder labrum normal variants vs tears, MRI weighting (T1/T2/PD), knee ligaments/menisci and MRI sequences, X-ray vs CT in fractures, real volumes and planes, normal variant vs disease. Existing 12 lessons and quiz answer ids unchanged; old progress still valid.
 - **13 new Compare presets** (9 → **22**), all 9 existing presets kept: shoulder AP vs axial, shoulder labrum normal variant vs Bankart tear, brain T1 vs T2, brain CT axial vs sagittal, chest PA vs lateral, lumbar spine AP vs lateral, ankle frontal vs lateral-oblique, hand oblique vs lateral, knee normal vs osteoarthritis, tibial plateau fracture X-ray vs CT, ACL T1 vs PD, hip fracture X-ray vs CT, Achilles X-ray vs ultrasound.
-- Sectional references: real axial/coronal/sagittal planes with orientation and a plane lesson. Interactive 3D: 10 simplified surfaces.
+- Sectional references: real axial/coronal/sagittal planes with orientation and a plane lesson. Interactive 3D: 12 simplified surfaces (liver, spleen, right kidney, left kidney, stomach, heart, aorta, urinary bladder, pancreas, vertebra L3, right hip bone, left femur; marching cubes on the CT label masks, decimated).
 - **Blocked** (no clean licensed source found): PCL/MCL/LCL/meniscus tears as separate case items beyond the ACL lesson, osteochondral lesion, scaphoid tear, same-patient cyst T1/T2 pair, expert-built interactive 3D atlas (only simplified surfaces derived from CT labels are shown).
 
 ### Priority 5 — RESOURCE_REVIEW.md
-- `RESOURCE_REVIEW.md` updated for the second pass: the 12 named recommendations keep their verified URL, licence finding, features and limitations, with what changed; a repository table adds TotalSegmentator CT-Lite, TotalSegmentator CT, TotalSegmentator MRI v3, MSD Task 04, the rejected binary-mask mirror, NCI IDC, NIH ChestX-ray14, TCIA, PhysioNet, OpenNeuro, Grand Challenge, fastMRI, MRNet, MURA, OAI, Open Knee(s), VerSe/FracAtlas/GRAZPEDWRI-DX/RibFrac (registry), Visible Human, Visible Korean Human, Open Anatomy Project and OpenStax. Each row states URL, documented licence, suitability, access route and status (integrated / evaluated / rejected / blocked / not re-verified).
+- `RESOURCE_REVIEW.md` updated for the second pass: the 12 named recommendations keep their verified URL, licence finding, features and limitations, with what changed; a repository table adds TotalSegmentator CT-Lite (Hugging Face redistribution), TotalSegmentator CT, TotalSegmentator MRI v3, MSD Task 04, NCI IDC, NIH ChestX-ray14, TCIA, PhysioNet, OpenNeuro, Grand Challenge, fastMRI, MRNet, MURA, OAI, Open Knee(s), VerSe/FracAtlas/GRAZPEDWRI-DX/RibFrac (registry), Visible Human, Visible Korean Human, Open Anatomy Project and OpenStax. Each row states URL, documented licence, suitability, access route and status (integrated / evaluated / rejected / blocked / not re-verified).
 
 ### Priority 6 — Inconsistency fixes
 - `frontend/lib/contentCounts.ts` is now the single source of truth for counts; About, Home, Educators, Search, Compare/Explore layout metadata and the review packet generator read the data (or were updated to match it). About's "Real vs draft" table, version history, credits list and review paragraph were rewritten; Home cards and facts, Educators review counts, Search coverage text, metadata descriptions and Learn/Compare layout descriptions were updated.
@@ -69,28 +70,34 @@ Checks run in the browser (Chromium via Playwright on the local production build
 
 ## 3. Counts before and after (required table)
 
-Counting rules: a **reference image** is one single normal-anatomy image (X-ray, MRI slice or CT slice). CT slice stacks and volumes are counted separately and never as images. **Unique imaging cases** are distinct public source studies: multi-image cases count once (13 case cards = 13 cases); the 2 CT stacks and 2 volumes are 4 further studies; source-confirmed same-person pairs/groups among reference images count once (chest PA + lateral; ankle frontal + lateral + lateral-oblique; cervical spine AP + lateral; brain CT axial + coronal + sagittal), while pairs whose source pages do not confirm a shared patient count as two. **Unique labelled structures** collapse left/right pairs and groups (ribs, vertebrae by spine region, lung lobes) into one anatomical concept and merge the outline registry ids with the volume label keys. **Externally reviewed annotations** are labels a qualified clinician has reviewed; none exist.
+Counting rules: a **reference image** is one single normal-anatomy image (X-ray, MRI slice or CT slice). CT slice stacks and volumes are counted separately and never as images. **Unique imaging cases** are distinct public source studies, counted once per person/study:
+- Multi-image documented cases count once (13 case cards = 13 cases).
+- The 2 CT stacks and 2 volumes are 4 further studies.
+- Among the 41 reference images, six source-confirmed same-person studies are counted once: chest PA + lateral (2 images), ankle frontal + lateral + lateral-oblique (3), cervical spine AP + lateral (2), brain CT axial + coronal + sagittal (3), lumbar spine AP + lateral (2), hand oblique + lateral (2). They cover 14 images; the other 27 images are single studies. Reference studies = 6 + 27 = 33.
+- Pairs whose source pages do not confirm a shared patient count as two studies (for example knee X-rays, knee MRI T1 vs PD FS, shoulder Grashey vs Y, brain MRI T1 vs T2, wrist, elbow, foot).
+- Total unique imaging cases = 33 + 13 + 2 + 2 = **50**.
+**Unique labelled structures** collapse left/right pairs and groups (ribs, vertebrae by spine region, lung lobes) into one anatomical concept and merge the outline registry ids with the volume label keys: 8 outline concepts + 37 volume concepts (CT 33, MRI 9, with 5 shared concepts counted once: aorta, deep back muscles, esophagus, liver, spinal cord) − 1 overlap with the outlines (femur) = 44. **Externally reviewed annotations** are labels a qualified clinician has reviewed; none exist.
 
 | Measure | 1.0 | 2.0 second pass |
 | --- | ---: | ---: |
 | Total individual reference images | 17 (15 X-ray, 2 MRI) | **41** (32 X-ray, 6 MRI slice, 3 CT slice); plus 21 documented case images |
-| Unique imaging cases | 17 (15 reference studies + 2 CT stack studies) | **52** (35 reference studies + 13 documented cases + 2 CT stacks + 2 volumes) |
+| Unique imaging cases | 17 (15 reference studies + 2 CT stack studies) | **50** (33 reference studies + 13 documented cases + 2 CT stacks + 2 volumes) |
 | CT volumes | 0 (2 sampled 40-slice CT stacks) | **1** real CT volume (70 labels); 2 stacks kept |
 | MRI volumes | 0 | **1** real MRI volume (10 labels) |
 | Anatomical regions | 10 Explore regions; 14 of 15 prioritized regions had a viewable image | **25** browse regions; 15 of 15 prioritized regions have a viewable image, volume or case |
-| Unique labelled structures | 8 (outline registry ids) | **43** (8 outline concepts + 40 volume concepts, overlaps merged) |
+| Unique labelled structures | 8 (outline registry ids) | **44** (8 outline concepts + 37 volume concepts − 1 overlap [femur]) |
 | Individual annotation instances | 22 draft outlines | **102** (22 draft outlines + 80 volume labels) |
 | Labelled images | 3 X-ray images with draft outlines | **3** X-ray images with draft outlines (unchanged); 3 single CT/MRI slices are unlabelled |
 | Labelled volumetric series | 0 | **2** (1 CT, 1 MRI) |
 | Educational lessons | 12 | **18** |
 | Comparison activities | 9 | **22** |
 | Documented pathology cases | 0 | **13** (21 images) |
-| Integrated 3D models | 0 | **10** simplified surfaces derived from the CT label masks (1 volume, not a full atlas) |
+| Integrated 3D models | 0 | **12** simplified surfaces derived from the CT label masks (liver, spleen, kidneys, stomach, heart, aorta, pancreas, urinary bladder, vertebra L3, right hip bone, left femur; 1 volume, not a full atlas) |
 | Externally reviewed annotations | 0 | **0** (no clinician has reviewed any label or case) |
 | Public 2D reference selections on `/reference` | 19 (17 images + 2 stacks) | **43** (41 images + 2 stacks) |
 | Review register rows | 85 | **133** (all `not_reviewed`) |
 
-Against the 1.0 master-prompt expansion targets (25+ regions, 150+ structures, 100+ images, 15+ series, 10+ comparisons, 500+ annotations): regions (25), comparisons (22) and unique labelled structures (43 of 150) are partially met; 100+ images (41 + 21 case images = 62), 15+ series (2 stacks + 2 volumes) and 500+ annotations (102) are **not met**. The gap is reported, not hidden: honest, licensed, reviewed content was not available for the rest.
+Against the 1.0 master-prompt expansion targets (25+ regions, 150+ structures, 100+ images, 15+ series, 10+ comparisons, 500+ annotations): regions (25), comparisons (22) and unique labelled structures (44 of 150) are partially met; 100+ images (41 + 21 case images = 62), 15+ series (2 stacks + 2 volumes) and 500+ annotations (102) are **not met**. The gap is reported, not hidden: honest, licensed, reviewed content was not available for the rest.
 
 ## 4. Checklist against the original master prompt
 
@@ -106,7 +113,7 @@ Against the 1.0 master-prompt expansion targets (25+ regions, 150+ structures, 1
 | 8 | Scalable annotation pipeline | Completed (dev pipeline) | `scripts/dev/build_annotations.py`, `build_volumes.py`, `acquire_commons_pass2.py`; JSON schemas `orthoscope-annotations/1`, `orthoscope-volumes/1`, `orthoscope-cases/1` |
 | 9 | Body-region and image expansion | Partial | 41 reference images + 2 stacks + 13 cases + 2 volumes across 25 regions; 15/15 prioritized regions covered; gaps listed in §2/§7 |
 | 10 | Advanced viewer (window/level, MPR, preload) | Completed for two volumes | True 3-plane MPR, shared crosshair, window/level, orientation markers, mm sliders; no DICOM import or multi-volume preload |
-| 11 | 3D anatomy | Partial / derived only | 10 simplified surfaces from CT dataset labels (WebGL, rotate/zoom/focus); no expert-built atlas, not measurements |
+| 11 | 3D anatomy | Partial / derived only | 12 simplified surfaces from CT dataset labels (WebGL, rotate/zoom/focus); no expert-built atlas, not measurements |
 | 12 | Side-by-side modality and projection comparisons | Completed | 22 presets (all 9 existing kept), disclosures, linked selection on annotated knee X-rays, stack slider |
 | 13 | MRI weighting predict-then-reveal activity | Completed | Knee T1 vs PD FS preset + new MRI weighting lesson; brain T1 vs T2 preset |
 | 14 | Normal anatomy before pathology | Completed | Normal gallery and explorations first; cases on a separate `/cases` page, never mixed into normal references |
@@ -121,7 +128,7 @@ Against the 1.0 master-prompt expansion targets (25+ regions, 150+ structures, 1
 | 23 | Analytics funnel and owner dashboard | Partial | Existing events, visitor totals and console preserved; new events `structure_selected` / `first_structure_identified` fire for volumes too; funnel charts not built |
 | 24 | Feedback system | Partial (reused 1.0 form) | Top-bar feedback, Explore context links; categories/export unchanged |
 | 25 | Mobile experience | Partially verified | 390 px: Home, Cases, Compare, Learn and the volume viewer have no horizontal overflow; planes stack; real phones not tested |
-| 26 | Performance targets (Lighthouse 95+, LCP < 2.5 s, INP < 200 ms) | Not measured | No Lighthouse run; volume files total about 8.3 MB only when a volume is opened; pages load images lazily as before |
+| 26 | Performance targets (Lighthouse 95+, LCP < 2.5 s, INP < 200 ms) | Not measured | No Lighthouse run; volume files total about 8.65 MB and load only when a volume is opened; pages load images lazily as before |
 | 27 | Accessibility (WCAG 2.2 AA) | Partially verified | Keyboard path on canvases (focusable planes, arrow keys, PageUp/PageDown, labels on sliders and buttons, aria-live readout); no axe/screen-reader audit run |
 | 28 | SEO | Partially implemented | Titles/descriptions/sitemap updated (`/cases` added, new counts); production `SITE_URL` still to set on Render |
 | 29 | QA across Chrome/Safari/Firefox/mobile | Partially verified | Chromium-based browser checks (desktop 1440×1000, mobile 390×844); Safari, Firefox, real phones, Instagram in-app browser not tested |
@@ -134,7 +141,7 @@ Against the 1.0 master-prompt expansion targets (25+ regions, 150+ structures, 1
 | --- | --- | --- |
 | 1. Expand library beyond Wikimedia across 22 body parts; record every dataset URL/licence/suitability/access/status | Done, with gaps | 24 new reference images + 21 case images, all from Wikimedia Commons (no other open source offered clean, licensed single normal images); dataset review table in `RESOURCE_REVIEW.md`; 25 regions browsable; blockers listed |
 | 2. Expand interactive identification incl. CT/MRI segmentation datasets | Done for 2 datasets | 80 dataset labels on 2 volumes with the full control set; X-ray outlines unchanged at 22 on 3 images (draft, unreviewed) |
-| 3. True axial/coronal/sagittal MPR, synchronized crosshairs, geometry slice nav, window/level, orientation markers | Done | `VolumeViewer.tsx`; verified in browser |
+| 3. True axial/coronal/sagittal MPR, synchronized crosshairs, geometry slice nav, window/level, orientation markers | Done | `VolumeViewer.tsx`; radiological left/right fixed and verified in browser |
 | 4. Professor-recommended teaching content | Done in part | 6 lessons + 13 comparisons + 13 cases + 3D + sectional references; specific missing cases/structure requests listed in §7 |
 | 5. Complete `RESOURCE_REVIEW.md` | Done | 12 named resources + 24 repository rows with URL, licence, suitability, access, status |
 | 6. Fix "synthetic" wording etc.; one source of truth for counts | Done | `contentCounts.ts`; copy and anatomy notes updated; packet regenerated |
@@ -145,13 +152,17 @@ Against the 1.0 master-prompt expansion targets (25+ regions, 150+ structures, 1
 ## 5. Verification actually run (second pass)
 
 - `cd frontend && ./node_modules/.bin/tsc --noEmit` — exit 0.
-- `cd frontend && bun test` — **84 pass, 0 fail** (9 files), including updated search index tests (58 imaging items = 41 images + 2 stacks + 2 volumes + 13 cases; 18 lessons; MPR view filter) and lesson count 18.
-- `pytest tests/test_reference_images.py` — **7 pass**: metadata/licence counters, asset existence and exact file/byte totals (144 files, 7,195,984 bytes), case metadata/assets (13 cases, 21 images), volume binaries and meshes (70 + 10 labels, 10 meshes, sizes match dims), structure mapping (41 viewable structures, no stale notes), region/category availability (15/15 available), counts module derives from data.
+- `cd frontend && bun test` — **87 pass, 0 fail** (10 files), including updated search index tests (58 imaging items = 41 images + 2 stacks + 2 volumes + 13 cases; 18 lessons; MPR view filter), lesson count 18, and a new `imagingAvailability.test.ts` (configs JSON mirrors the TS module; counts derive from shipped data and equal the pinned totals 41/25/22/18/13/80/12/44; every volume mesh key resolves).
+- `pytest tests/test_reference_images.py` — **8 pass**: metadata/licence counters, asset existence and exact file/byte totals (144 files, 7,195,984 bytes), case metadata/assets (13 cases, 21 images), volume binaries and meshes (70 + 10 labels, 12 meshes, sizes match dims), official TotalSegmentator label map (every CT label key equals the official `total` map entry for its source label; Heart, Aorta, Vertebra L3, Left kidney cyst, Right hip bone, Left rib 12; no C0/C-1 names; every meshKey resolves; MRI label set pinned), RAS orientation (liver and right kidney mean x > dx/2, spleen and left kidney < dx/2), structure mapping (41 viewable structures, no stale notes), region/category availability (15/15 available), counts module derives from data.
 - `pytest tests/test_v2_analytics.py tests/test_api.py tests/test_v2_anatomy.py tests/test_release_rc.py tests/test_public_demo_bundle.py tests/test_atlas.py tests/test_v3_analytics.py` — pass. `tests/test_medical_review_packet.py`: register/generator tests pass (133 rows, all `not_reviewed`); the test that reads the generated static demo folder (`public-demo/education-build/`) fails in this environment because that build output is git-ignored and not generated here (pre-existing, unrelated to this change).
 - `NEXT_TELEMETRY_DISABLED=1 next build` — compiled successfully, 28/28 pages (includes `/cases`).
 - Browser checks on the local production build (`next start`, Chromium via Playwright, 1440×1000 unless noted):
-  - `/explore?region=abdomen-pelvis&volume=ct-torso`: region stays "Abdomen and pelvis"; the three planes render real anatomy (axial, coronal, sagittal) with label colours, crosshairs and orientation markers; opening crosshair lands on a labelled voxel ("Lumbar vertebra L1"); clicking "Liver" moves the crosshair onto the liver, readout shows "Liver · locked selection · 1,932 cm³ (104,754 labelled voxels)"; no console errors.
-  - 3D tab: canvas 816×438, 10 surfaces listed, liver highlighted, no console errors.
+  - `/explore?region=abdomen-pelvis&volume=ct-torso`: region stays "Abdomen and pelvis"; the three planes render real anatomy (axial, coronal, sagittal) with label colours, crosshairs and orientation markers; clicking "Liver" moves the crosshair onto the liver, the readout names the locked liver with its estimated volume and voxel count, and the liver overlay sits on the viewer's left half (R marker) in both the axial and the coronal plane (2163 of 2567 coloured overlay pixels left on axial, 2516 of 2770 on coronal); no console errors.
+  - Structure filter: "heart" lists Heart; "vertebra" lists Vertebra S1, L5, L4, L3, L2, L1, T12, T11, T10, T9 only; no "C0" or "C-1" names appear.
+  - 3D tab: 12 surfaces listed (Liver, Spleen, Right kidney, Left kidney, Stomach, Heart, Aorta, Urinary bladder, Pancreas, Vertebra L3, Right hip bone, Left femur) and drawn in the WebGL canvas; no loading error, no console errors.
+  - Region blurb for Spine MRI volume lists the 10 actual dataset labels (vertebrae as one merged mask, discs, cord, brain, esophagus, liver, aorta, right lung, deep back muscles).
+  - Compare footer wording is conditional: case preset `?preset=knee-oa-normal` says the comparison contains documented pathology case images; normal preset `?preset=chest-pa-lateral` keeps the normal-anatomy wording.
+  - Explore view with a volume and no image links to `/feedback?from=explore&volume=ct-torso` (no empty `image=` parameter).
   - `/explore?volume=mri-spine`: opens on the sagittal plane (192×192 shown at 800 px), spine MRI with vertebrae/disc/cord labels, thin-slab note visible, readout names the structure at the crosshair.
   - `/cases`: 13 case cards; `/cases#acl-tear` opens the ACL case with 3 images, credits, licence links and the collapsible source findings/notice.
   - `/compare`: all 22 presets are present, including the 9 earlier presets kept unchanged (Knee views, MRI sequences, X-ray vs MRI, Shoulder views, Wrist views, Ankle views, Elbow views, Cervical spine, Chest X-ray vs CT). `?preset=tibial-plateau-xray-ct` loads both images with credits and same-case disclosure; `?preset=wrist-views` loads both X-rays; `?preset=chest-xray-ct` loads the X-ray and CT stack with its slice slider; presets scroll in one row.
@@ -208,7 +219,7 @@ curl -X POST -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: applic
 
 ## 7. Limitations, review needs and licensing needs
 
-- **Nothing is medically reviewed.** 22 draft outlines, 80 automatic dataset labels, 10 simplified surfaces, 13 documented cases, 41 captions, 54 anatomy entries and 18 lessons all await qualified review. The register lists all 133 items; every row is `not_reviewed`.
+- **Nothing is medically reviewed.** 22 draft outlines, 80 automatic dataset labels, 12 simplified surfaces, 13 documented cases, 41 captions, 54 anatomy entries and 18 lessons all await qualified review. The register lists all 133 items; every row is `not_reviewed`.
 - **Volume labels are dataset output, not expert annotations.** TotalSegmentator labels are automatic; a few labels in the MRI spine volume (aorta, esophagus) come from that dataset's label set and are not a curated spine atlas.
 - **Resolution limits.** CT volume is 2.64 mm isotropic, resampled to 176 voxels on the long axis; spine MRI has 15 slices at 2.2 mm and its exact weighting is not stated by the source. 3D surfaces are low-detail. None of this is for measurement or diagnosis.
 - **Coverage gaps.** 13 of 54 anatomy structures have no viewable example (mostly individual carpal and tarsal bones, intervertebral disc). No normal forearm X-ray, modern skull X-ray or dedicated thoracic spine X-ray. Missing case types: PCL, MCL, LCL, osteochondral lesion, scaphoid tear, same-patient cyst T1/T2 pair.

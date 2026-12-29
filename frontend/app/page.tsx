@@ -8,7 +8,7 @@ import { ANNOTATED_IMAGES, ANNOTATION_STRUCTURE_COUNT } from "@/lib/annotations"
 import { EXPLORE_REGIONS, regionHasAnnotations } from "@/lib/explore";
 import { COUNTS } from "@/lib/contentCounts";
 import { LESSON_CATALOG } from "@/lib/lessons.data";
-import { REFERENCE_IMAGES, REFERENCE_STACKS, referenceImageById } from "@/lib/referenceImages";
+import { referenceImageById } from "@/lib/referenceImages";
 import { SITE_CREATOR } from "@/lib/site";
 
 const INSTAGRAM_URL = "https://www.instagram.com/orthoscopeai/";

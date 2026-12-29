@@ -251,7 +251,7 @@ export function Volume3D({ vol, focusId, onFocus }: Volume3DProps) {
     }
     const gpu: GpuMesh[] = [];
     for (const [key, mesh] of Object.entries(data.meshes)) {
-      // Model coordinates -> display coordinates: X = x (right to left), Y = z (up = superior), Z = -y (towards the front).
+      // Model coordinates -> display coordinates: X = x (patient right), Y = z (up = superior), Z = -y (towards the front).
       const n = mesh.positions.length / 3;
       const pos = new Float32Array(n * 3);
       const norm = new Float32Array(n * 3);
