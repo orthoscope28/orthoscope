@@ -22,7 +22,15 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const UPSTREAM_TIMEOUT_MS = 30_000;
-const REQUEST_HEADERS = ["accept", "content-type", "x-owner-token", "x-research-token", "if-none-match"];
+const REQUEST_HEADERS = [
+  "accept",
+  "content-type",
+  "x-owner-token",
+  "x-research-token",
+  "x-classroom-key",
+  "x-participant-token",
+  "if-none-match",
+];
 const RESPONSE_HEADERS = ["content-type", "content-disposition", "cache-control", "etag", "retry-after", "location"];
 
 function backendBase(): string {

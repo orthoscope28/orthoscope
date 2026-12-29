@@ -17,6 +17,7 @@ class Settings:
     rate_limit_events_per_min: int = 300
     rate_limit_feedback_per_hour: int = 20
     analytics_retention_days: int = 180
+    classroom_closed_retention_days: int = 30
     cors_origins: list[str] = field(default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"])
     db_path: Path = DATA_DIR / "orthoscope.db"
     experiments_dir: Path = EXPERIMENTS_DIR
@@ -42,6 +43,11 @@ class Settings:
         if os.environ.get("ORTHOSCOPE_ANALYTICS_RETENTION_DAYS"):
             try:
                 s.analytics_retention_days = max(1, int(os.environ["ORTHOSCOPE_ANALYTICS_RETENTION_DAYS"]))
+            except ValueError:
+                pass
+        if os.environ.get("ORTHOSCOPE_CLASSROOM_CLOSED_RETENTION_DAYS"):
+            try:
+                s.classroom_closed_retention_days = max(1, int(os.environ["ORTHOSCOPE_CLASSROOM_CLOSED_RETENTION_DAYS"]))
             except ValueError:
                 pass
         if os.environ.get("ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN"):

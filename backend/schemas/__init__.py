@@ -232,6 +232,149 @@ class ExperimentCreate(BaseModel):
         return v or None
 
 
+CLASSROOM_KINDS = ("quiz", "identify", "case")
+CLASSROOM_MODES = ("class", "practice", "adaptive")
+_CLASSROOM_ID = re.compile(r"^[A-Za-z0-9_.:-]+$")
+
+
+def _classroom_id(v: str) -> str:
+    v = v.strip()
+    if not _CLASSROOM_ID.match(v):
+        raise ValueError("must contain only letters, digits and _ . : -")
+    return v
+
+
+def _classroom_kind_id(v: str, kind: str) -> str:
+    v = _classroom_id(v)
+    if not v.startswith(f"{kind}:"):
+        raise ValueError(f"id must start with '{kind}:'")
+    return v
+
+
+class ClassroomActivityInput(BaseModel):
+    id: str = Field(min_length=3, max_length=100)
+    kind: Literal["quiz", "identify", "case"]
+    label: str = Field(min_length=1, max_length=100)
+    question_count: int = Field(ge=1, le=200)
+
+    @field_validator("id")
+    @classmethod
+    def _clean_id(cls, v: str, info) -> str:
+        return _classroom_id(v)
+
+    @field_validator("label")
+    @classmethod
+    def _clean_label(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if not v:
+            raise ValueError("must not be empty")
+        return v[:100]
+
+    @field_validator("question_count")
+    @classmethod
+    def _cap_questions(cls, v: int) -> int:
+        if v > 60:
+            raise ValueError("an activity can include at most 60 questions")
+        return v
+
+    @model_validator(mode="after")
+    def _kind_prefix(self):
+        self.id = _classroom_kind_id(self.id, self.kind)
+        return self
+
+
+class ClassroomQuestionInput(BaseModel):
+    id: str = Field(min_length=3, max_length=120)
+    activity_id: str = Field(min_length=3, max_length=100)
+    kind: Literal["quiz", "identify", "case"]
+    concept: str = Field(min_length=1, max_length=120)
+
+    @field_validator("concept")
+    @classmethod
+    def _clean_concept(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if not v:
+            raise ValueError("must not be empty")
+        return v[:120]
+
+    @model_validator(mode="after")
+    def _kind_prefix(self):
+        self.id = _classroom_kind_id(self.id, self.kind)
+        self.activity_id = _classroom_kind_id(self.activity_id, self.kind)
+        return self
+
+
+class ClassroomCreate(BaseModel):
+    title: str = Field(min_length=2, max_length=80)
+    leaderboard_enabled: bool = True
+    activities: list[ClassroomActivityInput] = Field(min_length=1, max_length=20)
+    questions: list[ClassroomQuestionInput] = Field(min_length=1, max_length=60)
+
+    @field_validator("title")
+    @classmethod
+    def _clean_title(cls, v: str) -> str:
+        if any(ord(ch) < 32 for ch in v):
+            raise ValueError("title must not contain control characters")
+        v = " ".join(v.split())
+        if not (2 <= len(v) <= 80):
+            raise ValueError("title must be 2 to 80 characters")
+        return v
+
+    @model_validator(mode="after")
+    def _consistent_assignment(self):
+        activity_ids = [a.id for a in self.activities]
+        if len(set(activity_ids)) != len(activity_ids):
+            raise ValueError("activity IDs must be unique")
+        question_ids = [q.id for q in self.questions]
+        if len(set(question_ids)) != len(question_ids):
+            raise ValueError("question IDs must be unique")
+        by_activity = {a.id: a for a in self.activities}
+        counts = {a.id: 0 for a in self.activities}
+        for q in self.questions:
+            activity = by_activity.get(q.activity_id)
+            if activity is None:
+                raise ValueError("every question must belong to a listed activity")
+            if activity.kind != q.kind:
+                raise ValueError("question kind must match its activity kind")
+            counts[q.activity_id] += 1
+        for activity in self.activities:
+            if counts[activity.id] != activity.question_count:
+                raise ValueError("activity question_count must match its questions")
+        return self
+
+
+class ClassroomJoinRequest(BaseModel):
+    join_code: str = Field(min_length=6, max_length=12)
+
+    @field_validator("join_code")
+    @classmethod
+    def _six_digits(cls, v: str) -> str:
+        v = v.strip()
+        if not re.fullmatch(r"\d{6}", v):
+            raise ValueError("join_code must be exactly six digits")
+        return v
+
+
+class ClassroomAnswerCreate(BaseModel):
+    question_id: str = Field(min_length=3, max_length=120)
+    correct: bool
+    elapsed_ms: int = Field(default=0, ge=0, le=900000)
+    mode: Literal["class", "practice", "adaptive"]
+
+    @field_validator("question_id")
+    @classmethod
+    def _clean_question_id(cls, v: str) -> str:
+        return _classroom_id(v)
+
+
+class ClassroomLiveAction(BaseModel):
+    action: Literal["start", "end", "close"]
+
+
+class ClassroomSettingsUpdate(BaseModel):
+    leaderboard_enabled: bool
+
+
 __all__ = [
     "FeedbackCreate",
     "FeedbackStatusUpdate",
@@ -243,4 +386,13 @@ __all__ = [
     "FEEDBACK_CATEGORIES",
     "FEEDBACK_STATUSES",
     "FEEDBACK_PRIORITIES",
+    "CLASSROOM_KINDS",
+    "CLASSROOM_MODES",
+    "ClassroomActivityInput",
+    "ClassroomQuestionInput",
+    "ClassroomCreate",
+    "ClassroomJoinRequest",
+    "ClassroomAnswerCreate",
+    "ClassroomLiveAction",
+    "ClassroomSettingsUpdate",
 ]

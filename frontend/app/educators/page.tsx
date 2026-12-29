@@ -16,6 +16,7 @@ import { ANNOTATION_IMAGE_COUNT } from "@/lib/annotations";
 import reviewSummary from "@/lib/reviewRegisterSummary.json";
 import AssignmentBuilder from "@/components/educators/AssignmentBuilder";
 import ClassroomPresenter from "@/components/educators/ClassroomPresenter";
+import { ClassroomLaunch } from "@/components/classroom/ClassroomLaunch";
 
 const COLLECTIONS = [
   {
@@ -203,6 +204,8 @@ export default function EducatorsPage() {
       <AssignmentBuilder />
 
       <ClassroomPresenter />
+
+      <ClassroomLaunch />
 
       {/* ---------------------------------------------------- Teaching collections */}
       <section id="teaching-collections" className="scroll-mt-20 border-t border-line pt-7">

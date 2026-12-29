@@ -10,6 +10,7 @@ import time
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.api.classroom_routes import router as classroom_router
 from backend.api.owner_routes import router as owner_router
 from backend.api.routes import router
 from backend.config import Settings
@@ -18,6 +19,7 @@ from backend.errors import install_error_handlers
 from backend.services.analytics import AnalyticsService
 from backend.services.capabilities import CapabilitiesService
 from backend.services.cases import CaseService
+from backend.services.classrooms import ClassroomService
 from backend.services.datasets import DatasetService
 from backend.services.docs import DocsService
 from backend.services.experiments import ExperimentService
@@ -34,6 +36,7 @@ class Services:
         self.db = Database(settings.db_path)
         self.datasets = DatasetService(settings)
         self.cases = CaseService(settings, self.datasets)
+        self.classrooms = ClassroomService(settings)
         self.models = ModelService(settings, self.datasets)
         self.experiments = ExperimentService(settings)
         self.analytics = AnalyticsService(self.db, settings)
@@ -65,12 +68,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
-        allow_headers=["Content-Type", "X-Research-Token", "X-Owner-Token"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "X-Research-Token", "X-Owner-Token", "X-Classroom-Key", "X-Participant-Token"],
     )
     install_error_handlers(app)
     app.include_router(router)
     app.include_router(owner_router)
+    app.include_router(classroom_router)
 
     @app.get("/", include_in_schema=False)
     def root():

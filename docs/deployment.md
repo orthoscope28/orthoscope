@@ -195,6 +195,7 @@ Render builds from a Git repository and runs Docker web services. The steps belo
 | `ORTHOSCOPE_AUTO_SYNTHETIC` | `1` | Generate the synthetic fixture on first container start when missing |
 | `ORTHOSCOPE_RATE_LIMIT_EVENTS_PER_MIN` | `300` | Analytics events per minute per client address |
 | `ORTHOSCOPE_RATE_LIMIT_FEEDBACK_PER_HOUR` | `20` | Feedback submissions per hour per client address |
+| `ORTHOSCOPE_CLASSROOM_CLOSED_RETENTION_DAYS` | `30` | Days to keep a closed OrthoScope Classroom before purging its classroom, participant and answer rows (minimum 1) |
 | `BACKEND_URL` (web) | `http://127.0.0.1:8000` | API origin used by the web server's `/api/*` proxy (read at request time) |
 | `SITE_URL` (web, optional; build arg for sitemap/robots) | request host | Public origin for canonical links, Open Graph, JSON-LD, and (at build time) `sitemap.xml` and `robots.txt` |
 | `NEXT_PUBLIC_CONTACT_EMAIL` (web build arg) | `orthoscope28@gmail.com` | Public contact email on About and the feedback mail-app fallback; read at build time only |
@@ -230,8 +231,8 @@ With this layout the browser calls `/api/...` on the same origin. Set `ORTHOSCOP
 
 Notes:
 
-- The API sees proxied requests as coming from the proxy. The bundled Next.js proxy sets `X-Forwarded-For` (the caller address, or `unknown` when the front host does not pass one), `X-Forwarded-Host` and `X-Forwarded-Proto` on every forwarded request, so the direct-local research bypass does not apply to them and rate limits are counted per visitor, not per site. Keep the API in demo mode on a public host.
-- The proxy must pass the `X-Owner-Token` and `X-Research-Token` headers to `/api/*` unchanged. Do not log request headers.
+- The API sees proxied requests as coming from the proxy. The bundled Next.js proxy sets `X-Forwarded-For` (the caller address, or `unknown` when the front host does not pass one), `X-Forwarded-Host` and `X-Forwarded-Proto` on every forwarded request, so the direct-local research bypass does not apply to them and rate limits are counted per visitor, not per site. For OrthoScope Classroom, create/join limits use the first `X-Forwarded-For` address when present, while student state/answer calls use a hash of the participant token and teacher calls use a hash of the teacher key, so a whole class behind one proxy or school NAT is not collapsed into a single bucket. Keep the API in demo mode on a public host.
+- The proxy must pass the `X-Owner-Token`, `X-Research-Token`, `X-Classroom-Key` and `X-Participant-Token` headers to `/api/*` unchanged. Do not log request headers.
 - The owner console is at `https://orthoscope.example.org/admin`. The token is entered there and kept only in the browser tab's `sessionStorage`.
 - SQLite lives on a persistent volume (`data/orthoscope.db`). Back it up if the analytics history matters to you.
 
