@@ -30,16 +30,17 @@ const LINKS: Partial<Record<LessonId, { intro: string; links: ActivityLink[] }>>
     ],
   },
   knee_ligaments: {
-    intro: "Only an ACL tear and a discoid meniscus have openly licensed images in this edition. PCL, MCL and LCL tears are taught in the explanation without images.",
+    intro: "Use the real knee MRI cases, including the ACL tear and the combined ACL, medial meniscus and MCL injury. PCL and LCL tears are taught in the explanation without images in this edition.",
     links: [
       { label: "ACL tear MRI: T1-weighted vs PD", hint: "Compare", href: "/compare?preset=acl-t1-pd" },
       { label: "ACL tear case", hint: "Cases → ACL tear", href: "/cases#acl-tear" },
       { label: "Discoid meniscus case", hint: "Cases → Discoid meniscus", href: "/cases#discoid-meniscus" },
+      { label: "MCL, ACL and meniscus tears: four-panel MRI", hint: "Cases → Unhappy triad", href: "/cases#mcl-unhappy-triad" },
       { label: "Knee X-ray with draft bone outlines", hint: "Explore → Knee", href: "/explore?region=knee&image=knee-ap" },
     ],
   },
   fracture_xray_ct: {
-    intro: "Compare the same fracture on X-ray and CT, then check the structure of a real CT volume.",
+    intro: "Compare a tibial plateau fracture on X-ray and CT, then check the structure of a real CT volume. The hip comparison uses two different patients.",
     links: [
       { label: "Tibial plateau fracture: X-ray vs CT 3D", hint: "Compare", href: "/compare?preset=tibial-plateau-xray-ct" },
       { label: "Tibial plateau fracture case", hint: "Cases", href: "/cases#tibial-plateau-fracture" },
@@ -50,7 +51,7 @@ const LINKS: Partial<Record<LessonId, { intro: string; links: ActivityLink[] }>>
     intro: "Open the real CT volume and move the shared crosshair yourself.",
     links: [
       { label: "Torso CT volume: three planes", hint: "Explore → Abdomen and pelvis → Torso CT", href: "/explore?region=abdomen-pelvis&volume=ct-torso" },
-      { label: "Spine MRI volume", hint: "Explore → Spine MRI volume", href: "/explore?region=spine-mri&volume=mri-spine" },
+      { label: "Whole spine MRI volume", hint: "Explore → Whole spine → MRI volume", href: "/explore?region=spine-mri&volume=mri-spine" },
       { label: "Whole-spine MRI case set", hint: "Explore → Lumbar spine", href: "/explore?region=lumbar-spine" },
     ],
   },
@@ -61,6 +62,58 @@ const LINKS: Partial<Record<LessonId, { intro: string; links: ActivityLink[] }>>
       { label: "Shoulder axial view (deltoid tuberosity)", hint: "Explore → Shoulder", href: "/explore?region=shoulder&image=shoulder-axial" },
       { label: "Normal knee vs knee osteoarthritis", hint: "Compare", href: "/compare?preset=knee-oa-normal" },
       { label: "Documented cases", hint: "Cases", href: "/cases" },
+    ],
+  },
+  xray_basics: {
+    intro: "Read two real X-rays and notice how dense bone and air create the contrast.",
+    links: [
+      { label: "Chest X-ray with draft landmark points", hint: "Explore → Chest", href: "/explore?region=chest&image=chest-pa" },
+      { label: "Hand X-ray with draft bone outlines", hint: "Explore → Hand", href: "/explore?region=hand&image=hand-dorsoplantar" },
+      { label: "Knee AP and lateral comparison", hint: "Compare", href: "/compare?preset=knee-views" },
+    ],
+  },
+  ct_basics: {
+    intro: "Scroll a real CT stack, then move the shared crosshair in a three-plane CT volume.",
+    links: [
+      { label: "Chest CT stack: scroll the slices", hint: "Explore → Chest → CT stack", href: "/explore?region=chest&stack=chest-ct" },
+      { label: "Torso CT volume: three planes and window presets", hint: "Explore → Abdomen and pelvis", href: "/explore?region=abdomen-pelvis&volume=ct-torso" },
+      { label: "Chest X-ray vs CT", hint: "Compare", href: "/compare?preset=chest-xray-ct" },
+    ],
+  },
+  upper_limb: {
+    intro: "Use the draft landmarks to move from the shoulder to the hand.",
+    links: [
+      { label: "Shoulder Grashey X-ray with draft landmarks", hint: "Explore → Shoulder", href: "/explore?region=shoulder&image=shoulder-grashey" },
+      { label: "Elbow AP X-ray with draft landmarks", hint: "Explore → Elbow", href: "/explore?region=elbow&image=elbow-ap" },
+      { label: "Wrist X-ray with carpal landmarks", hint: "Explore → Wrist", href: "/explore?region=wrist&image=wrist-dorsoplantar" },
+      { label: "Hand X-ray with draft bone outlines", hint: "Explore → Hand", href: "/explore?region=hand&image=hand-dorsoplantar" },
+    ],
+  },
+  lower_limb: {
+    intro: "Start at the pelvis, move through the knee and ankle, and finish at the toes.",
+    links: [
+      { label: "Pelvis AP X-ray with draft landmarks", hint: "Explore → Pelvis", href: "/explore?region=pelvis&image=pelvis-ap" },
+      { label: "Knee X-ray with draft bone outlines", hint: "Explore → Knee", href: "/explore?region=knee&image=knee-ap" },
+      { label: "Ankle X-ray with draft landmarks", hint: "Explore → Ankle", href: "/explore?region=ankle&image=ankle-frontal" },
+      { label: "Foot X-ray with draft landmarks", hint: "Explore → Foot", href: "/explore?region=foot&image=foot-dorsoplantar" },
+    ],
+  },
+  trunk_anatomy: {
+    intro: "Link the spine, chest and abdomen across X-ray and CT.",
+    links: [
+      { label: "Cervical spine lateral X-ray with draft landmarks", hint: "Explore → Cervical spine", href: "/explore?region=cervical-spine&image=cervical-spine-lateral" },
+      { label: "Chest X-ray with draft landmark points", hint: "Explore → Chest", href: "/explore?region=chest&image=chest-pa" },
+      { label: "Torso CT volume: organs, bones and vessels", hint: "Explore → Abdomen and pelvis", href: "/explore?region=abdomen-pelvis&volume=ct-torso" },
+      { label: "Lumbar spine lateral X-ray", hint: "Explore → Lumbar spine", href: "/explore?region=lumbar-spine&image=lumbar-spine-lateral" },
+    ],
+  },
+  head_neck: {
+    intro: "Compare the skull on X-ray with the brain on CT and MRI.",
+    links: [
+      { label: "Modern lateral skull X-ray with draft landmarks", hint: "Explore → Skull", href: "/explore?region=skull&image=skull-modern-lateral" },
+      { label: "Brain T1 MRI with draft landmarks", hint: "Explore → Brain", href: "/explore?region=brain&image=brain-mri-t1" },
+      { label: "Brain MRI T1 vs T2", hint: "Compare", href: "/compare?preset=brain-mri-t1-t2" },
+      { label: "Jaw panoramic radiograph", hint: "Explore → Jaw", href: "/explore?region=jaw&image=jaw-panoramic" },
     ],
   },
 };

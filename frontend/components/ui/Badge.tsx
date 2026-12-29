@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export type BadgeTone = "neutral" | "blue" | "teal" | "amber" | "red" | "green" | "violet";
 
-/* Quiet tags: a hairline border and coloured text, not filled pills. */
+/* Quiet tags: a hairline border and colored text, not filled pills. */
 const TONE: Record<BadgeTone, string> = {
   neutral: "border-line-strong text-muted",
   blue: "border-line-strong text-ink",

@@ -473,7 +473,15 @@
       "structures": [
         "wrist",
         "radius",
-        "ulna"
+        "ulna",
+        "scaphoid",
+        "lunate",
+        "triquetrum",
+        "pisiform",
+        "trapezium",
+        "trapezoid",
+        "capitate",
+        "hamate"
       ]
     },
     {
@@ -526,7 +534,9 @@
         "hand",
         "metacarpals",
         "hand_phalanges",
-        "thumb"
+        "thumb",
+        "radius",
+        "ulna"
       ]
     },
     {
@@ -553,7 +563,8 @@
         "knee_joint",
         "femur",
         "tibia",
-        "fibula"
+        "fibula",
+        "patella"
       ]
     },
     {
@@ -608,7 +619,8 @@
         "ankle_joint",
         "tibia",
         "fibula",
-        "talus"
+        "talus",
+        "calcaneus"
       ]
     },
     {
@@ -661,7 +673,12 @@
       "structures": [
         "foot",
         "metatarsals",
-        "toe_phalanges"
+        "toe_phalanges",
+        "talus",
+        "calcaneus",
+        "navicular",
+        "cuboid",
+        "cuneiforms"
       ]
     },
     {
@@ -711,7 +728,8 @@
       "note": "Public domain under US medical-imaging rules, with Wikimedia VRT permission ticket 2018030210000886. Source describes normal anatomy. Not medically reviewed by OrthoScope.",
       "structures": [
         "cervical_spine",
-        "vertebral_column"
+        "vertebral_column",
+        "intervertebral_discs"
       ]
     },
     {
@@ -795,7 +813,7 @@
       "attribution": "H. Morley Fletcher (Wikimedia Commons), Public domain",
       "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
       "description": "Lateral skull radiograph of a normal adult, reproduced from the 1924 medical textbook 'Oxycephaly' by H. Morley Fletcher. The print shows visible grid marks and less detail than a modern digital radiograph; it is included as a historical normal example.",
-      "note": "Historical normal adult skull radiograph, as labelled by the source. Not medically reviewed by OrthoScope.",
+      "note": "Historical normal adult skull radiograph, as labeled by the source. Not medically reviewed by OrthoScope.",
       "structures": [
         "skull",
         "mandible",
@@ -921,7 +939,7 @@
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
       "attribution": "511KeV (Wikimedia Commons), CC BY-SA 4.0",
-      "changes": "Colour kept, metadata removed.",
+      "changes": "Color kept, metadata removed.",
       "description": "Axial T1-weighted MRI of a normal brain at the level of the lateral ventricles. Fat and white matter look brighter than fluid, and cerebrospinal fluid in the ventricles is dark.",
       "note": "Normal-anatomy reference image as described by the source. Not medically reviewed by OrthoScope.",
       "structures": [
@@ -946,7 +964,7 @@
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
       "attribution": "511KeV (Wikimedia Commons), CC BY-SA 4.0",
-      "changes": "Colour kept, metadata removed.",
+      "changes": "Color kept, metadata removed.",
       "description": "Axial T2-weighted MRI of a normal brain at the same slice level as the T1 image. Fluid, such as cerebrospinal fluid in the ventricles, looks bright; fat looks darker than on T1.",
       "note": "Normal-anatomy reference image as described by the source. Not medically reviewed by OrthoScope.",
       "structures": [
@@ -1083,7 +1101,7 @@
       "license": "CC BY-SA 3.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
       "attribution": "RSatUSZ (Wikimedia Commons), CC BY-SA 3.0",
-      "changes": "Resized to fit the web viewer, colour kept, metadata removed.",
+      "changes": "Resized to fit the web viewer, color kept, metadata removed.",
       "description": "Two coronal MRI slices of one shoulder after contrast injection: proton density fat-suppressed (top) and T1 fat-suppressed (bottom). The arrows mark an anterior sublabral recess, a normal variant where the labrum is loosely attached at the front of the glenoid. A normal variant, not a tear.",
       "note": "Normal-anatomy reference image as described by the source. Not medically reviewed by OrthoScope.",
       "structures": [
@@ -1110,7 +1128,7 @@
       "license": "CC BY-SA 3.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
       "attribution": "RSatUSZ (Wikimedia Commons), CC BY-SA 3.0",
-      "changes": "Resized to fit the web viewer, colour kept, metadata removed.",
+      "changes": "Resized to fit the web viewer, color kept, metadata removed.",
       "description": "Two axial T1-weighted MRI slices of one shoulder. The arrows mark a Buford complex: the front (anterior) labrum is absent and the middle glenohumeral ligament is thick, like a cord. A normal variant, not a Bankart tear.",
       "note": "Normal-anatomy reference image as described by the source. Not medically reviewed by OrthoScope.",
       "structures": [
@@ -1254,7 +1272,9 @@
         "hip_joint",
         "sacrum",
         "femur",
-        "lumbar_spine"
+        "lumbar_spine",
+        "ilium",
+        "pubis"
       ],
       "pass": 2
     },
@@ -1423,6 +1443,33 @@
         "foot"
       ],
       "pass": 2
+    },
+    {
+      "id": "skull-modern-lateral",
+      "title": "Skull",
+      "subtitle": "Lateral view (digital)",
+      "region": "Skull",
+      "modality": "X-ray",
+      "file": "/reference-images/pass3/skull-modern-lateral.jpg",
+      "width": 1092,
+      "height": 1078,
+      "bytes": 123224,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Schaedel_im_R%C3%B6ntgen_seitlich.png",
+      "sourceFile": "Schaedel im Röntgen seitlich.png",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/24/Schaedel_im_R%C3%B6ntgen_seitlich.png",
+      "author": "Hellerhoff",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Hellerhoff (Wikimedia Commons), CC BY-SA 3.0",
+      "changes": "Converted to grayscale JPEG, metadata removed.",
+      "description": "Digital lateral skull radiograph of an adult. The source describes it only as a lateral view of a human skull. It has sharper bone detail than the historical 1924 print in this library. Source: Hellerhoff, CC BY-SA 3.0.",
+      "note": "Normal-anatomy reference image as described by the source. Not medically reviewed by OrthoScope.",
+      "structures": [
+        "skull",
+        "mandible",
+        "cervical_spine"
+      ],
+      "pass": 3
     }
   ]
 }

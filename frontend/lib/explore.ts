@@ -1,6 +1,6 @@
 /**
  * OrthoScope 2.0 Explore map: body regions, their public reference images,
- * labelled volumes, documented cases and the comparison presets. Everything
+ * labeled volumes, documented cases and the comparison presets. Everything
  * listed here exists in the public build; nothing points at a missing asset.
  */
 import { ANNOTATED_IMAGE_IDS, annotationForImage } from "./annotations";
@@ -26,16 +26,16 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "knee",
     name: "Knee",
-    blurb: "Knee X-rays, two sagittal MRI slices, the tibial plateau and osteoarthritis cases, and ACL and Baker cyst MRI. Hover the knee X-ray to identify the bones.",
+    blurb: "Knee X-rays, two sagittal MRI slices, fracture, ligament, meniscus and cyst cases. Hover, tap or use the keyboard on the knee X-ray to identify the bones.",
     imageIds: ["knee-ap", "knee-lateral", "knee-mri-t1", "knee-mri-pd-fs"],
     stackIds: [],
     volumeIds: [],
-    caseIds: ["tibial-plateau-fracture", "acl-tear", "baker-cyst", "discoid-meniscus", "knee-osteoarthritis", "patellar-dislocation"],
+    caseIds: ["tibial-plateau-fracture", "acl-tear", "baker-cyst", "discoid-meniscus", "knee-osteoarthritis", "patellar-dislocation", "mcl-unhappy-triad", "ocd-knee"],
   },
   {
     id: "shoulder",
     name: "Shoulder",
-    blurb: "Grashey, Y and axial shoulder X-rays, plus MRI of two normal labrum variants (sublabral recess and Buford complex).",
+    blurb: "Grashey, Y and axial shoulder X-rays with draft landmark points on the Grashey view, plus MRI of two normal labrum variants (sublabral recess and Buford complex).",
     imageIds: ["shoulder-grashey", "shoulder-y", "shoulder-axial", "shoulder-mri-sublabral", "shoulder-mri-buford"],
     stackIds: [],
     volumeIds: [],
@@ -53,7 +53,7 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "chest",
     name: "Chest",
-    blurb: "PA and lateral chest X-rays of the same person, a 40-slice CT stack, and a real 3D CT volume with labelled lungs, heart and spine. Coronal and sagittal planes are true reformats.",
+    blurb: "PA and lateral chest X-rays of the same person with draft landmark points on the PA view, a 40-slice CT stack, and a real 3D CT volume with labeled lungs, heart and spine. Coronal and sagittal planes are true reformats.",
     imageIds: ["chest-pa", "chest-lateral"],
     stackIds: ["chest-ct"],
     volumeIds: ["ct-torso"],
@@ -62,7 +62,7 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "elbow",
     name: "Elbow",
-    blurb: "Front and side X-rays of a normal elbow, plus a child's healing supracondylar fracture.",
+    blurb: "Front and side X-rays of a normal elbow with draft landmark points, plus a child's healing supracondylar fracture.",
     imageIds: ["elbow-ap", "elbow-lateral"],
     stackIds: [],
     volumeIds: [],
@@ -71,25 +71,25 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "wrist",
     name: "Wrist",
-    blurb: "Front and side X-rays of a normal wrist and the ends of the radius and ulna.",
+    blurb: "Front and side X-rays of a normal wrist with draft landmark points on the eight carpal bones, plus scaphoid fracture and scapholunate instability cases.",
     imageIds: ["wrist-dorsoplantar", "wrist-lateral"],
     stackIds: [],
     volumeIds: [],
-    caseIds: [],
+    caseIds: ["scaphoid-fracture", "scapholunate-instability"],
   },
   {
     id: "ankle",
     name: "Ankle",
-    blurb: "Frontal, lateral and lateral oblique X-rays of a normal ankle, plus an ankle fracture and Achilles tendon rupture cases.",
+    blurb: "Frontal, lateral and lateral oblique X-rays of a normal ankle with draft landmark points, plus fracture, Achilles tendon rupture and osteochondritis dissecans cases.",
     imageIds: ["ankle-frontal", "ankle-lateral", "ankle-lateral-oblique"],
     stackIds: [],
     volumeIds: [],
-    caseIds: ["ankle-fracture", "achilles-tendon-rupture"],
+    caseIds: ["ankle-fracture", "achilles-tendon-rupture", "ocd-ankle"],
   },
   {
     id: "foot",
     name: "Foot",
-    blurb: "Dorsoplantar and lateral X-rays of a normal foot.",
+    blurb: "Dorsoplantar and lateral X-rays of a normal foot, with draft landmark points on the talus, calcaneus, midfoot, metatarsals and great toe.",
     imageIds: ["foot-dorsoplantar", "foot-lateral"],
     stackIds: [],
     volumeIds: [],
@@ -98,7 +98,7 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "cervical-spine",
     name: "Cervical spine",
-    blurb: "Front and side X-rays of a normal neck spine (C1–C7) of a 20-year-old male.",
+    blurb: "Front and side X-rays of a normal neck spine (C1–C7) of a 20-year-old male, with draft landmark points on the lateral view.",
     imageIds: ["cervical-spine-ap", "cervical-spine-lateral"],
     stackIds: [],
     volumeIds: [],
@@ -107,7 +107,7 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "brain",
     name: "Brain",
-    blurb: "One normal head CT shown in axial, coronal and sagittal planes, and a T1-weighted / T2-weighted MRI pair of a normal brain.",
+    blurb: "One normal head CT shown in axial, coronal and sagittal planes, and a T1-weighted / T2-weighted MRI pair of a normal brain with draft landmark points on the T1 image.",
     imageIds: ["brain-ct-axial", "brain-ct-coronal", "brain-ct-sagittal", "brain-mri-t1", "brain-mri-t2"],
     stackIds: [],
     volumeIds: [],
@@ -116,8 +116,8 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "skull",
     name: "Skull",
-    blurb: "A historical lateral skull radiograph of a normal adult (1924). It has lower detail than a modern digital film.",
-    imageIds: ["skull-lateral"],
+    blurb: "A modern digital lateral skull radiograph with draft landmark points, plus a historical lateral skull print from 1924 for comparison.",
+    imageIds: ["skull-modern-lateral", "skull-lateral"],
     stackIds: [],
     volumeIds: [],
     caseIds: [],
@@ -142,7 +142,7 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   },
   {
     id: "spine-mri",
-    name: "Spine MRI volume",
+    name: "Whole spine",
     blurb: "A real sagittal spine MRI in 15 slices. Dataset labels cover the vertebrae (as one merged mask), intervertebral discs, spinal cord, brain, esophagus, liver, aorta, right lung and the deep back muscles.",
     imageIds: [],
     stackIds: [],
@@ -152,16 +152,16 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "thoracic-spine",
     name: "Thoracic spine",
-    blurb: "The thoracic spine on the lateral chest radiograph, and in the labelled CT volume where the automatic segmentation marks thoracic vertebrae T9–T12.",
+    blurb: "The thoracic spine on the lateral chest radiograph and in the labeled CT volume (T9–T12), plus a dedicated thoracic spine X-ray showing scoliosis.",
     imageIds: ["chest-lateral"],
     stackIds: [],
     volumeIds: ["ct-torso"],
-    caseIds: [],
+    caseIds: ["thoracic-scoliosis"],
   },
   {
     id: "ribs",
     name: "Ribs",
-    blurb: "Ribs on the chest radiograph and in the labelled CT volume, plus a rib fracture on a chest X-ray.",
+    blurb: "Ribs on the chest radiograph and in the labeled CT volume, plus a rib fracture on a chest X-ray.",
     imageIds: ["chest-pa"],
     stackIds: [],
     volumeIds: ["ct-torso"],
@@ -170,7 +170,7 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "upper-arm",
     name: "Upper arm",
-    blurb: "A radiograph of the proximal humerus showing a prominent deltoid tuberosity, a normal variant. The humerus is also labelled in the CT volume.",
+    blurb: "A radiograph of the proximal humerus showing a prominent deltoid tuberosity, a normal variant. The humerus is also labeled in the CT volume.",
     imageIds: ["humerus"],
     stackIds: [],
     volumeIds: ["ct-torso"],
@@ -197,7 +197,7 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "pelvis",
     name: "Pelvis",
-    blurb: "An AP pelvis X-ray of an 18-year-old man, and a real CT volume where the sacrum and both hip bones are labelled.",
+    blurb: "An AP pelvis X-ray of an 18-year-old man with draft landmark points, and a real CT volume where the sacrum and both hip bones are labeled.",
     imageIds: ["pelvis-ap"],
     stackIds: ["abdomen-pelvis-ct"],
     volumeIds: ["ct-torso"],
@@ -206,7 +206,7 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "hip",
     name: "Hip",
-    blurb: "An AP hip radiograph (small source image), the hip joint in the labelled CT volume, and a hip fracture case with X-ray and CT.",
+    blurb: "An AP hip radiograph (small source image), the hip joint in the labeled CT volume, and a hip fracture case with X-ray and CT.",
     imageIds: ["hip-normal"],
     stackIds: ["abdomen-pelvis-ct"],
     volumeIds: ["ct-torso"],
@@ -215,7 +215,7 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "femur",
     name: "Femur",
-    blurb: "A radiograph of a normal femur, and the proximal femur in the labelled CT volume.",
+    blurb: "A radiograph of a normal femur, and the proximal femur in the labeled CT volume.",
     imageIds: ["femur"],
     stackIds: [],
     volumeIds: ["ct-torso"],
@@ -242,7 +242,7 @@ export const EXPLORE_REGIONS: ExploreRegion[] = [
   {
     id: "abdomen-pelvis",
     name: "Abdomen and pelvis",
-    blurb: "A 40-slice sampled axial CT stack and a real CT volume with 70 labelled organs, bones, vessels and muscles. Scroll, window and highlight them in three planes.",
+    blurb: "A 40-slice sampled axial CT stack and a real CT volume with 70 labeled organs, bones, vessels and muscles. Scroll, window and highlight them in three planes.",
     imageIds: [],
     stackIds: ["abdomen-pelvis-ct"],
     volumeIds: ["ct-torso"],
@@ -285,7 +285,7 @@ export const EXPLORE_STACK_COUNT = REFERENCE_STACKS.length;
 export const EXPLORE_VOLUME_COUNT = VOLUMES.length;
 export const INTERACTIVE_IMAGE_COUNT = INTERACTIVE_IMAGE_IDS.length;
 
-/** True when a region has any interactive dissection: draft outlines or a labelled volume. */
+/** True when a region has any interactive dissection: draft outlines or a labeled volume. */
 export function regionHasAnnotations(region: ExploreRegion): boolean {
   return region.imageIds.some((id) => annotationForImage(id) !== null) || region.volumeIds.length > 0;
 }
@@ -329,12 +329,12 @@ export const COMPARE_PRESETS: ComparePreset[] = [
     leftCaption: "Anteroposterior (AP) view",
     rightCaption: "Lateral view",
     points: [
-      "On the AP view the femur and tibia are seen end-on. The patella sits in front of the femur and is superimposed on it.",
-      "On the lateral view the patella is separated in front of the joint, and the knee cap and joint space are easier to see.",
+      "On the AP view the femur and tibia are seen along their long axes. The patella sits in front of the femur and is superimposed on it.",
+      "On the lateral view the patella is seen in profile in front of the femur, so the kneecap and joint space are easier to see.",
       "The fibula lies on the outer side of the leg and partly behind the tibia. Two views help show structures that overlap on one view.",
     ],
     disclosure:
-      "Both images are normal knee radiographs by the same Wikimedia Commons author. The source pages do not confirm that they come from the same person. Positions are not synchronized.",
+      "Both are knee radiographs by the same Wikimedia Commons author. The AP view is described by the source as normal; the lateral view notes a minimal osteophyte at the superior rim of the patellofemoral joint. The source pages do not confirm that they come from the same person. Positions are not synchronized.",
   },
   {
     id: "knee-mri-sequences",
@@ -392,7 +392,7 @@ export const COMPARE_PRESETS: ComparePreset[] = [
     rightCaption: "Y (scapular) view",
     points: [
       "The Grashey view looks straight across the shoulder joint so the gap between the humeral head and the glenoid is clearer.",
-      "The Y view looks along the shoulder blade. The humeral head should sit over the centre of the Y.",
+      "The Y view looks along the shoulder blade. The humeral head should sit over the center of the Y.",
       "Both images come from a shoulder with a history of recurrent dislocation, but the source reports no abnormality on these views. They are teaching examples of normal-looking anatomy, not a diagnosis.",
     ],
     disclosure:
@@ -551,7 +551,7 @@ export const COMPARE_PRESETS: ComparePreset[] = [
       "The two images show a normal brain at the same axial slice level with two different weightings.",
       "On T1-weighted images, fat and white matter are bright, and cerebrospinal fluid (CSF) in the ventricles is dark.",
       "On T2-weighted images, fluid is bright. CSF in the ventricles and the fluid around the brain look white, which helps show swelling or fluid collections.",
-      "T2 also makes grey matter lighter than white matter, the opposite of T1.",
+      "T2 also makes gray matter lighter than white matter, the opposite of T1.",
     ],
     disclosure:
       "Both images are by 511KeV (Wikimedia Commons, CC BY-SA 4.0), uploaded as a T1 / T2 pair of axial slice 11. The source pages do not confirm that they are from the same person. Positions are not synchronized.",
@@ -577,7 +577,7 @@ export const COMPARE_PRESETS: ComparePreset[] = [
     leftCaption: "Axial plane",
     rightCaption: "Sagittal plane",
     points: [
-      "CT of the head uses X-rays from many angles to reconstruct cross-sections. Bone is white, air is black, and brain tissue is grey.",
+      "CT of the head uses X-rays from many angles to reconstruct cross-sections. Bone is white, air is black, and brain tissue is gray.",
       "The axial image is a horizontal slice: the two halves of the brain sit side by side and the dark ventricles are in the middle.",
       "The sagittal image is a vertical slice from front to back: the face, the corpus callosum and the brainstem appear in profile.",
       "The same examination can be shown in any plane. These are single slices, not the full volume.",
@@ -674,7 +674,7 @@ export const COMPARE_PRESETS: ComparePreset[] = [
     leftCaption: "Normal knee, AP view",
     rightCaption: "Knee osteoarthritis, AP view",
     points: [
-      "In a normal knee the joint gap between the femur and tibia is even, with smooth bone edges.",
+      "In a typical normal knee the joint space between the femur and tibia is even, with smooth bone edges.",
       "In osteoarthritis the joint space is narrower, the bone under the cartilage is whiter (denser) and small bony spurs (osteophytes) form at the edges.",
       "Cartilage itself does not show on X-ray: its thickness is judged from the joint space.",
       "Weight-bearing and positioning affect the joint space, so a single view does not measure arthritis.",
@@ -746,12 +746,12 @@ export const COMPARE_PRESETS: ComparePreset[] = [
       options: [
         { id: "contrast", label: "They give better contrast between dark ligament and bright fluid or swollen tissue" },
         { id: "bone", label: "They show bone cortex better than any other sequence" },
-        { id: "speed", label: "They take less time than every other sequence" },
-        { id: "radiation", label: "They use less radiation than T1" },
+        { id: "speed", label: "They are always faster than every other MRI sequence" },
+        { id: "radiation", label: "They use ionizing radiation, unlike T1-weighted images" },
       ],
       correct: "contrast",
       explanation:
-        "Ligaments are dark on most MRI sequences. PD and fluid-sensitive images make fluid and swelling bright, so a torn ligament and the fluid around it stand out. MRI uses no ionising radiation at all, so the radiation option is wrong.",
+        "Ligaments are dark on most MRI sequences. PD and fluid-sensitive images make fluid and swelling bright, so a torn ligament and the fluid around it stand out. Speed depends on the sequence settings, and MRI uses no ionizing radiation, so both the speed and radiation options are wrong.",
     },
   },
   {

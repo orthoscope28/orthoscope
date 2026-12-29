@@ -2,12 +2,13 @@
   "schema": "orthoscope-annotations/1",
   "generated": "2026-12-29",
   "reviewStatus": "not_medically_reviewed",
-  "notice": "Experimental draft outlines for education. OrthoScope has not medically reviewed these boundaries. They are not for diagnosis and may be incomplete or slightly offset from the true bone edge.",
+  "notice": "Draft outlines and draft landmark points for education. OrthoScope has not medically reviewed these labels. Landmark markers identify one approximate anatomical point, not a boundary. They are not for diagnosis.",
   "coordinateSpace": "source-image-pixels",
   "allowedMethods": [
     "expert-annotated",
     "manual-trace-ai-assisted",
-    "computer-assisted-contour"
+    "computer-assisted-contour",
+    "manual-landmark-unreviewed"
   ],
   "images": {
     "knee-ap": {
@@ -136,7 +137,8 @@
               406.0,
               0.0
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "tibia",
@@ -260,7 +262,8 @@
               116.0,
               600.0
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "fibula",
@@ -340,7 +343,8 @@
               62.0,
               768.0
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "patella",
@@ -428,7 +432,8 @@
               396.9,
               307.4
             ]
-          ]
+          ],
+          "kind": "outline"
         }
       ]
     },
@@ -526,7 +531,8 @@
               522.0,
               0.0
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "patella",
@@ -582,7 +588,8 @@
               62.0,
               400.0
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "tibia",
@@ -682,7 +689,8 @@
               235.0,
               630.0
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "fibula",
@@ -778,7 +786,8 @@
               452.0,
               600.0
             ]
-          ]
+          ],
+          "kind": "outline"
         }
       ]
     },
@@ -941,7 +950,8 @@
               597.2,
               703.0
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "metacarpal_2",
@@ -1078,7 +1088,8 @@
               460.2,
               488.8
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "metacarpal_3",
@@ -1195,7 +1206,8 @@
               353.2,
               536.0
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "metacarpal_4",
@@ -1308,7 +1320,8 @@
               225.8,
               526.5
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "metacarpal_5",
@@ -1441,7 +1454,8 @@
               175.0,
               527.8
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "proximal_phalanx_1",
@@ -1578,7 +1592,8 @@
               689.0,
               577.0
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "proximal_phalanx_2",
@@ -1655,7 +1670,8 @@
               247.8,
               295.0
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "proximal_phalanx_3",
@@ -1776,7 +1792,8 @@
               344.0,
               254.8
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "proximal_phalanx_4",
@@ -1949,7 +1966,8 @@
               484.2,
               292.0
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "proximal_phalanx_5",
@@ -2066,7 +2084,8 @@
               129.5,
               377.2
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "middle_phalanx_3",
@@ -2155,7 +2174,8 @@
               357.2,
               113.8
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "middle_phalanx_4",
@@ -2236,7 +2256,8 @@
               230.8,
               164.2
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "radius",
@@ -2389,7 +2410,8 @@
               373.8,
               933.2
             ]
-          ]
+          ],
+          "kind": "outline"
         },
         {
           "id": "ulna",
@@ -2518,7 +2540,2040 @@
               180.0,
               950.2
             ]
-          ]
+          ],
+          "kind": "outline"
+        }
+      ]
+    },
+    "chest-pa": {
+      "imageId": "chest-pa",
+      "file": "/reference-images/xrays/chest-pa.jpg",
+      "width": 961,
+      "height": 1100,
+      "annotationMethod": "manual-landmark-unreviewed",
+      "sourceLabel": "Point landmarks placed by inspecting the public image and its source description. Not medically reviewed.",
+      "structures": [
+        {
+          "id": "trachea",
+          "name": "Trachea",
+          "commonName": "Windpipe",
+          "registryId": "trachea",
+          "region": "Chest",
+          "note": "The air-filled tube in the midline of the upper chest, seen as a darker vertical column.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            480.5,
+            247.5
+          ],
+          "labelAnchor": [
+            480.5,
+            247.5
+          ],
+          "points": []
+        },
+        {
+          "id": "aortic-knob",
+          "name": "Aortic knob",
+          "commonName": "Aortic arch",
+          "registryId": "aorta",
+          "region": "Chest",
+          "note": "The rounded bump on the upper left border of the heart shadow, formed by the arch of the aorta.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            562.2,
+            385.0
+          ],
+          "labelAnchor": [
+            562.2,
+            385.0
+          ],
+          "points": []
+        },
+        {
+          "id": "heart",
+          "name": "Heart (cardiac silhouette)",
+          "commonName": "Heart shadow",
+          "registryId": "heart",
+          "region": "Chest",
+          "note": "The heart fills the center-left of the chest and forms the cardiac silhouette. Its shadow is not the same as the heart's outer surface.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            538.2,
+            660.0
+          ],
+          "labelAnchor": [
+            538.2,
+            660.0
+          ],
+          "points": []
+        },
+        {
+          "id": "right-lung-field",
+          "name": "Right lung field",
+          "commonName": "Right lung",
+          "registryId": "lungs",
+          "region": "Chest",
+          "note": "The air-filled right lung field lies on the viewer's left in a standard PA chest image.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            269.1,
+            495.0
+          ],
+          "labelAnchor": [
+            269.1,
+            495.0
+          ],
+          "points": []
+        },
+        {
+          "id": "left-lung-field",
+          "name": "Left lung field",
+          "commonName": "Left lung",
+          "registryId": "lungs",
+          "region": "Chest",
+          "note": "The air-filled left lung field lies on the viewer's right in a standard PA chest image.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            701.5,
+            495.0
+          ],
+          "labelAnchor": [
+            701.5,
+            495.0
+          ],
+          "points": []
+        },
+        {
+          "id": "right-hemidiaphragm",
+          "name": "Right hemidiaphragm",
+          "commonName": "Right diaphragm dome",
+          "registryId": "diaphragm",
+          "region": "Chest",
+          "note": "The dome of muscle below the right lung. It normally sits slightly higher than the left.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            288.3,
+            880.0
+          ],
+          "labelAnchor": [
+            288.3,
+            880.0
+          ],
+          "points": []
+        },
+        {
+          "id": "left-hemidiaphragm",
+          "name": "Left hemidiaphragm",
+          "commonName": "Left diaphragm dome",
+          "registryId": "diaphragm",
+          "region": "Chest",
+          "note": "The dome of muscle below the left lung; the stomach bubble sits just below it.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            653.5,
+            902.0
+          ],
+          "labelAnchor": [
+            653.5,
+            902.0
+          ],
+          "points": []
+        },
+        {
+          "id": "right-clavicle",
+          "name": "Right clavicle",
+          "commonName": "Right collarbone",
+          "registryId": "clavicle",
+          "region": "Chest",
+          "note": "The right collarbone crosses the top of the right chest.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            230.6,
+            165.0
+          ],
+          "labelAnchor": [
+            230.6,
+            165.0
+          ],
+          "points": []
+        },
+        {
+          "id": "left-clavicle",
+          "name": "Left clavicle",
+          "commonName": "Left collarbone",
+          "registryId": "clavicle",
+          "region": "Chest",
+          "note": "The left collarbone crosses the top of the left chest.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            730.4,
+            165.0
+          ],
+          "labelAnchor": [
+            730.4,
+            165.0
+          ],
+          "points": []
+        }
+      ]
+    },
+    "shoulder-grashey": {
+      "imageId": "shoulder-grashey",
+      "file": "/reference-images/xrays/shoulder-grashey.jpg",
+      "width": 729,
+      "height": 1100,
+      "annotationMethod": "manual-landmark-unreviewed",
+      "sourceLabel": "Point landmarks placed by inspecting the public image and its source description. Not medically reviewed.",
+      "structures": [
+        {
+          "id": "humeral-head",
+          "name": "Humeral head",
+          "commonName": "Ball of the shoulder joint",
+          "registryId": "humerus",
+          "region": "Shoulder",
+          "note": "The rounded upper end of the humerus. It meets the glenoid of the scapula.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            269.7,
+            352.0
+          ],
+          "labelAnchor": [
+            269.7,
+            352.0
+          ],
+          "points": []
+        },
+        {
+          "id": "greater-tuberosity",
+          "name": "Greater tuberosity",
+          "commonName": "Outer shoulder bump",
+          "registryId": "humerus",
+          "region": "Shoulder",
+          "note": "The outer bump of the proximal humerus where rotator cuff tendons attach.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            182.2,
+            319.0
+          ],
+          "labelAnchor": [
+            182.2,
+            319.0
+          ],
+          "points": []
+        },
+        {
+          "id": "glenoid",
+          "name": "Glenoid",
+          "commonName": "Shoulder socket",
+          "registryId": "scapula",
+          "region": "Shoulder",
+          "note": "The shallow socket on the scapula that holds the humeral head.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            415.5,
+            363.0
+          ],
+          "labelAnchor": [
+            415.5,
+            363.0
+          ],
+          "points": []
+        },
+        {
+          "id": "acromion",
+          "name": "Acromion",
+          "commonName": "Top of the shoulder blade",
+          "registryId": "scapula",
+          "region": "Shoulder",
+          "note": "The flat bony roof over the shoulder joint, formed by the scapula.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            422.8,
+            154.0
+          ],
+          "labelAnchor": [
+            422.8,
+            154.0
+          ],
+          "points": []
+        },
+        {
+          "id": "clavicle",
+          "name": "Clavicle",
+          "commonName": "Collarbone",
+          "registryId": "clavicle",
+          "region": "Shoulder",
+          "note": "The collarbone runs across the top of the shoulder toward the acromion.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            539.5,
+            165.0
+          ],
+          "labelAnchor": [
+            539.5,
+            165.0
+          ],
+          "points": []
+        },
+        {
+          "id": "proximal-humerus",
+          "name": "Proximal humerus",
+          "commonName": "Upper arm bone",
+          "registryId": "humerus",
+          "region": "Shoulder",
+          "note": "The upper part of the humerus below the head.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            262.4,
+            605.0
+          ],
+          "labelAnchor": [
+            262.4,
+            605.0
+          ],
+          "points": []
+        },
+        {
+          "id": "scapular-body",
+          "name": "Scapular body",
+          "commonName": "Shoulder blade",
+          "registryId": "scapula",
+          "region": "Shoulder",
+          "note": "The flat body of the scapula behind the rib cage.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            488.4,
+            506.0
+          ],
+          "labelAnchor": [
+            488.4,
+            506.0
+          ],
+          "points": []
+        }
+      ]
+    },
+    "foot-dorsoplantar": {
+      "imageId": "foot-dorsoplantar",
+      "file": "/reference-images/xrays/foot-dorsoplantar.jpg",
+      "width": 480,
+      "height": 1100,
+      "annotationMethod": "manual-landmark-unreviewed",
+      "sourceLabel": "Point landmarks placed by inspecting the public image and its source description. Not medically reviewed.",
+      "structures": [
+        {
+          "id": "talus",
+          "name": "Talus",
+          "commonName": "Ankle bone",
+          "registryId": "talus",
+          "region": "Foot",
+          "note": "The talus sits at the top of the foot and forms the ankle joint with the tibia and fibula.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            196.8,
+            792.0
+          ],
+          "labelAnchor": [
+            196.8,
+            792.0
+          ],
+          "points": []
+        },
+        {
+          "id": "calcaneus",
+          "name": "Calcaneus",
+          "commonName": "Heel bone",
+          "registryId": "calcaneus",
+          "region": "Foot",
+          "note": "The large heel bone below and behind the talus.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            211.2,
+            946.0
+          ],
+          "labelAnchor": [
+            211.2,
+            946.0
+          ],
+          "points": []
+        },
+        {
+          "id": "navicular",
+          "name": "Navicular",
+          "commonName": "Inner midfoot bone",
+          "registryId": "navicular",
+          "region": "Foot",
+          "note": "The boat-shaped bone on the inner side of the midfoot, in front of the talus.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            182.4,
+            731.5
+          ],
+          "labelAnchor": [
+            182.4,
+            731.5
+          ],
+          "points": []
+        },
+        {
+          "id": "cuboid",
+          "name": "Cuboid",
+          "commonName": "Outer midfoot bone",
+          "registryId": "cuboid",
+          "region": "Foot",
+          "note": "The cube-shaped bone on the outer side of the midfoot, in front of the calcaneus.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            278.4,
+            748.0
+          ],
+          "labelAnchor": [
+            278.4,
+            748.0
+          ],
+          "points": []
+        },
+        {
+          "id": "cuneiforms",
+          "name": "Cuneiform bones",
+          "commonName": "Midfoot bones",
+          "registryId": "cuneiforms",
+          "region": "Foot",
+          "note": "Three wedge-shaped bones between the navicular and the first three metatarsals.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            163.2,
+            671.0
+          ],
+          "labelAnchor": [
+            163.2,
+            671.0
+          ],
+          "points": []
+        },
+        {
+          "id": "first-metatarsal",
+          "name": "First metatarsal",
+          "commonName": "Big toe long bone",
+          "registryId": "metatarsals",
+          "region": "Foot",
+          "note": "The first metatarsal is the thick bone leading to the big toe.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            134.4,
+            462.0
+          ],
+          "labelAnchor": [
+            134.4,
+            462.0
+          ],
+          "points": []
+        },
+        {
+          "id": "fifth-metatarsal-base",
+          "name": "Fifth metatarsal base",
+          "commonName": "Outer foot bump",
+          "registryId": "metatarsals",
+          "region": "Foot",
+          "note": "The base of the fifth metatarsal is the bony bump on the outer edge of the midfoot.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            283.2,
+            583.0
+          ],
+          "labelAnchor": [
+            283.2,
+            583.0
+          ],
+          "points": []
+        },
+        {
+          "id": "fifth-metatarsal",
+          "name": "Fifth metatarsal",
+          "commonName": "Little toe long bone",
+          "registryId": "metatarsals",
+          "region": "Foot",
+          "note": "The fifth metatarsal leads to the little toe on the outer side of the foot.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            292.8,
+            506.0
+          ],
+          "labelAnchor": [
+            292.8,
+            506.0
+          ],
+          "points": []
+        },
+        {
+          "id": "great-toe-proximal-phalanx",
+          "name": "Great toe proximal phalanx",
+          "commonName": "Big toe first bone",
+          "registryId": "toe_phalanges",
+          "region": "Foot",
+          "note": "The first of the two toe bones in the big toe.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            110.4,
+            209.0
+          ],
+          "labelAnchor": [
+            110.4,
+            209.0
+          ],
+          "points": []
+        },
+        {
+          "id": "great-toe-distal-phalanx",
+          "name": "Great toe distal phalanx",
+          "commonName": "Big toe tip",
+          "registryId": "toe_phalanges",
+          "region": "Foot",
+          "note": "The tip bone of the big toe.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            105.6,
+            88.0
+          ],
+          "labelAnchor": [
+            105.6,
+            88.0
+          ],
+          "points": []
+        }
+      ]
+    },
+    "cervical-spine-lateral": {
+      "imageId": "cervical-spine-lateral",
+      "file": "/reference-images/xrays/cervical-spine-lateral.jpg",
+      "width": 698,
+      "height": 1100,
+      "annotationMethod": "manual-landmark-unreviewed",
+      "sourceLabel": "Point landmarks placed by inspecting the public image and its source description. Not medically reviewed.",
+      "structures": [
+        {
+          "id": "atlas-c1",
+          "name": "Atlas (C1)",
+          "commonName": "First neck vertebra",
+          "registryId": "cervical_spine",
+          "region": "Cervical spine",
+          "note": "The first cervical vertebra supports the skull.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            223.4,
+            137.5
+          ],
+          "labelAnchor": [
+            223.4,
+            137.5
+          ],
+          "points": []
+        },
+        {
+          "id": "axis-c2",
+          "name": "Axis (C2) and dens",
+          "commonName": "Second neck vertebra",
+          "registryId": "cervical_spine",
+          "region": "Cervical spine",
+          "note": "The second cervical vertebra has a peg (the dens) that acts as a pivot for the atlas.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            237.3,
+            203.5
+          ],
+          "labelAnchor": [
+            237.3,
+            203.5
+          ],
+          "points": []
+        },
+        {
+          "id": "c3",
+          "name": "Vertebra C3",
+          "commonName": "Third neck vertebra",
+          "registryId": "cervical_spine",
+          "region": "Cervical spine",
+          "note": "The third cervical vertebral body.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            219.9,
+            291.5
+          ],
+          "labelAnchor": [
+            219.9,
+            291.5
+          ],
+          "points": []
+        },
+        {
+          "id": "c4",
+          "name": "Vertebra C4",
+          "commonName": "Fourth neck vertebra",
+          "registryId": "cervical_spine",
+          "region": "Cervical spine",
+          "note": "The fourth cervical vertebral body.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            223.4,
+            368.5
+          ],
+          "labelAnchor": [
+            223.4,
+            368.5
+          ],
+          "points": []
+        },
+        {
+          "id": "c5",
+          "name": "Vertebra C5",
+          "commonName": "Fifth neck vertebra",
+          "registryId": "cervical_spine",
+          "region": "Cervical spine",
+          "note": "The fifth cervical vertebral body.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            226.8,
+            445.5
+          ],
+          "labelAnchor": [
+            226.8,
+            445.5
+          ],
+          "points": []
+        },
+        {
+          "id": "c6",
+          "name": "Vertebra C6",
+          "commonName": "Sixth neck vertebra",
+          "registryId": "cervical_spine",
+          "region": "Cervical spine",
+          "note": "The sixth cervical vertebral body.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            233.8,
+            522.5
+          ],
+          "labelAnchor": [
+            233.8,
+            522.5
+          ],
+          "points": []
+        },
+        {
+          "id": "c7",
+          "name": "Vertebra C7",
+          "commonName": "Seventh neck vertebra",
+          "registryId": "cervical_spine",
+          "region": "Cervical spine",
+          "note": "The seventh cervical vertebra, at the base of the neck.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            244.3,
+            605.0
+          ],
+          "labelAnchor": [
+            244.3,
+            605.0
+          ],
+          "points": []
+        },
+        {
+          "id": "c3-c4-disc",
+          "name": "C3–C4 disc space",
+          "commonName": "Cervical disc",
+          "registryId": "intervertebral_discs",
+          "region": "Cervical spine",
+          "note": "The gap between two vertebral bodies where the intervertebral disc sits.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            222.0,
+            330.0
+          ],
+          "labelAnchor": [
+            222.0,
+            330.0
+          ],
+          "points": []
+        },
+        {
+          "id": "c6-c7-disc",
+          "name": "C6–C7 disc space",
+          "commonName": "Cervical disc",
+          "registryId": "intervertebral_discs",
+          "region": "Cervical spine",
+          "note": "The disc space between C6 and C7.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            238.7,
+            563.2
+          ],
+          "labelAnchor": [
+            238.7,
+            563.2
+          ],
+          "points": []
+        },
+        {
+          "id": "c2-spinous-process",
+          "name": "C2 spinous process",
+          "commonName": "Bony back bump",
+          "registryId": "cervical_spine",
+          "region": "Cervical spine",
+          "note": "The large bony projection at the back of the second cervical vertebra.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            383.9,
+            330.0
+          ],
+          "labelAnchor": [
+            383.9,
+            330.0
+          ],
+          "points": []
+        }
+      ]
+    },
+    "brain-mri-t1": {
+      "imageId": "brain-mri-t1",
+      "file": "/reference-images/pass2/brain-mri-t1.jpg",
+      "width": 1080,
+      "height": 1080,
+      "annotationMethod": "manual-landmark-unreviewed",
+      "sourceLabel": "Point landmarks placed by inspecting the public image and its source description. Not medically reviewed.",
+      "structures": [
+        {
+          "id": "frontal-lobe",
+          "name": "Frontal lobe",
+          "commonName": "Front part of the brain",
+          "registryId": "frontal_lobe",
+          "region": "Brain",
+          "note": "The frontal lobe sits at the front of the brain, at the top of this axial image.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            388.8,
+            313.2
+          ],
+          "labelAnchor": [
+            388.8,
+            313.2
+          ],
+          "points": []
+        },
+        {
+          "id": "occipital-lobe",
+          "name": "Occipital lobe",
+          "commonName": "Back part of the brain",
+          "registryId": "occipital_lobe",
+          "region": "Brain",
+          "note": "The occipital lobe sits at the back of the brain, at the bottom of this axial image.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            453.6,
+            864.0
+          ],
+          "labelAnchor": [
+            453.6,
+            864.0
+          ],
+          "points": []
+        },
+        {
+          "id": "lateral-ventricle",
+          "name": "Lateral ventricle",
+          "commonName": "Fluid space in the brain",
+          "registryId": "lateral_ventricle",
+          "region": "Brain",
+          "note": "The lateral ventricles contain cerebrospinal fluid, which looks dark on T1-weighted MRI.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            475.2,
+            432.0
+          ],
+          "labelAnchor": [
+            475.2,
+            432.0
+          ],
+          "points": []
+        },
+        {
+          "id": "cerebral-cortex",
+          "name": "Cerebral cortex",
+          "commonName": "Outer brain layer",
+          "registryId": "cerebral_cortex",
+          "region": "Brain",
+          "note": "The folded outer layer of the brain, mostly gray matter.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            266.0,
+            594.0
+          ],
+          "labelAnchor": [
+            266.0,
+            594.0
+          ],
+          "points": []
+        },
+        {
+          "id": "cerebral-white-matter",
+          "name": "Cerebral white matter",
+          "commonName": "Inner brain tissue",
+          "registryId": "cerebral_white_matter",
+          "region": "Brain",
+          "note": "White matter lies under the cortex and looks lighter than gray matter on T1-weighted MRI.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            345.6,
+            464.4
+          ],
+          "labelAnchor": [
+            345.6,
+            464.4
+          ],
+          "points": []
+        },
+        {
+          "id": "thalamus",
+          "name": "Thalamus",
+          "commonName": "Deep relay center",
+          "registryId": "thalamus",
+          "region": "Brain",
+          "note": "The thalamus is a paired deep gray-matter structure beside the third ventricle.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            475.2,
+            572.4
+          ],
+          "labelAnchor": [
+            475.2,
+            572.4
+          ],
+          "points": []
+        },
+        {
+          "id": "scalp",
+          "name": "Scalp fat",
+          "commonName": "Subcutaneous fat",
+          "registryId": "scalp",
+          "region": "Brain",
+          "note": "Fat under the skin of the scalp looks bright on T1-weighted MRI.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            492.0,
+            146.0
+          ],
+          "labelAnchor": [
+            492.0,
+            146.0
+          ],
+          "points": []
+        },
+        {
+          "id": "skull-vault",
+          "name": "Skull vault",
+          "commonName": "Bone of the skull",
+          "registryId": "skull",
+          "region": "Brain",
+          "note": "The skull bones enclose the brain and appear dark on MRI because they contain little water or fat.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            588.0,
+            184.0
+          ],
+          "labelAnchor": [
+            588.0,
+            184.0
+          ],
+          "points": []
+        },
+        {
+          "id": "falx-cerebri",
+          "name": "Falx cerebri",
+          "commonName": "Midline fold",
+          "registryId": "falx_cerebri",
+          "region": "Brain",
+          "note": "The falx cerebri is the fold of dura that runs between the two cerebral hemispheres.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            540.0,
+            259.2
+          ],
+          "labelAnchor": [
+            540.0,
+            259.2
+          ],
+          "points": []
+        }
+      ]
+    },
+    "wrist-dorsoplantar": {
+      "imageId": "wrist-dorsoplantar",
+      "file": "/reference-images/xrays/wrist-dorsoplantar.jpg",
+      "width": 690,
+      "height": 980,
+      "annotationMethod": "manual-landmark-unreviewed",
+      "sourceLabel": "Point landmarks placed by inspecting the public image and its source description. Not medically reviewed.",
+      "structures": [
+        {
+          "id": "scaphoid",
+          "name": "Scaphoid",
+          "commonName": "Boat-shaped wrist bone",
+          "registryId": "scaphoid",
+          "region": "Wrist",
+          "note": "The scaphoid is on the thumb side of the wrist and bridges the two carpal rows.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            441.6,
+            480.2
+          ],
+          "labelAnchor": [
+            441.6,
+            480.2
+          ],
+          "points": []
+        },
+        {
+          "id": "lunate",
+          "name": "Lunate",
+          "commonName": "Crescent-shaped wrist bone",
+          "registryId": "lunate",
+          "region": "Wrist",
+          "note": "The lunate sits in the center of the proximal carpal row, between the scaphoid and triquetrum.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            338.1,
+            529.2
+          ],
+          "labelAnchor": [
+            338.1,
+            529.2
+          ],
+          "points": []
+        },
+        {
+          "id": "triquetrum",
+          "name": "Triquetrum",
+          "commonName": "Inner wrist bone",
+          "registryId": "triquetrum",
+          "region": "Wrist",
+          "note": "The triquetrum sits on the little-finger side of the proximal carpal row.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            255.3,
+            421.4
+          ],
+          "labelAnchor": [
+            255.3,
+            421.4
+          ],
+          "points": []
+        },
+        {
+          "id": "pisiform",
+          "name": "Pisiform",
+          "commonName": "Small pea-shaped bone",
+          "registryId": "pisiform",
+          "region": "Wrist",
+          "note": "The pisiform is a small sesamoid bone within a tendon, lying over the triquetrum on this view.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            227.7,
+            411.6
+          ],
+          "labelAnchor": [
+            227.7,
+            411.6
+          ],
+          "points": []
+        },
+        {
+          "id": "trapezium",
+          "name": "Trapezium",
+          "commonName": "Thumb-base wrist bone",
+          "registryId": "trapezium",
+          "region": "Wrist",
+          "note": "The trapezium sits at the base of the thumb and forms a saddle joint with the first metacarpal.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            545.1,
+            274.4
+          ],
+          "labelAnchor": [
+            545.1,
+            274.4
+          ],
+          "points": []
+        },
+        {
+          "id": "trapezoid",
+          "name": "Trapezoid",
+          "commonName": "Wrist bone",
+          "registryId": "trapezoid",
+          "region": "Wrist",
+          "note": "The trapezoid is a small bone in the distal carpal row, beside the trapezium.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            434.7,
+            274.4
+          ],
+          "labelAnchor": [
+            434.7,
+            274.4
+          ],
+          "points": []
+        },
+        {
+          "id": "capitate",
+          "name": "Capitate",
+          "commonName": "Central wrist bone",
+          "registryId": "capitate",
+          "region": "Wrist",
+          "note": "The capitate is the largest carpal bone and sits in the center of the wrist.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            338.1,
+            343.0
+          ],
+          "labelAnchor": [
+            338.1,
+            343.0
+          ],
+          "points": []
+        },
+        {
+          "id": "hamate",
+          "name": "Hamate",
+          "commonName": "Hook-shaped wrist bone",
+          "registryId": "hamate",
+          "region": "Wrist",
+          "note": "The hamate sits on the little-finger side of the distal carpal row and has a hook on its palm side.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            234.6,
+            284.2
+          ],
+          "labelAnchor": [
+            234.6,
+            284.2
+          ],
+          "points": []
+        },
+        {
+          "id": "distal-radius",
+          "name": "Distal radius",
+          "commonName": "Outer forearm bone end",
+          "registryId": "radius",
+          "region": "Wrist",
+          "note": "The distal radius is the wide end of the radius that forms most of the wrist joint.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            393.3,
+            666.4
+          ],
+          "labelAnchor": [
+            393.3,
+            666.4
+          ],
+          "points": []
+        },
+        {
+          "id": "distal-ulna",
+          "name": "Distal ulna",
+          "commonName": "Inner forearm bone end",
+          "registryId": "ulna",
+          "region": "Wrist",
+          "note": "The distal ulna is the narrower end of the ulna, on the little-finger side of the wrist.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            200.1,
+            666.4
+          ],
+          "labelAnchor": [
+            200.1,
+            666.4
+          ],
+          "points": []
+        },
+        {
+          "id": "ulnar-styloid",
+          "name": "Ulnar styloid",
+          "commonName": "Bony tip of the ulna",
+          "registryId": "ulna",
+          "region": "Wrist",
+          "note": "The small bony projection at the outer end of the distal ulna.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            165.6,
+            548.8
+          ],
+          "labelAnchor": [
+            165.6,
+            548.8
+          ],
+          "points": []
+        }
+      ]
+    },
+    "elbow-ap": {
+      "imageId": "elbow-ap",
+      "file": "/reference-images/xrays/elbow-ap.jpg",
+      "width": 821,
+      "height": 1100,
+      "annotationMethod": "manual-landmark-unreviewed",
+      "sourceLabel": "Point landmarks placed by inspecting the public image and its source description. Not medically reviewed.",
+      "structures": [
+        {
+          "id": "distal-humerus",
+          "name": "Distal humerus",
+          "commonName": "Lower end of upper arm bone",
+          "registryId": "humerus",
+          "region": "Elbow",
+          "note": "The wide lower end of the humerus forms the upper part of the elbow joint.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            435.1,
+            275.0
+          ],
+          "labelAnchor": [
+            435.1,
+            275.0
+          ],
+          "points": []
+        },
+        {
+          "id": "lateral-epicondyle",
+          "name": "Lateral epicondyle",
+          "commonName": "Outer elbow bump",
+          "registryId": "humerus",
+          "region": "Elbow",
+          "note": "The lateral epicondyle is the outer bony bump of the distal humerus.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            197.0,
+            341.0
+          ],
+          "labelAnchor": [
+            197.0,
+            341.0
+          ],
+          "points": []
+        },
+        {
+          "id": "medial-epicondyle",
+          "name": "Medial epicondyle",
+          "commonName": "Inner elbow bump",
+          "registryId": "humerus",
+          "region": "Elbow",
+          "note": "The medial epicondyle is the inner bony bump of the distal humerus.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            550.1,
+            418.0
+          ],
+          "labelAnchor": [
+            550.1,
+            418.0
+          ],
+          "points": []
+        },
+        {
+          "id": "radial-head",
+          "name": "Radial head",
+          "commonName": "Top of the radius",
+          "registryId": "radius",
+          "region": "Elbow",
+          "note": "The disc-shaped top of the radius meets the humerus at the elbow joint.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            246.3,
+            484.0
+          ],
+          "labelAnchor": [
+            246.3,
+            484.0
+          ],
+          "points": []
+        },
+        {
+          "id": "radial-neck",
+          "name": "Radial neck",
+          "commonName": "Narrow part below the radial head",
+          "registryId": "radius",
+          "region": "Elbow",
+          "note": "The radial neck is the narrowed part of the radius just below the head.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            238.1,
+            594.0
+          ],
+          "labelAnchor": [
+            238.1,
+            594.0
+          ],
+          "points": []
+        },
+        {
+          "id": "olecranon",
+          "name": "Olecranon",
+          "commonName": "Point of the elbow",
+          "registryId": "ulna",
+          "region": "Elbow",
+          "note": "The olecranon is the bony point of the elbow, part of the ulna.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            377.7,
+            429.0
+          ],
+          "labelAnchor": [
+            377.7,
+            429.0
+          ],
+          "points": []
+        },
+        {
+          "id": "elbow-joint-space",
+          "name": "Elbow joint space",
+          "commonName": "Joint gap",
+          "registryId": "elbow_joint",
+          "region": "Elbow",
+          "note": "The narrow gap between the humerus above and the radius and ulna below.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            320.2,
+            484.0
+          ],
+          "labelAnchor": [
+            320.2,
+            484.0
+          ],
+          "points": []
+        },
+        {
+          "id": "radial-shaft",
+          "name": "Radial shaft",
+          "commonName": "Middle of the radius",
+          "registryId": "radius",
+          "region": "Elbow",
+          "note": "The long shaft of the radius runs down the thumb side of the forearm.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            270.9,
+            825.0
+          ],
+          "labelAnchor": [
+            270.9,
+            825.0
+          ],
+          "points": []
+        },
+        {
+          "id": "ulnar-shaft",
+          "name": "Ulnar shaft",
+          "commonName": "Middle of the ulna",
+          "registryId": "ulna",
+          "region": "Elbow",
+          "note": "The long shaft of the ulna runs down the little-finger side of the forearm.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            402.3,
+            825.0
+          ],
+          "labelAnchor": [
+            402.3,
+            825.0
+          ],
+          "points": []
+        }
+      ]
+    },
+    "ankle-frontal": {
+      "imageId": "ankle-frontal",
+      "file": "/reference-images/xrays/ankle-frontal.jpg",
+      "width": 491,
+      "height": 1100,
+      "annotationMethod": "manual-landmark-unreviewed",
+      "sourceLabel": "Point landmarks placed by inspecting the public image and its source description. Not medically reviewed.",
+      "structures": [
+        {
+          "id": "distal-tibia",
+          "name": "Distal tibia",
+          "commonName": "Lower end of the shin bone",
+          "registryId": "tibia",
+          "region": "Ankle",
+          "note": "The distal tibia forms the roof of the ankle joint.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            186.6,
+            495.0
+          ],
+          "labelAnchor": [
+            186.6,
+            495.0
+          ],
+          "points": []
+        },
+        {
+          "id": "medial-malleolus",
+          "name": "Medial malleolus",
+          "commonName": "Inner ankle bump",
+          "registryId": "tibia",
+          "region": "Ankle",
+          "note": "The medial malleolus is the inner bony bump of the ankle, part of the tibia.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            108.0,
+            748.0
+          ],
+          "labelAnchor": [
+            108.0,
+            748.0
+          ],
+          "points": []
+        },
+        {
+          "id": "distal-fibula",
+          "name": "Distal fibula",
+          "commonName": "Lower end of the outer leg bone",
+          "registryId": "fibula",
+          "region": "Ankle",
+          "note": "The distal fibula runs along the outer side of the ankle.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            358.4,
+            495.0
+          ],
+          "labelAnchor": [
+            358.4,
+            495.0
+          ],
+          "points": []
+        },
+        {
+          "id": "lateral-malleolus",
+          "name": "Lateral malleolus",
+          "commonName": "Outer ankle bump",
+          "registryId": "fibula",
+          "region": "Ankle",
+          "note": "The lateral malleolus is the outer bony bump of the ankle, part of the fibula.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            383.0,
+            748.0
+          ],
+          "labelAnchor": [
+            383.0,
+            748.0
+          ],
+          "points": []
+        },
+        {
+          "id": "talus",
+          "name": "Talus",
+          "commonName": "Ankle bone",
+          "registryId": "talus",
+          "region": "Ankle",
+          "note": "The dome of the talus fits into the ankle socket formed by the tibia and fibula.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            230.8,
+            770.0
+          ],
+          "labelAnchor": [
+            230.8,
+            770.0
+          ],
+          "points": []
+        },
+        {
+          "id": "tibiotalar-joint",
+          "name": "Tibiotalar joint space",
+          "commonName": "Ankle joint gap",
+          "registryId": "ankle_joint",
+          "region": "Ankle",
+          "note": "The narrow gap between the tibia above and the talus below.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            196.4,
+            687.5
+          ],
+          "labelAnchor": [
+            196.4,
+            687.5
+          ],
+          "points": []
+        },
+        {
+          "id": "calcaneus",
+          "name": "Calcaneus",
+          "commonName": "Heel bone",
+          "registryId": "calcaneus",
+          "region": "Ankle",
+          "note": "The calcaneus lies below the talus and forms the heel.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            171.8,
+            1012.0
+          ],
+          "labelAnchor": [
+            171.8,
+            1012.0
+          ],
+          "points": []
+        }
+      ]
+    },
+    "pelvis-ap": {
+      "imageId": "pelvis-ap",
+      "file": "/reference-images/pass2/pelvis-ap.jpg",
+      "width": 1100,
+      "height": 857,
+      "annotationMethod": "manual-landmark-unreviewed",
+      "sourceLabel": "Point landmarks placed by inspecting the public image and its source description. Not medically reviewed.",
+      "structures": [
+        {
+          "id": "right-iliac-wing",
+          "name": "Right iliac wing",
+          "commonName": "Right hip blade",
+          "registryId": "ilium",
+          "region": "Pelvis",
+          "note": "The broad right wing of the ilium is on the viewer's left in a standard AP image.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            275.0,
+            231.4
+          ],
+          "labelAnchor": [
+            275.0,
+            231.4
+          ],
+          "points": []
+        },
+        {
+          "id": "left-iliac-wing",
+          "name": "Left iliac wing",
+          "commonName": "Left hip blade",
+          "registryId": "ilium",
+          "region": "Pelvis",
+          "note": "The broad left wing of the ilium is on the viewer's right in a standard AP image.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            836.0,
+            231.4
+          ],
+          "labelAnchor": [
+            836.0,
+            231.4
+          ],
+          "points": []
+        },
+        {
+          "id": "sacrum",
+          "name": "Sacrum",
+          "commonName": "Base of the spine",
+          "registryId": "sacrum",
+          "region": "Pelvis",
+          "note": "The sacrum is the triangle of fused vertebrae between the two hip bones.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            550.0,
+            308.5
+          ],
+          "labelAnchor": [
+            550.0,
+            308.5
+          ],
+          "points": []
+        },
+        {
+          "id": "right-sacroiliac-joint",
+          "name": "Right sacroiliac joint",
+          "commonName": "Right SI joint",
+          "registryId": "pelvis",
+          "region": "Pelvis",
+          "note": "The joint between the sacrum and the right ilium.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            440.0,
+            299.9
+          ],
+          "labelAnchor": [
+            440.0,
+            299.9
+          ],
+          "points": []
+        },
+        {
+          "id": "left-sacroiliac-joint",
+          "name": "Left sacroiliac joint",
+          "commonName": "Left SI joint",
+          "registryId": "pelvis",
+          "region": "Pelvis",
+          "note": "The joint between the sacrum and the left ilium.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            660.0,
+            299.9
+          ],
+          "labelAnchor": [
+            660.0,
+            299.9
+          ],
+          "points": []
+        },
+        {
+          "id": "right-acetabulum",
+          "name": "Right acetabulum",
+          "commonName": "Right hip socket",
+          "registryId": "hip_joint",
+          "region": "Pelvis",
+          "note": "The cup-shaped socket of the right hip joint.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            330.0,
+            539.9
+          ],
+          "labelAnchor": [
+            330.0,
+            539.9
+          ],
+          "points": []
+        },
+        {
+          "id": "left-acetabulum",
+          "name": "Left acetabulum",
+          "commonName": "Left hip socket",
+          "registryId": "hip_joint",
+          "region": "Pelvis",
+          "note": "The cup-shaped socket of the left hip joint.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            781.0,
+            539.9
+          ],
+          "labelAnchor": [
+            781.0,
+            539.9
+          ],
+          "points": []
+        },
+        {
+          "id": "right-femoral-head",
+          "name": "Right femoral head",
+          "commonName": "Right ball of hip",
+          "registryId": "femur",
+          "region": "Pelvis",
+          "note": "The rounded head of the right femur fits into the acetabulum.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            319.0,
+            569.9
+          ],
+          "labelAnchor": [
+            319.0,
+            569.9
+          ],
+          "points": []
+        },
+        {
+          "id": "left-femoral-head",
+          "name": "Left femoral head",
+          "commonName": "Left ball of hip",
+          "registryId": "femur",
+          "region": "Pelvis",
+          "note": "The rounded head of the left femur fits into the acetabulum.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            781.0,
+            569.9
+          ],
+          "labelAnchor": [
+            781.0,
+            569.9
+          ],
+          "points": []
+        },
+        {
+          "id": "right-femoral-neck",
+          "name": "Right femoral neck",
+          "commonName": "Right neck of thigh bone",
+          "registryId": "femur",
+          "region": "Pelvis",
+          "note": "The narrowed part of the right femur below the head.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            242.0,
+            617.0
+          ],
+          "labelAnchor": [
+            242.0,
+            617.0
+          ],
+          "points": []
+        },
+        {
+          "id": "left-femoral-neck",
+          "name": "Left femoral neck",
+          "commonName": "Left neck of thigh bone",
+          "registryId": "femur",
+          "region": "Pelvis",
+          "note": "The narrowed part of the left femur below the head.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            880.0,
+            617.0
+          ],
+          "labelAnchor": [
+            880.0,
+            617.0
+          ],
+          "points": []
+        },
+        {
+          "id": "right-greater-trochanter",
+          "name": "Right greater trochanter",
+          "commonName": "Right outer hip bump",
+          "registryId": "femur",
+          "region": "Pelvis",
+          "note": "The large bony bump on the outer side of the right proximal femur.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            154.0,
+            617.0
+          ],
+          "labelAnchor": [
+            154.0,
+            617.0
+          ],
+          "points": []
+        },
+        {
+          "id": "left-greater-trochanter",
+          "name": "Left greater trochanter",
+          "commonName": "Left outer hip bump",
+          "registryId": "femur",
+          "region": "Pelvis",
+          "note": "The large bony bump on the outer side of the left proximal femur.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            979.0,
+            634.2
+          ],
+          "labelAnchor": [
+            979.0,
+            634.2
+          ],
+          "points": []
+        },
+        {
+          "id": "pubic-symphysis",
+          "name": "Pubic symphysis",
+          "commonName": "Front joint of the pelvis",
+          "registryId": "pubis",
+          "region": "Pelvis",
+          "note": "The joint where the two pubic bones meet in the front of the pelvis.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            550.0,
+            719.9
+          ],
+          "labelAnchor": [
+            550.0,
+            719.9
+          ],
+          "points": []
+        },
+        {
+          "id": "right-obturator-foramen",
+          "name": "Right obturator foramen",
+          "commonName": "Right pelvic opening",
+          "registryId": "pelvis",
+          "region": "Pelvis",
+          "note": "The large opening in the lower right hip bone.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            407.0,
+            711.3
+          ],
+          "labelAnchor": [
+            407.0,
+            711.3
+          ],
+          "points": []
+        },
+        {
+          "id": "left-obturator-foramen",
+          "name": "Left obturator foramen",
+          "commonName": "Left pelvic opening",
+          "registryId": "pelvis",
+          "region": "Pelvis",
+          "note": "The large opening in the lower left hip bone.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            693.0,
+            711.3
+          ],
+          "labelAnchor": [
+            693.0,
+            711.3
+          ],
+          "points": []
+        }
+      ]
+    },
+    "skull-modern-lateral": {
+      "imageId": "skull-modern-lateral",
+      "file": "/reference-images/pass3/skull-modern-lateral.jpg",
+      "width": 1092,
+      "height": 1078,
+      "annotationMethod": "manual-landmark-unreviewed",
+      "sourceLabel": "Point landmarks placed by inspecting the public image and its source description. Not medically reviewed.",
+      "structures": [
+        {
+          "id": "cranial-vault",
+          "name": "Cranial vault",
+          "commonName": "Skull cap",
+          "registryId": "skull",
+          "region": "Skull",
+          "note": "The curved bones that enclose and protect the brain.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            491.4,
+            269.5
+          ],
+          "labelAnchor": [
+            491.4,
+            269.5
+          ],
+          "points": []
+        },
+        {
+          "id": "mandible",
+          "name": "Mandible",
+          "commonName": "Lower jaw",
+          "registryId": "mandible",
+          "region": "Skull",
+          "note": "The lower jaw bone holds the lower teeth and moves at the jaw joint.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            906.4,
+            884.0
+          ],
+          "labelAnchor": [
+            906.4,
+            884.0
+          ],
+          "points": []
+        },
+        {
+          "id": "cervical-spine",
+          "name": "Cervical spine",
+          "commonName": "Neck spine",
+          "registryId": "cervical_spine",
+          "region": "Skull",
+          "note": "The seven neck vertebrae sit below the skull.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            458.6,
+            894.7
+          ],
+          "labelAnchor": [
+            458.6,
+            894.7
+          ],
+          "points": []
+        },
+        {
+          "id": "skull-base",
+          "name": "Skull base",
+          "commonName": "Bottom of the skull",
+          "registryId": "skull",
+          "region": "Skull",
+          "note": "The bones that support the brain at the base of the skull.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-landmark-unreviewed",
+          "kind": "landmark",
+          "point": [
+            600.6,
+            668.4
+          ],
+          "labelAnchor": [
+            600.6,
+            668.4
+          ],
+          "points": []
         }
       ]
     }

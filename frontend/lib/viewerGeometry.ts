@@ -4,7 +4,7 @@
  * The base image and the heatmap are drawn into the same fit rectangle with
  * the same zoom and pan. A verified overlay covers the exact model-input image
  * pixels; when both are mapped through `fitRect`, an asymmetric landmark at the
- * same normalised position stays aligned under zoom, pan, resize and differing
+ * same normalized position stays aligned under zoom, pan, resize and differing
  * source resolutions (for example 64 px original -> 80 px preview).
  */
 export interface FitRect {
@@ -65,7 +65,7 @@ export function imagePixelToCanvas(imageX: number, imageY: number, imageWidth: n
   };
 }
 
-/** Map a normalised image position (u, v in [0, 1]) to canvas CSS coordinates. */
+/** Map a normalized image position (u, v in [0, 1]) to canvas CSS coordinates. */
 export function normalizedToCanvas(u: number, v: number, rect: FitRect): Point {
   return {
     x: rect.x + u * rect.width,

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { pageMetadata } from "@/lib/site";
+import { COUNTS } from "@/lib/contentCounts";
 
 export const metadata = pageMetadata({
   title: "Reference images",
-  description:
-    "Explore public normal-anatomy reference images from Wikimedia Commons: X-rays across 25 body regions, MRI slices of the knee and brain, single CT slices of the head, and two chest and abdomen/pelvis CT slice stacks. Zoom, bookmark, cite and share exact images. Normal-anatomy examples; not a medical device.",
+  description: `Explore ${COUNTS.referenceImages} public reference images from Wikimedia Commons: ${COUNTS.xrayImages} X-rays, ${COUNTS.mriImages} MRI slices and ${COUNTS.ctSliceImages} CT slices across ${COUNTS.regions} body regions, plus ${COUNTS.ctStacks} CT slice stacks (${COUNTS.stackSlices} slices). Zoom, bookmark, cite and share exact images. Normal-anatomy examples; not a medical device. Documented pathology cases are kept separately.`,
   path: "/reference",
 });
 

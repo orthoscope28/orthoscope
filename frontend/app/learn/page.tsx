@@ -24,6 +24,8 @@ import { useUiMode } from "@/lib/uiMode";
 import { track, trackOnce } from "@/lib/analytics";
 import type { CapabilitiesResponse } from "@/lib/releaseTypes";
 import { LESSON_CATALOG, LESSON_CONTENT, type LessonContent } from "@/lib/lessons.data";
+import { PATHWAYS, pathwayById, pathwayForLesson, pathwayMinutes } from "@/lib/pathways";
+import UsefulnessPrompt from "@/components/learn/UsefulnessPrompt";
 import {
   ANSWER_IDS,
   EMPTY_PROGRESS,
@@ -61,6 +63,8 @@ function storeProgress(progress: LearnProgress): void {
     /* storage may be blocked; progress still works for this page view */
   }
 }
+
+const LEARN_LAST_KEY = "orthoscope-learn-last";
 
 const LEVELS = [
   { id: "beginner", label: "Beginner" },
@@ -170,6 +174,12 @@ function LessonActivity({ lesson, caps, technical }: { lesson: LessonContent; ca
     case "fracture_xray_ct":
     case "volumetric_planes":
     case "normal_abnormal":
+    case "xray_basics":
+    case "ct_basics":
+    case "upper_limb":
+    case "lower_limb":
+    case "trunk_anatomy":
+    case "head_neck":
       return <ExploreActivity lessonId={lesson.id} />;
     default:
       return <NoActivity text="No interactive activity is available for this lesson in this deployment." />;
@@ -376,7 +386,7 @@ function PracticePanel({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-[18px] font-semibold text-ink">Printable worksheet</h2>
-            <p className="mt-0.5 text-[12px] text-muted">All 12 knowledge-check questions with space for written answers.</p>
+            <p className="mt-0.5 text-[12px] text-muted">All {LESSON_CATALOG.length} knowledge-check questions with space for written answers.</p>
           </div>
           <div className="flex flex-wrap gap-2 no-print">
             <Button size="sm" variant="secondary" onClick={() => setWorksheetOpen((v) => !v)}>
@@ -402,8 +412,8 @@ function PracticePanel({
               <p className="font-display text-[18px] font-semibold text-ink">OrthoScope — Musculoskeletal Imaging Worksheet</p>
               <p className="text-[11.5px] text-muted">Name: ______________________________  Date: ______________</p>
               <p className="mt-1 text-[11px] leading-relaxed text-muted">
-                Answer each question in your own words, then use the lesson on orthoscope to check your understanding. All scans on OrthoScope
-                are synthetic teaching phantoms and are not for diagnosis.
+                Answer each question in your own words, then use the lesson on OrthoScope to check your understanding. Real public images and
+                clearly labeled simulated research images are used. Education only; not for diagnosis.
               </p>
             </div>
             {LESSON_CATALOG.map((l) => (
@@ -440,6 +450,8 @@ export default function LearnPage() {
   const progressRef = useRef<LearnProgress>(EMPTY_PROGRESS);
   const [storageReady, setStorageReady] = useState(false);
   const [activeLesson, setActiveLesson] = useState<LessonId>("mri_basics");
+  const [pathwayId, setPathwayId] = useState<string>("getting-started");
+  const [lastLessonId, setLastLessonId] = useState<LessonId | null>(null);
   const [view, setView] = useState<"lessons" | "practice">("lessons");
   const [hashApplied, setHashApplied] = useState(false);
   const viewedRef = useRef<Set<string>>(new Set());
@@ -457,6 +469,20 @@ export default function LearnPage() {
       }
     };
     applyHash();
+    try {
+      const saved = window.localStorage.getItem(LEARN_LAST_KEY) as LessonId | null;
+      if (saved && (LESSON_IDS as string[]).includes(saved)) {
+        setLastLessonId(saved);
+        const hash = window.location.hash.replace(/^#/, "");
+        if (!hash) {
+          setActiveLesson(saved);
+          const path = pathwayForLesson(saved)[0];
+          if (path) setPathwayId(path.id);
+        }
+      }
+    } catch {
+      /* storage may be blocked */
+    }
     setHashApplied(true);
     window.addEventListener("hashchange", applyHash);
     return () => window.removeEventListener("hashchange", applyHash);
@@ -490,6 +516,12 @@ export default function LearnPage() {
   const selectLesson = useCallback((id: LessonId) => {
     setView("lessons");
     setActiveLesson(id);
+    setLastLessonId(id);
+    try {
+      window.localStorage.setItem(LEARN_LAST_KEY, id);
+    } catch {
+      /* storage may be blocked */
+    }
   }, []);
 
   const handleAnswer = useCallback(
@@ -503,8 +535,8 @@ export default function LearnPage() {
       progressRef.current = next;
       setProgress(next);
       storeProgress(next);
-      // No correctness, answer id, answer index or case identifier leaves the browser.
-      track("exercise_answered", "learn", { lesson: activeLesson });
+      // Only a boolean correctness flag and lesson id leave the browser; never the answer text or index.
+      track("exercise_answered", "learn", { lesson: activeLesson, correct });
       if (correct && !wasCompleted) {
         trackOnce(`exercise_${activeLesson}`, "exercise_completed", "learn", { lesson: activeLesson });
         track("lesson_completed", "learn", { lesson: activeLesson });
@@ -529,6 +561,48 @@ export default function LearnPage() {
   const lessonsNote = capsRes.data?.lessons?.note ?? "";
   const activeDone = Boolean(progress.completed[active.id]);
   const bookmarked = Boolean(progress.bookmarks[active.id]);
+  const activePathway = pathwayId === "all" ? null : (pathwayById(pathwayId) ?? PATHWAYS[0]);
+  const pathwayLessons = useMemo(
+    () => (activePathway ? activePathway.lessonIds.map((id) => LESSON_CONTENT[id]).filter(Boolean) : LESSON_CATALOG),
+    [activePathway],
+  );
+  const pathwayDone = activePathway ? activePathway.lessonIds.filter((id) => progress.completed[id]).length : completedCount;
+  const resumeLesson =
+    lastLessonId && !progress.completed[lastLessonId] && lastLessonId !== activeLesson ? LESSON_CONTENT[lastLessonId] : null;
+  const activePaths = pathwayForLesson(active.id);
+
+  const choosePathway = (id: string) => {
+    setPathwayId(id);
+    setView("lessons");
+    const path = pathwayById(id);
+    if (path && !path.lessonIds.includes(activeLesson)) selectLesson(path.lessonIds[0]);
+  };
+
+  const renderLessonButton = (l: LessonContent) => {
+    const selected = l.id === active.id;
+    const done = Boolean(progress.completed[l.id]);
+    const marked = Boolean(progress.bookmarks[l.id]);
+    return (
+      <button
+        key={l.id}
+        type="button"
+        data-lesson-tab={l.id}
+        aria-current={selected ? "page" : undefined}
+        onClick={() => selectLesson(l.id)}
+        className={clsx(
+          "flex min-h-9 items-center gap-1.5 rounded border px-2 py-1.5 text-left text-[12px] font-medium leading-snug transition-colors lg:w-full",
+          selected ? "border-ink bg-ink text-bg" : "border-transparent text-ink hover:border-line hover:bg-surface2/60",
+        )}
+      >
+        <span className={clsx("w-4 shrink-0 font-mono text-[10px]", selected ? "text-bg/70" : "text-faint")}>{String(l.order).padStart(2, "0")}</span>
+        <span className="min-w-0 flex-1">{l.shortTitle}</span>
+        <span className="flex shrink-0 items-center gap-1">
+          {marked && <BookmarkCheck size={12} className={selected ? "text-bg" : "text-teal"} aria-label="Bookmarked" />}
+          {done && <CheckCircle2 size={13} className={selected ? "text-bg" : "text-teal"} aria-label="Completed" />}
+        </span>
+      </button>
+    );
+  };
 
   return (
     <div className="mx-auto max-w-[1280px]">
@@ -543,12 +617,21 @@ export default function LearnPage() {
             activity with the real viewer, and a knowledge check. About {totalMinutes} minutes in total.
           </p>
         </div>
-        <div className="text-right">
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          {resumeLesson ? (
+            <button
+              type="button"
+              onClick={() => selectLesson(resumeLesson.id)}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-ink px-3.5 text-[12.5px] font-semibold text-bg hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              Resume lesson {resumeLesson.order}: {resumeLesson.shortTitle} <ArrowRight size={12} aria-hidden />
+            </button>
+          ) : null}
           <p className="text-[12px] text-muted" aria-live="polite">
             {completedCount} of {LESSON_IDS.length} lessons completed
           </p>
           <p className="text-[11px] text-faint">
-            {bookmarkCount} bookmark{bookmarkCount === 1 ? "" : "s"} · progress stays in this browser · v{LEARN_PROGRESS_VERSION}
+            {bookmarkCount} bookmark{bookmarkCount === 1 ? "" : "s"} · progress stays in this browser
           </p>
         </div>
       </div>
@@ -587,6 +670,68 @@ export default function LearnPage() {
         </span>
       </div>
 
+      {view === "lessons" ? (
+        <section aria-label="Learning pathways" className="mb-4">
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+            <div>
+              <div className="eyebrow">Learning pathways</div>
+              <h2 className="mt-1 font-display text-[20px] font-semibold text-ink">Choose a route through the lessons</h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPathwayId("all")}
+              className={clsx(
+                "inline-flex min-h-9 items-center rounded border px-2.5 text-[11.5px] font-medium",
+                pathwayId === "all" ? "border-ink bg-ink text-bg" : "border-line bg-surface text-ink hover:border-line-strong",
+              )}
+            >
+              All {LESSON_CATALOG.length} lessons
+            </button>
+          </div>
+          <div className="mt-2.5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+            {PATHWAYS.map((pathway) => {
+              const selected = pathwayId === pathway.id;
+              const done = pathway.lessonIds.filter((id) => progress.completed[id]).length;
+              const total = pathway.lessonIds.length;
+              const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+              return (
+                <button
+                  key={pathway.id}
+                  type="button"
+                  onClick={() => choosePathway(pathway.id)}
+                  aria-pressed={selected}
+                  className={clsx(
+                    "flex min-h-[112px] flex-col rounded-md border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                    selected ? "border-ink bg-surface shadow-[inset_0_0_0_1px_var(--ink)]" : "border-line bg-surface hover:border-line-strong hover:bg-surface2/50",
+                  )}
+                >
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="font-display text-[16px] font-semibold leading-snug text-ink">{pathway.shortTitle}</span>
+                    <span className="shrink-0 font-mono text-[10px] font-medium text-faint">
+                      {done}/{total}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 text-[11px] leading-snug text-muted">{pathway.audience}</span>
+                  <span className="mt-auto pt-2">
+                    <span className="block h-1 w-full rounded-full bg-surface3" aria-hidden>
+                      <span className="block h-1 rounded-full bg-teal" style={{ width: `${pct}%` }} />
+                    </span>
+                    <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-faint">
+                      {total} lessons · about {pathwayMinutes(pathway)} min
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {activePathway ? (
+            <p className="mt-2 text-[12px] leading-relaxed text-muted">
+              <span className="font-medium text-ink">{activePathway.title}.</span> {activePathway.description} Recommended order is shown in the lesson list.
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
       {view === "practice" ? (
         <PracticePanel progress={progress} progressRef={progressRef} setProgress={(next) => setProgress(next)} />
       ) : capsRes.loading && !capsRes.data ? (
@@ -598,42 +743,51 @@ export default function LearnPage() {
       ) : capsRes.data ? (
         <div className="grid items-start gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-5">
           <nav aria-label="Lesson curriculum" className="rounded-md border border-line bg-surface p-2 lg:sticky lg:top-3">
-            {LEVELS.map((level) => {
-              const lessons = LESSON_CATALOG.filter((l) => levelOf(l) === level.id);
-              if (lessons.length === 0) return null;
-              return (
-                <div key={level.id} className="mb-2.5 last:mb-0">
-                  <p className="px-1.5 pb-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-faint">{level.label}</p>
-                  <div className="flex flex-wrap gap-1 lg:flex-col lg:flex-nowrap">
-                    {lessons.map((l) => {
-                      const selected = l.id === active.id;
-                      const done = Boolean(progress.completed[l.id]);
-                      const marked = Boolean(progress.bookmarks[l.id]);
-                      return (
-                        <button
-                          key={l.id}
-                          type="button"
-                          data-lesson-tab={l.id}
-                          aria-current={selected ? "page" : undefined}
-                          onClick={() => selectLesson(l.id)}
-                          className={clsx(
-                            "flex min-h-9 items-center gap-1.5 rounded border px-2 py-1.5 text-left text-[12px] font-medium leading-snug transition-colors lg:w-full",
-                            selected ? "border-ink bg-ink text-bg" : "border-transparent text-ink hover:border-line hover:bg-surface2/60",
-                          )}
-                        >
-                          <span className={clsx("w-4 shrink-0 font-mono text-[10px]", selected ? "text-bg/70" : "text-faint")}>{String(l.order).padStart(2, "0")}</span>
-                          <span className="min-w-0 flex-1">{l.shortTitle}</span>
-                          <span className="flex shrink-0 items-center gap-1">
-                            {marked && <BookmarkCheck size={12} className={selected ? "text-bg" : "text-teal"} aria-label="Bookmarked" />}
-                            {done && <CheckCircle2 size={13} className={selected ? "text-bg" : "text-teal"} aria-label="Completed" />}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+            {activePathway ? (
+              <>
+                <div className="flex items-center justify-between gap-2 px-1.5 pb-1.5">
+                  <p className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-teal">{activePathway.shortTitle}</p>
+                  <span className="font-mono text-[10px] text-faint">{pathwayDone}/{pathwayLessons.length}</span>
                 </div>
-              );
-            })}
+                <div className="flex flex-wrap gap-1 lg:flex-col lg:flex-nowrap">
+                  {pathwayLessons.map((l) => renderLessonButton(l))}
+                </div>
+                <div className="mt-2 border-t border-line px-1.5 pt-2">
+                  <p className="text-[11px] leading-relaxed text-muted">
+                    {pathwayDone} of {pathwayLessons.length} complete in this pathway.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setPathwayId("all")}
+                    className="mt-1 inline-flex min-h-8 items-center text-[11.5px] font-medium text-accent hover:underline"
+                  >
+                    Browse all {LESSON_CATALOG.length} lessons by level
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                {LEVELS.map((level) => {
+                  const lessons = LESSON_CATALOG.filter((l) => levelOf(l) === level.id);
+                  if (lessons.length === 0) return null;
+                  return (
+                    <div key={level.id} className="mb-2.5 last:mb-0">
+                      <p className="px-1.5 pb-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-faint">{level.label}</p>
+                      <div className="flex flex-wrap gap-1 lg:flex-col lg:flex-nowrap">{lessons.map((l) => renderLessonButton(l))}</div>
+                    </div>
+                  );
+                })}
+                <div className="mt-2 border-t border-line px-1.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => choosePathway("getting-started")}
+                    className="inline-flex min-h-8 items-center text-[11.5px] font-medium text-accent hover:underline"
+                  >
+                    Back to learning pathways
+                  </button>
+                </div>
+              </>
+            )}
           </nav>
 
           <div aria-label={`Active lesson: ${active.title}`} className="min-w-0">
@@ -677,6 +831,19 @@ export default function LearnPage() {
                   </div>
                 </section>
                 <QuizPanel lesson={active} progress={progress} onAnswer={handleAnswer} />
+                {activeDone ? (
+                  <UsefulnessPrompt context="lesson" id={active.id} surface="learn" prompt="Was this lesson useful?" />
+                ) : null}
+                <p className="text-[11.5px] text-muted">
+                  Found a mistake or unclear sentence?{" "}
+                  <Link
+                    href={`/feedback?from=learn&lesson=${encodeURIComponent(active.id)}&category=confusing_explanation`}
+                    className="font-medium text-accent hover:underline"
+                  >
+                    Report it on the feedback form
+                  </Link>
+                  .
+                </p>
               </div>
 
               <aside className="min-w-0 space-y-3">
@@ -694,6 +861,32 @@ export default function LearnPage() {
                   </ol>
                 </section>
 
+                {activePaths.length > 0 ? (
+                  <section className="rounded-md border border-line bg-surface p-3.5" aria-label="Learning pathway and related resources">
+                    <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-teal">In these pathways</h3>
+                    <div className="mt-2 space-y-2.5">
+                      {activePaths.map((path) => (
+                        <div key={path.id}>
+                          <button
+                            type="button"
+                            onClick={() => choosePathway(path.id)}
+                            className="text-[12.5px] font-medium text-ink hover:text-accent hover:underline"
+                          >
+                            {path.title}
+                          </button>
+                          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                            {path.resources.map((res) => (
+                              <Link key={res.href} href={res.href} className="inline-flex min-h-8 items-center gap-1 text-[11.5px] font-medium text-accent hover:underline">
+                                {res.label} <ArrowRight size={11} aria-hidden />
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                ) : null}
+
                 <section className="rounded-md border border-line bg-surface p-3.5" aria-label="References">
                   <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-teal">References and data</h3>
                   <ul className="mt-2 space-y-1.5 text-[11.5px] leading-relaxed text-muted">
@@ -708,7 +901,7 @@ export default function LearnPage() {
                         )}
                       </li>
                     ))}
-                    <li>All images in this lesson are computer-generated synthetic phantoms from the project fixture. They are not patient scans.</li>
+                    <li>This lesson links to real public teaching images where shown. The Research workspace uses clearly labeled simulated knee MRI images. Educational notes are not medically reviewed.</li>
                   </ul>
                 </section>
 
@@ -744,7 +937,7 @@ export default function LearnPage() {
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-line pt-3 no-print">
               <p className="max-w-2xl text-[11px] leading-relaxed text-muted">
-                {lessonsNote || "Synthetic fixture · education and research only. Not a diagnosis."} Progress is stored in this browser only
+                {lessonsNote || "Education only. Not a diagnosis."} Progress is stored in this browser only
                 (version {LEARN_PROGRESS_VERSION}); answers and case identifiers are never sent in analytics.
               </p>
               <div className="flex flex-wrap items-center gap-2">
@@ -782,9 +975,9 @@ export default function LearnPage() {
       <div className="mt-5 flex items-start gap-2 rounded border border-line bg-surface2/50 px-3 py-2 text-[11px] leading-relaxed text-muted">
         <TriangleAlert size={13} className="mt-0.5 shrink-0 text-warn" aria-hidden />
         <span>
-          All public scans here are computer-generated synthetic phantoms. Lessons explain how the viewer, imaging concepts and model inputs
-          work. They are not clinical training and do not replace a radiologist, a medical physicist or a medical device. Educational notes
-          have not been medically reviewed.
+          Public images here are real X-rays, CT and MRI; the Research workspace uses clearly labeled simulated knee MRI images. Lessons
+          explain the viewer, imaging concepts and model inputs. They are not clinical training and do not replace a radiologist, a medical
+          physicist or a medical device. Educational notes have not been medically reviewed.
         </span>
       </div>
     </div>

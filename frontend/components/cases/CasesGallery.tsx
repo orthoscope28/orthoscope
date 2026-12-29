@@ -49,7 +49,7 @@ function CaseCard({ item, open, onToggle }: { item: PathologyCase; open: boolean
                 </a>{" "}
                 ·{" "}
                 <a href={licenseTextHref(img.licenseUrl)} target="_blank" rel="noopener noreferrer" className="underline decoration-white/30 underline-offset-2 hover:text-white">
-                  licence
+                  license
                 </a>
               </span>
             </figcaption>
@@ -154,7 +154,7 @@ export function CasesGallery() {
     <div className="mx-auto max-w-[1180px]">
       <header className="max-w-3xl">
         <div className="eyebrow">Documented cases</div>
-        <h1 className="mt-1.5 font-display text-[30px] font-semibold leading-[1.08] tracking-tight text-ink sm:text-[38px]">Real findings, clearly labelled.</h1>
+        <h1 className="mt-1.5 font-display text-[30px] font-semibold leading-[1.08] tracking-tight text-ink sm:text-[38px]">Real findings, clearly labeled.</h1>
         <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">
           {CASES.length} documented pathology cases with {CASES.reduce((total, c) => total + c.imageIds.length, 0)} images. Each case comes from a public medical image whose source page describes the finding. They are kept separate from the normal-anatomy reference images and from the draft outlines in Explore.
         </p>

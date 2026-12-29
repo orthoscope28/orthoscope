@@ -1325,6 +1325,16 @@ export interface OwnerAnalyticsTotals {
   engaged_sessions: number;
   engagement_rate?: number | null;
   avg_engaged_session_seconds?: number | null;
+  median_engaged_session_seconds?: number | null;
+  time_to_first_interaction_seconds?: number | null;
+  quiz_accuracy?: number | null;
+  quiz_correct_answers?: number;
+  quiz_incorrect_answers?: number;
+  exploration_started_sessions?: number;
+  images_opened_sessions?: number;
+  structures_identified_sessions?: number;
+  comparison_or_lesson_sessions?: number;
+  feedback_submitted_sessions?: number;
   tutorial_completion_rate?: number | null;
   lessons_started_sessions?: number;
   lessons_completed_sessions?: number;
@@ -1353,6 +1363,8 @@ export interface OwnerFunnelStep {
   label: string;
   sessions: number;
   share_of_sessions: number | null;
+  share_of_first_stage?: number | null;
+  share_of_homepage?: number | null;
 }
 
 export interface OwnerDailyPoint {
@@ -1376,6 +1388,9 @@ export interface OwnerAnalyticsResponse {
   top_devices?: Array<{ device: string; events: number }>;
   campaigns?: Array<{ campaign: string; events: number }>;
   referral_sources?: Array<{ campaign: string; events: number }>;
+  top_structures?: Array<{ structure: string; events: number }>;
+  top_lessons?: Array<{ lesson: string; viewed: number; completed: number; completion_rate: number | null }>;
+  versions?: Array<{ version: string; events: number; sessions: number; page_views: number; feedback: number }>;
   lessons?: Record<string, number>;
   tutorial?: Record<string, number | null>;
   errors?: { events: number; sessions: number };
@@ -1394,7 +1409,7 @@ export interface OwnerAnalyticsResponse {
   note: string;
 }
 
-export type FeedbackStatus = "received" | "under_review" | "implemented" | "declined";
+export type FeedbackStatus = "received" | "under_review" | "resolved" | "implemented" | "declined" | "duplicate";
 
 export interface OwnerFeedbackItem {
   id: number;
@@ -1411,7 +1426,9 @@ export interface OwnerFeedbackItem {
   again?: string | null;
   technical_issue?: boolean;
   page_path?: string | null;
+  client_version?: string | null;
   status: FeedbackStatus | string;
+  priority?: string | null;
   created_at: string;
   updated_at?: string | null;
 }

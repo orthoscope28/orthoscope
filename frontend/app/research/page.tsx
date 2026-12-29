@@ -4,8 +4,6 @@ import Link from "next/link";
 import { ArrowUpRight, FlaskConical } from "lucide-react";
 import { usePageView } from "@/lib/hooks";
 
-const ATLAS_ENABLED =
-  process.env.NEXT_PUBLIC_ATLAS_PREVIEW === "1" || process.env.NEXT_PUBLIC_EDUCATION_STATIC !== "1";
 
 const GROUPS: Array<{
   title: string;
@@ -14,7 +12,7 @@ const GROUPS: Array<{
 }> = [
   {
     title: "Imaging research workstation",
-    note: "The simulated knee MRI exercise and the matched model comparison from version 1.0. All of it uses the synthetic fixture, not patient data.",
+    note: "The simulated knee MRI exercise and the matched model comparison. All of it uses the synthetic fixture, not patient data.",
     links: [
       { href: "/workspace", label: "Imaging Workspace", detail: "Slice-by-slice viewer for 3 simulated knee MRI exams, model inputs and verified Grad-CAM overlays." },
       { href: "/research/model-comparison", label: "Model comparison", detail: "Attention pooling versus mean pooling on the synthetic fixture, with calibration and paired differences." },
@@ -27,12 +25,9 @@ const GROUPS: Array<{
     title: "Datasets and documentation",
     note: "What exists, what is licensed, and what is only identified for future integration.",
     links: [
-      { href: "/datasets", label: "Dataset Library", detail: "Installed datasets, licence and access terms, integration status." },
+      { href: "/datasets", label: "Dataset Library", detail: "Installed datasets, license and access terms, integration status." },
       { href: "/docs", label: "Research documentation", detail: "Methodology, installation, deployment, analytics, privacy and security." },
       { href: "/glossary", label: "Glossary", detail: "Short definitions of imaging and machine-learning terms." },
-      ...(ATLAS_ENABLED
-        ? [{ href: "/atlas", label: "Slice atlas (owner preview)", detail: "Experimental, unreviewed CT and bone-shape previews kept out of public navigation." }]
-        : []),
     ],
   },
 ];
@@ -47,7 +42,7 @@ export default function ResearchPage() {
           The research tools, in one quiet corner.
         </h1>
         <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">
-          OrthoScope 2.0 keeps the 1.0 research workstation available and clearly separated from the patient-free teaching images. The model exercise uses a computer-generated knee MRI fixture. It tests the software and the teaching experience, not clinical performance.
+          OrthoScope 2.0 keeps the research workstation clearly separated from the public teaching images. The model exercise uses a clearly labeled computer-generated knee MRI fixture. It tests the software and the teaching experience, not clinical performance.
         </p>
       </header>
 

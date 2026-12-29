@@ -19,7 +19,7 @@ from pathlib import Path
 
 from research.utils import utc_now
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 EVENT_TYPES = [
     "page_view", "docs_view", "workspace_interaction", "demo_interaction", "download",
@@ -29,11 +29,11 @@ EVENT_TYPES = [
     "session_end", "app_error",
     # OrthoScope 2.0
     "structure_selected", "first_structure_identified", "onboarding_started", "onboarding_completed",
-    "daily_challenge_started", "daily_challenge_completed", "compare_preset_changed",
+    "daily_challenge_started", "daily_challenge_completed", "compare_preset_changed", "usefulness_answered",
 ]
 SURFACES = [
     "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
-    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "atlas", "explore",
+    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "atlas", "explore", "educators",
 ]
 FEEDBACK_CATEGORIES = ["feature", "scientific", "usability", "evaluation", "application", "other"]
 FEEDBACK_STATUSES = ["received", "under_review", "implemented", "declined"]
@@ -80,6 +80,11 @@ _FEEDBACK_COLUMNS_V3 = [
     ("technical_issue", "INTEGER NOT NULL DEFAULT 0"),
     ("page_path", "TEXT"),
     ("elapsed_ms", "INTEGER"),
+]
+# Columns added in v4: owner triage priority and the app/content version a visitor used.
+_FEEDBACK_COLUMNS_V4 = [
+    ("priority", "TEXT NOT NULL DEFAULT 'normal'"),
+    ("client_version", "TEXT"),
 ]
 ANALYTICS_RETENTION_DAYS = 180
 
@@ -183,7 +188,7 @@ class Database:
             for name, ddl in _EVENT_COLUMNS_V2 + _EVENT_COLUMNS_V3:
                 if name not in ev_cols:
                     con.execute(f"ALTER TABLE usage_events ADD COLUMN {name} {ddl}")
-            for name, ddl in _FEEDBACK_COLUMNS_V3:
+            for name, ddl in _FEEDBACK_COLUMNS_V3 + _FEEDBACK_COLUMNS_V4:
                 if name not in fb_cols:
                     con.execute(f"ALTER TABLE feedback ADD COLUMN {name} {ddl}")
             con.execute("CREATE INDEX IF NOT EXISTS idx_usage_event ON usage_events(event)")
@@ -217,15 +222,16 @@ class Database:
         technical_issue: bool = False,
         page_path: str | None = None,
         elapsed_ms: int | None = None,
+        client_version: str | None = None,
     ) -> int:
         now = utc_now()
         with self._lock, self._connect() as con:
             cur = con.execute(
-                "INSERT INTO feedback (category, message, role, contact, background, goal, ease, helpful, confusing, want_added, again, technical_issue, page_path, elapsed_ms, status, created_at, updated_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'received', ?, ?)",
+                "INSERT INTO feedback (category, message, role, contact, background, goal, ease, helpful, confusing, want_added, again, technical_issue, page_path, elapsed_ms, client_version, status, priority, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'received', 'normal', ?, ?)",
                 (
                     category, message, role, contact, background, goal, ease, helpful, confusing, want_added, again,
-                    1 if technical_issue else 0, page_path, elapsed_ms, now, now,
+                    1 if technical_issue else 0, page_path, elapsed_ms, client_version, now, now,
                 ),
             )
             return int(cur.lastrowid)
@@ -271,13 +277,35 @@ class Database:
             cur = con.execute("DELETE FROM usage_events WHERE created_at < ?", (cutoff,))
             return int(cur.rowcount or 0)
 
-    def update_feedback_status(self, feedback_id: int, status: str) -> dict | None:
+    def update_feedback(
+        self,
+        feedback_id: int,
+        status: str | None = None,
+        priority: str | None = None,
+    ) -> dict | None:
+        """Update status and/or priority in place; returns the updated row or None if unknown."""
+        fields: list[str] = []
+        params: list = []
+        if status is not None:
+            fields.append("status = ?")
+            params.append(status)
+        if priority is not None:
+            fields.append("priority = ?")
+            params.append(priority)
+        if not fields:
+            return self.get_feedback(feedback_id)
         now = utc_now()
+        fields.append("updated_at = ?")
+        params.append(now)
+        params.append(int(feedback_id))
         with self._lock, self._connect() as con:
-            cur = con.execute("UPDATE feedback SET status = ?, updated_at = ? WHERE id = ?", (status, now, int(feedback_id)))
+            cur = con.execute(f"UPDATE feedback SET {', '.join(fields)} WHERE id = ?", params)
             if cur.rowcount == 0:
                 return None
         return self.get_feedback(feedback_id)
+
+    def update_feedback_status(self, feedback_id: int, status: str) -> dict | None:
+        return self.update_feedback(feedback_id, status=status)
 
     # ------------------------------------------------------------------ reads
     def get_feedback(self, feedback_id: int) -> dict | None:
@@ -302,12 +330,22 @@ class Database:
             "again": row["again"],
             "technical_issue": bool(row["technical_issue"]),
             "page_path": row["page_path"],
+            "client_version": row["client_version"],
             "status": row["status"] or "received",
+            "priority": row["priority"] or "normal",
             "created_at": row["created_at"],
             "updated_at": row["updated_at"],
         }
 
-    def list_feedback(self, status: str | None = None, category: str | None = None, limit: int = 100, offset: int = 0) -> dict:
+    def list_feedback(
+        self,
+        status: str | None = None,
+        category: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
+        priority: str | None = None,
+        q: str | None = None,
+    ) -> dict:
         where = []
         params: list = []
         if status:
@@ -316,6 +354,14 @@ class Database:
         if category:
             where.append("category = ?")
             params.append(category)
+        if priority:
+            where.append("priority = ?")
+            params.append(priority)
+        if q:
+            needle = "%" + q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+            cols = ["message", "goal", "confusing", "want_added", "helpful", "role", "contact", "page_path", "category", "client_version", "status", "priority"]
+            where.append("(" + " OR ".join(f"COALESCE({c}, '') LIKE ? ESCAPE '\\'" for c in cols) + ")")
+            params.extend([needle] * len(cols))
         clause = (" WHERE " + " AND ".join(where)) if where else ""
         with self._connect() as con:
             total = int(con.execute(f"SELECT COUNT(*) AS n FROM feedback{clause}", params).fetchone()["n"])
@@ -365,7 +411,7 @@ class Database:
         with self._connect() as con:
             rows = con.execute(
                 "SELECT event, surface, session_id, path, region, dataset_id, campaign, engaged, duration_ms, "
-                "case_key, device, created_at FROM usage_events WHERE created_at >= ? AND created_at <= ? ORDER BY created_at ASC, id ASC",
+                "case_key, device, meta, created_at FROM usage_events WHERE created_at >= ? AND created_at <= ? ORDER BY created_at ASC, id ASC",
                 (lo, hi),
             ).fetchall()
             active_row = con.execute(
@@ -385,6 +431,10 @@ class Database:
             fb_technical = int(con.execute(
                 "SELECT COUNT(*) AS n FROM feedback WHERE technical_issue = 1 AND created_at >= ? AND created_at <= ?", (lo, hi)
             ).fetchone()["n"])
+            fb_versions = con.execute(
+                "SELECT COALESCE(NULLIF(client_version, ''), 'unversioned') AS version, COUNT(*) AS n FROM feedback "
+                "WHERE created_at >= ? AND created_at <= ? GROUP BY version", (lo, hi)
+            ).fetchall()
 
         by_event: dict[str, int] = {}
         by_surface: dict[str, int] = {}
@@ -397,12 +447,57 @@ class Database:
         devices: dict[str, int] = {}
         daily: dict[str, dict] = {}
         error_sessions: set[str] = set()
+        lesson_viewed_by: dict[str, int] = {}
+        lesson_completed_by: dict[str, int] = {}
+        structure_counts: dict[str, int] = {}
+        version_stats: dict[str, dict] = {}
+        quiz_answers = 0
+        quiz_correct = 0
+        quiz_incorrect = 0
+
+        def _event_seconds(ts: str) -> float:
+            try:
+                return datetime.strptime(str(ts), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
+            except ValueError:
+                return 0.0
 
         for r in rows:
             ev = r["event"]
             by_event[ev] = by_event.get(ev, 0) + 1
             by_surface[r["surface"]] = by_surface.get(r["surface"], 0) + 1
             day = str(r["created_at"])[:10]
+            try:
+                meta = json.loads(r["meta"]) if r["meta"] else {}
+            except (TypeError, ValueError):
+                meta = {}
+            if not isinstance(meta, dict):
+                meta = {}
+            ts_sec = _event_seconds(r["created_at"])
+            version = str(meta.get("v") or "unversioned")[:24]
+            vs = version_stats.setdefault(version, {"events": 0, "sessions": set(), "page_views": 0})
+            vs["events"] += 1
+            if r["session_id"]:
+                vs["sessions"].add(r["session_id"])
+            if ev == "page_view":
+                vs["page_views"] += 1
+            lesson_id = meta.get("lesson")
+            if isinstance(lesson_id, str) and lesson_id.strip():
+                lesson_id = lesson_id.strip()[:60]
+                if ev == "lesson_viewed":
+                    lesson_viewed_by[lesson_id] = lesson_viewed_by.get(lesson_id, 0) + 1
+                elif ev == "lesson_completed":
+                    lesson_completed_by[lesson_id] = lesson_completed_by.get(lesson_id, 0) + 1
+            if ev in ("exercise_answered", "practice_answered"):
+                quiz_answers += 1
+                if meta.get("correct") is True or meta.get("result") == "correct":
+                    quiz_correct += 1
+                elif meta.get("correct") is False or meta.get("result") == "incorrect":
+                    quiz_incorrect += 1
+            if ev in ("structure_selected", "first_structure_identified", "anatomy_view"):
+                key = meta.get("registry") or meta.get("structure") or r["region"]
+                if isinstance(key, (str, int, float)) and str(key).strip():
+                    sk = str(key).strip()[:60]
+                    structure_counts[sk] = structure_counts.get(sk, 0) + 1
             d = daily.setdefault(day, {"date": day, "page_views": 0, "sessions": set()})
             if ev == "page_view":
                 d["page_views"] += 1
@@ -428,11 +523,37 @@ class Database:
                         "first_slice": False, "first_image": False, "demo_page": False,
                         "homepage": False, "first_interaction": False, "lesson_started": False,
                         "lesson_completed": False, "quiz": False,
+                        "opened": False, "exploration_started": False, "image_opened": False,
+                        "structure_identified": False, "comparison_or_lesson": False, "feedback_submitted": False,
+                        "first_ts": ts_sec, "first_interaction_ts": None,
                     },
                 )
                 s["events"] += 1
                 s["event_set"].add(ev)
                 s["days"].add(day)
+                if ev not in ("page_view", "session_end") and s["first_interaction_ts"] is None:
+                    s["first_interaction_ts"] = ts_sec
+                if ev == "page_view":
+                    s["opened"] = True
+                if ev in (
+                    "view_changed", "image_rendered", "first_image_rendered", "first_slice_changed",
+                    "workspace_interaction", "comparison_viewed", "comparison_opened", "lesson_viewed",
+                    "anatomy_view", "demo_interaction", "structure_selected", "first_structure_identified",
+                    "daily_challenge_started", "onboarding_started", "exercise_answered", "practice_answered",
+                ):
+                    s["exploration_started"] = True
+                if ev in ("first_slice_changed", "workspace_interaction", "comparison_opened", "comparison_viewed",
+                          "verified_overlay_viewed", "overlay_rendered", "structure_selected", "first_structure_identified"):
+                    s["image_opened"] = True
+                if ev == "view_changed" and str(meta.get("view") or "") in ("image", "stack", "volume"):
+                    s["image_opened"] = True
+                if ev in ("structure_selected", "first_structure_identified"):
+                    s["structure_identified"] = True
+                if ev in ("comparison_opened", "comparison_viewed", "compare_preset_changed", "lesson_viewed",
+                          "exercise_answered", "practice_answered", "lesson_completed", "exercise_completed"):
+                    s["comparison_or_lesson"] = True
+                if ev == "feedback_submit":
+                    s["feedback_submitted"] = True
                 if r["engaged"]:
                     s["engaged"] = True
                 if r["duration_ms"]:
@@ -480,23 +601,46 @@ class Database:
         durations = [s["duration_ms"] for s in sessions.values() if s["duration_ms"] > 0]
         engaged_durations = [s["duration_ms"] for s in sessions.values() if s["engaged"] and s["duration_ms"] > 0] or durations
         avg_engaged_seconds = round(sum(engaged_durations) / len(engaged_durations) / 1000, 1) if engaged_durations else None
+        sorted_durations = sorted(engaged_durations)
+        if sorted_durations:
+            mid = len(sorted_durations) // 2
+            median_ms = sorted_durations[mid] if len(sorted_durations) % 2 else (sorted_durations[mid - 1] + sorted_durations[mid]) / 2
+            median_engaged_seconds = round(median_ms / 1000, 1)
+        else:
+            median_engaged_seconds = None
         engagement_rate = round(engaged_sessions / total_sessions, 4) if total_sessions else None
         tutorial_completion_rate = round(tour_completed / tour_started, 4) if tour_started else None
+        time_to_first = [
+            s["first_interaction_ts"] - s["first_ts"]
+            for s in sessions.values()
+            if s["first_interaction_ts"] is not None and s["first_interaction_ts"] >= s["first_ts"]
+        ]
+        if time_to_first:
+            time_to_first.sort()
+            mid = len(time_to_first) // 2
+            median_ttfi = round(time_to_first[mid] if len(time_to_first) % 2 else (time_to_first[mid - 1] + time_to_first[mid]) / 2, 1)
+        else:
+            median_ttfi = None
+        quiz_accuracy = round(quiz_correct / (quiz_correct + quiz_incorrect), 4) if (quiz_correct + quiz_incorrect) else None
 
         def _count_with(pred) -> int:
             return sum(1 for s in sessions.values() if pred(s))
 
         funnel = [
-            {"step": "homepage_visit", "label": "Homepage visit", "sessions": _count_with(lambda s: s["homepage"])},
-            {"step": "first_image_rendered", "label": "First image rendered", "sessions": _count_with(lambda s: s["first_image"])},
-            {"step": "first_imaging_interaction", "label": "First intentional imaging interaction", "sessions": _count_with(lambda s: s["first_interaction"])},
-            {"step": "lesson_started", "label": "First lesson started", "sessions": _count_with(lambda s: s["lesson_started"])},
-            {"step": "lesson_completed", "label": "First lesson completed", "sessions": _count_with(lambda s: s["lesson_completed"])},
+            {"step": "website_opened", "label": "Website opened", "sessions": _count_with(lambda s: s["opened"])},
+            {"step": "exploration_started", "label": "Exploration started", "sessions": _count_with(lambda s: s["exploration_started"])},
+            {"step": "image_opened", "label": "Medical image intentionally opened", "sessions": _count_with(lambda s: s["image_opened"])},
+            {"step": "structure_identified", "label": "Structure identified", "sessions": _count_with(lambda s: s["structure_identified"])},
+            {"step": "comparison_or_lesson_started", "label": "Comparison or lesson started", "sessions": _count_with(lambda s: s["comparison_or_lesson"])},
+            {"step": "quiz_attempted", "label": "Quiz attempted", "sessions": _count_with(lambda s: s["quiz"])},
+            {"step": "lesson_completed", "label": "Lesson completed", "sessions": _count_with(lambda s: s["lesson_completed"])},
+            {"step": "feedback_submitted", "label": "Feedback submitted", "sessions": _count_with(lambda s: s["feedback_submitted"])},
         ]
         for step in funnel:
             step["share_of_sessions"] = round(step["sessions"] / total_sessions, 4) if total_sessions else None
         for step in funnel:
-            step["share_of_homepage"] = round(step["sessions"] / funnel[0]["sessions"], 4) if funnel[0]["sessions"] else None
+            step["share_of_first_stage"] = round(step["sessions"] / funnel[0]["sessions"], 4) if funnel[0]["sessions"] else None
+            step["share_of_homepage"] = step["share_of_first_stage"]
 
         imaging_interactions = (
             by_event.get("view_changed", 0) + by_event.get("overlay_rendered", 0)
@@ -543,9 +687,15 @@ class Database:
             "engaged_session": "A session with an explicit engagement flag, 30 s or more of accumulated visible time, or 4 or more events.",
             "engagement_rate": "Engaged sessions divided by all anonymous sessions in the range.",
             "avg_engaged_session_seconds": "Average accumulated visible seconds per engaged session with a session_end duration report. Sessions that never sent a duration are excluded.",
+            "median_engaged_session_seconds": "Median accumulated visible seconds for the same sessions used for average engaged session time.",
+            "time_to_first_interaction_seconds": "Median seconds from a session's first recorded event in range to its first non-page-view interaction event. A session that starts before the date range is measured from the range start.",
+            "quiz_accuracy": "Correct answers divided by answers that carried a correct/incorrect outcome. Unanswered checks are not counted.",
             "tutorial_completion_rate": "Sessions with a hands-on tour_completed event divided by sessions with a tour_started event in the range.",
             "imaging_interactions": "Sum of slice/plane/view changes, rendered images, verified overlays and workspace interactions. Each counts as an interaction, not a visit.",
-            "funnel": "Five stages: homepage visit, first image rendered, first intentional imaging interaction, first lesson started, first lesson completed. Each stage counts sessions with at least one qualifying event; stages need not happen in order.",
+            "funnel": "Eight stages: website opened, exploration started, medical image intentionally opened, structure identified, comparison or lesson started, quiz attempted, lesson completed, feedback submitted. Each stage counts sessions with at least one qualifying event; stages need not happen in order, so a later stage can exceed an earlier one when visitors take a different route. A lesson counts as started only with a lesson event, not a page view; automated page renders and hover alone never count as structure identification.",
+            "top_structures": "Structure selections from annotated images, volumes and anatomy pages, labeled by registry id (or structure slug where no registry id applies).",
+            "top_lessons": "Lesson ids from lesson_viewed and lesson_completed event metadata. Completion rate is completed events divided by viewed events for the same lesson id.",
+            "versions": "Content version (v) sent in event metadata for events created after this release, plus feedback client_version. Older events are shown as unversioned, not guessed.",
             "lessons_started": "Sessions with at least one lesson_viewed, exercise_answered or practice_answered event.",
             "lessons_completed": "Sessions with at least one lesson_completed or exercise_completed event.",
             "quiz_participation": "Sessions with at least one lesson knowledge check or randomized practice answer.",
@@ -610,10 +760,20 @@ class Database:
                 "engaged_sessions": engaged_sessions,
                 "engagement_rate": engagement_rate,
                 "avg_engaged_session_seconds": avg_engaged_seconds,
+                "median_engaged_session_seconds": median_engaged_seconds,
+                "time_to_first_interaction_seconds": median_ttfi,
                 "tutorial_completion_rate": tutorial_completion_rate,
                 "lessons_started_sessions": lessons_started_sessions,
                 "lessons_completed_sessions": lessons_completed_sessions,
                 "quiz_participation_sessions": quiz_sessions,
+                "quiz_accuracy": quiz_accuracy,
+                "quiz_correct_answers": quiz_correct,
+                "quiz_incorrect_answers": quiz_incorrect,
+                "exploration_started_sessions": funnel[1]["sessions"],
+                "images_opened_sessions": funnel[2]["sessions"],
+                "structures_identified_sessions": funnel[3]["sessions"],
+                "comparison_or_lesson_sessions": funnel[4]["sessions"],
+                "feedback_submitted_sessions": funnel[7]["sessions"],
                 "imaging_interactions": imaging_interactions,
                 "application_errors": by_event.get("app_error", 0),
                 "feedback_technical_reports": fb_technical,
@@ -640,6 +800,41 @@ class Database:
             "top_datasets": _sorted_counts(datasets, "dataset_id"),
             "top_cases": _sorted_counts(cases, "case_key"),
             "top_devices": _sorted_counts(devices, "device"),
+            "top_structures": _sorted_counts(structure_counts, "structure"),
+            "top_lessons": [
+                {
+                    "lesson": key,
+                    "viewed": lesson_viewed_by.get(key, 0),
+                    "completed": lesson_completed_by.get(key, 0),
+                    "completion_rate": round(lesson_completed_by.get(key, 0) / lesson_viewed_by[key], 4) if lesson_viewed_by.get(key) else None,
+                }
+                for key in sorted(
+                    set(lesson_viewed_by) | set(lesson_completed_by),
+                    key=lambda k: (-(lesson_viewed_by.get(k, 0) + lesson_completed_by.get(k, 0)), k),
+                )[:15]
+            ],
+            "versions": [
+                {
+                    "version": key,
+                    "events": v["events"],
+                    "sessions": len(v["sessions"]),
+                    "page_views": v["page_views"],
+                    "feedback": int(next((row["n"] for row in fb_versions if row["version"] == key), 0)),
+                }
+                for key, v in sorted(
+                    version_stats.items(), key=lambda kv: (-kv[1]["events"], kv[0])
+                )[:20]
+            ] + [
+                {
+                    "version": row["version"],
+                    "events": 0,
+                    "sessions": 0,
+                    "page_views": 0,
+                    "feedback": int(row["n"]),
+                }
+                for row in fb_versions
+                if row["version"] not in version_stats
+            ],
             "campaigns": campaigns_out,
             "referral_sources": campaigns_out,
             "lessons": {
@@ -649,6 +844,9 @@ class Database:
                 "completed_sessions": lessons_completed_sessions,
                 "quiz_participation_sessions": quiz_sessions,
                 "quiz_answer_events": by_event.get("exercise_answered", 0) + by_event.get("practice_answered", 0),
+                "quiz_correct_answers": quiz_correct,
+                "quiz_incorrect_answers": quiz_incorrect,
+                "quiz_accuracy": quiz_accuracy,
                 "bookmark_events": by_event.get("lesson_bookmarked", 0),
                 "worksheet_prints": by_event.get("worksheet_printed", 0),
             },

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { pageMetadata } from "@/lib/site";
+import { COUNTS } from "@/lib/contentCounts";
 
 export const metadata = pageMetadata({
   title: "Learn",
-  description: "18 interactive medical imaging lessons: MRI basics and weighting, anatomical planes and real CT volumes, CT, MRI and X-ray differences, anatomy, joints, the shoulder labrum, knee ligaments, fractures on X-ray and CT, normal variants, preprocessing, models and validation.",
+  description: `${COUNTS.lessons} interactive medical imaging lessons in four learning pathways: imaging basics, human anatomy, sports medicine, and advanced imaging and responsible AI. Each lesson has a hands-on activity, knowledge check, explanation and related scans.`, 
   path: "/learn",
 });
 

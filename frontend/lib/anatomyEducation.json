@@ -15,7 +15,7 @@
         "pelvis"
       ],
       "biomechanics": "Stacked vertebrae and discs share load while small joints guide bending, extension and rotation.",
-      "imaging_examples": "X-ray, CT and MRI answer different questions about the spine. Public reference examples show the cervical spine on X-ray and the thoracic and lumbar spine on CT; individual vertebrae are not labelled, and these examples are not medically reviewed.",
+      "imaging_examples": "X-ray, CT and MRI answer different questions about the spine. Public reference examples show the cervical spine on X-ray and the thoracic and lumbar spine on CT; individual vertebrae are not labeled, and these examples are not medically reviewed.",
       "learning_activities": "Select the vertebral column in the Anatomy Explorer and compare its cervical, thoracic and lumbar regions.",
       "references": [
         {
@@ -72,7 +72,7 @@
         "thoracic_spine"
       ],
       "biomechanics": "Its joints trade stability for a wide range of head flexion, extension, bending and rotation.",
-      "imaging_examples": "X-ray and CT show alignment and bone; MRI shows discs, nerves and cord. Public reference examples show the cervical spine in anteroposterior and lateral X-rays. They are normal-anatomy examples, not DICOM, and not medically reviewed.",
+      "imaging_examples": "X-ray and CT show alignment and bone; MRI shows discs, nerves and cord. Public reference examples show the cervical spine in anteroposterior and lateral X-rays. They are normal-anatomy examples, not DICOM, and not medically reviewed. Explore marks this structure with draft landmark points on Cervical spine (Lateral view); Skull (Lateral view (digital)); these teaching annotations are unreviewed and not a diagnosis.",
       "learning_activities": "In the Anatomy Explorer, compare the cervical and lumbar spine entries and their positions on the body map.",
       "references": [
         {
@@ -179,7 +179,7 @@
     },
     "sternum": {
       "common_name": "Breastbone",
-      "location": "Front centre of the chest, between the ribs and below the clavicles.",
+      "location": "Front center of the chest, between the ribs and below the clavicles.",
       "function": "Protects the heart and great vessels and anchors the ribs and clavicles.",
       "articulations": [
         "ribs",
@@ -359,7 +359,7 @@
         "capitate"
       ],
       "biomechanics": "It spans both rows of carpal bones and carries load across the wrist, especially in wrist extension.",
-      "imaging_examples": "X-ray and CT show the scaphoid; MRI can show marrow and ligaments. OrthoScope has no viewable scaphoid image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the scaphoid; MRI can show marrow and ligaments. Explore marks this structure with draft landmark points on Wrist (Dorsoplantar (PA) view); these teaching annotations are unreviewed and not a diagnosis.",
       "learning_activities": "Find the scaphoid in the wrist list and note its position on the thumb side.",
       "references": [
         {
@@ -379,7 +379,7 @@
         "capitate"
       ],
       "biomechanics": "Acts as a keystone in the wrist's central column and moves with the carpal bones.",
-      "imaging_examples": "X-ray and CT show the lunate; MRI can show its blood supply and marrow. OrthoScope has no viewable lunate image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the lunate; MRI can show its blood supply and marrow. Explore marks this structure with draft landmark points on Wrist (Dorsoplantar (PA) view); these teaching annotations are unreviewed and not a diagnosis.",
       "learning_activities": "Select the lunate in the Anatomy Explorer and compare it with the scaphoid beside it.",
       "references": [
         {
@@ -398,7 +398,7 @@
         "hamate"
       ],
       "biomechanics": "Moves as part of the carpal arch and guides the wrist toward the little-finger side.",
-      "imaging_examples": "X-ray and CT show the triquetrum; MRI shows ligaments and marrow. OrthoScope has no viewable triquetrum image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the triquetrum; MRI shows ligaments and marrow. Explore marks this structure with draft landmark points on Wrist (Dorsoplantar (PA) view); these teaching annotations are unreviewed and not a diagnosis.",
       "learning_activities": "Find the triquetrum in the carpal list and note its position next to the pisiform.",
       "references": [
         {
@@ -415,7 +415,7 @@
         "triquetrum"
       ],
       "biomechanics": "A sesamoid bone within a tendon that increases the pull of the wrist flexor muscle.",
-      "imaging_examples": "X-ray and CT show the pisiform; ultrasound and MRI show its tendon. OrthoScope has no viewable pisiform image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the pisiform; ultrasound and MRI show its tendon. Explore marks this structure with draft landmark points on Wrist (Dorsoplantar (PA) view); these teaching annotations are unreviewed and not a diagnosis.",
       "learning_activities": "Select the pisiform and compare its small size with the larger carpal bones around it.",
       "references": [
         {
@@ -435,7 +435,7 @@
         "thumb"
       ],
       "biomechanics": "Its saddle joint lets the thumb pinch and oppose the other fingers.",
-      "imaging_examples": "X-ray and CT show the trapezium; MRI shows joint surfaces. OrthoScope has no viewable trapezium image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the trapezium; MRI shows joint surfaces. Explore marks this structure with draft landmark points on Wrist (Dorsoplantar (PA) view); these teaching annotations are unreviewed and not a diagnosis.",
       "learning_activities": "Search 'thumb' in the Anatomy Explorer and find the trapezium among the wrist bones.",
       "references": [
         {
@@ -455,7 +455,7 @@
         "metacarpals"
       ],
       "biomechanics": "Small and firmly bound; it transmits forces from the index finger into the wrist.",
-      "imaging_examples": "X-ray and CT show the trapezoid; MRI shows ligaments. OrthoScope has no viewable trapezoid image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the trapezoid; MRI shows ligaments. Explore marks this structure with draft landmark points on Wrist (Dorsoplantar (PA) view); these teaching annotations are unreviewed and not a diagnosis.",
       "learning_activities": "Find the trapezoid between the trapezium and capitate in the Anatomy Explorer list.",
       "references": [
         {
@@ -467,7 +467,7 @@
     "capitate": {
       "common_name": "Capitate",
       "location": "Central wrist, below the lunate and above the third metacarpal.",
-      "function": "The largest carpal bone and the centre of the wrist's motion.",
+      "function": "The largest carpal bone and the center of the wrist's motion.",
       "articulations": [
         "lunate",
         "scaphoid",
@@ -475,7 +475,7 @@
         "metacarpals"
       ],
       "biomechanics": "Acts as the keystone of the carpal arch and the main load-bearing bone of the wrist.",
-      "imaging_examples": "X-ray and CT show the capitate; MRI shows marrow and ligaments. OrthoScope has no viewable capitate image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the capitate; MRI shows marrow and ligaments. Explore marks this structure with draft landmark points on Wrist (Dorsoplantar (PA) view); these teaching annotations are unreviewed and not a diagnosis.",
       "learning_activities": "Select the capitate in the wrist list and compare its position with the metacarpals below.",
       "references": [
         {
@@ -493,8 +493,8 @@
         "capitate",
         "metacarpals"
       ],
-      "biomechanics": "Its hook guides tendons and helps stabilise the little-finger side of the palm.",
-      "imaging_examples": "X-ray and CT show the hamate; MRI shows ligaments and tendons. OrthoScope has no viewable hamate image yet (reference only).",
+      "biomechanics": "Its hook guides tendons and helps stabilize the little-finger side of the palm.",
+      "imaging_examples": "X-ray and CT show the hamate; MRI shows ligaments and tendons. Explore marks this structure with draft landmark points on Wrist (Dorsoplantar (PA) view); these teaching annotations are unreviewed and not a diagnosis.",
       "learning_activities": "Find the hamate at the little-finger edge of the wrist in the Anatomy Explorer list.",
       "references": [
         {
@@ -651,7 +651,7 @@
       ],
       "biomechanics": "The pubic symphysis joins the two hip bones and closes the pelvic ring.",
       "imaging_examples": "X-ray, CT and MRI can show the pubis. OrthoScope shows public reference CT slice stacks for this structure in this edition; reference images are not medically reviewed here.",
-      "learning_activities": "Find the pubis at the front centre of the pelvis on the anterior body map.",
+      "learning_activities": "Find the pubis at the front center of the pelvis on the anterior body map.",
       "references": [
         {
           "label": "OpenStax A&P 2e, 8.3 The Pelvic Girdle and Pelvis",
@@ -864,7 +864,7 @@
         "cuboid"
       ],
       "biomechanics": "Acts as a keystone of the medial arch and transfers load from talus to cuneiforms.",
-      "imaging_examples": "X-ray and CT show the navicular; MRI shows marrow. OrthoScope has no viewable navicular image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the navicular; MRI shows marrow. Explore marks this structure with draft landmark points on Foot (Dorsoplantar (DP) view); these teaching annotations are unreviewed and not a diagnosis.",
       "learning_activities": "Find the navicular in the foot list and compare it with the cuboid on the outer side.",
       "references": [
         {
@@ -883,7 +883,7 @@
         "navicular"
       ],
       "biomechanics": "Forms the outer column of the foot and helps the lateral arch bear load.",
-      "imaging_examples": "X-ray and CT show the cuboid; MRI shows marrow and ligaments. OrthoScope has no viewable cuboid image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the cuboid; MRI shows marrow and ligaments. Explore marks this structure with draft landmark points on Foot (Dorsoplantar (DP) view); these teaching annotations are unreviewed and not a diagnosis.",
       "learning_activities": "Select the cuboid in the Anatomy Explorer and note its position on the outer side of the foot.",
       "references": [
         {
@@ -903,7 +903,7 @@
         "foot"
       ],
       "biomechanics": "Three wedge-shaped bones key the transverse arch and share load across the midfoot.",
-      "imaging_examples": "X-ray and CT show the cuneiforms; MRI shows marrow. OrthoScope has no viewable cuneiform image yet (reference only).",
+      "imaging_examples": "X-ray and CT show the cuneiforms; MRI shows marrow. Explore marks this structure with draft landmark points on Foot (Dorsoplantar (DP) view); these teaching annotations are unreviewed and not a diagnosis.",
       "learning_activities": "Select the cuneiform bones and compare their position with the navicular and metatarsals.",
       "references": [
         {
@@ -953,7 +953,7 @@
     "tendons": {
       "common_name": "Tendons",
       "location": "Throughout the body, joining muscles to bones; knee and ankle tendons are common examples.",
-      "function": "Transmit muscle pull to bone to produce movement and stabilise joints.",
+      "function": "Transmit muscle pull to bone to produce movement and stabilize joints.",
       "articulations": [],
       "biomechanics": null,
       "imaging_examples": "Ultrasound and MRI show tendons; X-ray does not show them directly. OrthoScope shows public reference knee MRI slices for this structure in this edition; reference images are not medically reviewed here.",
@@ -1034,7 +1034,7 @@
         "cervical_spine"
       ],
       "biomechanics": null,
-      "imaging_examples": "MRI shows discs and nerves; CT shows disc space and bone; X-ray is indirect. OrthoScope has no viewable disc image yet (reference only).",
+      "imaging_examples": "MRI shows discs and nerves; CT shows disc space and bone; X-ray is indirect. Explore marks this structure with draft landmark points on Cervical spine (Lateral view); these teaching annotations are unreviewed and not a diagnosis.",
       "learning_activities": "Select the intervertebral discs and compare their position with the lumbar spine entry.",
       "references": [
         {

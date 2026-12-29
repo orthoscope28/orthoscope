@@ -137,15 +137,15 @@ export default function AnatomyExplorerPage() {
   const [query, setQuery] = useState("");
   const [regionFilter, setRegionFilter] = useState<string>("all");
   const [hasViewOnly, setHasViewOnly] = useState(false);
-  const initialised = useRef(false);
+  const initialized = useRef(false);
   const [urlReady, setUrlReady] = useState(false);
   const viewed = useRef<Set<string>>(new Set());
 
   // Restore search, region and selection from the URL once data arrives; default to the knee joint only
   // when no filter or query asks for something else.
   useEffect(() => {
-    if (structures.length === 0 || initialised.current) return;
-    initialised.current = true;
+    if (structures.length === 0 || initialized.current) return;
+    initialized.current = true;
     let params: URLSearchParams;
     try {
       params = new URLSearchParams(window.location.search);
@@ -309,7 +309,7 @@ export default function AnatomyExplorerPage() {
         title="Explore bones, joints and soft tissues"
         subtitle={
           structures.length > 0
-            ? `${structures.length} structures across ${regions.length} body regions. ${withViewCount} of ${structures.length} have a viewable example in this edition: simulated knee MRI, public reference X-rays/CT/MRI${ATLAS_ENABLED ? ", and atlas entries" : ""}. Use the body map, search by common or scientific name, or turn on the Available imaging filter. Research registry details stay folded under Research details.`
+            ? `${structures.length} structures across ${regions.length} body regions. ${withViewCount} of ${structures.length} have a viewable example in this edition: annotated reference images, labeled volumes, documented cases and the simulated knee MRI exercise. Use the body map, search by common or scientific name, or turn on the Available imaging filter. Research registry details stay folded under Research details.`
             : "Search musculoskeletal structures by common or scientific name, use the body map and see which structures have viewable imaging. Coverage comes from installed data, never assumed."
         }
       />
@@ -373,7 +373,7 @@ export default function AnatomyExplorerPage() {
           {structures.length === 0 ? (
             <EmptyState
               title="No anatomical structures are registered"
-              description="The anatomy registry (configs/anatomy.json) is empty or could not be read. No coverage is shown."
+              description="The anatomy registry is empty or could not be read. No coverage is shown."
             />
           ) : (
             <>
@@ -389,7 +389,7 @@ export default function AnatomyExplorerPage() {
                   <dl className="grid grid-cols-2 gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-5">
                     {[
                       { label: "Structures indexed", value: data.stats?.structures ?? structures.length, hint: `${data.stats?.regions ?? regions.length} body regions` },
-                      { label: "Research imaging installed", value: data.stats?.with_research_imaging ?? 0, hint: "A synthetic fixture counts as installed and is labelled" },
+                      { label: "Research imaging installed", value: data.stats?.with_research_imaging ?? 0, hint: "A synthetic fixture counts as installed and is labeled" },
                       { label: "Registered models", value: data.stats?.with_models ?? 0, hint: "Knee MRI models only, synthetic-trained" },
                       { label: "Adapter implemented, no data", value: data.stats?.with_adapter ?? 0, hint: "Data must be requested from the owners" },
                       {
@@ -409,8 +409,8 @@ export default function AnatomyExplorerPage() {
                     These counts describe the research registry, adapters and models. They are separate from the viewable examples
                     listed in the structure index ({withViewCount} of {structures.length} structures have a view in this edition).
                     {ATLAS_ENABLED
-                      ? " CT slices and bone models come from the separate Slice atlas (private preview data and shape models); simulated MRI cases are the synthetic knee exercise. Public reference X-rays, CT stacks and MRI slices are listed on the Reference images page."
-                      : " Simulated MRI cases are the synthetic knee exercise. Public reference X-rays, CT stacks and MRI slices are listed on the Reference images page; no CT volume or bone-model layer is included in this build."}
+                      ? " CT slices and bone models come from the separate Slice atlas preview; simulated MRI cases are the synthetic knee exercise. Real labeled CT and MRI volumes, 3D surfaces, public reference images and documented cases live in Explore and Cases."
+                      : " Simulated MRI cases are the synthetic knee exercise. Real labeled CT and MRI volumes, 3D surfaces, public reference images and documented cases live in Explore and Cases."}
                   </p>
                 </div>
               </details>
@@ -544,7 +544,7 @@ export default function AnatomyExplorerPage() {
                           type="search"
                           value={query}
                           onChange={(e) => setQuery(e.target.value)}
-                          placeholder="Search name or alias (for example: knee, wrist, C1)"
+                          placeholder="Search structures"
                           autoComplete="off"
                         />
                       </div>
@@ -971,7 +971,7 @@ export default function AnatomyExplorerPage() {
                                 <p className="mt-2 text-[11px] leading-relaxed text-muted">
                                   These models are knee MRI multi-label classifiers trained on the synthetic MRNet-format fixture. Their scores are software checks, not evidence about real MRI.{" "}
                                   {staticMode ? (
-                                    <>See the <Link href="/#methods" className="text-accent hover:underline">methods and limitations</Link> section for limits.</>
+                                    <>See the <Link href="/about#methods" className="text-accent hover:underline">methods and limitations</Link> section for limits.</>
                                   ) : (
                                     <>See the <Link href="/validation" className="text-accent hover:underline">Validation</Link> page for limits.</>
                                   )}

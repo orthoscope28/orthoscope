@@ -725,7 +725,7 @@ export function AtlasExplorer() {
                   <strong className="text-ink">Review state:</strong> {activeEntry.review.state.replaceAll("_", " ")} — {activeEntry.review.note}
                 </p>
                 <p>
-                  <strong className="text-ink">Licence:</strong> {activeEntry.license.summary}{" "}
+                  <strong className="text-ink">License:</strong> {activeEntry.license.summary}{" "}
                   {activeEntry.license.evidence_url && (
                     <a href={activeEntry.license.evidence_url} target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">
                       Evidence ↗

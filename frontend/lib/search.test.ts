@@ -26,7 +26,7 @@ describe("local search index", () => {
     const xrays = searchItems(items, "", { ...EMPTY_SEARCH_FILTERS, kind: "imaging", modality: "X-ray" });
     expect(xrays.length).toBe(COUNTS.xrayImages);
     const knee = searchItems(items, "", { ...EMPTY_SEARCH_FILTERS, kind: "imaging", region: "Knee" });
-    expect(knee.length).toBe(10); // 4 reference slices + 6 knee cases
+    expect(knee.length).toBe(12); // 4 reference slices + 8 knee cases
     expect(knee.some((i) => i.id === "case:acl-tear")).toBe(true);
     const axial = searchItems(items, "", { ...EMPTY_SEARCH_FILTERS, view: "Axial" });
     expect(axial.every((i) => i.kind === "imaging")).toBe(true);
@@ -90,7 +90,18 @@ describe("local search index", () => {
     expect(neck.some((i) => i.id === "anatomy:cervical_spine")).toBe(true);
     const navicular = searchItems(index, "carpal navicular");
     expect(navicular.some((i) => i.id === "anatomy:scaphoid")).toBe(true);
-    expect(navicular.find((i) => i.id === "anatomy:scaphoid")?.availability).toBe("reference-only");
-    expect(searchItems(index, "scaphoid", { ...EMPTY_SEARCH_FILTERS, availability: "reference-only" }).some((i) => i.id === "anatomy:scaphoid")).toBe(true);
+    // Scaphoid now has draft landmark points on the wrist reference image, so it is viewable.
+    expect(navicular.find((i) => i.id === "anatomy:scaphoid")?.availability).toBe("viewable");
+    const coccyx = {
+      ...anatomy.structures[0],
+      id: "coccyx",
+      name: "Coccyx",
+      latin_name: "Os coccygis",
+      aliases: ["tailbone"],
+      description: "Tailbone",
+    };
+    const withCoccyx = buildSearchIndex({ ...anatomy, structures: [...anatomy.structures, coccyx] } as never);
+    expect(searchItems(withCoccyx, "tailbone").find((i) => i.id === "anatomy:coccyx")?.availability).toBe("reference-only");
+    expect(searchItems(withCoccyx, "coccyx", { ...EMPTY_SEARCH_FILTERS, availability: "reference-only" }).some((i) => i.id === "anatomy:coccyx")).toBe(true);
   });
 });

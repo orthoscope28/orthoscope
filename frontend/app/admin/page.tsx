@@ -52,22 +52,39 @@ const ACTIVITY_LABELS: Array<[string, string]> = [
   ["step_skipped", "Tour steps skipped"],
   ["downloads", "Exports and downloads"],
   ["feedback_received", "Feedback received"],
+  ["usefulness_answered", "Usefulness answers"],
 ];
 
 const STATUS_OPTIONS: Array<{ value: string; label: string }> = [
   { value: "received", label: "Received" },
   { value: "under_review", label: "Under review" },
+  { value: "resolved", label: "Resolved" },
   { value: "implemented", label: "Implemented" },
   { value: "declined", label: "Declined" },
+  { value: "duplicate", label: "Duplicate" },
+];
+
+const PRIORITY_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: "low", label: "Low" },
+  { value: "normal", label: "Normal" },
+  { value: "high", label: "High" },
+  { value: "urgent", label: "Urgent" },
 ];
 
 const CATEGORY_OPTIONS: Array<{ value: string; label: string }> = [
-  { value: "usability", label: "Usability" },
-  { value: "scientific", label: "Scientific / technical" },
-  { value: "evaluation", label: "Research or educational use" },
-  { value: "feature", label: "Feature request" },
-  { value: "application", label: "Application / collaboration" },
-  { value: "other", label: "Other" },
+  { value: "incorrect_label", label: "Incorrect anatomical label" },
+  { value: "confusing_explanation", label: "Confusing explanation" },
+  { value: "missing_region", label: "Missing anatomical region" },
+  { value: "incorrect_imaging", label: "Incorrect imaging information" },
+  { value: "technical", label: "Technical malfunction" },
+  { value: "educational_suggestion", label: "Educational suggestion" },
+  { value: "general", label: "General feedback" },
+  { value: "usability", label: "Usability (legacy)" },
+  { value: "scientific", label: "Scientific / technical (legacy)" },
+  { value: "evaluation", label: "Research or educational use (legacy)" },
+  { value: "feature", label: "Feature request (legacy)" },
+  { value: "application", label: "Application / collaboration (legacy)" },
+  { value: "other", label: "Other (legacy)" },
 ];
 
 function isoDate(d: Date): string {
@@ -211,6 +228,9 @@ export default function OwnerConsolePage() {
   /* ----------------------------- feedback ----------------------------- */
   const [statusFilter, setStatusFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [priorityFilter, setPriorityFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
   const [feedback, setFeedback] = useState<OwnerFeedbackResponse | null>(null);
   const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [feedbackError, setFeedbackError] = useState<{ message: string; code: string | null } | null>(null);
@@ -226,6 +246,8 @@ export default function OwnerConsolePage() {
       const p = new URLSearchParams();
       if (statusFilter !== "all") p.set("status", statusFilter);
       if (categoryFilter !== "all") p.set("category", categoryFilter);
+      if (priorityFilter !== "all") p.set("priority", priorityFilter);
+      if (appliedSearch.trim()) p.set("q", appliedSearch.trim());
       p.set("limit", "200");
       const res = await ownerFetch<OwnerFeedbackResponse>(`/api/owner/feedback?${p.toString()}`, token);
       setFeedback(res);
@@ -239,28 +261,32 @@ export default function OwnerConsolePage() {
     } finally {
       setFeedbackLoading(false);
     }
-  }, [token, statusFilter, categoryFilter]);
+  }, [token, statusFilter, categoryFilter, priorityFilter, appliedSearch]);
 
   useEffect(() => {
     void loadFeedback();
   }, [loadFeedback, feedbackNonce]);
 
-  const patchStatus = async (item: OwnerFeedbackItem, status: string) => {
+  const patchFeedback = async (item: OwnerFeedbackItem, change: { status?: string; priority?: string }) => {
     if (!token) return;
     setUpdatingId(item.id);
     setUpdateError(null);
     try {
-      const updated = await ownerFetch<OwnerFeedbackItem>(`/api/owner/feedback/${item.id}`, token, {
+      const updated = await ownerFetch<{ ok: boolean; item?: OwnerFeedbackItem }>(`/api/owner/feedback/${item.id}`, token, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify(change),
       });
+      const merged = { ...item, ...(updated?.item ?? {}), ...change };
       setFeedback((prev) => {
         if (!prev) return prev;
-        if (statusFilter !== "all" && status !== statusFilter) {
+        if (
+          (statusFilter !== "all" && merged.status !== statusFilter) ||
+          (priorityFilter !== "all" && merged.priority !== priorityFilter)
+        ) {
           return { items: prev.items.filter((x) => x.id !== item.id), total: Math.max(0, prev.total - 1) };
         }
-        return { ...prev, items: prev.items.map((x) => (x.id === item.id ? { ...x, ...(updated ?? {}), status } : x)) };
+        return { ...prev, items: prev.items.map((x) => (x.id === item.id ? { ...x, ...merged } : x)) };
       });
     } catch (err: unknown) {
       const e = errorText(err);
@@ -291,11 +317,17 @@ export default function OwnerConsolePage() {
       } else if (kind === "feedback_csv") {
         const p = new URLSearchParams({ format: "csv" });
         if (statusFilter !== "all") p.set("status", statusFilter);
+        if (categoryFilter !== "all") p.set("category", categoryFilter);
+        if (priorityFilter !== "all") p.set("priority", priorityFilter);
+        if (appliedSearch.trim()) p.set("q", appliedSearch.trim());
         path = `/api/owner/feedback/export?${p.toString()}`;
         fallback = "orthoscope_feedback.csv";
       } else {
         const p = new URLSearchParams({ format: "json" });
         if (statusFilter !== "all") p.set("status", statusFilter);
+        if (categoryFilter !== "all") p.set("category", categoryFilter);
+        if (priorityFilter !== "all") p.set("priority", priorityFilter);
+        if (appliedSearch.trim()) p.set("q", appliedSearch.trim());
         path = `/api/owner/feedback/export?${p.toString()}`;
         fallback = "orthoscope_feedback.json";
       }
@@ -528,6 +560,9 @@ export default function OwnerConsolePage() {
                         <Stat label="Engaged sessions" value={analytics.totals.engaged_sessions} hint="4+ events, 30 s+ activity, or a marked engagement event." />
                         <Stat label="Engagement rate" value={fmtRate(analytics.totals.engagement_rate)} hint="Engaged sessions divided by all sessions." />
                         <Stat label="Avg engaged session" value={fmtSeconds(analytics.totals.avg_engaged_session_seconds)} hint="Mean visible time from session_end reports." />
+                        <Stat label="Median active time" value={fmtSeconds(analytics.totals.median_engaged_session_seconds)} hint="Median visible time for the same sessions that sent a session_end duration." />
+                        <Stat label="Time to first interaction" value={fmtSeconds(analytics.totals.time_to_first_interaction_seconds)} hint="Median seconds from the first recorded event to the first non-page-view action." />
+                        <Stat label="Quiz accuracy" value={fmtRate(analytics.totals.quiz_accuracy)} hint={`${fmtInt(analytics.totals.quiz_correct_answers ?? 0)} correct, ${fmtInt(analytics.totals.quiz_incorrect_answers ?? 0)} incorrect answers with a recorded outcome.`} />
                         <Stat label="Imaging interactions" value={analytics.totals.imaging_interactions ?? 0} hint="Slice/plane/view changes, rendered images, overlays and workspace actions." />
                         <Stat label="Lessons started" value={analytics.totals.lessons_started_sessions ?? 0} hint="Sessions that opened or answered a lesson." />
                         <Stat label="Lessons completed" value={analytics.totals.lessons_completed_sessions ?? 0} hint="Sessions with a completed knowledge check." />
@@ -547,7 +582,7 @@ export default function OwnerConsolePage() {
                           <Panel
                             className="xl:col-span-7"
                             title="Visitor funnel"
-                            subtitle="Five stages: homepage visit → first image rendered → first intentional imaging interaction → first lesson started → first lesson completed. Each stage counts anonymous browser-tab sessions with at least one qualifying event in this range. Stages are not required to happen in order, and these are sessions, not verified people."
+                            subtitle="Eight stages: website opened → exploration started → medical image intentionally opened → structure identified → comparison or lesson started → quiz attempted → lesson completed → feedback submitted. Each stage counts anonymous browser-tab sessions with at least one qualifying event in this range. Stages need not happen in order, and later stages can exceed earlier ones when visitors take another route. These are sessions, not verified people."
                             padded={false}
                           >
                             <div className="scroll-thin overflow-x-auto">
@@ -557,7 +592,7 @@ export default function OwnerConsolePage() {
                                     <th scope="col" className="px-4 py-2 font-semibold">Stage</th>
                                     <th scope="col" className="px-4 py-2 text-right font-semibold">Sessions</th>
                                     <th scope="col" className="px-4 py-2 text-right font-semibold">Share of sessions</th>
-                                    <th scope="col" className="px-4 py-2 text-right font-semibold">Share of homepage</th>
+                                    <th scope="col" className="px-4 py-2 text-right font-semibold">Share of stage 1</th>
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -572,9 +607,9 @@ export default function OwnerConsolePage() {
                                         {f.share_of_sessions === null || f.share_of_sessions === undefined ? "—" : `${Math.round(f.share_of_sessions * 100)}%`}
                                       </td>
                                       <td className="tnum px-4 py-2 text-right font-mono text-muted">
-                                        {(f as { share_of_homepage?: number | null }).share_of_homepage === null || (f as { share_of_homepage?: number | null }).share_of_homepage === undefined
+                                        {f.share_of_first_stage === null || f.share_of_first_stage === undefined
                                           ? "—"
-                                          : `${Math.round(((f as { share_of_homepage?: number | null }).share_of_homepage ?? 0) * 100)}%`}
+                                          : `${Math.round(f.share_of_first_stage * 100)}%`}
                                       </td>
                                     </tr>
                                   ))}
@@ -582,7 +617,7 @@ export default function OwnerConsolePage() {
                               </table>
                             </div>
                             <p className="border-t border-line px-4 py-2.5 text-[11px] leading-relaxed text-muted">
-                              A session can reach a later stage without an earlier one (for example a visitor who starts with a lesson). Automated tests and opted-out browsers are never counted. No IP addresses or personal data are stored.
+                              A session can reach a later stage without an earlier one (for example a visitor who starts with a lesson). Automated page renders and hover alone never count as structure identification, and only a boolean correctness flag is stored for quiz accuracy. Automated tests and opted-out browsers are never counted. No IP addresses or personal data are stored.
                             </p>
                           </Panel>
                           <Panel className="xl:col-span-5" title="Feature activity" subtitle="Accepted event counts in this range. Events, not unique people.">
@@ -601,6 +636,67 @@ export default function OwnerConsolePage() {
                           </Panel>
                         </div>
                       )}
+
+                      {(analytics.top_structures?.length || analytics.top_lessons?.length || analytics.versions?.length) ? (
+                        <div className="grid gap-5 xl:grid-cols-3">
+                          <Panel title="Most selected structures" subtitle="Structure selections on annotated images, volumes and anatomy pages. Events, not people." padded={false}>
+                            {analytics.top_structures?.length ? (
+                              <ul className="divide-y divide-line text-[12.5px]">
+                                {analytics.top_structures.slice(0, 10).map((row) => (
+                                  <li key={row.structure} className="flex items-center justify-between gap-3 px-4 py-2">
+                                    <span className="truncate font-mono text-[11.5px] text-ink">{row.structure}</span>
+                                    <span className="tnum font-mono text-muted">{fmtInt(row.events)}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p className="px-4 py-3 text-[12.5px] text-muted">No structure selections recorded in this range.</p>
+                            )}
+                          </Panel>
+                          <Panel title="Most popular lessons" subtitle="Lesson views and completions from lesson events." padded={false}>
+                            {analytics.top_lessons?.length ? (
+                              <ul className="divide-y divide-line text-[12.5px]">
+                                {analytics.top_lessons.slice(0, 10).map((row) => (
+                                  <li key={row.lesson} className="flex items-center justify-between gap-3 px-4 py-2">
+                                    <span className="truncate font-mono text-[11.5px] text-ink">{row.lesson}</span>
+                                    <span className="tnum font-mono text-muted">{fmtInt(row.viewed)} viewed · {fmtInt(row.completed)} completed</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p className="px-4 py-3 text-[12.5px] text-muted">No lesson events recorded in this range.</p>
+                            )}
+                          </Panel>
+                          <Panel title="Content versions" subtitle="Event metadata version (v) and feedback client version. Older events are unversioned." padded={false}>
+                            {analytics.versions?.length ? (
+                              <div className="scroll-thin overflow-x-auto">
+                                <table className="w-full border-collapse text-left text-[12px]">
+                                  <thead className="bg-surface2 font-mono text-[10px] uppercase tracking-wide text-faint">
+                                    <tr>
+                                      <th scope="col" className="px-4 py-2 font-semibold">Version</th>
+                                      <th scope="col" className="px-4 py-2 text-right font-semibold">Events</th>
+                                      <th scope="col" className="px-4 py-2 text-right font-semibold">Sessions</th>
+                                      <th scope="col" className="px-4 py-2 text-right font-semibold">Feedback</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {analytics.versions.map((row) => (
+                                      <tr key={row.version} className="border-t border-line">
+                                        <td className="px-4 py-2 font-mono text-[11.5px] text-ink">{row.version}</td>
+                                        <td className="tnum px-4 py-2 text-right font-mono text-muted">{fmtInt(row.events)}</td>
+                                        <td className="tnum px-4 py-2 text-right font-mono text-muted">{fmtInt(row.sessions)}</td>
+                                        <td className="tnum px-4 py-2 text-right font-mono text-muted">{fmtInt(row.feedback)}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            ) : (
+                              <p className="px-4 py-3 text-[12.5px] text-muted">No versioned events recorded in this range.</p>
+                            )}
+                          </Panel>
+                        </div>
+                      ) : null}
 
                       {analytics.definitions && Object.keys(analytics.definitions).length > 0 && (
                         <details className="rounded-md border border-line bg-surface px-4 py-3 sm:px-5">
@@ -795,6 +891,39 @@ export default function OwnerConsolePage() {
                           ))}
                         </SelectInput>
                       </Field>
+                      <Field label="Priority" htmlFor="fb-priority-filter">
+                        <SelectInput id="fb-priority-filter" value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="w-[130px]">
+                          <option value="all">All priorities</option>
+                          {PRIORITY_OPTIONS.map((x) => (
+                            <option key={x.value} value={x.value}>
+                              {x.label}
+                            </option>
+                          ))}
+                        </SelectInput>
+                      </Field>
+                      <Field label="Search" htmlFor="fb-search">
+                        <form
+                          className="flex items-center gap-1.5"
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            setAppliedSearch(searchQuery);
+                            setFeedbackNonce((n) => n + 1);
+                          }}
+                        >
+                          <TextInput
+                            id="fb-search"
+                            type="search"
+                            value={searchQuery}
+                            maxLength={120}
+                            placeholder="message, page, version"
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="h-8 w-[190px] text-xs"
+                          />
+                          <Button type="submit" size="sm" variant="secondary">
+                            Search
+                          </Button>
+                        </form>
+                      </Field>
                       <Button size="sm" variant="secondary" onClick={() => setFeedbackNonce((n) => n + 1)}>
                         Refresh
                       </Button>
@@ -855,11 +984,21 @@ export default function OwnerConsolePage() {
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
                                   <span className="font-mono font-semibold text-ink">#{item.id}</span>
                                   <span className="rounded border border-line px-1.5 py-0.5 text-[11px] text-ink">{(CATEGORY_OPTIONS.find((c) => c.value === item.category)?.label) ?? item.category}</span>
+                                  <span
+                                    className={
+                                      item.priority === "urgent" || item.priority === "high"
+                                        ? "rounded border border-warn/60 bg-warn-soft px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink"
+                                        : "rounded border border-line px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-muted"
+                                    }
+                                  >
+                                    {item.priority || "normal"}
+                                  </span>
+                                  {item.client_version && <span className="font-mono text-[10.5px] text-faint">v{item.client_version}</span>}
                                   {item.role && <span className="text-muted">role: {item.role.replace(/_/g, " ")}</span>}
                                   {item.background && <span className="text-muted">· {item.background}</span>}
                                   <span className="font-mono text-[11px] text-faint">{fmtDateTime(item.created_at)}</span>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
                                   <label htmlFor={`status-${item.id}`} className="text-[11px] text-muted">
                                     Status
                                   </label>
@@ -867,12 +1006,28 @@ export default function OwnerConsolePage() {
                                     id={`status-${item.id}`}
                                     value={item.status}
                                     disabled={updatingId === item.id}
-                                    onChange={(e) => void patchStatus(item, e.target.value)}
-                                    className="h-8 w-[150px] text-xs"
+                                    onChange={(e) => void patchFeedback(item, { status: e.target.value })}
+                                    className="h-8 w-[140px] text-xs"
                                   >
                                     {STATUS_OPTIONS.map((s) => (
                                       <option key={s.value} value={s.value}>
                                         {s.label}
+                                      </option>
+                                    ))}
+                                  </SelectInput>
+                                  <label htmlFor={`priority-${item.id}`} className="text-[11px] text-muted">
+                                    Priority
+                                  </label>
+                                  <SelectInput
+                                    id={`priority-${item.id}`}
+                                    value={item.priority || "normal"}
+                                    disabled={updatingId === item.id}
+                                    onChange={(e) => void patchFeedback(item, { priority: e.target.value })}
+                                    className="h-8 w-[105px] text-xs"
+                                  >
+                                    {PRIORITY_OPTIONS.map((x) => (
+                                      <option key={x.value} value={x.value}>
+                                        {x.label}
                                       </option>
                                     ))}
                                   </SelectInput>

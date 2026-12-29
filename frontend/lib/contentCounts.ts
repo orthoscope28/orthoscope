@@ -8,14 +8,20 @@
  *  - "Reference images" are single normal-anatomy images. Sampled CT stacks
  *    and volumes are counted separately and are never counted as images.
  *  - "Draft outlines" are individual unreviewed outline instances on X-rays.
- *  - "Volume labels" are structure labels in one volume. A structure labelled
+ *  - "Volume labels" are structure labels in one volume. A structure labeled
  *    in two volumes counts twice as a label instance, once as a concept.
- *  - "Unique labelled structures" collapses left/right pairs and groups
+ *  - "Unique labeled structures" collapses left/right pairs and groups
  *    (ribs, vertebrae by spine region, lung lobes) into one anatomical concept.
  *  - "Externally reviewed annotations" and "reviewed cases" are zero: no
  *    clinician has reviewed any label or case for this release.
  */
-import { ANNOTATED_IMAGES, ANNOTATION_STRUCTURE_COUNT } from "./annotations";
+import {
+  ANNOTATED_IMAGES,
+  LANDMARK_IMAGES,
+  LANDMARK_STRUCTURE_COUNT,
+  OUTLINE_IMAGES,
+  OUTLINE_STRUCTURE_COUNT,
+} from "./annotations";
 import { CASES, CASE_IMAGE_COUNT } from "./cases";
 import { COMPARE_PRESETS, EXPLORE_REGIONS } from "./explore";
 import { LESSON_CATALOG } from "./lessons.data";
@@ -52,7 +58,7 @@ export function volumeConceptKey(key: string): string {
   return base;
 }
 
-const outlineConcepts = new Set(ANNOTATED_IMAGES.flatMap((image) => image.structures.map((s) => s.registryId)));
+const outlineConcepts = new Set(ANNOTATED_IMAGES.flatMap((image) => image.structures.map((s) => volumeConceptKey(s.registryId))));
 const volumeConcepts = new Set(VOLUMES.flatMap((volume) => volume.structures.map((s) => volumeConceptKey(s.key))));
 
 export const COUNTS = {
@@ -64,13 +70,17 @@ export const COUNTS = {
   stackSlices: REFERENCE_STACKS.reduce((total, stack) => total + stack.sliceCount, 0),
   regions: EXPLORE_REGIONS.length,
   labelledImages: ANNOTATED_IMAGES.length,
-  draftOutlines: ANNOTATION_STRUCTURE_COUNT,
+  outlineImages: OUTLINE_IMAGES.length,
+  landmarkImages: LANDMARK_IMAGES.length,
+  draftOutlines: OUTLINE_STRUCTURE_COUNT,
+  landmarkPoints: LANDMARK_STRUCTURE_COUNT,
+  annotationInstances: OUTLINE_STRUCTURE_COUNT + LANDMARK_STRUCTURE_COUNT,
   volumes: VOLUME_COUNT,
   ctVolumes: CT_VOLUME_COUNT,
   mriVolumes: MRI_VOLUME_COUNT,
   volumeLabels: VOLUME_LABEL_COUNT,
   labelledVolumes: VOLUME_COUNT,
-  labelInstances: ANNOTATION_STRUCTURE_COUNT + VOLUME_LABEL_COUNT,
+  labelInstances: OUTLINE_STRUCTURE_COUNT + LANDMARK_STRUCTURE_COUNT + VOLUME_LABEL_COUNT,
   uniqueLabelledStructures: new Set([...outlineConcepts, ...volumeConcepts]).size,
   threeDModels: VOLUME_MESH_COUNT,
   lessons: LESSON_CATALOG.length,

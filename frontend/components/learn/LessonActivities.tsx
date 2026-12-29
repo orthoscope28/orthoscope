@@ -786,7 +786,7 @@ export function OverlayActivity({ caps, lessonId, technical }: ActivityProps) {
         )}
         {!technical && (
           <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
-            Turn the heatmap on and move through the slices. Warm colours show regions that influenced the model score. They do not prove an
+            Turn the heatmap on and move through the slices. Warm colors show regions that influenced the model score. They do not prove an
             injury or explain whether the model was right.
           </p>
         )}
@@ -1036,7 +1036,7 @@ export function AggregationActivity({ caps, lessonId }: ActivityProps) {
 /* ------------------------------------------------------------------ modality challenge */
 
 const MODALITY_CARDS: Array<{ id: string; text: string; answer: "mri" | "ct" | "xray"; why: string }> = [
-  { id: "magnet", text: "Uses a strong magnet and radiofrequency pulses, with no ionising radiation.", answer: "mri", why: "MRI uses magnetic fields and radio waves. It does not use X-rays." },
+  { id: "magnet", text: "Uses a strong magnet and radiofrequency pulses, with no ionizing radiation.", answer: "mri", why: "MRI uses magnetic fields and radio waves. It does not use X-rays." },
   { id: "hu", text: "Measures how strongly tissue attenuates X-rays and reports values in Hounsfield units.", answer: "ct", why: "CT reconstructs X-ray attenuation values. Water is about 0 HU and air about −1000 HU." },
   { id: "projection", text: "Produces one 2D projection image of a body part, where left and right or front and back overlap.", answer: "xray", why: "A plain X-ray is a 2D projection: structures along the beam path lie on top of each other." },
   { id: "rotate", text: "A scanner rotates around the body and reconstructs cross-sectional slices.", answer: "ct", why: "CT acquires projections from many angles and reconstructs axial slices." },
@@ -1144,7 +1144,7 @@ const EVIDENCE_CLAIMS: Array<{ id: string; text: string; supported: boolean; why
   { id: "heatmap", text: "A heatmap proves where a tear is located.", supported: false, why: "A heatmap shows which input regions influenced a label score. It is not an injury map." },
   { id: "external", text: "External validation on real, licensed data is still needed before clinical claims.", supported: true, why: "Generalisation to real scans and other sites must be tested before any clinical claim." },
   { id: "generalise", text: "Scores on this small synthetic fixture generalise to real patients.", supported: false, why: "Synthetic phantoms are simpler than real anatomy and pathology. Scores do not transfer automatically." },
-  { id: "shortcuts", text: "A heatmap can reflect a dataset artefact or shortcut rather than anatomy.", supported: true, why: "Models can learn spurious cues in the data. That is one reason external review is needed." },
+  { id: "shortcuts", text: "A heatmap can reflect a dataset artifact or shortcut rather than anatomy.", supported: true, why: "Models can learn spurious cues in the data. That is one reason external review is needed." },
 ];
 
 export function EvidenceCheckActivity({ lessonId }: ActivityProps) {

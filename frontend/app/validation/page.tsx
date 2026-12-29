@@ -288,7 +288,7 @@ function ValidationInner() {
       <PageHeader
         eyebrow="Transparency and reliability"
         title="Validation"
-        subtitle="Transparent evaluation of model reliability, calibration, robustness and failure modes, organised around TRIPOD+AI reporting principles. Nothing here establishes clinical validity."
+        subtitle="Transparent evaluation of model reliability, calibration, robustness and failure modes, organized around TRIPOD+AI reporting principles. Nothing here establishes clinical validity."
       />
 
       {loading && <LoadingBlock rows={6} label="Loading validation summary" />}

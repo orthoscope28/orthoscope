@@ -261,7 +261,7 @@ def test_schema_migration_preserves_existing_rows(tmp_path):
     con.close()
 
     db = Database(path)
-    assert db.schema_version() == 3
+    assert db.schema_version() == 4
     items = db.list_feedback()["items"]
     assert len(items) == 1
     assert items[0]["message"] == "Legacy feedback message that must survive."
@@ -277,7 +277,7 @@ def test_schema_migration_preserves_existing_rows(tmp_path):
 
     # Re-opening the database is idempotent and keeps all data.
     db2 = Database(path)
-    assert db2.schema_version() == 3
+    assert db2.schema_version() == 4
     assert db2.count_feedback() == 2
     # The legacy event is from January 2026, outside the default last-30-days window; the new deduplicated event is today.
     assert db2.owner_analytics()["totals"]["events_total"] == 1

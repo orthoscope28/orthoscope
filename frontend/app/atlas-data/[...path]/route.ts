@@ -1,7 +1,7 @@
 /**
  * Private full-app route for atlas assets (removed from static exports).
  *
- * Only the manifest, verified preview packs and allowlisted licence notices are
+ * Only the manifest, verified preview packs and allowlisted license notices are
  * served. Packs are sent as opaque `application/octet-stream` bytes with no
  * `Content-Encoding` header, so the browser verifies the SHA-256 of the gzip
  * container before it decompresses anything. Unknown paths return 404.

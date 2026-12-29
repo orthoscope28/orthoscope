@@ -379,10 +379,15 @@ def test_owner_analytics_funnel_definitions_and_dedupe(demo_env):
     data = client.app.state.services.analytics.owner_analytics(None, None)
     funnel = {f["step"]: f for f in data["funnel"]}
     assert list(funnel) == [
-        "homepage_visit", "first_image_rendered", "first_imaging_interaction", "lesson_started", "lesson_completed",
+        "website_opened", "exploration_started", "image_opened", "structure_identified",
+        "comparison_or_lesson_started", "quiz_attempted", "lesson_completed", "feedback_submitted",
     ]
-    assert all(step["sessions"] == 1 for step in funnel.values())
-    assert funnel["first_image_rendered"]["share_of_homepage"] == 1.0
+    counts = {key: step["sessions"] for key, step in funnel.items()}
+    assert counts == {
+        "website_opened": 1, "exploration_started": 1, "image_opened": 1, "structure_identified": 0,
+        "comparison_or_lesson_started": 1, "quiz_attempted": 0, "lesson_completed": 1, "feedback_submitted": 0,
+    }
+    assert funnel["exploration_started"]["share_of_first_stage"] == 1.0
     assert data["activity"]["verified_overlay_viewed"] == 1 and data["activity"]["comparison_opened"] == 1
     assert data["activity"]["tour_started"] == 1 and data["activity"]["tour_completed"] == 1
     assert data["totals"]["tour_sessions_completed"] == 1

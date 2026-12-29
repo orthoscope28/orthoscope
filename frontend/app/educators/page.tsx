@@ -12,6 +12,10 @@ import { ANATOMY_EDUCATION } from "@/lib/anatomyEducation";
 import { LESSON_CATALOG } from "@/lib/lessons.data";
 import { COUNTS } from "@/lib/contentCounts";
 import { SITE_CREATOR, SITE_LAST_UPDATED, SITE_VERSION } from "@/lib/site";
+import { ANNOTATION_IMAGE_COUNT } from "@/lib/annotations";
+import reviewSummary from "@/lib/reviewRegisterSummary.json";
+import AssignmentBuilder from "@/components/educators/AssignmentBuilder";
+import ClassroomPresenter from "@/components/educators/ClassroomPresenter";
 
 const COLLECTIONS = [
   {
@@ -42,7 +46,7 @@ const COLLECTIONS = [
       { href: "/reference?image=cervical-spine-ap", label: "Cervical spine: AP view" },
       { href: "/reference?image=cervical-spine-lateral", label: "Cervical spine: lateral view" },
     ],
-    prompt: "Use the Anatomy Explorer to open a structure, then compare what each projection shows and what overlaps.",
+    prompt: "Use Explore or the Anatomy Explorer to open a structure, then compare what each projection shows and what overlaps.",
   },
   {
     id: "ct-cross-sections",
@@ -110,7 +114,7 @@ const ACTIVITIES = [
     title: "Classroom image review: views, limits and language",
     steps: [
       "In pairs, compare AP and lateral views of the knee or cervical spine using the two tabs or browser list.",
-      "Write one accurate caption and one statement the image cannot support. Check the source and licence panel.",
+      "Write one accurate caption and one statement the image cannot support. Check the source and license panel.",
       "Present the pair of images to the class and explain why neither image is a diagnosis.",
     ],
     links: [
@@ -138,13 +142,14 @@ const ACTIVITIES = [
 
 const REVIEW_COUNTS = [
   { label: "Reference images", value: REFERENCE_IMAGES.length, note: `${COUNTS.xrayImages} X-rays + ${COUNTS.mriImages} MRI + ${COUNTS.ctSliceImages} CT slices` },
-  { label: "CT stacks", value: REFERENCE_STACKS.length, note: "40 sampled slices each" },
-  { label: "Labelled volumes", value: COUNTS.volumes, note: `${COUNTS.volumeLabels} dataset labels · ${COUNTS.threeDModels} 3D surfaces` },
+  { label: "CT stacks", value: REFERENCE_STACKS.length, note: `${COUNTS.stackSlices} sampled slices in total` },
+  { label: "Labeled volumes", value: COUNTS.volumes, note: `${COUNTS.volumeLabels} dataset labels · ${COUNTS.threeDModels} 3D surfaces` },
   { label: "Documented cases", value: COUNTS.cases, note: `${COUNTS.caseImages} images, kept apart from normal anatomy` },
-  { label: "Anatomy entries", value: Object.keys(ANATOMY_EDUCATION).length, note: "41 have a viewable example" },
+  { label: "Anatomy entries", value: Object.keys(ANATOMY_EDUCATION).length, note: "Each with a viewable example or a clear no-example status" },
   { label: "Lessons", value: LESSON_CATALOG.length, note: "Each with activity and knowledge check" },
+  { label: "Draft annotation sets", value: ANNOTATION_IMAGE_COUNT, note: `${COUNTS.draftOutlines} outline + ${COUNTS.landmarkPoints} landmark instances, all unreviewed` },
 ];
-const REVIEW_TOTAL = REVIEW_COUNTS.reduce((sum, item) => sum + item.value, 0);
+const REVIEW_TOTAL = reviewSummary.total;
 
 export default function EducatorsPage() {
   usePageView("educators");
@@ -161,15 +166,15 @@ export default function EducatorsPage() {
   };
 
   const citation = `${SITE_CREATOR}. (2026). OrthoScope: Interactive Musculoskeletal Imaging (Version ${SITE_VERSION}) [Computer software and educational resource]. Independent education and research initiative.`;
-  const lessonExample = "https://orthoscope-education-y65uyy.freebuff.site/learn#planes";
-  const imageExample = "https://orthoscope-education-y65uyy.freebuff.site/reference?stack=chest-ct&slice=12";
+  const lessonExample = "https://orthoscope-2-web-preview.onrender.com/learn#planes";
+  const imageExample = "https://orthoscope-2-web-preview.onrender.com/reference?stack=chest-ct&slice=12";
 
   return (
     <div className="mx-auto max-w-[1120px] space-y-10">
       <PageHeader
         eyebrow="Educators · physicians · reviewers"
         title="Use OrthoScope for teaching and review"
-        subtitle="Ready-to-use teaching collections, classroom activities, shareable links and a structured medical-review packet. Free, no account, no patient uploads and no invented reviewers."
+        subtitle="Build a custom assignment, present images in classroom mode, share links and QR codes, print worksheets and use a structured medical-review packet. Free, no account, no patient uploads and no invented reviewers."
         actions={
           <>
             <Link href="/reference">
@@ -189,18 +194,24 @@ export default function EducatorsPage() {
       <Callout tone="warn" title="Education only — not a diagnostic tool" icon={<ShieldAlert size={16} aria-hidden />}>
         <p>
           OrthoScope is not a medical device and gives no diagnosis, injury grade or treatment advice. Public reference images are
-          normal-anatomy examples from Wikimedia Commons and are not medically reviewed here. The model exercise uses synthetic knee MRI
-          phantoms only. Do not ask students to send patient images or medical records.
+          normal-anatomy examples; documented cases are pathology examples kept in a separate section. Both come from Wikimedia Commons
+          and other open sources and are not medically reviewed here. The model exercise uses clearly labeled simulated knee MRI exams
+          only. Do not ask students to send patient images or medical records.
         </p>
       </Callout>
+
+      <AssignmentBuilder />
+
+      <ClassroomPresenter />
 
       {/* ---------------------------------------------------- Teaching collections */}
       <section id="teaching-collections" className="scroll-mt-20 border-t border-line pt-7">
         <div className="eyebrow mb-1">Ready-to-use teaching collections</div>
-        <h2 className="font-display text-[26px] font-semibold leading-snug text-ink">Five short pathways through the platform</h2>
+        <h2 className="font-display text-[26px] font-semibold leading-snug text-ink">Five ready-to-use teaching collections</h2>
         <p className="mt-1.5 max-w-3xl text-[13px] leading-relaxed text-muted">
           Each collection links directly to an image, a CT slice or a lesson. Links open exactly that item, so you can share one link in a
-          slide deck or class page. No sign-in is needed.
+          slide deck or class page. No sign-in is needed. For a custom collection with questions and a printable worksheet, use the
+          assignment builder above.
         </p>
         <div className="mt-4 divide-y divide-line border-y border-line">
           {COLLECTIONS.map((collection, index) => (
@@ -287,7 +298,7 @@ export default function EducatorsPage() {
             </ul>
             <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
               Anatomy links use <code className="font-mono text-[11px]">/anatomy?structure=&lt;id&gt;</code>. Individual reference images include
-              their full citation and licence in the detail panel.
+              their full citation and license in the detail panel.
             </p>
           </Panel>
 
@@ -304,10 +315,10 @@ export default function EducatorsPage() {
                 {copied === "cite" ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />} {copied === "cite" ? "Citation copied" : "Copy citation"}
               </button>
               <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
-                Cite individual images with the author, title, Wikimedia Commons, licence and source link shown on each Reference images entry.
+                Cite individual images with the author, title, Wikimedia Commons, license and source link shown on each Reference images entry.
                 This site is not a peer-reviewed publication. See{" "}
-                <Link href="/about#cite" className="font-medium text-accent hover:underline">
-                  About → Cite this work
+                <Link href="/about#credits" className="font-medium text-accent hover:underline">
+                  About → Credits and citation
                 </Link>
                 .
               </p>
@@ -317,15 +328,15 @@ export default function EducatorsPage() {
                 <li className="flex items-start gap-2">
                   <Printer size={14} className="mt-0.5 shrink-0 text-teal" aria-hidden />
                   <span>
-                    Use the <span className="font-medium text-ink">Print worksheet</span> button on any Learn lesson for a clean printable sheet
-                    with writing space.
+                    Build a collection above and choose <span className="font-medium text-ink">Printable page</span> for a clean worksheet
+                    with writing space for every knowledge check. The Learn page also has a <span className="font-medium text-ink">Practice &amp; worksheet</span> tab.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <FileCheck2 size={14} className="mt-0.5 shrink-0 text-teal" aria-hidden />
                   <span>
-                    Use <span className="font-medium text-ink">Full screen</span> in the Reference viewer or the workspace display controls for
-                    projection. Press <kbd className="rounded border border-line px-1 font-mono text-[10px]">Esc</kbd> to leave full screen.
+                    Use <span className="font-medium text-ink">Classroom mode</span> above to hide and reveal labels, ask a highlighted-structure
+                    question, project in fullscreen and reveal the answer. Press <kbd className="rounded border border-line px-1 font-mono text-[10px]">Esc</kbd> to leave fullscreen.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -347,12 +358,14 @@ export default function EducatorsPage() {
         <h2 className="font-display text-[26px] font-semibold leading-snug text-ink">A structured review workflow for clinicians and educators</h2>
         <div className="mt-2 max-w-3xl space-y-2 text-[13px] leading-relaxed text-muted">
           <p>
-            Every public reference image, anatomy entry and lesson is listed in one register with a stable ID, content version, route, source
-            and licence. The register is ready for a qualified reviewer to check one item at a time.
+            Every public reference image, CT stack, labeled volume, documented case, anatomy entry, draft annotation set and lesson is listed
+            in one register with a stable ID, content version, route, source and license. The register is grouped by content type and is ready
+            for a qualified reviewer to check one item at a time.
           </p>
           <p className="rounded border border-warn/40 bg-warn-soft px-3 py-2 text-[12.5px] text-ink">
-            <span className="font-semibold">Current status: no content has qualified medical review.</span> All {REVIEW_TOTAL} items are recorded as{" "}
-            <code className="font-mono text-[11px]">not_reviewed</code>. No reviewer names, qualifications or endorsements are invented or displayed.
+            <span className="font-semibold">Current status: no content has qualified medical review.</span> All {REVIEW_TOTAL} register rows are
+            recorded in the review workflow, starting at <code className="font-mono text-[11px]">unreviewed</code>. Cases and pretrained-model
+            outputs are clearly labeled as documented examples, not local review. No reviewer names, qualifications or endorsements are invented or displayed.
           </p>
         </div>
 
@@ -392,23 +405,23 @@ export default function EducatorsPage() {
           <Panel title="How the review works">
             <ol className="space-y-2 text-[12.5px] leading-relaxed text-muted">
               <li><span className="font-medium text-ink">1. Open.</span> Use the route in the register or the items linked above.</li>
-              <li><span className="font-medium text-ink">2. Check.</span> Compare the caption, view label, licence, description, caveat and broad structure links with the source page and standard references.</li>
-              <li><span className="font-medium text-ink">3. Record.</span> Enter your name, qualifications, review date and one decision: <code className="font-mono text-[11px]">approved</code>, <code className="font-mono text-[11px]">corrections_required</code> or <code className="font-mono text-[11px]">reject</code>.</li>
+              <li><span className="font-medium text-ink">2. Check.</span> Compare the caption, view label, license, description, caveat and broad structure links with the source page and standard references. For draft outlines and landmarks, check the boundary or point position, structure name and laterality.</li>
+              <li><span className="font-medium text-ink">3. Record.</span> Enter your initials, qualifications, review date, content version and one workflow state: <code className="font-mono text-[11px]">reviewed</code>, <code className="font-mono text-[11px]">changes_requested</code>, <code className="font-mono text-[11px]">revised</code> or <code className="font-mono text-[11px]">superseded</code> (keep the earlier record).</li>
               <li><span className="font-medium text-ink">4. Return.</span> Send the completed CSV through the channel where you received the packet. Do not edit the public build directly.</li>
             </ol>
           </Panel>
           <Panel title="What reviewers should know">
             <ul className="space-y-2 text-[12.5px] leading-relaxed text-muted">
               <li>Structure links are broad navigation labels, not radiological annotations, measurements or findings.</li>
-              <li>Public reference images are not DICOM, show no model output and are not disease-labelled.</li>
-              <li>The 3 model exams are synthetic knee MRI phantoms; their metrics and heatmaps are not clinical evidence.</li>
+              <li>Public reference images are not DICOM and show no model output. Reference images are normal examples; documented cases are pathology examples described by their source and kept separately.</li>
+              <li>The model workspace uses three clearly labeled simulated knee MRI exams; its metrics and heatmaps are not clinical evidence.</li>
               <li>Do not send patient information, records or images. Feedback is private to the project owner and is not clinical validation.</li>
               <li>A reviewer&apos;s name is never published without written permission and is never used to imply endorsement.</li>
             </ul>
             <p className="mt-2.5 text-[11.5px] leading-relaxed text-muted">
               Content version {SITE_VERSION} · last updated {SITE_LAST_UPDATED}. See{" "}
-              <Link href="/about#limitations" className="font-medium text-accent hover:underline">
-                limitations
+              <Link href="/about#methods" className="font-medium text-accent hover:underline">
+                methods and limitations
               </Link>{" "}
               and{" "}
               <Link href="/about#methods" className="font-medium text-accent hover:underline">
@@ -428,7 +441,7 @@ export default function EducatorsPage() {
           computer-generated knee MRI exams. Use it to show why a heatmap is not an injury map, or to inspect how slice selection and
           aggregation affect a synthetic experiment. See the{" "}
           <Link href="/about#methods" className="font-medium text-accent hover:underline">methods</Link>,{" "}
-          <Link href="/about#limitations" className="font-medium text-accent hover:underline">limitations</Link> and{" "}
+          <Link href="/about#methods" className="font-medium text-accent hover:underline">limitations</Link> and{" "}
           <Link href="/research/model-comparison" className="font-medium text-accent hover:underline">matched comparison</Link>.
         </p>
         <p className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.08em] text-faint">

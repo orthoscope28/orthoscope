@@ -26,7 +26,7 @@ function clamp(v: number, lo: number, hi: number): number {
 
 /**
  * Read-only slice renderer for lessons: grayscale phantom slice, optional
- * Grad-CAM heatmap layer (jet colours, transparent where heat = 0), always
+ * Grad-CAM heatmap layer (jet colors, transparent where heat = 0), always
  * fitted inside a square dark stage. Interaction lives in separate buttons,
  * range and number inputs so keyboard and assistive-technology users have
  * non-drag alternatives.
@@ -175,7 +175,7 @@ export function SliceCanvas({ volume, slice, overlay, overlayOn, overlayOpacity 
 
 /**
  * Original schematic used only when no stored model explanation exists on this
- * server. It is explicitly labelled as a concept drawing, not a scan or model output.
+ * server. It is explicitly labeled as a concept drawing, not a scan or model output.
  */
 export function ConceptualOverlay() {
   return (
@@ -183,7 +183,7 @@ export function ConceptualOverlay() {
       <svg
         viewBox="0 0 200 200"
         role="img"
-        aria-label="Conceptual schematic: a grey simulated phantom outline with an orange blob that represents a simulated model-sensitivity region. Not a patient image and not real model output."
+        aria-label="Conceptual schematic: a gray simulated phantom outline with an orange blob that represents a simulated model-sensitivity region. Not a patient image and not real model output."
         className="block h-full w-full"
       >
         <defs>

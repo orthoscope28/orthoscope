@@ -53,16 +53,16 @@ export function mergePrSeries(series: Array<{ key: string; recall: number[]; pre
   });
 }
 
-/** Merge calibration bins on shared bin centres; includes an ideal diagonal series "ideal". */
+/** Merge calibration bins on shared bin centers; includes an ideal diagonal series "ideal". */
 export function mergeCalibrationSeries(series: Array<{ key: string; bins: CalibrationBin[] }>): ChartRow[] {
-  const centres = new Set<number>([0, 1]);
+  const centers = new Set<number>([0, 1]);
   for (const s of series) {
     for (const b of s.bins ?? []) {
       const mid = Number(((b.lo + b.hi) / 2).toFixed(3));
-      if (Number.isFinite(mid)) centres.add(mid);
+      if (Number.isFinite(mid)) centers.add(mid);
     }
   }
-  const sorted = Array.from(centres).sort((a, b) => a - b);
+  const sorted = Array.from(centers).sort((a, b) => a - b);
   return sorted.map((x) => {
     const row: ChartRow = { x, ideal: x };
     for (const s of series) {
@@ -76,7 +76,7 @@ export function mergeCalibrationSeries(series: Array<{ key: string; bins: Calibr
   });
 }
 
-/** Convert a list of labelled series into a wide row array keyed by a shared categorical x (e.g. epoch). */
+/** Convert a list of labeled series into a wide row array keyed by a shared categorical x (e.g. epoch). */
 export function pivotSeries(rows: ChartRow[], xKey: string, series: Array<{ key: string; label: string; value: (row: ChartRow) => number | null }>): ChartRow[] {
   return rows.map((r) => {
     const out: ChartRow = { [xKey]: r[xKey] };

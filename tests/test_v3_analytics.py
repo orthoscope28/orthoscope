@@ -54,6 +54,7 @@ def test_v3_funnel_presets_and_metrics(demo_env):
         dict(event="first_slice_changed", surface="workspace", session_id="A", event_id="a3", path="/workspace", case_key="synthetic-mrnet-quick:test:151"),
         dict(event="lesson_viewed", surface="learn", session_id="A", event_id="a4", path="/learn", meta={"lesson": "slices"}, campaign="direct"),
         dict(event="lesson_completed", surface="learn", session_id="A", event_id="a5", path="/learn", meta={"lesson": "slices"}, duration_ms=42000, campaign="direct"),
+        dict(event="structure_selected", surface="explore", session_id="A", event_id="a6", path="/explore", meta={"registry": "knee_joint", "structure": "patella-draft"}, campaign="direct"),
         dict(event="page_view", surface="overview", session_id="B", event_id="b1", path="/", device="mobile", campaign="search"),
         dict(event="lesson_viewed", surface="learn", session_id="C", event_id="c1", path="/learn", meta={"lesson": "overlay"}, device="tablet"),
         dict(event="practice_answered", surface="learn", session_id="C", event_id="c2", path="/learn", meta={"lesson": "overlay"}),
@@ -72,16 +73,28 @@ def test_v3_funnel_presets_and_metrics(demo_env):
     assert t["imaging_interactions"] >= 1
     funnel = {f["step"]: f["sessions"] for f in s["funnel"]}
     assert funnel == {
-        "homepage_visit": 2, "first_image_rendered": 1, "first_imaging_interaction": 1,
-        "lesson_started": 2, "lesson_completed": 1,
+        "website_opened": 2,
+        "exploration_started": 2,
+        "image_opened": 1,
+        "structure_identified": 1,
+        "comparison_or_lesson_started": 2,
+        "quiz_attempted": 1,
+        "lesson_completed": 1,
+        "feedback_submitted": 0,
     }
-    assert s["funnel"][0]["share_of_homepage"] == 1.0
+    assert s["funnel"][0]["share_of_first_stage"] == 1.0
+    assert s["totals"]["median_engaged_session_seconds"] == 42.0
+    assert s["totals"]["time_to_first_interaction_seconds"] == 0.0
+    assert s["totals"]["quiz_accuracy"] is None  # this answer carried no correct/incorrect flag
+    assert any(row["lesson"] == "slices" and row["viewed"] == 1 and row["completed"] == 1 for row in s["top_lessons"])
+    assert any(row["structure"] == "knee_joint" and row["events"] == 1 for row in s["top_structures"])
+    assert s["versions"][0]["version"] == "unversioned" and s["versions"][0]["events"] == 9
     assert s["lessons"]["started_events"] == 2 and s["lessons"]["completed_events"] == 1
     assert s["lessons"]["quiz_answer_events"] == 1
     assert s["tutorial"]["completion_rate"] is None
     assert {"device": "desktop", "events": 1} in s["top_devices"]
     refs = {r["campaign"]: r["events"] for r in s["referral_sources"]}
-    assert refs["direct"] == 3 and refs["search"] == 1
+    assert refs["direct"] == 4 and refs["search"] == 1
     # Active sessions by period are distinct session counts.
     assert s["daily"][-1]["active_sessions"] >= 1
     assert s["weekly"][-1]["active_sessions"] == 3 and s["monthly"][-1]["active_sessions"] == 3
@@ -89,7 +102,7 @@ def test_v3_funnel_presets_and_metrics(demo_env):
     for preset in ("today", "7d", "30d", "90d", "all"):
         r = c.get("/api/owner/analytics", headers=h, params={"preset": preset})
         assert r.status_code == 200 and r.json()["range"]["preset"] == preset
-        assert r.json()["totals"]["events_total"] == 8
+        assert r.json()["totals"]["events_total"] == 9
     fut = c.get("/api/owner/analytics", headers=h, params={"from": "2099-01-01", "to": "2099-01-02"}).json()
     assert fut["totals"]["events_total"] == 0
     # Aggregate CSV includes new sections.
@@ -97,12 +110,12 @@ def test_v3_funnel_presets_and_metrics(demo_env):
     assert r.status_code == 200
     rows = list(csv.reader(io.StringIO(r.text)))
     sections = {row[0] for row in rows if row}
-    assert {"total", "funnel", "weekly", "monthly", "top_case", "top_device", "referral_source", "lessons", "errors"} <= sections
+    assert {"total", "funnel", "weekly", "monthly", "top_case", "top_device", "top_structure", "top_lesson", "version", "referral_source", "lessons", "errors"} <= sections
     assert any(row[0] == "total" and row[1] == "unique_visitors_estimate" and row[2] == "3" for row in rows)
     # Events CSV carries the new columns and no raw address.
     r = c.get("/api/owner/events/export", headers=h, params={"format": "csv", "preset": "today"})
     erows = list(csv.DictReader(io.StringIO(r.text)))
-    assert len(erows) == 8 and "case_key" in erows[0] and "device" in erows[0]
+    assert len(erows) == 9 and "case_key" in erows[0] and "device" in erows[0]
     assert "testclient" not in r.text
 
 

@@ -13,7 +13,13 @@
  */
 import raw from "./annotations.json";
 
-export type AnnotationMethod = "manual-trace-ai-assisted" | "computer-assisted-contour" | "expert-annotated" | string;
+export type AnnotationMethod =
+  | "manual-trace-ai-assisted"
+  | "computer-assisted-contour"
+  | "manual-landmark-unreviewed"
+  | "expert-annotated"
+  | string;
+export type AnnotationKind = "outline" | "landmark";
 
 export interface AnnotationStructure {
   id: string;
@@ -25,6 +31,9 @@ export interface AnnotationStructure {
   certainty: "draft" | "reviewed" | string;
   overlap: boolean;
   method: AnnotationMethod;
+  kind?: AnnotationKind;
+  /** Single source-image pixel coordinate for a point landmark. */
+  point?: [number, number];
   labelAnchor?: [number, number];
   points: Array<[number, number]>;
 }
@@ -68,11 +77,35 @@ export function annotationStructureById(imageId: string, structureId: string): A
 
 export const ANNOTATED_IMAGE_IDS: string[] = ANNOTATED_IMAGES.map((image) => image.imageId);
 export const ANNOTATION_STRUCTURE_COUNT = ANNOTATED_IMAGES.reduce((total, image) => total + image.structures.length, 0);
+export const OUTLINE_IMAGES: AnnotationImage[] = ANNOTATED_IMAGES.filter((image) =>
+  image.structures.some((s) => !isLandmark(s)),
+);
+export const LANDMARK_IMAGES: AnnotationImage[] = ANNOTATED_IMAGES.filter((image) =>
+  image.structures.some((s) => isLandmark(s)),
+);
+export const OUTLINE_STRUCTURE_COUNT = OUTLINE_IMAGES.reduce(
+  (total, image) => total + image.structures.filter((s) => !isLandmark(s)).length,
+  0,
+);
+export const LANDMARK_STRUCTURE_COUNT = LANDMARK_IMAGES.reduce(
+  (total, image) => total + image.structures.filter((s) => isLandmark(s)).length,
+  0,
+);
 /** Number of distinct image-anatomy pairs with a draft outline (the honest label count). */
 export const ANNOTATION_PAIR_COUNT = ANNOTATION_STRUCTURE_COUNT;
 export const ANNOTATION_IMAGE_COUNT = ANNOTATED_IMAGES.length;
 
+export function isLandmark(structure: AnnotationStructure): boolean {
+  return structure.kind === "landmark" && Array.isArray(structure.point);
+}
+
+export function annotationKindLabel(structure: AnnotationStructure): string {
+  if (structure.certainty === "reviewed") return isLandmark(structure) ? "Reviewed landmark point" : "Reviewed outline";
+  return isLandmark(structure) ? "Draft landmark point · not medically reviewed" : "Draft outline · not medically reviewed";
+}
+
 export function annotationMethodLabel(method: AnnotationMethod): string {
+  if (method === "manual-landmark-unreviewed") return "Draft point landmark";
   if (method === "expert-annotated") return "Expert annotation";
   if (method === "manual-trace-ai-assisted") return "Draft outline (traced with AI help)";
   if (method === "computer-assisted-contour") return "Draft outline (computer-assisted contour)";
@@ -93,17 +126,40 @@ export function pointInPolygon(x: number, y: number, points: Array<[number, numb
   return inside;
 }
 
-/** Return the topmost structure under a point. Later outlines draw on top (for example patella over femur). */
+/** Nearest landmark within a generous touch/click radius, in source-image pixels. */
+export function landmarkAtPoint(
+  image: AnnotationImage,
+  x: number,
+  y: number,
+  radius = Math.max(image.width, image.height) * 0.05,
+): AnnotationStructure | null {
+  let best: AnnotationStructure | null = null;
+  let bestDist = radius;
+  for (const s of image.structures) {
+    if (!isLandmark(s) || !s.point) continue;
+    const dist = Math.hypot(s.point[0] - x, s.point[1] - y);
+    if (dist <= bestDist) {
+      best = s;
+      bestDist = dist;
+    }
+  }
+  return best;
+}
+
+/** Return the topmost structure under a point. A nearby landmark wins; otherwise later outlines draw on top. */
 export function structureAtPoint(image: AnnotationImage, x: number, y: number): AnnotationStructure | null {
+  const landmark = landmarkAtPoint(image, x, y);
+  if (landmark) return landmark;
   for (let i = image.structures.length - 1; i >= 0; i -= 1) {
     const s = image.structures[i];
-    if (pointInPolygon(x, y, s.points)) return s;
+    if (!isLandmark(s) && pointInPolygon(x, y, s.points)) return s;
   }
   return null;
 }
 
-/** Centroid of the polygon points (simple average, adequate for label leader lines). */
+/** Center of a structure: the marker point for landmarks, otherwise the polygon centroid. */
 export function structureCenter(structure: AnnotationStructure): [number, number] {
+  if (isLandmark(structure) && structure.point) return structure.point;
   let sx = 0;
   let sy = 0;
   for (const [x, y] of structure.points) {
@@ -114,7 +170,8 @@ export function structureCenter(structure: AnnotationStructure): [number, number
   return [sx / n, sy / n];
 }
 
-/** Smooth polygon path string in source-image pixels. */
+/** Polygon path string in source-image pixels (empty for a point landmark). */
 export function structurePath(structure: AnnotationStructure): string {
+  if (isLandmark(structure)) return "";
   return structure.points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ") + " Z";
 }

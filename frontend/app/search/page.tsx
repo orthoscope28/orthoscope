@@ -331,12 +331,12 @@ export default function SearchPage() {
                 ({REFERENCE_SELECTION_COUNT} selections) across X-ray, CT and MRI. Modality, region and view filters apply.
               </li>
               <li>
-                <span className="font-medium text-ink">{VOLUMES.length} labelled volumes and {CASES.length} documented cases</span>{" "}
+                <span className="font-medium text-ink">{VOLUMES.length} labeled volumes and {CASES.length} documented cases</span>{" "}
                 ({CASE_IMAGE_COUNT} case images): CT and MRI volumes in three planes, and fracture, tear and osteoarthritis cases. Labels and cases are not medically reviewed.
               </li>
               <li>
                 <span className="font-medium text-ink">{LESSON_CATALOG.length} interactive lessons</span> from MRI basics to validation,
-                model behaviour and bias.
+                model behavior and bias.
               </li>
               <li>Research methods, limitations, teaching collections and imaging availability by region.</li>
             </ul>

@@ -1,13 +1,15 @@
 /**
  * Lesson catalog for the public educational edition (OrthoScope 2.0).
  *
- * Eighteen interactive lessons use assets that exist in the public edition:
+ * Twenty-four interactive lessons use assets that exist in the public edition:
  * the three synthetic knee MRI examinations in the Research workspace, the
  * matched model comparison, and the real public reference material (X-rays,
- * MRI slices, three highlighted X-rays, two labelled volumes, compare presets
- * and documented cases). Lessons about MRI, planes, modalities, fractures and
- * normal variants now point at real public images wherever one exists; the
- * synthetic phantom is only used for software and model lessons.
+ * MRI and CT slices, labeled CT and MRI volumes, 3D surfaces, 13 annotated
+ * images with draft outlines or landmark points, compare presets and
+ * documented cases). Lessons about imaging basics, anatomy, injuries and
+ * normal variants point at real public images; the simulated knee MRI fixture
+ * is only used for software and model lessons. Lessons are organized into four
+ * learning pathways in lib/pathways.ts.
  *
  * The three original lesson ids ("slices", "preprocessing", "overlay") keep
  * their exact option ids, order and correct answers so stored progress from
@@ -33,7 +35,13 @@ export type CatalogLessonId =
   | "knee_ligaments"
   | "fracture_xray_ct"
   | "volumetric_planes"
-  | "normal_abnormal";
+  | "normal_abnormal"
+  | "xray_basics"
+  | "ct_basics"
+  | "upper_limb"
+  | "lower_limb"
+  | "trunk_anatomy"
+  | "head_neck";
 
 export type LessonLevel = "Beginner" | "Intermediate" | "Advanced";
 
@@ -82,7 +90,7 @@ export const LESSON_CATALOG: LessonContent[] = [
     objective:
       "Explain in plain words what an MRI scanner measures, why tissues look different, and why one examination is a stack of slices.",
     explanation: [
-      "MRI stands for magnetic resonance imaging. An MRI scanner uses a strong magnet, magnetic field gradients and short radiofrequency pulses. It does not use ionising radiation such as X-rays. Hydrogen nuclei in water and fat inside the body respond to the pulses, and the scanner detects the returning signal.",
+      "MRI stands for magnetic resonance imaging. An MRI scanner uses a strong magnet, magnetic field gradients and short radiofrequency pulses. It does not use ionizing radiation such as X-rays. Hydrogen nuclei in water and fat inside the body respond to the pulses, and the scanner detects the returning signal.",
       "Different tissues return different signal strengths, so the image shows contrast between tissues. Pulse settings called weighting (for example T1-weighted or T2-weighted) change which tissues look bright or dark. The scanner does not take a single photograph: it builds a series of thin two-dimensional slices, and together those slices describe a three-dimensional volume.",
       "You can move through those slices, change the viewing plane, and compare what a model receives. The Research workspace uses computer-generated synthetic phantom scans to test software. That phantom is not a real patient scan. The public reference images in Explore, Compare and Cases are real X-rays, CT and MRI; use those to learn anatomy."
     ],
@@ -103,7 +111,7 @@ export const LESSON_CATALOG: LessonContent[] = [
       ],
       correct: "radio-signals",
       feedback: {
-        "radio-signals": "Yes. A strong magnet and radiofrequency pulses make hydrogen nuclei emit a signal that the scanner detects. No ionising radiation is used.",
+        "radio-signals": "Yes. A strong magnet and radiofrequency pulses make hydrogen nuclei emit a signal that the scanner detects. No ionizing radiation is used.",
         "xray-absorption": "Not quite. Absorbing X-rays describes CT and radiography, not MRI.",
         "sound-echoes": "Not quite. Sound waves are used in ultrasound, not MRI.",
         "skin-temperature": "Not quite. MRI uses magnetic resonance signals, not surface temperature."
@@ -235,9 +243,9 @@ export const LESSON_CATALOG: LessonContent[] = [
     objective:
       "Describe how CT, MRI and X-ray images are formed, and explain why they cannot be treated as interchangeable.",
     explanation: [
-      "CT (computed tomography) uses a rotating X-ray tube and detectors around the body. It measures how strongly tissue attenuates X-rays from many angles and reconstructs cross-sectional slices. Attenuation is reported in Hounsfield units (HU), with water at about 0 HU and air at about -1000 HU. CT is fast and shows bone well, but it uses ionising radiation.",
-      "MRI uses a strong magnet and radiofrequency pulses, with no ionising radiation. It gives strong contrast between soft tissues and can show slices in any plane, but scans take longer and some implants or conditions need careful screening.",
-      "An X-ray radiograph is a single two-dimensional projection of a body part onto a detector. Structures overlap along the beam path, so depth is lost. It uses ionising radiation and is fast and low-dose.",
+      "CT (computed tomography) uses a rotating X-ray tube and detectors around the body. It measures how strongly tissue attenuates X-rays from many angles and reconstructs cross-sectional slices. Attenuation is reported in Hounsfield units (HU), with water at about 0 HU and air at about -1000 HU. CT is fast and shows bone well, but it uses ionizing radiation.",
+      "MRI uses a strong magnet and radiofrequency pulses, with no ionizing radiation. It gives strong contrast between soft tissues and can show slices in any plane, but scans take longer and some implants or conditions need careful screening.",
+      "An X-ray radiograph is a single two-dimensional projection of a body part onto a detector. Structures overlap along the beam path, so depth is lost. It uses ionizing radiation and is fast and low-dose.",
       "A 2D X-ray must never be turned into artificial MRI slices: they are different measurements. The model exercise in this public edition uses synthetic knee MRI images only. Real public normal-anatomy X-rays, CT and MRI images are in Explore, Compare and the Reference gallery, and documented pathology cases are on the Cases page. They are never used as model inputs."
     ],
     activityTitle: "Match each property to MRI, CT or X-ray",
@@ -251,14 +259,14 @@ export const LESSON_CATALOG: LessonContent[] = [
       question: "Which statement about CT and MRI is correct?",
       options: [
         { id: "ct-xrays", label: "CT uses X-rays and reports attenuation in Hounsfield units; MRI uses magnetic fields and radiofrequency signals." },
-        { id: "mri-ionising", label: "MRI uses ionising radiation, whereas CT uses magnets." },
+        { id: "mri-ionizing", label: "MRI uses ionizing radiation, whereas CT uses magnets." },
         { id: "xray-slices", label: "A single X-ray image is a stack of cross-sectional slices." },
         { id: "same-contrast", label: "CT, MRI and X-ray show the same tissue contrast and can replace each other." }
       ],
       correct: "ct-xrays",
       feedback: {
-        "ct-xrays": "Yes. CT measures X-ray attenuation in Hounsfield units. MRI uses magnetic fields and radiofrequency signals, with no ionising radiation.",
-        "mri-ionising": "Not quite. It is the other way round: CT uses ionising X-rays; MRI does not.",
+        "ct-xrays": "Yes. CT measures X-ray attenuation in Hounsfield units. MRI uses magnetic fields and radiofrequency signals, with no ionizing radiation.",
+        "mri-ionizing": "Not quite. It is the other way round: CT uses ionizing X-rays; MRI does not.",
         "xray-slices": "Not quite. A radiograph is a single 2D projection; overlapping structures are superimposed.",
         "same-contrast": "Not quite. Each method measures something different and gives different tissue contrast."
       },
@@ -290,7 +298,7 @@ export const LESSON_CATALOG: LessonContent[] = [
       "Use the Anatomy Explorer to find a structure by common or scientific name and tell reference entries from structures with viewable imaging.",
     explanation: [
       "Many structures have a common name and a scientific (Latin-derived) name. For example, the knee joint is also called articulatio genus, and the kneecap is the patella. The Anatomy Explorer lets you search both.",
-      "The explorer is a reference index: each of its 54 entries states whether this edition has a viewable example. Many link to simulated knee MRI cases or public reference X-rays, CT slices and MRI slices from Wikimedia Commons; the rest are Reference only because no linked public image covers them yet. The schematic body map shows roughly where structures sit; it is simplified and not to scale.",
+      "The explorer is a reference index: each entry states whether this edition has a viewable example. Examples come from public reference X-rays, CT and MRI slices, documented cases, labeled volumes, draft outlines and landmark points, and the simulated knee MRI exercise. Some entries remain Reference only because no linked public image covers them yet. The schematic body map shows roughly where structures sit; it is simplified and not to scale.",
       "Do not learn anatomy from the synthetic knee phantom in the Research workspace. It is a test pattern made for software checks and does not represent authentic anatomy. Use the Anatomy Explorer, Explore and the public reference images instead. The anatomical text has not yet been reviewed by a qualified clinician or anatomist."
     ],
     activityTitle: "Find and compare three structures",
@@ -536,7 +544,7 @@ export const LESSON_CATALOG: LessonContent[] = [
       "Contrast mean pooling with attention-based slice aggregation and explain why slice weights are not proof of clinical importance.",
     explanation: [
       "Mean pooling is the simple baseline: it gives every retained slice the same weight and averages their features. It is easy to reproduce, but a few uninformative or misleading slices can dilute the signal.",
-      "Attention-based aggregation learns a weight for each slice and forms a weighted average. The weights are usually normalised so they sum to one. This lets a model emphasise some slices more than others, but the weights are learned from the training data. They can reflect artefacts, scanner patterns or shortcuts, and they do not prove where disease is.",
+      "Attention-based aggregation learns a weight for each slice and forms a weighted average. The weights are usually normalized so they sum to one. This lets a model emphasize some slices more than others, but the weights are learned from the training data. They can reflect artifacts, scanner patterns or shortcuts, and they do not prove where disease is.",
       "The matched comparison in this project keeps the encoder, data, splits and seed fixed and changes only the aggregation method. On a small synthetic fixture, any difference describes that fixture only. It is not evidence about real patients."
     ],
     activityTitle: "Compare two ways to combine slices",
@@ -557,7 +565,7 @@ export const LESSON_CATALOG: LessonContent[] = [
       correct: "learned-weights",
       feedback: {
         "different-data": "Not quite. Both models in the matched comparison use the same synthetic data.",
-        "proves-injury": "Not quite. Attention weights are learned from data and can reflect artefacts; they are not a diagnosis.",
+        "proves-injury": "Not quite. Attention weights are learned from data and can reflect artifacts; they are not a diagnosis.",
         "learned-weights": "Yes. Attention learns a weight per slice and forms a weighted average; mean pooling averages with equal weights.",
         "fewer-slices": "Not quite. The slice count depends on preprocessing and the run setup, not on the aggregation method."
       },
@@ -587,7 +595,7 @@ export const LESSON_CATALOG: LessonContent[] = [
     explanation: [
       "A heatmap such as Grad-CAM shows which image regions most influenced a model's score for one label. It is computed after the model has made its prediction, and it is specific to one label, one image and one model.",
       "In this app, an overlay is drawn only on the exact model input, and only after the image stack, preprocessing transform, slice indices and stored map pass verification together. If a check fails, the page explains why and no heatmap is drawn.",
-      "Warm colors do not mean injury or disease. They can reflect real image patterns, dataset artefacts or shortcuts. A heatmap does not prove that a model is right, and it does not replace review by a qualified professional. The images here are synthetic."
+      "Warm colors do not mean injury or disease. They can reflect real image patterns, dataset artifacts or shortcuts. A heatmap does not prove that a model is right, and it does not replace review by a qualified professional. The images here are synthetic."
     ],
     activityTitle: "Turn a verified heatmap on and off",
     activitySteps: [
@@ -637,7 +645,7 @@ export const LESSON_CATALOG: LessonContent[] = [
     explanation: [
       "Results on a synthetic fixture test the software pipeline and the teaching experience. They do not show clinical performance. The phantom labels come from the generator, not from radiologists, so they cannot tell you how the model would behave on real patients.",
       "Clinical evidence would need real imaging data with clear permissions, patient-level splits to prevent leakage between training and test sets, external validation at other sites, calibration checks, subgroup and error analysis, and review by qualified readers. None of that is claimed for this edition.",
-      "Bias and overstatement have common sources: small sample size, class imbalance, shortcuts or artefacts (scanner, protocol, markers, padding, resolution), distribution shift between sites, and selective reporting. Heatmaps can reflect those artefacts too. Responsible reporting states data provenance, sample sizes, metrics with uncertainty, and clear limits on what is being claimed."
+      "Bias and overstatement have common sources: small sample size, class imbalance, shortcuts or artifacts (scanner, protocol, markers, padding, resolution), distribution shift between sites, and selective reporting. Heatmaps can reflect those artifacts too. Responsible reporting states data provenance, sample sizes, metrics with uncertainty, and clear limits on what is being claimed."
     ],
     activityTitle: "Separate software checks from clinical evidence",
     activitySteps: [
@@ -846,7 +854,7 @@ export const LESSON_CATALOG: LessonContent[] = [
       feedback: {
         "depression": "Yes. CT shows the joint surface without overlap and helps measure the depression, which guides surgery.",
         "ligaments": "Not quite. Ligaments and menisci are soft tissue and need MRI.",
-        "treatment": "Not quite. CT helps plan treatment, but it does not replace the examination, the patient's symptoms or the surgeon's judgement.",
+        "treatment": "Not quite. CT helps plan treatment, but it does not replace the examination, the patient's symptoms or the surgeon's judgment.",
         "nothing": "Not quite. X-rays overlap bones, so a depressed plateau fracture can be underestimated."
       },
       success: "CT shows the joint surface and fracture fragments in cross-section and 3D. A 3D view is built from CT slices."
@@ -868,14 +876,14 @@ export const LESSON_CATALOG: LessonContent[] = [
       "Explain how one real CT volume gives three planes, why the crosshair keeps them in the same place, and what window width and level do to Hounsfield units.",
     explanation: [
       "A CT scanner measures X-ray attenuation in every point of a volume and stores the values in a 3D grid of voxels. In a CT volume, each voxel carries a Hounsfield unit (HU): air is about -1000 HU, water is 0 HU and dense bone is above +400 HU.",
-      "A single volume can be cut in any plane. The axial plane is horizontal (a cross-section from below), the coronal plane is vertical from front to back, and the sagittal plane is vertical from side to side. Each plane shows the same voxels from a different direction and at true scale, because the slice position uses the real voxel spacing in millimetres.",
+      "A single volume can be cut in any plane. The axial plane is horizontal (a cross-section from below), the coronal plane is vertical from front to back, and the sagittal plane is vertical from side to side. Each plane shows the same voxels from a different direction and at true scale, because the slice position uses the real voxel spacing in millimeters.",
       "The crosshair is one point in the volume. Click a structure on one plane, and the other two planes jump to the same point. Window width sets the range of HU shown from black to white, and window level sets the middle of that range. A lung window shows lung detail; a bone window shows bone detail; soft tissue needs a narrow window."
     ],
     activityTitle: "Drive the three-plane CT viewer",
     activitySteps: [
       "Open Explore, choose Abdomen and pelvis and open Torso CT. All three planes open together.",
       "Click the liver on the axial plane. Watch the crosshair jump to the same point in the coronal and sagittal planes.",
-      "Choose 'Liver' in the labelled structures list to lock it and dim the other labels.",
+      "Choose 'Liver' in the labeled structures list to lock it and dim the other labels.",
       "Switch the window preset from Soft tissue to Lung and then to Bone. Watch which structures become visible.",
       "Open the 3D surfaces tab and drag to rotate the models, then select one structure to highlight it."
     ],
@@ -894,7 +902,7 @@ export const LESSON_CATALOG: LessonContent[] = [
         "nothing": "Not quite. The click moves the shared crosshair, so the other two planes change their slice.",
         "xray": "Not quite. X-rays are 2D projection images and are never mixed into the CT volume."
       },
-      success: "The three planes are reformats of one real volume. The crosshair keeps them on the same voxel, and the spacing is measured in millimetres."
+      success: "The three planes are reformats of one real volume. The crosshair keeps them on the same voxel, and the spacing is measured in millimeters."
     },
     references: [
       { label: "Wasserthal J, Breit HC, Meyer MT, et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence. 2023. doi:10.1148/ryai.230024.", url: "https://doi.org/10.1148/ryai.230024" },
@@ -914,7 +922,7 @@ export const LESSON_CATALOG: LessonContent[] = [
     explanation: [
       "Not everything unusual on an image is disease. A nutrient canal is a channel for a blood vessel and looks like a thin dark line in a bone, often in a finger phalanx or the tibia. A prominent deltoid tuberosity is a normal bump where the deltoid muscle attaches to the humerus. An anterior sublabral recess and a Buford complex are normal variants of the shoulder labrum.",
       "Injury and disease also have typical appearances. Osteoarthritis narrows the joint space, adds bone spurs (osteophytes) and makes the bone under the cartilage denser. Fractures show as a break or step in the bone outline. Dislocation puts the joint surfaces out of line.",
-      "One view is rarely enough. A normal variant on one image can be recognised only when you know the anatomy and check other views. This is why every case here names its source, and why a clinician combines the image with the history and the examination."
+      "One view is rarely enough. A normal variant on one image can be recognized only when you know the anatomy and check other views. This is why every case here names its source, and why a clinician combines the image with the history and the examination."
     ],
     activityTitle: "Spot the normal variants and separate them from the cases",
     activitySteps: [
@@ -928,14 +936,14 @@ export const LESSON_CATALOG: LessonContent[] = [
       options: [
         { id: "canal", label: "A nutrient canal, a normal variant." },
         { id: "fracture", label: "A fracture that always needs surgery." },
-        { id: "tumour", label: "A bone tumour." },
+        { id: "tumor", label: "A bone tumor." },
         { id: "infection", label: "Bone infection." }
       ],
       correct: "canal",
       feedback: {
         "canal": "Yes. A nutrient canal is a normal channel for a blood vessel. It is a classic normal variant in finger and toe phalanges and in the tibia.",
         "fracture": "Not quite. A nutrient canal has smooth, thin margins and follows a typical line. With no injury or pain, a fracture is unlikely.",
-        "tumour": "Not quite. There is no destructive mass or new bone formation described.",
+        "tumor": "Not quite. There is no destructive mass or new bone formation described.",
         "infection": "Not quite. Infection would usually bring pain, swelling and other X-ray signs."
       },
       success: "Nutrient canals, prominent deltoid tuberosities, sublabral recesses and Buford complexes are normal variants, not disease."
@@ -943,6 +951,278 @@ export const LESSON_CATALOG: LessonContent[] = [
     references: [
       { label: "Fifth-finger radiograph showing a normal nutrient canal (Hellerhoff, Wikimedia Commons, CC BY-SA 4.0).", url: "https://commons.wikimedia.org/wiki/File:Nutritialkanal_Grundphalanx_D5_33M_-_CR_-_001.jpg" },
       { label: "Knee osteoarthritis X-ray (James Heilman, MD, Wikimedia Commons, CC BY-SA 4.0).", url: "https://commons.wikimedia.org/wiki/File:Osteoarthritis_on_X-ray.jpg" }
+    ],
+    next: "xray_basics"
+  },
+  {
+    id: "xray_basics",
+    order: 19,
+    title: "Understanding X-rays",
+    shortTitle: "X-rays",
+    level: "Beginner",
+    minutes: 5,
+    objective:
+      "Explain how an X-ray image is formed, why bone looks white and air looks dark, and why one view cannot show every structure.",
+    explanation: [
+      "An X-ray is a two-dimensional projection. A tube sends a beam of X-rays through the body to a detector. Dense tissue such as bone absorbs more of the beam and casts a white shadow; air absorbs very little and looks dark. Soft tissues such as muscle and fat sit in between.",
+      "Everything along the beam path is superimposed on one image. Two views at right angles, such as front and side, help separate structures that overlap. A chest X-ray also uses the natural contrast of air-filled lungs to show the heart, diaphragm and ribs.",
+      "X-rays use ionizing radiation. The dose is kept as low as reasonably possible, and radiographers use shielding and collimation where appropriate. X-ray is fast and good for bone and chest screening, but it does not show soft tissues such as ligaments or cartilage in detail."
+    ],
+    activityTitle: "Read a chest X-ray and a hand X-ray",
+    activitySteps: [
+      "Open the chest X-ray in Explore. Hover the draft landmark points and name the air-filled lungs and the white bony ribs.",
+      "Find the heart shadow in the middle of the chest. Explain why it is white-gray rather than black like the lungs.",
+      "Open the hand X-ray and compare the overlapping bones with the side view. Name one structure that is easier to see on the side view."
+    ],
+    quiz: {
+      question: "Why do bones look white on a plain X-ray?",
+      options: [
+        { id: "dense", label: "Bone is dense and absorbs more X-rays than air or soft tissue." },
+        { id: "reflect", label: "Bone reflects X-rays back to the tube like a mirror." },
+        { id: "radioactive", label: "Bone is radioactive and emits its own X-rays." },
+        { id: "magnet", label: "Bone responds to a strong magnetic field." }
+      ],
+      correct: "dense",
+      feedback: {
+        "dense": "Yes. Calcium-rich bone absorbs more X-rays, so less reaches the detector and the bone appears white.",
+        "reflect": "Not quite. X-rays pass through the body; the image depends on how much is absorbed, not on reflection.",
+        "radioactive": "Not quite. The X-ray tube is the source of the radiation, not the bone.",
+        "magnet": "Not quite. A magnetic field is used in MRI, not plain X-ray."
+      },
+      success: "X-ray contrast comes from differences in how much tissue absorbs the beam. Bone absorbs most, air least."
+    },
+    references: [
+      { label: "NIBIB. X-ray. National Institute of Biomedical Imaging and Bioengineering.", url: "https://www.nibib.nih.gov/science-education/science-topics/x-ray" },
+      { label: "OpenStax. Anatomy and Physiology 2e. The Skeletal System: Bone Tissue.", url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/6-introduction" },
+      { label: "Chest X-ray landmark points in this library (Mikael Häggström, CC0 1.0).", url: "https://commons.wikimedia.org/wiki/File:X-ray_of_normal_chest.jpg" }
+    ],
+    next: "ct_basics"
+  },
+  {
+    id: "ct_basics",
+    order: 20,
+    title: "Understanding CT",
+    shortTitle: "CT",
+    level: "Beginner",
+    minutes: 5,
+    objective:
+      "Describe how CT builds cross-sectional slices, what Hounsfield units mean, and why window settings change what you see.",
+    explanation: [
+      "Computed tomography (CT) uses a rotating X-ray tube and detectors around the body. A computer reconstructs many projections into cross-sectional slices, usually displayed in axial, coronal and sagittal planes. Removing overlap makes CT excellent for bone detail, chest disease and abdominal organs.",
+      "CT numbers are measured in Hounsfield units (HU). Water is about 0 HU, air about -1000 HU and dense bone above +400 HU. Because the range is wide, the viewer shows a window: a chosen width and level that make certain tissues visible. Lung, soft-tissue and bone windows can look very different on the same scan.",
+      "CT uses more radiation than a single plain X-ray. It is chosen when cross-sectional detail changes care, and lower-dose protocols are used where possible. CT shows structure well, but it is not a diagnosis on its own; the image must be related to the person and the question."
+    ],
+    activityTitle: "Scroll a CT stack and open a real volume",
+    activitySteps: [
+      "Open the chest CT stack in Explore and move the slider from top to bottom. Find the heart and the air-filled lungs.",
+      "Open the Torso CT volume and move the shared crosshair in all three planes.",
+      "Change the window preset and describe what becomes easier to see."
+    ],
+    quiz: {
+      question: "What does CT add to a plain X-ray?",
+      options: [
+        { id: "slices", label: "Cross-sectional slices that separate structures which overlap on a projection." },
+        { id: "color", label: "True natural color of the organs." },
+        { id: "function", label: "Real-time moving pictures of the heart at no radiation dose." },
+        { id: "magnetic", label: "Tissue contrast from magnetic fields instead of X-rays." }
+      ],
+      correct: "slices",
+      feedback: {
+        "slices": "Yes. CT reconstructs cross-sections from many X-ray projections, so structures at different depths do not overlap.",
+        "color": "Not quite. CT images are grayscale maps of X-ray attenuation; color is added only for illustration or 3D rendering.",
+        "function": "Not quite. CT is usually static; radiation dose and timing limit continuous imaging.",
+        "magnetic": "Not quite. MRI uses magnetic fields; CT uses ionizing radiation."
+      },
+      success: "CT removes overlap by building cross-sectional slices, and window settings control which CT numbers you can see."
+    },
+    references: [
+      { label: "NIBIB. Computed Tomography (CT). National Institute of Biomedical Imaging and Bioengineering.", url: "https://www.nibib.nih.gov/science-education/science-topics/computed-tomography-ct" },
+      { label: "Radiological Society of North America. Computed Tomography (CT). RadiologyInfo.org.", url: "https://www.radiologyinfo.org/en/info/computed-tomography-ct" },
+      { label: "TotalSegmentator CT-Lite, case s0147 (Hugging Face, CC BY 4.0).", url: "https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite" }
+    ],
+    next: "upper_limb"
+  },
+  {
+    id: "upper_limb",
+    order: 21,
+    title: "Upper extremity anatomy",
+    shortTitle: "Upper limb",
+    level: "Beginner",
+    minutes: 6,
+    objective:
+      "Name the main bones of the shoulder, elbow, wrist and hand, and locate them using the draft landmarks in this library.",
+    explanation: [
+      "The shoulder girdle links the arm to the trunk through the clavicle and scapula. The rounded humeral head fits into the shallow glenoid of the scapula, and the acromion forms the bony roof above it. The clavicle is the strut that keeps the shoulder out from the chest.",
+      "At the elbow, the distal humerus meets the radius on the thumb side and the ulna on the little-finger side. The medial and lateral epicondyles are the easy-to-feel bumps on either side of the elbow. The olecranon of the ulna forms the point of the elbow.",
+      "The wrist has eight carpal bones arranged in two rows. On the thumb side, the scaphoid bridges the rows and is the most commonly fractured carpal bone. The trapezium sits at the base of the thumb, while the capitate is the largest carpal bone and lies in the center. Five metacarpals lead into the finger phalanges.",
+      "On imaging, remember that left and right are the patient's sides. In a standard frontal view the patient's right is on the viewer's left. Use the source label and more than one view before naming a side."
+    ],
+    activityTitle: "Trace the upper limb from shoulder to hand",
+    activitySteps: [
+      "Open the shoulder Grashey X-ray and hover the draft landmarks: humeral head, glenoid, acromion and clavicle.",
+      "Open the elbow AP X-ray and find the medial and lateral epicondyles and the radial head.",
+      "Open the wrist X-ray and find the eight carpal bones, starting with scaphoid, lunate and capitate.",
+      "Open the hand X-ray and compare the outline of each metacarpal with the phalanges."
+    ],
+    quiz: {
+      question: "Which carpal bone forms the saddle-shaped joint at the base of the thumb?",
+      options: [
+        { id: "trapezium", label: "Trapezium" },
+        { id: "scaphoid", label: "Scaphoid" },
+        { id: "lunate", label: "Lunate" },
+        { id: "capitate", label: "Capitate" }
+      ],
+      correct: "trapezium",
+      feedback: {
+        "trapezium": "Yes. The trapezium sits in the distal row on the thumb side and articulates with the first metacarpal.",
+        "scaphoid": "Not quite. The scaphoid lies just proximal to the trapezium and trapezoid and bridges the carpal rows.",
+        "lunate": "Not quite. The lunate sits in the center of the proximal row, between the scaphoid and triquetrum.",
+        "capitate": "Not quite. The capitate is the large central bone of the distal row, beside the trapezoid."
+      },
+      success: "The eight carpals are scaphoid, lunate, triquetrum, pisiform, trapezium, trapezoid, capitate and hamate."
+    },
+    references: [
+      { label: "OpenStax. Anatomy and Physiology 2e. The Appendicular Skeleton.", url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-introduction" },
+      { label: "NIBIB. X-ray. National Institute of Biomedical Imaging and Bioengineering.", url: "https://www.nibib.nih.gov/science-education/science-topics/x-ray" },
+      { label: "Normal hand, wrist, elbow and shoulder images with draft landmarks in this library (Wikimedia Commons; see each image credit).", url: "https://commons.wikimedia.org/wiki/Category:X-rays_of_normal_anatomy" }
+    ],
+    next: "lower_limb"
+  },
+  {
+    id: "lower_limb",
+    order: 22,
+    title: "Lower extremity anatomy",
+    shortTitle: "Lower limb",
+    level: "Beginner",
+    minutes: 6,
+    objective:
+      "Name the main bones of the pelvis, hip, knee, ankle and foot, and explain how the ankle and foot carry body weight.",
+    explanation: [
+      "The pelvis is a ring formed by the two hip bones (ilium, ischium and pubis) and the sacrum at the back. The acetabulum is the cup-shaped socket of the hip joint. The rounded head of the femur fits into it, and the femoral neck connects the head to the shaft.",
+      "At the knee, the femur meets the tibia, with the patella in front as a sesamoid bone inside the quadriceps tendon. The fibula lies on the outer side of the lower leg and does not carry much weight, but it forms the outer ankle bump and gives attachment to muscles and ligaments.",
+      "The ankle joint is a hinge between the tibia and fibula above and the talus below. The talus passes body weight down to the calcaneus (heel bone) and forward into the midfoot. The navicular, cuboid and three cuneiform bones form the midfoot, and five metatarsals lead into the toe phalanges.",
+      "In a frontal foot X-ray the big toe is usually on the inner (medial) side and the fifth toe on the outer (lateral) side. Rotating the foot changes which bones overlap, so check the view label before naming a structure."
+    ],
+    activityTitle: "Build the lower limb from hip to toes",
+    activitySteps: [
+      "Open the pelvis AP X-ray and hover the draft landmarks: iliac wings, acetabula, femoral heads and pubic symphysis.",
+      "Open the knee AP X-ray and identify the femur, tibia, fibula and patella.",
+      "Open the ankle X-ray and find the medial and lateral malleoli and the talus.",
+      "Open the foot X-ray and locate the calcaneus, talus, navicular, cuboid, metatarsals and great toe."
+    ],
+    quiz: {
+      question: "Which bone forms the heel and receives much of the body's weight from the talus?",
+      options: [
+        { id: "calcaneus", label: "Calcaneus" },
+        { id: "navicular", label: "Navicular" },
+        { id: "talus", label: "Talus" },
+        { id: "cuboid", label: "Cuboid" }
+      ],
+      correct: "calcaneus",
+      feedback: {
+        "calcaneus": "Yes. The calcaneus is the large heel bone below the talus; the Achilles tendon attaches to its back.",
+        "navicular": "Not quite. The navicular lies on the inner side of the midfoot, in front of the talus.",
+        "talus": "Not quite. The talus sits above the calcaneus and forms the ankle joint with the tibia and fibula.",
+        "cuboid": "Not quite. The cuboid lies on the outer side of the midfoot, in front of the calcaneus."
+      },
+      success: "Weight passes from the tibia to the talus, then back to the calcaneus and forward through the midfoot and metatarsals."
+    },
+    references: [
+      { label: "OpenStax. Anatomy and Physiology 2e. The Appendicular Skeleton.", url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-introduction" },
+      { label: "NIBIB. X-ray. National Institute of Biomedical Imaging and Bioengineering.", url: "https://www.nibib.nih.gov/science-education/science-topics/x-ray" },
+      { label: "Normal pelvis, knee, ankle and foot images with draft landmarks in this library (Wikimedia Commons; see each image credit).", url: "https://commons.wikimedia.org/wiki/Category:X-rays_of_normal_anatomy" }
+    ],
+    next: "trunk_anatomy"
+  },
+  {
+    id: "trunk_anatomy",
+    order: 23,
+    title: "Spine, chest, abdomen and pelvis",
+    shortTitle: "Trunk",
+    level: "Intermediate",
+    minutes: 6,
+    objective:
+      "Describe the main structures of the spine, chest and abdomen on X-ray and CT, and name one normal finding in each region.",
+    explanation: [
+      "The spine has 7 cervical, 12 thoracic and 5 lumbar vertebrae, followed by the sacrum and coccyx. Between the vertebral bodies are intervertebral discs, which cushion load and allow movement. On a lateral view the vertebral bodies should line up smoothly and keep a similar height.",
+      "The chest contains the ribs, sternum and thoracic spine, which protect the lungs and heart. On a chest X-ray, air-filled lungs look dark, the heart and great vessels form a central gray-white shadow, and the diaphragm is the dome separating the chest from the abdomen. The trachea is the dark air column in the upper midline.",
+      "In the abdomen and pelvis, CT shows solid organs and vessels in cross-section. Common labels include the liver, spleen, kidneys, stomach, pancreas, aorta, urinary bladder and hip bones. On CT, air is very dark, fat is dark gray, soft tissue is mid-gray and bone is bright white.",
+      "A labeled structure is not a diagnosis. The same structure can look different with a change in window, contrast phase or slice level. Always check the plane, side markers and the full set of images."
+    ],
+    activityTitle: "Tour the trunk on X-ray and CT",
+    activitySteps: [
+      "Open the lateral cervical spine X-ray and find the vertebral bodies and disc spaces.",
+      "Open the chest X-ray and find the trachea, heart, lungs and diaphragm.",
+      "Open the Torso CT volume, select the liver, then move the crosshair to the spine. The other planes follow the same point.",
+      "Open the pelvis X-ray and find the sacrum, iliac wings and hip joints."
+    ],
+    quiz: {
+      question: "Which dome-shaped muscle separates the chest cavity from the abdomen?",
+      options: [
+        { id: "diaphragm", label: "Diaphragm" },
+        { id: "trachea", label: "Trachea" },
+        { id: "pleura", label: "Pleura" },
+        { id: "peritoneum", label: "Peritoneum" }
+      ],
+      correct: "diaphragm",
+      feedback: {
+        "diaphragm": "Yes. The diaphragm is the main muscle of breathing and forms the floor of the chest and the roof of the abdomen.",
+        "trachea": "Not quite. The trachea is the air tube that leads from the larynx to the bronchi.",
+        "pleura": "Not quite. The pleura is the thin membrane around each lung, not the dome between chest and abdomen.",
+        "peritoneum": "Not quite. The peritoneum lines the abdominal cavity; it is not the muscle that separates the two cavities."
+      },
+      success: "The diaphragm separates chest from abdomen and is easy to see as the dome below the lungs on a chest X-ray."
+    },
+    references: [
+      { label: "OpenStax. Anatomy and Physiology 2e. The Axial Skeleton and The Thoracic Cage.", url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-introduction" },
+      { label: "NIBIB. Computed Tomography (CT). National Institute of Biomedical Imaging and Bioengineering.", url: "https://www.nibib.nih.gov/science-education/science-topics/computed-tomography-ct" },
+      { label: "TotalSegmentator CT-Lite, case s0147 (Hugging Face, CC BY 4.0), and public spine and chest images in this library.", url: "https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite" }
+    ],
+    next: "head_neck"
+  },
+  {
+    id: "head_neck",
+    order: 24,
+    title: "Head and neck anatomy",
+    shortTitle: "Head and neck",
+    level: "Beginner",
+    minutes: 5,
+    objective:
+      "Identify the skull, mandible and cervical spine on X-ray, and name the main brain regions and fluid spaces on CT and MRI.",
+    explanation: [
+      "The skull has a vault that encloses the brain and a base that supports it. The mandible is the lower jaw and the only freely movable bone of the skull. The cervical spine begins below the skull with the atlas (C1) and axis (C2), then continues to C7.",
+      "The brain has two cerebral hemispheres joined by the corpus callosum. The folded outer layer is the cerebral cortex (gray matter); beneath it lies white matter. The lateral ventricles are fluid-filled spaces that contain cerebrospinal fluid (CSF).",
+      "CT and MRI show the head differently. CT is fast and shows bone and fresh bleeding well, so it is often used in the emergency department. MRI separates soft tissues such as gray and white matter, the brainstem and the cerebellum, without ionizing radiation, but it takes longer and needs a strong magnet.",
+      "On a T1-weighted MRI, CSF is dark and fat is bright. On a T2-weighted MRI, CSF is bright. The same fluid space therefore looks opposite on the two sequences; use the sequence label before you interpret brightness."
+    ],
+    activityTitle: "Compare skull X-ray, brain CT and brain MRI",
+    activitySteps: [
+      "Open the modern lateral skull X-ray and hover the draft landmarks: cranial vault, skull base, mandible and cervical spine.",
+      "Open the brain T1-weighted MRI and hover the draft landmarks: frontal lobe, lateral ventricle, cortex, white matter and scalp fat.",
+      "Open Compare and choose Brain MRI: T1 vs T2. Check that the ventricles are dark on T1 and bright on T2.",
+      "Open the brain CT axial slice and compare how the skull looks on CT and MRI."
+    ],
+    quiz: {
+      question: "A fluid-filled space in the brain is dark on T1-weighted MRI. What should it look like on T2-weighted MRI at the same level?",
+      options: [
+        { id: "bright", label: "Bright, because fluid has high signal on T2-weighted images." },
+        { id: "dark", label: "Dark, because fluid always looks dark on MRI." },
+        { id: "invisible", label: "Invisible, because T2 cannot show fluid." },
+        { id: "bone", label: "White like bone, because fluid and bone have the same signal." }
+      ],
+      correct: "bright",
+      feedback: {
+        "bright": "Yes. CSF is dark on T1-weighted images and bright on T2-weighted images. That contrast is a basic landmark for spotting fluid.",
+        "dark": "Not quite. Fluid is dark on T1, but T2 weighting reverses that contrast.",
+        "invisible": "Not quite. T2-weighted sequences are very sensitive to fluid and often show it clearly.",
+        "bone": "Not quite. Dense bone has little mobile water or fat and appears dark on both T1 and T2."
+      },
+      success: "Fluid is dark on T1 and bright on T2. Always read the sequence label before comparing brightness."
+    },
+    references: [
+      { label: "OpenStax. Anatomy and Physiology 2e. The Central Nervous System.", url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-introduction" },
+      { label: "NIBIB. Magnetic Resonance Imaging (MRI). National Institute of Biomedical Imaging and Bioengineering.", url: "https://www.nibib.nih.gov/science-education/science-topics/magnetic-resonance-imaging-mri" },
+      { label: "Normal brain T1 and T2 MRI in this library (511KeV, Wikimedia Commons, CC BY-SA 4.0).", url: "https://commons.wikimedia.org/wiki/File:MRI_Brain_T1_Axial_(11).jpg" }
     ],
     next: "mri_basics"
   }

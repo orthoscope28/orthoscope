@@ -20,7 +20,9 @@ import {
 import {
   ANNOTATION_NOTICE,
   annotationForImage,
+  annotationKindLabel,
   annotationMethodLabel,
+  isLandmark,
   structureAtPoint,
   structureCenter,
   structurePath,
@@ -102,7 +104,7 @@ export function StructureDetails({ structure, imageId }: { structure: Annotation
     <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="inline-flex items-center rounded-sm border border-warn/40 bg-warn-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-warn">
-          Draft outline · not medically reviewed
+          {annotationKindLabel(structure)}
         </span>
         {structure.overlap ? (
           <span className="inline-flex items-center rounded-sm border border-line bg-surface2 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
@@ -185,12 +187,12 @@ export function StructureDetails({ structure, imageId }: { structure: Annotation
           href={`/feedback?from=explore&image=${encodeURIComponent(imageId)}&structure=${encodeURIComponent(structure.id)}`}
           className="inline-flex min-h-8 items-center gap-1 font-medium text-muted hover:text-accent hover:underline"
         >
-          Report this outline
+          Report this annotation
         </Link>
       </div>
 
       <p className="mt-2 text-[10.5px] leading-relaxed text-faint">
-        {annotationMethodLabel(structure.method)} over <code className="font-mono">{imageId}</code>. {ANNOTATION_NOTICE}{" "}
+        {annotationMethodLabel(structure.method)} on <code className="font-mono">{imageId}</code>. {ANNOTATION_NOTICE}{" "}
         {ANATOMY_EDUCATION_DISCLAIMER}
       </p>
     </div>
@@ -470,7 +472,7 @@ export function AnnotatedXray({
     }
   };
 
-  const finishPointer = (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+  const finishPointer = (e: React.PointerEvent<HTMLDivElement>, canceled = false) => {
     const map = pointersRef.current;
     map.delete(e.pointerId);
     if (map.size < 2) pinchRef.current = null;
@@ -480,7 +482,7 @@ export function AnnotatedXray({
     const dy = e.clientY - drag.startY;
     const moved = drag.moved || Math.hypot(dx, dy) > 6;
     dragRef.current = null;
-    if (cancelled || moved || !canInteract || !annotation) return;
+    if (canceled || moved || !canInteract || !annotation) return;
     const pt = eventToImage(e.clientX, e.clientY);
     const hit = pt ? structureAtPoint(annotation, pt.x, pt.y) : null;
     selectStructure(hit, "pointer");
@@ -557,7 +559,10 @@ export function AnnotatedXray({
 
   const stageHeight = heightClass ?? (variant === "full" ? "h-[360px] sm:h-[520px] xl:h-[600px]" : "h-[300px] sm:h-[380px]");
   const showChrome = canInteract && variant !== "quiz";
-  const labelFont = Math.max(22, Math.round(annotation.height * 0.03));
+  // Size labels in source units so they stay about 13 px on screen at the fitted size,
+  // including narrow mobile stages; they scale with the image when the user zooms.
+  const fitScale = fitBox.width > 0 ? fitBox.width / annotation.width : 1;
+  const labelFont = Math.max(22, Math.round(13 / Math.max(fitScale, 0.18)));
   const wrapForLabel = fitBox.width || annotation.width;
   const displayFillOpacity = hideAll ? 0 : clamp(opacity, 0.08, 0.7);
 
@@ -565,15 +570,43 @@ export function AnnotatedXray({
     const isActive = forceActive || activeId === s.id;
     const isSelected = selectedId === s.id;
     const strokeWidth = isSelected ? 2.6 : 1.8;
+    if (isLandmark(s) && s.point) {
+      const [px, py] = s.point;
+      const r = Math.max(6, labelFont * 0.34);
+      const halo = isActive ? clamp(displayFillOpacity + 0.4, 0.4, 0.9) : 0;
+      return (
+        <g key={s.id} pointerEvents="none" opacity={forceHidden ? 0 : 1}>
+          {isActive ? (
+            <circle cx={px} cy={py} r={r * 2.15} fill={ACCENT} fillOpacity={halo} stroke={ACCENT} strokeOpacity={0.85} strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
+          ) : null}
+          <circle
+            cx={px}
+            cy={py}
+            r={isActive ? r * 1.25 : r}
+            fill={isActive ? ACCENT : "#07110f"}
+            fillOpacity={isActive ? 0.92 : 0.88}
+            stroke={isActive ? "#f2fbf9" : ACCENT}
+            strokeWidth={isSelected ? 3 : 2}
+            strokeOpacity={0.95}
+            vectorEffect="non-scaling-stroke"
+          />
+          <circle cx={px} cy={py} r={Math.max(1.8, r * 0.28)} fill={isActive ? "#f2fbf9" : ACCENT} />
+        </g>
+      );
+    }
+    // Draft outlines stay faintly visible so hover and touch targets are discoverable;
+    // the active structure gets the stronger stroke and adjustable fill. Quiz mode
+    // keeps unselected outlines hidden so the answer is not revealed.
+    const baseVisible = !isActive && !forceHidden && !isQuiz;
     return (
       <path
         key={s.id}
         d={structurePath(s)}
-        fill={isActive && !forceHidden ? ACCENT : "none"}
-        fillOpacity={isActive ? displayFillOpacity : 0}
-        stroke={isActive && !forceHidden ? (isSelected ? ACCENT : ACCENT_SOFT) : "none"}
+        fill={isActive && !forceHidden ? ACCENT : baseVisible ? ACCENT : "none"}
+        fillOpacity={isActive && !forceHidden ? displayFillOpacity : baseVisible ? 0.035 : 0}
+        stroke={isActive && !forceHidden ? (isSelected ? ACCENT : ACCENT_SOFT) : baseVisible ? ACCENT : "none"}
         strokeWidth={strokeWidth}
-        strokeOpacity={0.95}
+        strokeOpacity={isActive ? 0.95 : baseVisible ? 0.62 : 0}
         strokeLinejoin="round"
         strokeDasharray={s.overlap ? "7 5" : undefined}
         vectorEffect="non-scaling-stroke"
@@ -586,13 +619,16 @@ export function AnnotatedXray({
   let labelBox: { x: number; y: number; w: number; h: number; text: string; cx: number; cy: number } | null = null;
   if (labelStructure) {
     const [cx, cy] = structureCenter(labelStructure);
-    const anchor = labelStructure.labelAnchor ?? [cx, cy];
     const text = labelStructure.name;
     const fs = labelFont;
     const w = text.length * fs * 0.56 + fs * 0.9;
     const h = fs * 1.55;
-    const x = clamp(anchor[0], w / 2 + 6, annotation.width - w / 2 - 6);
-    const y = clamp(anchor[1], h / 2 + 6, annotation.height - h / 2 - 6);
+    const dx = Math.max(110, annotation.width * 0.16);
+    const rawAnchor: [number, number] = isLandmark(labelStructure)
+      ? [cx + (cx < annotation.width / 2 ? dx : -dx), cy - Math.max(58, annotation.height * 0.07)]
+      : (labelStructure.labelAnchor ?? [cx, cy]);
+    const x = clamp(rawAnchor[0], w / 2 + 6, annotation.width - w / 2 - 6);
+    const y = clamp(rawAnchor[1], h / 2 + 6, annotation.height - h / 2 - 6);
     labelBox = { x, y, w, h, text, cx, cy };
   }
 
@@ -602,18 +638,33 @@ export function AnnotatedXray({
   // has a chip, the information list and the active label.
   const pinnedLabels: Array<{ id: string; x: number; y: number; w: number; h: number; ax: number; ay: number; fs: number; text: string }> = [];
   if (labelsOn && !hideAll && !isQuiz) {
-    const fs = Math.max(15, Math.round(labelFont * (structures.length > 8 ? 0.5 : 0.62)));
+    const fs = Math.max(18, Math.round(labelFont * (structures.length > 8 ? 0.88 : 0.94)));
     const h = fs * 1.8;
     const placed: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
-    const centerOf = (st: AnnotationStructure): [number, number] => st.labelAnchor ?? structureCenter(st);
+    if (labelBox) {
+      placed.push({
+        x1: labelBox.x - labelBox.w / 2 - 6,
+        y1: labelBox.y - labelBox.h / 2 - 4,
+        x2: labelBox.x + labelBox.w / 2 + 6,
+        y2: labelBox.y + labelBox.h / 2 + 4,
+      });
+    }
+    const centerOf = (st: AnnotationStructure): [number, number] => {
+      if (isLandmark(st) && st.point) return st.point;
+      return st.labelAnchor ?? structureCenter(st);
+    };
     const ordered = structures
       .filter((st) => st.id !== activeId)
       .slice()
       .sort((a, b) => centerOf(a)[1] - centerOf(b)[1] || centerOf(a)[0] - centerOf(b)[0]);
     for (const st of ordered) {
-      const [cx, cy] = centerOf(st);
+      const [ax, ay] = centerOf(st);
       const w = st.name.length * fs * 0.56 + fs * 0.9;
-      const x = clamp(cx, w / 2 + 4, annotation.width - w / 2 - 4);
+      const landmark = isLandmark(st);
+      const cx = landmark ? ax + (ax < annotation.width / 2 ? Math.max(90, annotation.width * 0.14) : -Math.max(90, annotation.width * 0.14)) : ax;
+      const cy = ay;
+      if (w > annotation.width - 16) continue;
+      const x = clamp(cx, w / 2 + 6, annotation.width - w / 2 - 6);
       const baseY = clamp(cy, h / 2 + 4, annotation.height - h / 2 - 4);
       const step = h + 3;
       let found = false;
@@ -621,10 +672,10 @@ export function AnnotatedXray({
         const offset = attempt === 0 ? 0 : (attempt % 2 === 1 ? -1 : 1) * Math.ceil(attempt / 2) * step;
         const candY = baseY + offset;
         if (candY - h / 2 < 2 || candY + h / 2 > annotation.height - 2) continue;
-        const box = { x1: x - w / 2 - 3, y1: candY - h / 2 - 2, x2: x + w / 2 + 3, y2: candY + h / 2 + 2 };
+        const box = { x1: x - w / 2 - 5, y1: candY - h / 2 - 3, x2: x + w / 2 + 5, y2: candY + h / 2 + 3 };
         if (placed.some((q) => !(box.x2 < q.x1 || box.x1 > q.x2 || box.y2 < q.y1 || box.y1 > q.y2))) continue;
         placed.push(box);
-        pinnedLabels.push({ id: st.id, x, y: candY, w, h, ax: cx, ay: cy, fs, text: st.name });
+        pinnedLabels.push({ id: st.id, x, y: candY, w, h, ax, ay, fs, text: st.name });
         found = true;
       }
     }
@@ -670,7 +721,7 @@ export function AnnotatedXray({
             <div
               ref={stageRef}
               role={showChrome ? "group" : "img"}
-              aria-label={`${reference.title} ${reference.subtitle}. ${structures.length} draft outlines. Use arrow keys to move between structures, Enter to select, Escape to clear.`}
+              aria-label={`${reference.title} ${reference.subtitle}. ${structures.length} draft annotations. Use arrow keys to move between structures, Enter to select, Escape to clear.`}
               tabIndex={showChrome ? 0 : undefined}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
@@ -741,7 +792,7 @@ export function AnnotatedXray({
             {selectedId && !isQuiz ? (
               <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
                 <span className="rounded-full border border-[#5eead4]/40 bg-black/70 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#99f6e4]">
-                  Locked · draft outline
+                  {(structures.find((s) => s.id === selectedId) ?? active) && isLandmark(structures.find((s) => s.id === selectedId) ?? active!) ? "Locked · draft landmark" : "Locked · draft outline"}
                 </span>
               </div>
             ) : null}
@@ -759,8 +810,8 @@ export function AnnotatedXray({
           {showChrome && !selectedId && variant === "full" ? (
             <div className="flex items-center justify-center gap-1.5 border-t border-white/10 bg-[#0a0f0e] px-3 py-2 text-[11.5px] text-white/75">
               <Hand size={12} aria-hidden className="shrink-0 text-[#5eead4]" />
-              <span className="hidden sm:inline">Hover a bone to identify it. Click to lock, Esc to clear.</span>
-              <span className="sm:hidden">Tap a bone to identify it.</span>
+              <span className="hidden sm:inline">Hover a marker or bone to identify it. Click to lock, Esc to clear.</span>
+              <span className="sm:hidden">Tap a marker or bone to identify it.</span>
             </div>
           ) : null}
 
@@ -824,7 +875,7 @@ export function AnnotatedXray({
                     value={Math.round(opacity * 100)}
                     onChange={(e) => setOpacity(Number(e.target.value) / 100)}
                     aria-label="Highlight opacity"
-                    className="h-1.5 w-20 cursor-pointer accent-[#5eead4]"
+                    className="h-6 w-20 cursor-pointer accent-[#5eead4]"
                   />
                 </label>
               </div>
@@ -839,7 +890,7 @@ export function AnnotatedXray({
             <a href={reference.sourcePage} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-accent">
               source
             </a>{" "}
-            · {reference.changes} Draft outlines are unreviewed; not a diagnosis.
+            · {reference.changes} Annotations are unreviewed; not a diagnosis.
           </p>
         ) : null}
 
@@ -907,9 +958,9 @@ export function AnnotatedXray({
           ) : (
             <div>
               <div className="eyebrow">Identify a structure</div>
-              <h3 className="mt-1.5 font-display text-[20px] font-semibold leading-snug text-ink">Hover or tap a bone to see what it is.</h3>
+              <h3 className="mt-1.5 font-display text-[20px] font-semibold leading-snug text-ink">Hover or tap a marker or outlined bone.</h3>
               <p className="mt-2 text-[13px] leading-relaxed text-muted">
-                Move the pointer over the scan. Hover to identify, click to lock a structure, click it again or press Escape to clear. On a touch screen, tap a bone. Use the buttons below the scan for keyboard and small structures.
+                Move the pointer over the scan. Hover to identify, click to lock a structure, click it again or press Escape to clear. On a touch screen, tap a marker or outlined bone. Use the buttons below the scan for keyboard access.
               </p>
               <ul className="mt-4 space-y-1.5 border-t border-line pt-3">
                 {structures.map((s) => (
@@ -932,7 +983,7 @@ export function AnnotatedXray({
                 ))}
               </ul>
               <p className="mt-3 border-t border-line pt-3 text-[10.5px] leading-relaxed text-faint">
-                {structures.length} draft outlines on this image. {ANNOTATION_NOTICE}
+                {structures.length} draft annotations on this image (outlines or point landmarks). {ANNOTATION_NOTICE}
               </p>
             </div>
           )}

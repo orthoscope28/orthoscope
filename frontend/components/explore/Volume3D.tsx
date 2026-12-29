@@ -123,7 +123,7 @@ export function Volume3D({ vol, focusId, onFocus }: Volume3DProps) {
 
   useEffect(() => {
     if (!vol.meshes) return;
-    let cancelled = false;
+    let canceled = false;
     setStatus("loading");
     fetch(vol.meshes)
       .then((r) => {
@@ -131,15 +131,15 @@ export function Volume3D({ vol, focusId, onFocus }: Volume3DProps) {
         return r.json() as Promise<MeshFile>;
       })
       .then((file) => {
-        if (cancelled) return;
+        if (canceled) return;
         setData(file);
         setStatus("ready");
       })
       .catch(() => {
-        if (!cancelled) setStatus("error");
+        if (!canceled) setStatus("error");
       });
     return () => {
-      cancelled = true;
+      canceled = true;
     };
   }, [vol.meshes, nonce]);
 
@@ -251,7 +251,7 @@ export function Volume3D({ vol, focusId, onFocus }: Volume3DProps) {
     }
     const gpu: GpuMesh[] = [];
     for (const [key, mesh] of Object.entries(data.meshes)) {
-      // Model coordinates -> display coordinates: X = x (patient right), Y = z (up = superior), Z = -y (towards the front).
+      // Model coordinates -> display coordinates: X = x (patient right), Y = z (up = superior), Z = -y (toward the front).
       const n = mesh.positions.length / 3;
       const pos = new Float32Array(n * 3);
       const norm = new Float32Array(n * 3);

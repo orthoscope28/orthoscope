@@ -11,7 +11,7 @@ import { CASE_IMAGES } from "@/lib/cases";
 import { REFERENCE_IMAGES, REFERENCE_STACKS } from "@/lib/referenceImages";
 import { VOLUMES } from "@/lib/volumes";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { SITE_CREATOR, SITE_VERSION } from "@/lib/site";
+import { SITE_CREATOR, SITE_LAST_UPDATED, SITE_VERSION } from "@/lib/site";
 
 const EMAIL = CONTACT_EMAIL || "orthoscope28@gmail.com";
 const INSTAGRAM = "https://www.instagram.com/orthoscopeai/";
@@ -56,10 +56,10 @@ export default function AboutPage() {
         <h2 className="font-display text-[24px] font-semibold text-ink">Why OrthoScope exists</h2>
         <div className="mt-2.5 grid gap-5 text-[13.5px] leading-relaxed text-muted md:grid-cols-2">
           <p>
-            Most people meet medical images as a flat grey picture with no explanation. Textbooks label drawings; picture archiving systems are built for clinicians. OrthoScope sits in between: it uses real, publicly licensed teaching images and lets a visitor point at a structure to find out what it is.
+            Most people meet medical images as a flat gray picture with no explanation. Textbooks label drawings; picture archiving systems are built for clinicians. OrthoScope sits in between: it uses real, publicly licensed teaching images and lets a visitor point at a structure to find out what it is.
           </p>
           <p>
-            The first public prototype received feedback from professors, radiologists, orthopaedic surgeons, medical educators, anatomists and biomedical engineering researchers. Version 2.0 acts on the main themes: make the first interaction immediate, label only what can be labelled honestly, show sources clearly, compare views and methods, and keep advanced research tools out of the way until they are needed.
+            The first public prototype received feedback from professors, radiologists, orthopedic surgeons, medical educators, anatomists and biomedical engineering researchers. Version 2.0 acts on the main themes: make the first interaction immediate, label only what can be labeled honestly, show sources clearly, compare views and methods, and keep advanced research tools out of the way until they are needed.
           </p>
         </div>
         <div className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-3">
@@ -92,7 +92,7 @@ export default function AboutPage() {
               {[
                 [`${COUNTS.referenceImages} reference images (${COUNTS.xrayImages} X-rays, ${COUNTS.mriImages} MRI slices, ${COUNTS.ctSliceImages} CT slices); ${COUNTS.ctStacks} CT slice stacks (${COUNTS.stackSlices} slices)`, "Wikimedia Commons; CC0 1.0, public domain, CC BY 4.0, CC BY-SA 4.0 or CC BY-SA 3.0", "Real public normal-anatomy examples. Not DICOM. Not medically reviewed by OrthoScope. Not for diagnosis."],
                 [`${COUNTS.volumes} real volumetric series (${COUNTS.ctVolumes} CT, ${COUNTS.mriVolumes} MRI) with ${COUNTS.volumeLabels} dataset labels`, "TotalSegmentator CT-Lite case s0147; TotalSegmentator MRI v3 case s0666 (CC BY 4.0)", "Real volumes shown in three planes with a shared crosshair, windowing and orientation markers. Labels are the dataset's automatic segmentations: unreviewed, not expert annotations."],
-                [`${COUNTS.draftOutlines} outline labels on ${COUNTS.labelledImages} X-rays`, `${methods.map(annotationMethodLabel).join("; ")}`, "Draft, unreviewed. Shown with a visible draft warning and dashed lines where structures overlap."],
+                [`${COUNTS.annotationInstances} draft annotations on ${COUNTS.labelledImages} images (${COUNTS.draftOutlines} outlines on ${COUNTS.outlineImages} X-rays, ${COUNTS.landmarkPoints} landmark points on ${COUNTS.landmarkImages} images)`, `${methods.map(annotationMethodLabel).join("; ")}`, "Draft, unreviewed. Every selection is marked as a draft outline or draft landmark point, with a visible warning; overlapping outlines use dashed lines."],
                 [`${COUNTS.threeDModels} simplified 3D surfaces`, "Derived from the CT dataset label masks (marching cubes, decimated)", "Teaching aids only. Unreviewed, simplified and not measurements."],
                 [`${COUNTS.cases} documented pathology cases (${COUNTS.caseImages} images)`, "Wikimedia Commons files whose source pages describe the finding (CC0 1.0, CC BY 4.0, CC BY-SA 3.0 or 4.0)", "Kept apart from normal references. General teaching based on the source. Not medically reviewed; not a diagnosis."],
                 ["Knee MRI workspace and model comparison (Research)", "Project-generated synthetic fixture", "Computer-generated demo. Tests software and teaching only. No clinical evidence."],
@@ -108,7 +108,7 @@ export default function AboutPage() {
           </table>
         </div>
         <p className="mt-2 text-[11.5px] leading-relaxed text-faint">
-          {COUNTS.regions} body regions are browsable. {COUNTS.labelledImages} of {COUNTS.referenceImages} reference images carry {COUNTS.draftOutlines} interactive draft outlines, and {COUNTS.volumes} real volumes carry {COUNTS.volumeLabels} dataset labels. Together they cover {COUNTS.uniqueLabelledStructures} unique anatomical structures. Images without labels stay visible without labels. Externally reviewed annotations: {COUNTS.externallyReviewedAnnotations}.
+          {COUNTS.regions} body regions are browsable. {COUNTS.labelledImages} of {COUNTS.referenceImages} reference images carry {COUNTS.annotationInstances} interactive draft annotations ({COUNTS.draftOutlines} outlines and {COUNTS.landmarkPoints} landmark points), {COUNTS.cases} documented cases add {COUNTS.caseImages} images, and {COUNTS.volumes} real volumes carry {COUNTS.volumeLabels} dataset labels. Across annotations and volumes there are {COUNTS.labelInstances} label instances covering {COUNTS.uniqueLabelledStructures} unique anatomical structures. Images without annotations stay visible without labels. Externally reviewed annotations: {COUNTS.externallyReviewedAnnotations}.
         </p>
       </section>
 
@@ -116,7 +116,7 @@ export default function AboutPage() {
       <section id="credits" className="mt-10 scroll-mt-20 border-t border-line pt-6">
         <h2 className="font-display text-[24px] font-semibold text-ink">Sources and credits</h2>
         <p className="mt-1.5 max-w-3xl text-[12.5px] leading-relaxed text-muted">
-          Every reference image is a public Wikimedia Commons file. The author, licence, source page and changes are listed below and are also shown next to each image in Explore and Compare. Licence texts are available in the <code className="font-mono text-[11px]">/reference-images/licenses/</code> folder.
+          Every reference image is a public Wikimedia Commons file. The author, license, source page and changes are listed below and are also shown next to each image in Explore and Compare. License texts are available in the <code className="font-mono text-[11px]">/reference-images/licenses/</code> folder.
         </p>
         <ul className="mt-4 divide-y divide-line border-y border-line">
           {[
@@ -135,7 +135,7 @@ export default function AboutPage() {
                 <div>
                   {item.author} · <span className="font-medium text-ink">{item.license}</span>
                 </div>
-                <a href={item.sourcePage} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">
+                <a href={item.sourcePage} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent underline decoration-line-strong underline-offset-2 hover:decoration-accent">
                   Source page <ArrowUpRight size={10} aria-hidden />
                 </a>
               </div>
@@ -143,7 +143,7 @@ export default function AboutPage() {
           ))}
         </ul>
         <p className="mt-2 text-[11.5px] leading-relaxed text-faint">
-          Wikimedia Commons images are reused under their stated licences. Changes are limited to resizing, grayscale conversion, cropping, JPEG conversion and metadata removal, as listed. CC BY-SA 4.0, CC BY-SA 3.0 and CC BY 4.0 material remains under the same licence. The two volumes are CC BY 4.0 data from TotalSegmentator, cropped, resampled and renumbered as listed. Draft outlines are original OrthoScope work.
+          Wikimedia Commons images are reused under their stated licenses. Changes are limited to resizing, grayscale conversion, cropping, JPEG conversion and metadata removal, as listed. CC BY-SA 4.0, CC BY-SA 3.0 and CC BY 4.0 material remains under the same license. The two volumes are CC BY 4.0 data from TotalSegmentator, cropped, resampled and renumbered as listed. Draft outlines are original OrthoScope work.
         </p>
       </section>
 
@@ -153,15 +153,15 @@ export default function AboutPage() {
         <div className="mt-2.5 grid gap-5 text-[13px] leading-relaxed text-muted md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
           <div>
             <p>
-              <span className="font-medium text-ink">No outline, note or lesson has been medically reviewed yet.</span> Every outline displays “Draft outline · not medically reviewed”. The two outline methods are disclosed on every selection: outlines traced over the knee X-rays with AI help, and computer-assisted contours on the hand X-ray.
+              <span className="font-medium text-ink">No annotation, case, note or lesson has been medically reviewed yet.</span> Every outline is labeled “Draft outline” and every landmark point “Draft landmark”, with a not-medically-reviewed warning. The method is disclosed on every selection: outlines traced with AI help, computer-assisted contours, and manually placed point landmarks.
             </p>
             <p className="mt-2">
-              A partial, honest draft is better than a complete, invented atlas. That is why only {ANNOTATED_IMAGES.length} images are interactive. We do not list any professor, clinician or institution as a reviewer, partner or endorser unless they have explicitly agreed to that role.
+              A partial, honest draft is better than a complete, invented atlas. That is why {ANNOTATED_IMAGES.length} of {COUNTS.referenceImages} reference images carry interactive annotations, and why unannotated images are shown plainly. We do not list any professor, clinician or institution as a reviewer, partner or endorser unless they have explicitly agreed to that role.
             </p>
             <p className="mt-2">
               Qualified anatomists, radiologists and educators who want to check an outline or help review future content can write to{" "}
               <a href={`mailto:${EMAIL}`} className="font-medium text-accent hover:underline">{EMAIL}</a>{" "}
-              or use the <Link href="/feedback" className="font-medium text-accent hover:underline">feedback form</Link> (choose “Incorrect anatomical labeling” and name the image and structure). Content metadata already records source, licence, method, reviewer status and review date fields so reviewed content can be marked as reviewed when that happens.
+              or use the <Link href="/feedback" className="font-medium text-accent hover:underline">feedback form</Link> (choose “Incorrect anatomical label” and name the image and structure). Content metadata already records source, license, method, reviewer status and review date fields so reviewed content can be marked as reviewed when that happens.
             </p>
           </div>
           <div className="rounded-lg border border-line bg-surface p-4">
@@ -169,8 +169,8 @@ export default function AboutPage() {
             <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[12.5px] leading-relaxed">
               <li>Knee AP and lateral outlines: patella and fibula overlap boundaries.</li>
               <li>Hand contours: bone ends are cut short where the contour follows dense cortex.</li>
-              <li>Anatomy notes and lesson explanations: terminology and clinical framing.</li>
-              <li>Missing content: elbow, wrist, ankle, foot, shoulder, chest, spine outlines.</li>
+              <li>Point landmarks on the pelvis, chest, shoulder, wrist, elbow, ankle, foot, cervical spine, skull and brain MRI: check position, name and laterality (left versus right).</li>
+              <li>Anatomy notes, lesson explanations, quiz answers and documented case summaries: terminology, framing and source alignment.</li>
             </ol>
           </div>
         </div>
@@ -182,12 +182,11 @@ export default function AboutPage() {
         <ul className="mt-2.5 grid gap-x-8 gap-y-2 text-[13px] leading-relaxed text-muted md:grid-cols-2">
           {[
             "Reference images are normal-anatomy examples, converted to JPEG and resized for the web. They are not DICOM, contain no measurements and are not a substitute for a diagnostic viewer.",
-            "Draft outlines are hand-traced or computer-assisted, then checked by eye. They can be slightly offset from the true bone edge, and outlines for overlapping bones are marked with dashed lines.",
+            "Draft outlines are hand-traced or computer-assisted, then checked by eye. Draft landmark points mark one recognizable location, not a boundary. Both can be slightly offset from the true anatomy and are unreviewed; outlines for overlapping bones use dashed lines.",
             "Compare places two separate public images side by side. They may come from different people; positions are never synchronized unless images are registered, and they are not registered here.",
-            "MRI weighting explanations describe general principles. No pathology is diagnosed and no abnormal image is presented as a case.",
-            "The Research section uses a synthetic knee MRI fixture. Model metrics and heatmaps describe synthetic data only and are not clinical evidence.",
-            "No patient images are accepted, stored or shown. No accounts, no advertising and no third-party tracking are used.",
-              "The owner console at /admin is private and protected by an owner token held on the server.",
+            "Reference images are normal examples. Documented cases are pathology examples described by their public source; OrthoScope does not diagnose them locally or claim specialist review.",
+            "The Research section uses a simulated knee MRI fixture. Model metrics and heatmaps describe simulated data only and are not clinical evidence.",
+            "No patient images are accepted, stored or shown. No accounts, no advertising and no third-party tracking are used. A simple page counter records anonymous events as described under Privacy.",
             ].map((line) => (
               <li key={line} className="flex items-start gap-2 border-t border-line pt-2">
                 <span className="mt-[7px] inline-block h-1 w-1 shrink-0 rounded-full bg-teal" aria-hidden />
@@ -196,7 +195,7 @@ export default function AboutPage() {
             ))}
         </ul>
         <p className="mt-3 text-[12px] leading-relaxed text-muted">
-          Full research methodology, validation notes and limitations from 1.0 are in the <Link href="/docs" className="font-medium text-accent hover:underline">documentation</Link> and the <Link href="/research" className="font-medium text-accent hover:underline">Research hub</Link>.
+          Methods, validation notes and limitations are in the <Link href="/docs" className="font-medium text-accent hover:underline">documentation</Link> and the <Link href="/research" className="font-medium text-accent hover:underline">Research hub</Link>.
         </p>
       </section>
 
@@ -209,7 +208,7 @@ export default function AboutPage() {
               OrthoScope counts visits so the owner can see whether the site is useful. It stores anonymous event records: the page or action, a coarse device type, a referral category and a random session id kept in the browser tab. It does not use cookies, accounts, IP-based profiles, fingerprints or third-party trackers.
             </p>
             <p className="mt-2">
-              Visit records are kept so historical totals do not drop over time. They contain no personal data. Automated browsers are not counted, and you can switch counting off for this browser at any time.
+              Usage events are kept for up to 180 days and contain no personal data. Feedback is kept only while it is useful for improving the platform. Automated browsers are not counted, and you can switch counting off for this browser at any time.
             </p>
             <p className="mt-2">
               Feedback is voluntary. Do not include personal medical information or anyone else&apos;s private details. The feedback inbox is visible only to the owner. <Link href="/feedback" className="font-medium text-accent hover:underline">Open feedback</Link>.
@@ -231,7 +230,7 @@ export default function AboutPage() {
           <ul className="space-y-1.5">
             <li>• The annotated viewer works from the keyboard: Tab to the scan, arrow keys move between structures, Enter selects, Escape clears, + and − zoom, 0 resets.</li>
             <li>• Every structure also has a text button below the scan, so no one needs precise pointing or a mouse.</li>
-            <li>• Selection is never shown by colour alone: it adds a label, a thicker solid outline, a lock chip and the side panel text. Overlap is shown with dashes.</li>
+            <li>• Selection is never shown by color alone: it adds a label, a thicker solid outline, a lock chip and the side panel text. Overlap is shown with dashes.</li>
             <li>• Images have descriptive alternative text; controls have labels and visible focus rings; animations respect reduced-motion settings.</li>
           </ul>
           <ul className="space-y-1.5">
@@ -248,9 +247,9 @@ export default function AboutPage() {
         <h2 className="font-display text-[24px] font-semibold text-ink">Version history</h2>
         <ol className="mt-3 space-y-4" style={{ listStyle: "none" }}>
           <li className="grid gap-x-6 gap-y-1 sm:grid-cols-[150px_minmax(0,1fr)]">
-            <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-teal">v{SITE_VERSION} · 2026-12-29</div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-teal">v{SITE_VERSION} · {SITE_LAST_UPDATED}</div>
             <div className="text-[13px] leading-relaxed text-muted">
-              <span className="font-medium text-ink">Preview build, second development pass.</span> The library grows to {COUNTS.referenceImages} reference images ({COUNTS.xrayImages} X-rays, {COUNTS.mriImages} MRI slices, {COUNTS.ctSliceImages} CT slices), {COUNTS.volumes} real labelled volumes ({COUNTS.ctVolumes} CT with {VOLUMES.find((v) => v.id === "ct-torso")?.structures.length ?? 0} structures, {COUNTS.mriVolumes} MRI with {VOLUMES.find((v) => v.id === "mri-spine")?.structures.length ?? 0} structures), {COUNTS.threeDModels} simplified 3D surfaces, {COUNTS.cases} documented pathology cases, {COUNTS.comparisons} comparison activities, {COUNTS.regions} body regions and {COUNTS.lessons} lessons. New three-plane viewer with synchronized crosshairs, window and level, orientation markers and 3D surfaces. Draft outlines stay on {COUNTS.labelledImages} X-rays ({COUNTS.draftOutlines} outlines). Fixed the misleading &quot;no analytics&quot; message and outdated synthetic-only wording in lessons. Visitor records and the owner console are preserved.
+              <span className="font-medium text-ink">Release candidate.</span> {COUNTS.referenceImages} reference images ({COUNTS.xrayImages} X-rays, {COUNTS.mriImages} MRI slices, {COUNTS.ctSliceImages} CT slices), {COUNTS.volumes} real labeled volumes with {COUNTS.volumeLabels} dataset labels, {COUNTS.threeDModels} simplified 3D surfaces, {COUNTS.cases} documented pathology cases ({COUNTS.caseImages} images), {COUNTS.comparisons} comparison activities, {COUNTS.regions} body regions and {COUNTS.lessons} lessons organized into four learning pathways. Explore now shows {COUNTS.annotationInstances} draft annotations on {COUNTS.labelledImages} images: {COUNTS.draftOutlines} outlines and {COUNTS.landmarkPoints} point landmarks, all unreviewed. Adds educator assignment links, QR codes, printable worksheets, classroom mode, contextual feedback (anonymous, local progress by default), a fuller owner analytics funnel, and a medical review workflow with preserved history. No content is claimed to be expert-reviewed.
             </div>
           </li>
           <li className="grid gap-x-6 gap-y-1 sm:grid-cols-[150px_minmax(0,1fr)]">

@@ -35,7 +35,7 @@ export function AccessNotice({ message, className }: { message?: string; classNa
       <div>
         <div className="font-semibold">Restricted research data</div>
         <p className="mt-0.5 text-ink/90">
-          {message ?? "This content belongs to a restricted research dataset. Access requires the authorized local research environment or a valid research token (X-Research-Token). Restricted images and per-exam data are never exposed to the public demonstration."}
+          {message ?? "This content is not available in the public education edition. Restricted research datasets and per-exam data are never exposed publicly."}
         </p>
       </div>
     </div>

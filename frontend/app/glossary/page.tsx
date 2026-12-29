@@ -25,15 +25,15 @@ const GROUPS: Group[] = [
     title: "Imaging basics",
     intro: "How the scans in the platform are acquired and displayed.",
     terms: [
-      { term: "MRI (magnetic resonance imaging)", definition: "An imaging method that uses strong magnets and radio waves to build pictures of soft tissue such as ligaments, menisci and cartilage. It does not use ionising radiation." },
+      { term: "MRI (magnetic resonance imaging)", definition: "An imaging method that uses strong magnets and radio waves to build pictures of soft tissue such as ligaments, menisci and cartilage. It does not use ionizing radiation." },
       { term: "MRI planes", short: "axial, coronal, sagittal", definition: "A knee or other joint scan is stored as stacks of 2D slices taken along three directions. Axial slices are horizontal cuts (top to bottom), coronal slices are front-to-back cuts (seen from the front), and sagittal slices are side cuts (seen from the side). A single examination can contain dozens of slices per plane." },
       { term: "Slice", definition: "One 2D image from a 3D scan. A model must combine information from many slices to give one answer for the whole examination." },
-      { term: "X-ray (radiograph)", definition: "A 2D projection image. Dense bone appears bright and air appears dark. MURA and FracAtlas contain X-rays; the Imaging Workspace shows X-rays as single images without slice controls." },
+      { term: "X-ray (radiograph)", definition: "A 2D projection image. Dense bone appears bright and air appears dark. Explore, Compare, Reference and Cases show X-rays as single images; slice controls apply to CT and MRI stacks and volumes." },
       { term: "X-ray projection", short: "AP, PA, lateral", definition: "The direction of the X-ray beam relative to the body. For example, an AP (anterior–posterior) view passes front to back. A projection is not a 3D stack; measurements from one projection cannot be turned into depth." },
       { term: "CT (computed tomography)", definition: "A 3D X-ray scan stored as a stack of slices. Each pixel has a calibrated density value, so window and level controls are meaningful. VerSe, RibFrac and TotalSegmentator use CT." },
-      { term: "CT window and level", definition: "Controls that map the wide range of CT density values onto the display. Window is the width of the density range shown; level is its centre. A bone window shows thin bone detail; a soft-tissue window shows muscles and organs. These controls only apply to CT images." },
+      { term: "CT window and level", definition: "Controls that map the wide range of CT density values onto the display. Window is the width of the density range shown; level is its center. A bone window shows thin bone detail; a soft-tissue window shows muscles and organs. Window and level presets apply to CT, where values are in Hounsfield units; MRI brightness is adjusted with a separate intensity control." },
       { term: "Hounsfield unit (HU)", short: "HU", definition: "The CT density scale. Water is 0 HU, air is about −1000 HU and dense bone is several hundred to above +1000 HU." },
-      { term: "Pixel spacing", definition: "The physical size of one pixel (for example millimetres per pixel) stored in the scan header. The platform only shows physical measurements when this value exists; it never invents millimetre scales." },
+      { term: "Pixel spacing", definition: "The physical size of one pixel (for example millimeters per pixel) stored in the scan header. The platform only shows physical measurements when this value exists; it never invents millimeter scales." },
     ],
   },
   {
@@ -45,10 +45,10 @@ const GROUPS: Group[] = [
       { term: "Multilabel classification", definition: "Several independent yes/no answers for one examination, each with its own probability. MRNet is multilabel: one knee examination can be positive for abnormality, ACL tear and meniscal tear at the same time." },
       { term: "Multiclass classification", definition: "Exactly one answer chosen from more than two options." },
       { term: "Label schema", definition: "The exact list of labels a model was trained to predict. A model trained on abnormal/ACL/meniscus labels cannot be used on data with different labels." },
-      { term: "Anatomical segmentation", definition: "Labelling every pixel or voxel with an anatomical structure (for example each vertebra or bone). It describes normal anatomy, not disease." },
+      { term: "Anatomical segmentation", definition: "Labeling every pixel or voxel with an anatomical structure (for example each vertebra or bone). It describes normal anatomy, not disease." },
       { term: "Pathology segmentation", definition: "Marking the pixels that belong to an injury or finding, such as a fracture region." },
       { term: "Bounding box", definition: "A rectangle drawn around a finding, used for object detection tasks such as fracture localization in FracAtlas or RibFrac." },
-      { term: "Landmark localization", definition: "Finding the exact position of a key point, such as the centre of a vertebral body." },
+      { term: "Landmark localization", definition: "Finding the exact position of a key point, such as the center of a vertebral body." },
       { term: "Compatibility", definition: "A model can only be used with the modality, anatomical region, dataset format and label schema it declares. The platform blocks pairing a knee MRI model with a hand X-ray." },
     ],
   },
@@ -99,13 +99,13 @@ const GROUPS: Group[] = [
       { term: "Research-use agreement", definition: "A data access agreement that limits who may use a dataset and for what. Stanford MRNet and MURA require registration and acceptance of terms. OrthoScope never downloads restricted data or accepts agreements for you." },
       { term: "Redistribution", definition: "Sharing copies of data with others. Restricted datasets such as MRNet and MURA do not allow it, so their images stay out of the repository and public demonstration." },
       { term: "Stanford MRNet", definition: "1,370 knee MRI examinations from Stanford with examination-level labels for abnormality, ACL tear and meniscal tear. Access is restricted. The official release labels the tuning split “valid”." },
-      { term: "Stanford MURA", definition: "Large collection of about 40,000 upper-extremity radiographs (shoulder, humerus, elbow, forearm, wrist, hand, finger) labelled normal or abnormal at study level. The label is a general abnormality flag, not a fracture diagnosis." },
+      { term: "Stanford MURA", definition: "Large collection of about 40,000 upper-extremity radiographs (shoulder, humerus, elbow, forearm, wrist, hand, finger) labeled normal or abnormal at study level. The label is a general abnormality flag, not a fracture diagnosis." },
       { term: "FracAtlas", definition: "Musculoskeletal fracture radiographs with image-level fracture labels, bounding boxes and fracture segmentation masks across several body regions." },
-      { term: "VerSe", definition: "Spine CT dataset with vertebral localisation and segmentation, labelling individual vertebrae by level." },
+      { term: "VerSe", definition: "Spine CT dataset with vertebral localisation and segmentation, labeling individual vertebrae by level." },
       { term: "RibFrac", definition: "CT dataset for rib fracture detection and segmentation." },
-      { term: "GRAZPEDWRI-DX", definition: "Paediatric wrist radiograph dataset. Findings apply to children, not adults." },
+      { term: "GRAZPEDWRI-DX", definition: "Pediatric wrist radiograph dataset. Findings apply to children, not adults." },
       { term: "TotalSegmentator", definition: "CT and MRI dataset of anatomical segmentations for many structures, including bones. Anatomical segmentation describes normal anatomy, not pathology." },
-      { term: "Page view, session, person", definition: "A page view is one page load. A session is a group of events from one browser tab. Neither is a verified person. Owner analytics reports anonymous session estimates and never calls them unique visitors." },
+      { term: "Page view, session, person", definition: "A page view is one page load. A session is a group of events from one browser tab. Neither is a verified person. The private analytics dashboard reports anonymous session estimates and never calls them verified unique visitors." },
     ],
   },
 ];
@@ -140,7 +140,7 @@ export default function GlossaryPage() {
       <PageHeader
         eyebrow="Reference"
         title="Glossary"
-        subtitle="Plain-language definitions for the imaging, machine-learning and dataset terms used across OrthoScope Research. Definitions are written for students and researchers who are new to medical imaging."
+        subtitle="Plain-language definitions for the imaging, machine-learning and dataset terms used across OrthoScope. Definitions are written for students and researchers who are new to medical imaging."
       />
 
       <div className="mb-6 flex flex-wrap items-end gap-3 border-y border-line py-3">

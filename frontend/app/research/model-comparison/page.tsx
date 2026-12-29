@@ -90,7 +90,7 @@ function CompareInner() {
   const [pairLabel, setPairLabel] = useState<string>("abnormal");
   const [exLabel, setExLabel] = useState<string>("abnormal");
   const [exPlane, setExPlane] = useState<string>("sagittal");
-  const initialised = useRef(false);
+  const initialized = useRef(false);
 
   /* ----------------------------- reproduce this comparison (Step 5) ----------------------------- */
   const reproduceParam = searchParams.get("reproduce") === "1";
@@ -110,8 +110,8 @@ function CompareInner() {
 
   // Initial selection from ?ids= or a sensible default (first 4 completed runs)
   useEffect(() => {
-    if (initialised.current || completed.length === 0) return;
-    initialised.current = true;
+    if (initialized.current || completed.length === 0) return;
+    initialized.current = true;
     const byId = new Map(completed.map((e) => [e.id, e]));
     if (queryIds) {
       const wanted = queryIds.split(",").map((s) => s.trim()).filter((s) => byId.has(s));
@@ -1241,7 +1241,7 @@ function CompareInner() {
                       {!d.found && (
                         <Callout tone="neutral" icon={<Info size={15} aria-hidden />}>
                           <p>
-                            {d.note ?? `The two models agree at their validation-tuned thresholds on every common labelled examination for ${labelName(d.label)} on the ${d.split} split.`} Try another label above; this activity reports that honestly instead of inventing an example.
+                            {d.note ?? `The two models agree at their validation-tuned thresholds on every common labeled examination for ${labelName(d.label)} on the ${d.split} split.`} Try another label above; this activity reports that honestly instead of inventing an example.
                           </p>
                           {capabilitiesRes.data?.disagreement_example?.available &&
                             capabilitiesRes.data.disagreement_example.url &&

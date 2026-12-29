@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Model Registry",
-  description: "Registered research models with architecture, task type, modality, anatomy region, compatible dataset and evaluation results. Synthetic-data models are labelled.",
+  description: "Registered research models with architecture, task type, modality, anatomy region, compatible dataset and evaluation results. Synthetic-data models are labeled.",
   path: "/registry",
 });
 

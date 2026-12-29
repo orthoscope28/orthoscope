@@ -14,6 +14,7 @@ import { ApiError, apiFetch } from "@/lib/api";
 import { fmtDateTime } from "@/lib/format";
 import { CONTACT_EMAIL, feedbackCollectorUrl, feedbackEmailConfigured } from "@/lib/contact";
 import { track } from "@/lib/analytics";
+import { SITE_VERSION } from "@/lib/site";
 
 const ROLES = [
   { value: "", label: "Prefer not to say" },
@@ -25,19 +26,24 @@ const ROLES = [
 ];
 
 const CATEGORIES = [
-  { value: "usability", label: "Usability or clarity", hint: "What was hard to use or understand?" },
-  { value: "feature", label: "Feature request", hint: "What should be added or improved?" },
-  { value: "scientific", label: "Scientific or technical", hint: "Something inaccurate, misleading or broken in the content." },
-  { value: "evaluation", label: "Research or teaching use", hint: "How you used it or would like to use it." },
-  { value: "other", label: "Other", hint: "" },
+  { value: "incorrect_label", label: "Incorrect anatomical label", hint: "A structure name, outline, landmark point or side looks wrong." },
+  { value: "confusing_explanation", label: "Confusing explanation", hint: "A lesson, caption, quiz answer or definition is unclear." },
+  { value: "missing_region", label: "Missing anatomical region", hint: "A body region, view, image or structure is missing." },
+  { value: "incorrect_imaging", label: "Incorrect imaging information", hint: "A modality, orientation, sequence label or radiologic statement is wrong." },
+  { value: "technical", label: "Technical malfunction", hint: "A page, image, viewer control or download does not work." },
+  { value: "educational_suggestion", label: "Educational suggestion", hint: "An idea for lessons, pathways, quizzes or classroom use." },
+  { value: "general", label: "General feedback", hint: "Anything else about the platform." },
 ];
 
 const HELPFUL = [
   { value: "", label: "Choose one (optional)" },
-  { value: "workspace", label: "Imaging Workspace" },
-  { value: "learn", label: "Lessons" },
+  { value: "explore", label: "Explore annotated images" },
+  { value: "learn", label: "Lessons and pathways" },
+  { value: "compare", label: "Compare views and modalities" },
+  { value: "cases", label: "Documented cases" },
+  { value: "volumes", label: "Volume and 3D viewer" },
   { value: "anatomy", label: "Anatomy Explorer" },
-  { value: "compare", label: "Model Comparison" },
+  { value: "workspace", label: "Imaging Workspace" },
   { value: "about", label: "About page" },
   { value: "not_sure", label: "Not sure yet" },
 ];
@@ -71,6 +77,7 @@ interface FeedbackPayload {
   again?: string | null;
   technical_issue?: boolean;
   page_path?: string | null;
+  client_version?: string | null;
   website?: string;
   elapsed_ms?: number;
 }
@@ -87,6 +94,7 @@ function composeSummary(payload: FeedbackPayload): string {
   if (payload.again) lines.push(`Would use again: ${AGAIN.find((a) => a.value === payload.again)?.label ?? payload.again}`);
   if (payload.technical_issue) lines.push(`Technical problem reported on page: ${payload.page_path || "not given"}`);
   else if (payload.page_path) lines.push(`Page context: ${payload.page_path}`);
+  if (payload.client_version) lines.push(`Content version: ${payload.client_version}`);
   lines.push("", "Comments:", payload.message);
   if (payload.contact) lines.push("", `Contact (optional, private): ${payload.contact}`);
   lines.push("", "Sent from the OrthoScope feedback page. No patient information is included.");
@@ -97,7 +105,7 @@ export default function FeedbackPage() {
   usePageView("feedback");
   const startedAt = useRef<number>(typeof Date.now === "function" ? Date.now() : 0);
   const [role, setRole] = useState("");
-  const [category, setCategory] = useState("usability");
+  const [category, setCategory] = useState("general");
   const [goal, setGoal] = useState("");
   const [ease, setEase] = useState<number | null>(null);
   const [helpful, setHelpful] = useState("");
@@ -113,15 +121,21 @@ export default function FeedbackPage() {
   const [stored, setStored] = useState<{ id?: number | null; message: string; at: string } | null>(null);
   const [emailFallback, setEmailFallback] = useState<{ summary: string; mailto: string | null } | null>(null);
   const [copied, setCopied] = useState(false);
-  const [context, setContext] = useState<{ from: string; image: string; structure: string } | null>(null);
+  const [context, setContext] = useState<{ from: string; image: string; structure: string; lesson: string } | null>(null);
 
-  // Non-sensitive context from links such as "Report this outline" in Explore.
+  // Non-sensitive context from links such as "Report this annotation" in Explore or "Lesson feedback" on Learn.
   useEffect(() => {
     try {
       const p = new URLSearchParams(window.location.search);
       const clean = (v: string | null) => (v ?? "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 60);
-      const next = { from: clean(p.get("from")), image: clean(p.get("image")), structure: clean(p.get("structure")) };
-      if (next.from || next.image || next.structure) setContext(next);
+      const next = { from: clean(p.get("from")), image: clean(p.get("image")), structure: clean(p.get("structure")), lesson: clean(p.get("lesson")) };
+      if (next.from || next.image || next.structure || next.lesson) setContext(next);
+      const wanted = p.get("category") ?? "";
+      const allowed = new Set(CATEGORIES.map((c) => c.value));
+      if (allowed.has(wanted)) setCategory(wanted);
+      else if (next.image || next.structure) setCategory("incorrect_label");
+      else if (next.lesson) setCategory("confusing_explanation");
+      else if (next.from === "explore" || next.from === "compare" || next.from === "cases" || next.from === "volumes") setCategory("technical");
     } catch {
       /* ignore */
     }
@@ -150,10 +164,12 @@ export default function FeedbackPage() {
         context?.from ? `from=${context.from}` : "",
         context?.image ? `image=${context.image}` : "",
         context?.structure ? `structure=${context.structure}` : "",
+        context?.lesson ? `lesson=${context.lesson}` : "",
       ].filter(Boolean);
       if (parts.length) return `${path}?${parts.join("&")}`;
       return technical && path ? path : null;
     })(),
+    client_version: SITE_VERSION,
     website,
     elapsed_ms: Math.max(0, Date.now() - startedAt.current),
   });
@@ -218,7 +234,7 @@ export default function FeedbackPage() {
           message: data.message || "Thank you. Your feedback was stored for owner review.",
           at: new Date().toISOString(),
         });
-        track("feedback_submit", "feedback", { category, technical: technical ? 1 : 0, channel: "collector" }, { engaged: true });
+        track("feedback_submit", "feedback", { category, technical: technical || category === "technical" ? 1 : 0, channel: "collector" }, { engaged: true });
         resetForm();
       } catch (err: unknown) {
         setError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "The feedback could not be sent.");
@@ -233,7 +249,7 @@ export default function FeedbackPage() {
     const subject = encodeURIComponent("OrthoScope feedback");
     const mailto = emailReady ? `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${encodeURIComponent(summary)}` : null;
     setEmailFallback({ summary, mailto });
-    track("feedback_submit", "feedback", { category, technical: technical ? 1 : 0, channel: "email_or_copy" }, { engaged: true });
+    track("feedback_submit", "feedback", { category, technical: technical || category === "technical" ? 1 : 0, channel: "email_or_copy" }, { engaged: true });
   };
 
   const copySummary = async () => {
@@ -261,7 +277,7 @@ export default function FeedbackPage() {
               <p className="mb-4 rounded-md border border-line bg-surface2 px-3 py-2 text-[12px] leading-relaxed text-muted">
                 Attached context: {context.from === "explore" ? "Explore" : context.from || "page"}
                 {context.image ? ` · image ${context.image}` : ""}
-                {context.structure ? ` · structure ${context.structure}` : ""}. No personal data is attached.
+                {context.structure ? ` · structure ${context.structure}` : ""}{context.lesson ? ` · lesson ${context.lesson}` : ""}. No personal data is attached.
               </p>
             ) : null}
             {stored && (
@@ -299,7 +315,12 @@ export default function FeedbackPage() {
                     </SelectInput>
                   </Field>
                   <Field label="Topic" htmlFor="fb-category" hint={selectedCategory?.hint}>
-                    <SelectInput id="fb-category" value={category} onChange={(e) => setCategory(e.target.value)}>
+                    <SelectInput id="fb-category" value={category} onChange={(e) => {
+                      const next = e.target.value;
+                      setCategory(next);
+                      if (next === "technical") setTechnical(true);
+                      else if (technical && next !== "technical") setTechnical(false);
+                    }}>
                       {CATEGORIES.map((c) => (
                         <option key={c.value} value={c.value}>
                           {c.label}
@@ -365,7 +386,16 @@ export default function FeedbackPage() {
 
                 <div className="rounded border border-line bg-surface2/50 px-3 py-2.5">
                   <label className="flex min-h-11 cursor-pointer items-center gap-2 text-[12.5px] font-medium text-ink">
-                    <input type="checkbox" checked={technical} onChange={(e) => setTechnical(e.target.checked)} className="h-4 w-4" />
+                    <input
+                      type="checkbox"
+                      checked={technical || category === "technical"}
+                      onChange={(e) => {
+                        setTechnical(e.target.checked);
+                        if (e.target.checked) setCategory("technical");
+                        else if (category === "technical") setCategory("general");
+                      }}
+                      className="h-4 w-4"
+                    />
                     Report a technical problem (broken image, error message, page that will not load)
                   </label>
                   {technical && (

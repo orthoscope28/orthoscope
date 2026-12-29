@@ -1,6 +1,6 @@
 {
   "schema": "orthoscope-education-build-report/1",
-  "generated_at": "2026-12-24T01:09:13Z",
+  "generated_at": "2026-12-29T10:09:52Z",
   "build_command": "NEXT_PUBLIC_EDUCATION_STATIC=1 bun run build",
   "static_env": "NEXT_PUBLIC_EDUCATION_STATIC=1",
   "site_url": "https://orthoscope-education-y65uyy.freebuff.site",
@@ -18,8 +18,8 @@
       "quick-attn-resnet-gated@v1"
     ],
     "comparison_experiment_ids": [
-      "exp-0018",
-      "exp-0019"
+      "exp-0001",
+      "exp-0002"
     ],
     "lesson": {
       "id": "overlay",
@@ -29,20 +29,20 @@
     "lessons": 12,
     "verified_explanations": 12,
     "bundle_files": 74,
-    "bundle_bytes": 4941236,
+    "bundle_bytes": 4929573,
     "size_report": {
       "schema": "orthoscope-education-size-report/1",
-      "generated_at": "2026-12-24T01:08:21Z",
+      "generated_at": "2026-12-29T09:04:21Z",
       "total_files": 72,
-      "total_bytes": 4907966,
+      "total_bytes": 4896303,
       "by_kind": {
         "anatomy": {
           "files": 1,
-          "bytes": 74614
+          "bytes": 62758
         },
         "capabilities": {
           "files": 1,
-          "bytes": 7049
+          "bytes": 7048
         },
         "cases": {
           "files": 1,
@@ -50,7 +50,7 @@
         },
         "comparison": {
           "files": 4,
-          "bytes": 32790
+          "bytes": 32984
         },
         "datasets": {
           "files": 1,
@@ -62,7 +62,7 @@
         },
         "explanations": {
           "files": 2,
-          "bytes": 37456
+          "bytes": 37452
         },
         "health": {
           "files": 1,
@@ -74,11 +74,11 @@
         },
         "models": {
           "files": 1,
-          "bytes": 4716
+          "bytes": 4721
         },
         "overlays": {
           "files": 12,
-          "bytes": 424734
+          "bytes": 424733
         },
         "slices-preprocessed": {
           "files": 9,
@@ -90,8 +90,8 @@
         }
       },
       "largest_file": {
-        "path": "assets/slices-preprocessed-synthetic-mrnet-quick-test-148-sagittal-preprocessed-d04b47b3eeee.json",
-        "sha256": "d04b47b3eeee6452bf73730129a53f254193ad0167678c71264369209f0cc027",
+        "path": "assets/slices-preprocessed-synthetic-mrnet-quick-test-148-sagittal-preprocessed-83cc225c6dbc.json",
+        "sha256": "83cc225c6dbc678ce2aeeb80c441f2155669c3a063e12c406414c3d7fed9b2a9",
         "bytes": 154794
       },
       "limits": {
@@ -109,62 +109,87 @@
     {
       "path": "/404/",
       "file": "404/index.html",
-      "bytes": 42933
+      "bytes": 33754
     },
     {
       "path": "/404.html",
       "file": "404.html",
-      "bytes": 42933
+      "bytes": 33754
     },
     {
       "path": "/about/",
       "file": "about/index.html",
-      "bytes": 93764
+      "bytes": 138390
     },
     {
       "path": "/anatomy/",
       "file": "anatomy/index.html",
-      "bytes": 42062
+      "bytes": 32813
+    },
+    {
+      "path": "/cases/",
+      "file": "cases/index.html",
+      "bytes": 131186
     },
     {
       "path": "/compare/",
       "file": "compare/index.html",
-      "bytes": 40931
+      "bytes": 32792
+    },
+    {
+      "path": "/educators/assignment/",
+      "file": "educators/assignment/index.html",
+      "bytes": 31793
     },
     {
       "path": "/educators/",
       "file": "educators/index.html",
-      "bytes": 87333
+      "bytes": 160185
+    },
+    {
+      "path": "/explore/",
+      "file": "explore/index.html",
+      "bytes": 32696
     },
     {
       "path": "/feedback/",
       "file": "feedback/index.html",
-      "bytes": 55194
+      "bytes": 46647
     },
     {
       "path": "/",
       "file": "index.html",
-      "bytes": 87306
+      "bytes": 74114
     },
     {
       "path": "/learn/",
       "file": "learn/index.html",
-      "bytes": 43367
+      "bytes": 49398
     },
     {
       "path": "/reference/",
       "file": "reference/index.html",
-      "bytes": 98288
+      "bytes": 135304
+    },
+    {
+      "path": "/research/",
+      "file": "research/index.html",
+      "bytes": 40387
+    },
+    {
+      "path": "/research/model-comparison/",
+      "file": "research/model-comparison/index.html",
+      "bytes": 32236
     },
     {
       "path": "/search/",
       "file": "search/index.html",
-      "bytes": 50823
+      "bytes": 42720
     },
     {
       "path": "/workspace/",
       "file": "workspace/index.html",
-      "bytes": 40974
+      "bytes": 31665
     }
   ],
   "excluded_runtime_routes": [
@@ -179,7 +204,7 @@
     "registry",
     "validation"
   ],
-  "build_id": "2283f91c0759",
+  "build_id": "805a0d16927e",
   "atlas": {
     "atlas_enabled": false,
     "atlas_routes": 0,
@@ -188,13 +213,13 @@
   },
   "output": {
     "directory": "public-demo/education-build",
-    "files": 250,
-    "total_bytes": 11725742,
+    "files": 332,
+    "total_bytes": 25195185,
     "largest_file": {
-      "path": "_next/static/chunks/349-17da4b83020290eb.js",
-      "bytes": 408549
+      "path": "volumes/ct-torso-image.bin",
+      "bytes": 4180000
     },
-    "education_data_manifest_sha256": "e125eca0f485f37cc58f2876475050bf7a09825d359df2518de46210f1006f2c",
+    "education_data_manifest_sha256": "805a0d16927e473855c8f37c2e63660bfa9869bfd50bf762a07256ad8552600a",
     "runtime_or_private_reference_scan": "pass",
     "route_allowlist_check": "pass",
     "atlas_check": "absent_verified"

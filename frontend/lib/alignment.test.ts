@@ -141,7 +141,7 @@ describe("viewer geometry keeps asymmetric landmarks aligned", () => {
   });
 
   test("an asymmetric landmark maps to the same canvas point after resize and different source resolution", () => {
-    // Landmark at normalised (0.65, 0.2): pixel (41.6, 12.8) in 64px, (52, 16) in 80px.
+    // Landmark at normalized (0.65, 0.2): pixel (41.6, 12.8) in 64px, (52, 16) in 80px.
     const rect64 = fitRect(360, 280, 64, 64, 1.7, { x: -22, y: 14 });
     const rect80 = fitRect(360, 280, 80, 80, 1.7, { x: -22, y: 14 });
     const a = normalizedToCanvas(0.65, 0.2, rect64);

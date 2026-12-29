@@ -430,7 +430,9 @@ def assert_public_output_clean(out_dir: Path) -> dict[str, Any]:
     body-map disclaimer are not atlas layer content. No file may match a pack
     byte-for-byte and no text asset may embed a manifest pack or source checksum.
     """
-    info = verify_manifest()
+    # The default public build does not ship the private atlas packs, so checking a public
+    # output must not require those packed files to exist; only the manifest hashes are needed.
+    info = verify_manifest(verify_packs=False)
     manifest = info["manifest"]
     if (out_dir / "atlas").exists():
         fail("default public build contains an atlas route")

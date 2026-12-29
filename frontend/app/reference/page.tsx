@@ -539,7 +539,7 @@ export default function ReferenceImagesPage() {
         subtitle={
           <>
             <span className="sm:hidden">{`${REFERENCE_IMAGES.length} public images and ${REFERENCE_STACKS.length} CT stacks. Normal-anatomy examples; not medically reviewed.`}</span>
-            <span className="hidden sm:inline">{`${REFERENCE_IMAGES.length} public single images (${REFERENCE_IMAGES.filter((i) => i.modality === "X-ray").length} X-rays, ${REFERENCE_IMAGES.filter((i) => i.modality === "MRI").length} MRI slices and ${REFERENCE_IMAGES.filter((i) => i.modality === "CT").length} CT slices) and ${REFERENCE_STACKS.length} scrollable CT slice stacks from Wikimedia Commons. Normal-anatomy examples, separate from the simulated model exercise. Every image shows its source and licence.`}</span>
+            <span className="hidden sm:inline">{`${REFERENCE_IMAGES.length} public single images (${REFERENCE_IMAGES.filter((i) => i.modality === "X-ray").length} X-rays, ${REFERENCE_IMAGES.filter((i) => i.modality === "MRI").length} MRI slices and ${REFERENCE_IMAGES.filter((i) => i.modality === "CT").length} CT slices) and ${REFERENCE_STACKS.length} scrollable CT slice stacks from Wikimedia Commons. Normal-anatomy examples, separate from the simulated model exercise. Every image shows its source and license.`}</span>
           </>
         }
       />
@@ -657,7 +657,7 @@ export default function ReferenceImagesPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="hidden rounded border border-line bg-surface2/60 px-2.5 py-2 text-right text-[11px] leading-snug text-muted sm:block">
-                      <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-faint">Licence</div>
+                      <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-faint">License</div>
                       <div className="font-medium text-ink">{referenceLicenseLabel(active)}</div>
                     </div>
                     <button
@@ -880,7 +880,7 @@ export default function ReferenceImagesPage() {
                     </dd>
                     <dt className="font-semibold text-muted">Author</dt>
                     <dd className="text-ink/90">{active.author}</dd>
-                    <dt className="font-semibold text-muted">Licence</dt>
+                    <dt className="font-semibold text-muted">License</dt>
                     <dd className="text-ink/90">
                       <a
                         href={activeLicenseUrl}
@@ -896,7 +896,7 @@ export default function ReferenceImagesPage() {
                         {...(licenseIsExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                         className="font-medium text-accent hover:underline"
                       >
-                        {isPublicDomainLicense(active.license) ? "Public Domain Mark" : "Licence text"}
+                        {isPublicDomainLicense(active.license) ? "Public Domain Mark" : "License text"}
                       </a>
                     </dd>
                     <dt className="font-semibold text-muted">Attribution</dt>
@@ -936,14 +936,14 @@ export default function ReferenceImagesPage() {
 
                   {selectedImage?.license === "CC BY-SA 4.0" && (
                     <p className="text-[11.5px] leading-relaxed text-muted">
-                      This is an unmodified copy of the source file under CC BY-SA 4.0. The copy remains under CC BY-SA 4.0; the licence
+                      This is an unmodified copy of the source file under CC BY-SA 4.0. The copy remains under CC BY-SA 4.0; the license
                       text and attribution are shown above.
                     </p>
                   )}
 
                   <details className="rounded border border-line bg-surface">
                     <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 text-[12.5px] font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
-                      <span>All reference image sources and licences</span>
+                      <span>All reference image sources and licenses</span>
                       <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-faint">
                         {REFERENCE_IMAGES.length} images · {REFERENCE_STACKS.length} stacks
                       </span>
@@ -993,7 +993,7 @@ export default function ReferenceImagesPage() {
                   </details>
 
                   <p className="text-[11.5px] leading-relaxed text-muted">
-                    Licences used:{" "}
+                    Licenses used:{" "}
                     <a href="/reference-images/licenses/CC0-1.0.txt" className="font-medium text-accent hover:underline">
                       CC0 1.0
                     </a>

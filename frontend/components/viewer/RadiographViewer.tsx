@@ -80,7 +80,7 @@ export function RadiographViewer({ caseId, datasetId }: RadiographViewerProps) {
       </header>
 
       <div className="space-y-3 p-3">
-        {/* Multi-view strip: view buttons are labelled by image order only; no projection or side is inferred. */}
+        {/* Multi-view strip: view buttons are labeled by image order only; no projection or side is inferred. */}
         <div role="group" aria-label="Study images" className="flex flex-wrap gap-1.5">
           {images.map((img, i) => {
             const on = i === safeIndex;

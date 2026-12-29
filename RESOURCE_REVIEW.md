@@ -1,20 +1,20 @@
 # OrthoScope 2.0 — Resource Review
 
-Internal working document, 2026-12-29 (second development pass). The 12 recommended
-resources were checked live in the first 2.0 pass; each section below keeps that
-reading and states what the second pass changed. The open imaging repositories
-below were evaluated again for the second pass. “Not verified” means no licence or
-reuse statement was found on the pages read. Public accessibility is not a licence
-to copy content. No restricted content, image, text or design from these resources
-is included in OrthoScope 2.0.
+Internal working document, 2026-12-29 (third release-candidate pass). The 12
+recommended resources were checked live in the first 2.0 pass; each section below
+keeps that reading and reports what the second and third passes changed. The open
+imaging repositories below were evaluated again for later passes. “Not verified”
+means no licence or reuse statement was found on the pages read. Public
+accessibility is not a licence to copy content. No restricted content, image, text
+or design from these resources is included in OrthoScope 2.0.
 
 ## Summary
 
 - **Reusable with conditions and now used:** Wikimedia Commons (per-file licences;
-  source of every public 2D image: 41 reference images, 2 sampled CT stacks, 13
-  documented cases = 21 case images) and TotalSegmentator (CC BY 4.0; CT-Lite case
-  s0147 and MRI v3 case s0666; source of both labelled volumes, 80 dataset labels
-  and the 12 simplified 3D surfaces derived from the CT labels).
+  source of every public 2D image: 42 reference images, 2 sampled CT stacks (80
+  slices), 19 documented cases = 27 case images) and TotalSegmentator (CC BY 4.0;
+  CT-Lite case s0147 and MRI v3 case s0666; source of both labelled volumes, 80
+  dataset labels and the 12 simplified 3D surfaces derived from the CT labels).
 - **Reusable with conditions, evaluated:** MRIcroGL (BSD, software), Clinical
   Anatomy (CC BY-NC-SA 4.0), NLM Visible Human Project (NLM acknowledgement terms),
   NCI Imaging Data Commons (>95% CC BY, per series), OpenStax A&P 2e
@@ -33,13 +33,18 @@ is included in OrthoScope 2.0.
   daily five-question challenge, source/credit lines, review-status fields), plus
   in the second pass: true three-plane MPR with synchronized crosshairs, window
   and level, orientation markers, a filterable structure list for real volumes,
-  and 12 transparently derived CT-mask 3D surfaces. No third-party images, models
-  code or text were copied.
-- **Second-pass result in one line:** the public library is now 41 reference
-  images (32 X-ray, 6 MRI slice, 3 CT slice), 2 CT stacks, 2 real labelled volumes
-  (1 CT with 70 labels and 1 MRI with 10 labels), 12 simplified 3D surfaces, 13
-  documented pathology cases and 18 lessons. Nothing was fabricated to meet a
-  numeric target; missing content is listed as blocked in the last section.
+  and 12 transparently derived CT-mask 3D surfaces. The third pass adds draft
+  landmark points, learning pathways, educator assignments with QR codes,
+  worksheets and a classroom presenter, a reviewer workflow on the 156-row review
+  register, an 8-step analytics funnel and fuller owner feedback controls.
+- **Release-candidate result in one line:** the public library is now 42 reference
+  images (33 X-ray, 6 MRI slice, 3 CT slice), 2 CT stacks (80 sampled slices), 2
+  real labelled volumes (1 CT with 70 labels and 1 MRI with 10 labels), 12
+  simplified 3D surfaces, 19 documented pathology cases (27 images), 24 lessons
+  in 4 learning pathways, 13 annotated images with 22 draft outlines and 92 draft
+  landmark points (114 draft annotations), plus 80 volume labels: 194 label
+  instances covering 80 unique anatomical concepts. Nothing is fabricated to meet
+  a numeric target; missing content is listed as blocked in the last section.
 
 ## Recommended resources
 
@@ -91,16 +96,18 @@ is included in OrthoScope 2.0.
 - **Licensing:** image contributions CC BY-NC-SA 3.0 (as modified by the site
   terms); article text excluded; attribution required; no bulk copying or AI
   training use.
-- **Implemented in 2.0 (second pass):** the case structure (introduction →
+- **Implemented in 2.0 (third pass update):** the case structure (introduction →
   normal reference images → abnormal example → what to notice → disclosure) is
-  live on `/cases` with 13 documented pathology cases built from Wikimedia
-  Commons files whose source descriptions state the finding. No Radiopaedia
-  content copied. Normal anatomy stays first and cases stay separate from
-  normal references.
-- **Unavailable / limitation:** the 13 cases are unreviewed teaching examples
-  from Commons, not a comprehensive case library. No PCL, MCL, LCL,
-  osteochondral or scaphoid-tear case, and no same-patient T1/T2 Baker cyst
-  pair, was found with a clear open licence.
+  live on `/cases` with 19 documented pathology cases (27 images) built from
+  Wikimedia Commons files whose source descriptions state the finding. The third
+  pass adds an MCL unhappy triad, scaphoid waist fracture, dynamic scapholunate
+  instability, ankle and knee osteochondral lesions, and thoracic scoliosis. No
+  Radiopaedia content copied. Normal anatomy stays first and cases stay separate
+  from normal references.
+- **Unavailable / limitation:** the 19 cases are unreviewed teaching examples
+  from Commons, not a comprehensive case library. No isolated PCL or LCL tear,
+  and no same-patient T1/T2 Baker cyst pair, was found with a clear open licence.
+  MCL appears only inside the unhappy-triad case.
 
 ### 4. FreitasRad
 - **Verified URL:** https://freitasrad.net/ — reached. (Author: Alex Freitas,
@@ -147,13 +154,14 @@ is included in OrthoScope 2.0.
   the list-driven identification model for real volumes: a filterable structure
   list grouped by organ system, jump-to-structure, label fill/outline/off,
   opacity slider, hide labels, one-at-a-time highlight and keyboard control.
-  Totals: 22 draft outlines on 3 X-rays and 80 dataset labels on 2 real volumes
-  (102 label instances, 44 unique anatomical structure concepts). No IMAIOS
-  content is used.
+  Totals after the third pass: 114 draft annotations on 13 images (22 outlines
+  on 3 X-rays and 92 landmark points on 10 images) plus 80 dataset labels on 2
+  real volumes: **194 label instances, 80 unique anatomical structure
+  concepts**. No IMAIOS content is used.
 - **Unavailable / limitation:** no licensed expert-labelled multi-structure
   atlas data. The volume labels are the source dataset's automatic
   segmentations (TotalSegmentator), marked unreviewed and not expert
-  annotations; the remaining X-rays have no outlines.
+  annotations; 29 of 42 reference images still have no annotations.
 
 ### 7. CaseStacks Anatomy
 - **Verified URL:** https://casestacks.com/anatomy — reached.
@@ -168,7 +176,7 @@ is included in OrthoScope 2.0.
   from the old Explore/Research labels to avoid confusion with navigation),
   and beginner/advanced lesson levels.
 - **Unavailable / limitation:** no CaseStacks cases or images; its interactive
-  case player is not replicated. The 13 `/cases` entries are static teaching
+  case player is not replicated. The 19 `/cases` entries are static teaching
   cards from Wikimedia Commons files, not an interactive case player.
 
 ### 8. Clinical Anatomy (UBC)
@@ -254,7 +262,7 @@ listed in the project dataset registry only, terms not re-checked in this pass.
 
 | Resource | URL | Licence documented | Suitability for this project | Access | Status in 2.0 (second pass) |
 | --- | --- | --- | --- | --- | --- |
-| Wikimedia Commons — medical imaging | https://commons.wikimedia.org/wiki/Category:Medical_imaging | Per file (CC0 1.0, CC BY 4.0, CC BY-SA 3.0/4.0, public domain) | Real 2D X-ray, MRI and CT teaching images; single images and documented cases | Public API and file pages; VRT ticket recorded where needed | **Integrated.** Source of all 41 reference images, 2 CT stacks (80 sampled slices) and 21 case images for 13 documented cases. |
+| Wikimedia Commons — medical imaging | https://commons.wikimedia.org/wiki/Category:Medical_imaging | Per file (CC0 1.0, CC BY 4.0, CC BY-SA 3.0/4.0, public domain) | Real 2D X-ray, MRI and CT teaching images; single images and documented cases | Public API and file pages; VRT ticket recorded where needed | **Integrated.** Source of all 42 reference images (33 X-ray, 6 MRI, 3 CT), 2 CT stacks (80 sampled slices) and 27 case images for 19 documented cases. Current per-asset rows are in `docs/release-2.0-licence-register.csv`. |
 | TotalSegmentator CT-Lite (Hugging Face redistribution of the CT dataset) | https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite | CC BY 4.0 | Real CT volumes with multi-organ, bone, vessel and muscle labels; basis for MPR and derived 3D surfaces | Public download without registration | **Integrated.** Case s0147 used for the CT torso volume: 125×95×176 voxels, 2.64 mm isotropic, 70 labels, 12 simplified surfaces. Label names from the official TotalSegmentator `total` class map; labels renumbered, not reviewed. |
 | TotalSegmentator dataset (original release) | https://doi.org/10.5281/zenodo.22688904 | CC BY 4.0 (DataCite) | Same source data as the CT-Lite mirror | Public Zenodo download (large files) | **Not downloaded separately.** The CT-Lite mirror above was used to keep the workspace small. |
 | TotalSegmentator MRI v3 | https://zenodo.org/records/22688334 | CC BY 4.0 | Real MRI volumes with multi-structure labels (vertebrae, discs, cord, organs) | Public Zenodo download | **Integrated.** Case s0666 used for the spine MRI volume: 15×192×192 voxels, 2.2/1.82/1.82 mm, 10 labels. Exact MRI weighting is not stated by the source and is not claimed. |
@@ -276,7 +284,34 @@ listed in the project dataset registry only, terms not re-checked in this pass.
 | Open Anatomy Project | https://www.openanatomy.org/ | Intended open; per-atlas licence not verified | 3D atlases | Public site | **Evaluated, not integrated.** Per-atlas licence not verified. |
 | OpenStax Anatomy & Physiology 2e | https://openstax.org/details/books/anatomy-and-physiology-2e | CC BY-NC-SA 4.0 per book page (preface says CC BY) | Anatomy text explanations | Public | **Referenced** in anatomy notes and lesson reading; no text copied. |
 
-## What the second pass implemented (one line each)
+## What the third release-candidate pass adds
+
+- Reference library: 42 images (33 X-ray, 6 MRI slice, 3 CT slice), including a
+  modern lateral skull X-ray added from Wikimedia Commons; licences are 24 CC0
+  1.0, 10 CC BY-SA 4.0, 3 CC BY-SA 3.0, 3 public-domain US medical imaging
+  (one with a VRT ticket), 1 public-domain 1924 print and 1 CC BY 4.0.
+- Documented cases: 19 cases (27 images), adding the MCL unhappy triad, scaphoid
+  waist fracture, dynamic scapholunate instability, ankle and knee OCD, and
+  thoracic scoliosis. Every case keeps its source link, licence, changes and
+  "not medically reviewed" notice.
+- Annotations: 13 images carry 114 draft annotations (22 outlines on 3 X-rays,
+  92 landmark points on 10 images including one brain MRI T1). All are marked
+  draft and unreviewed; 80 volume labels remain automatic dataset segmentation.
+- Teaching: 24 lessons in 4 named learning pathways (11 beginner, 9 intermediate,
+  4 advanced), each lesson with an Explore activity and quick check; 22 Compare
+  presets; educator dashboard, assignment builder, in-house QR code, printable
+  worksheet, public assignment page and classroom presenter mode.
+- Review and operations: review register at 156 rows across 9 groups with six
+  workflow states (`unreviewed`, `awaiting_review`, `changes_requested`,
+  `revised`, `reviewed`, `superseded`); 8-step analytics funnel with median
+  engaged time, time to first interaction, quiz accuracy, top structures, top
+  lessons and content versions; feedback status, priority, search and CSV export.
+- Still blocked or missing: 0 externally reviewed items; no isolated PCL or LCL
+  case; no same-patient T1/T2 Baker cyst pair; no normal adult forearm X-ray; no
+  normal dedicated thoracic spine X-ray; coverage is 80 unique structures and
+  194 label instances against targets of 150+ and 500+; no expert-built 3D atlas.
+
+## What the second pass implemented (historical, one line each; superseded by the third-pass section above)
 
 - Library: 41 public reference images (32 X-ray, 6 MRI slice, 3 CT slice) and
   2 sampled CT stacks on `/reference`; full credits, licences and source links.
@@ -318,12 +353,17 @@ listed in the project dataset registry only, terms not re-checked in this pass.
   expert-built 3D model, and any restricted dataset. Each is blocked by
   licence, missing verified data, or review capacity, and is not faked.
 
-## Note on the 3 annotated images
+## Note on the 13 annotated images
 
-The three annotated images are the **knee AP X-ray**, **knee lateral X-ray**
-(hand-traced, AI-assisted, checked by eye) and **hand dorsoplantar X-ray**
-(computer-assisted bone contours, 14 partial outlines). All three were already
-part of the 1.0 public reference set (Wikimedia Commons, CC0 1.0). No new
-third-party image was added for the outlines. The volume labels are separate:
-they are the source dataset's automatic segmentations, not project outlines and
-not expert annotations.
+Three images carry the 22 draft outlines: **knee AP X-ray**, **knee lateral
+X-ray** (hand-traced, AI-assisted, checked by eye) and **hand dorsoplantar
+X-ray** (computer-assisted bone contours, 14 partial outlines). All three were
+already part of the 1.0 public reference set (Wikimedia Commons, CC0 1.0). Ten
+further images carry 92 draft landmark points: chest PA (9), shoulder Grashey
+(7), foot dorsoplantar (10), cervical spine lateral (10), wrist dorsoplantar
+(11), elbow AP (9), ankle frontal (7), pelvis AP (16), skull lateral (4) and
+brain MRI T1 (9). Landmark coordinates were placed with a script and checked by
+eye at desktop and mobile sizes; no new third-party image was added for the
+landmarks. Volume labels are separate: they are the source dataset's automatic
+segmentations, not project outlines and not expert annotations. Nothing here is
+medically reviewed.

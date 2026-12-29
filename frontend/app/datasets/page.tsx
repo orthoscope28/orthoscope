@@ -414,7 +414,7 @@ function InstalledDatasetsTab({ onRegistryDataset }: { onRegistryDataset?: (id: 
     return (
       <EmptyState
         title="No datasets are configured"
-        description="Add a dataset descriptor to configs/datasets.yaml, then place authorized data at its path or generate the synthetic fixture with python -m research.data.synthetic."
+        description="No dataset is installed in this edition. Public reference images, documented cases and labeled volumes are available under Explore and Cases."
       />
     );
   }
@@ -446,7 +446,7 @@ function InstalledDatasetsTab({ onRegistryDataset }: { onRegistryDataset?: (id: 
           })}
         </ul>
         <p className="text-[11px] leading-relaxed text-muted">
-          Configured datasets from <code className="font-mono">configs/datasets.yaml</code>. Only datasets actually present locally return exams and images. Nothing is downloaded automatically.
+          Research datasets available in this deployment. Only datasets actually present locally return exams and images. Nothing is downloaded automatically; public teaching images live under Explore, Reference and Cases.
         </p>
       </div>
 
@@ -574,7 +574,7 @@ function RegistryDetail({ entry }: { entry: RegistryEntry }) {
             {entry.license?.attribution && <span className="mt-0.5 block text-muted">Attribution: {entry.license.attribution}</span>}
             {entry.verified_on ? (
               <span className="mt-1.5 block border-t border-line pt-1.5 text-[11.5px] text-muted">
-                Licence and access checked {entry.verified_on}
+                License and access checked {entry.verified_on}
                 {entry.verification_sources?.length ? (
                   <>
                     {" · sources: "}
@@ -591,7 +591,7 @@ function RegistryDetail({ entry }: { entry: RegistryEntry }) {
                 {" · terms can change; confirm with the dataset owners before use."}
               </span>
             ) : (
-              <span className="mt-1.5 block text-[11.5px] text-muted">Project-generated entry; no external licence check needed.</span>
+              <span className="mt-1.5 block text-[11.5px] text-muted">Project-generated entry; no external license check needed.</span>
             )}
           </dd>
         </div>
@@ -728,7 +728,7 @@ function ResearchRegistryTab({ initialExpanded }: { initialExpanded?: string | n
   }
   if (registryRes.error) return <ErrorPanel error={registryRes.error} onRetry={registryRes.reload} title="The dataset registry could not be loaded" />;
   if (entries.length === 0) {
-    return <EmptyState title="The dataset registry is empty" description="Registry entries live in configs/dataset_registry.json." />;
+    return <EmptyState title="The dataset registry is empty" description="No research dataset registry entries are installed in this edition." />;
   }
 
   return (
@@ -736,7 +736,7 @@ function ResearchRegistryTab({ initialExpanded }: { initialExpanded?: string | n
       <Callout tone="neutral" title="Real research resources, only partly installed">
         <p>
           This registry lists the real public research datasets that OrthoScope can describe or integrate. A registry entry is not installed data. Counts marked “installed” come from local files; publication numbers
-          are labelled as reported. Restricted datasets need a request to the dataset owners, and the platform never downloads them or accepts their agreements for you.
+          are labeled as reported. Restricted datasets need a request to the dataset owners, and the platform never downloads them or accepts their agreements for you.
         </p>
       </Callout>
 

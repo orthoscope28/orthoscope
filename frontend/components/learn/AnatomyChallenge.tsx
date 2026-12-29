@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Check, Copy, RotateCcw, Share2, X } from "lucide-react";
 import { clsx } from "clsx";
 import { AnnotatedXray } from "@/components/explore/AnnotatedXray";
-import { ANNOTATED_IMAGES, type AnnotationStructure } from "@/lib/annotations";
+import { ANNOTATED_IMAGES, isLandmark, type AnnotationStructure } from "@/lib/annotations";
 import { COMPARE_PRESETS, EXPLORE_REGIONS, exploreRegionForImage } from "@/lib/explore";
 import { REFERENCE_IMAGES, referenceImageById, referenceStackById } from "@/lib/referenceImages";
 import { track, trackOnce } from "@/lib/analytics";
@@ -77,7 +77,7 @@ const MODALITY_EXPLANATIONS: Record<string, string> = {
   MRI: "MRI uses a strong magnet and radiofrequency pulses, not X-rays. It separates soft tissues such as fat, fluid, cartilage and ligaments.",
 };
 
-/** Build the identify pool from every draft outline on every annotated image. */
+/** Build the identify pool from every draft annotation (outline or landmark point). */
 function identifyPool(): ChallengeQuestion[] {
   const out: ChallengeQuestion[] = [];
   const allNames = ANNOTATED_IMAGES.flatMap((img) => img.structures.map((s) => ({ id: s.id, label: s.name, registryId: s.registryId, imageId: img.imageId })));
@@ -96,7 +96,7 @@ function identifyPool(): ChallengeQuestion[] {
       out.push({
         kind: "identify",
         key: `identify:${image.imageId}:${s.id}`,
-        prompt: "Which structure is outlined in this image?",
+        prompt: isLandmark(s) ? "Which structure is marked by the highlighted point?" : "Which structure is outlined in this image?",
         imageId: image.imageId,
         structureId: s.id,
         options: [{ id: s.id, label: s.name }, ...picked.map((d) => ({ id: d.id === s.id ? `${d.id}-d` : d.id, label: d.name }))],
@@ -204,7 +204,7 @@ export function practiceQuestions(): ChallengeQuestion[] {
 
 function formatDay(dateKey: string): string {
   const d = new Date(`${dateKey}T12:00:00Z`);
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return `${d.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })} (UTC)`;
 }
 
 export function AnatomyChallenge() {
@@ -294,7 +294,7 @@ export function AnatomyChallenge() {
           </h2>
           <p className="mt-1 max-w-xl text-[12.5px] leading-relaxed text-muted">
             {mode === "daily"
-              ? `${formatDay(dateKey)} · Identify draft outlines, spot the imaging method and name the body region. Every answer is explained. No account and no saved score.`
+              ? `${formatDay(dateKey)} · Identify draft annotations, spot the imaging method and name the body region. Every answer is explained. No account is needed.`
               : "A fresh random set in the same format. Answers are explained after each question."}
           </p>
         </div>
@@ -381,7 +381,7 @@ export function AnatomyChallenge() {
             )}
             {current.kind === "identify" ? (
               <p className="mt-2 text-[10.5px] leading-relaxed text-faint">
-                Highlighted outline is a draft annotation, not medically reviewed.{" "}
+                Highlighted annotation is a draft outline or point landmark, not medically reviewed.{" "}
                 <span className="text-muted">Source: Wikimedia Commons ({referenceImageById(current.imageId)?.license}).</span>
               </p>
             ) : (
@@ -459,7 +459,7 @@ export function AnatomyChallenge() {
                 </div>
               ) : (
                 <p className="mt-4 text-[11.5px] leading-relaxed text-faint">
-                  Pick one answer. The explanation appears straight away. Questions come from the {COMPARE_PRESETS.length} comparison topics and the draft outlines on this site.
+                  Pick one answer. The explanation appears straight away. Questions come from the {COMPARE_PRESETS.length} comparison topics and the draft annotations on this site.
                 </p>
               )}
             </div>

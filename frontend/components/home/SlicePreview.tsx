@@ -27,7 +27,7 @@ export interface HomeSlicePreviewProps {
 
 /**
  * Working scrub-through preview of the permitted synthetic knee series.
- * The image is a computer-generated phantom, clearly labelled; it is not a patient scan.
+ * The image is a computer-generated phantom, clearly labeled; it is not a patient scan.
  */
 export function HomeSlicePreview({ caps, capsLoading, capsError, onRetry, onSliceStateChange }: HomeSlicePreviewProps) {
   const sample = caps?.sample_case ?? null;

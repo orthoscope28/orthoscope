@@ -21,19 +21,23 @@ def test_register_has_every_public_item_and_none_reviewed():
         for kind in ("reference_image", "reference_stack", "draft_annotation", "volume", "case", "anatomy_entry", "lesson")
     }
     assert counts == {
-        "reference_image": 41,
+        "reference_image": 42,
         "reference_stack": 2,
-        "draft_annotation": 3,
+        "draft_annotation": 13,
         "volume": 2,
-        "case": 13,
+        "case": 19,
         "anatomy_entry": 54,
-        "lesson": 18,
+        "lesson": 24,
     }
-    assert len(rows) == 133
-    assert all(r["review_status"] == "not_reviewed" for r in rows)
+    assert len(rows) == 156
+    assert all(r["review_status"] == "unreviewed" for r in rows)
+    assert "license_or_status" in rows[0] and "review_history" in rows[0]
+    annotation_rows = [r for r in rows if r["item_type"] == "draft_annotation"]
+    assert sum("landmark points" in r["title"] for r in annotation_rows) == 10
+    assert sum(r["title"].endswith("draft outlines") for r in annotation_rows) == 3
     assert all(r["reviewer_name"] == "" and r["reviewer_qualifications"] == "" and r["review_date"] == "" for r in rows)
     assert all(r["content_version"] == "2.0.0" for r in rows)
-    assert len({(r["item_type"], r["item_id"]) for r in rows}) == 133
+    assert len({(r["item_type"], r["item_id"]) for r in rows}) == 156
     assert list(rows[0].keys()) == packet.CSV_COLUMNS
 
 
@@ -45,36 +49,51 @@ def test_generated_files_match_the_generator_and_each_other():
     assert packet.PUBLIC_MD.read_text(encoding="utf-8") == markdown
     assert packet.PUBLIC_CSV.read_text(encoding="utf-8") == csv_text
     assert counts == {
-        "reference_images": 41,
+        "anatomy_viewable": 53,
+        "reference_images": 42,
         "reference_stacks": 2,
-        "draft_annotations": 3,
+        "draft_annotations": 13,
+        "draft_outline_instances": 22,
+        "draft_landmark_instances": 92,
         "volumes": 2,
-        "cases": 13,
+        "volume_labels": 80,
+        "volume_meshes": 12,
+        "cases": 19,
+        "case_images": 27,
         "anatomy_entries": 54,
-        "lessons": 18,
-        "total": 133,
+        "lessons": 24,
+        "total": 156,
     }
+    summary = packet.SUMMARY_OUT.read_text(encoding="utf-8")
+    assert '"total": 156' in summary
+    assert '"workflowStates"' in summary
 
 
 def test_packet_states_honest_scope_and_no_invented_review():
     text = packet.PUBLIC_MD.read_text(encoding="utf-8")
     for needle in (
         "No content has qualified medical review yet",
-        "43 public reference selections",
-        "X-rays: 32 (CC0 1.0: 21",
+        "44 public reference selections",
+        "X-rays: 33 (CC0 1.0: 21; CC BY-SA 4.0: 6; CC BY-SA 3.0: 1",
         "MRI slices: 6 (4 CC BY-SA 4.0, 2 CC BY-SA 3.0)",
-        "Labelled volumes: 2 from TotalSegmentator",
-        "Documented cases: 13 cases with 21 images",
-        "Draft outlines: 22 outlines on 3 X-rays",
+        "Labeled volumes: 2 from TotalSegmentator",
+        "Documented cases: 19 cases with 27 images",
+        "Draft annotations: 22 outlines and 92 landmark points on 13 images",
         "15 of 15 prioritized regions",
-        "Lessons: 18 (6 beginner, 8 intermediate, 4 advanced)",
+        "Lessons: 24 (11 beginner, 9 intermediate, 4 advanced)",
         "automatic dataset segmentation",
         "not a diagnostic system",
         "No reviewer, qualification, endorsement or affiliation is invented",
+        "Medical review workflow",
+        "awaiting_review",
+        "changes_requested",
+        "superseded",
+        "Grouping rule",
+        "156",
     ):
         assert needle in text
     # Current counts must be present; stale counts must not.
-    for stale in ("17 single images", "15 X-rays", "12 (4 beginner", "14 of 15 prioritized regions", "Reference only: Skull and jaw"):
+    for stale in ("not_reviewed", "240", "41 have a viewable", "13 cases with 21 images", "Draft outlines: 22 outlines on 3 X-rays", "18 lessons", "Reference only: Skull and jaw"):
         assert stale not in text
 
 

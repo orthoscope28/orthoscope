@@ -217,7 +217,7 @@ export function buildSearchIndex(anatomy?: Pick<AnatomyResponse, "structures" | 
       id: `imaging:${volume.id}`,
       kind: "imaging",
       title: volume.title,
-      subtitle: `${volume.modality} volume · ${volume.structures.length} labelled structures · three planes · ${volume.license}`,
+      subtitle: `${volume.modality} volume · ${volume.structures.length} labeled structures · three planes · ${volume.license}`,
       description: `${volume.description} Labels are the dataset's automatic segmentation and are not medically reviewed.`,
       href: `/explore?region=${region?.id ?? "abdomen-pelvis"}&volume=${encodeURIComponent(volume.id)}`,
       keywords: Array.from(
@@ -308,7 +308,7 @@ export function buildSearchIndex(anatomy?: Pick<AnatomyResponse, "structures" | 
       title: "Explore medical images — hover and tap anatomy",
       subtitle: "X-ray · CT · MRI · interactive structure identification",
       description:
-        "Choose a body part and explore real public X-ray, CT and MRI examples. Hover or tap draft outlines on X-rays, or use a real labelled CT or MRI volume in three planes with synchronized crosshairs, window and level controls and a 3D surface view.",
+        "Choose a body part and explore real public X-ray, CT and MRI examples. Hover or tap draft outlines on X-rays, or use a real labeled CT or MRI volume in three planes with synchronized crosshairs, window and level controls and a 3D surface view.",
       href: "/explore",
       keywords: tokens("explore anatomy xray CT MRI volume mpr axial coronal sagittal crosshair window level 3d knee hand shoulder chest elbow wrist ankle foot spine liver brain interactive identify hover tap patella femur tibia fibula metacarpal outline"),
       modality: "X-ray, CT, MRI",

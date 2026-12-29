@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the public medical-review packet and review register (2.0, second pass).
+"""Generate the public medical-review packet and review register (2.0 release candidate).
 
 Reads the already-verified public reference metadata, case data, volume
 metadata, draft-outline metadata, anatomy education notes and lesson catalog.
-It never marks anything as reviewed: every row stays "not_reviewed" until a
-qualified human reviewer records a real review.
+It never marks anything as reviewed: every row starts as "unreviewed" until a
+qualified human reviewer records a real review. The workflow states, review
+history column and instructions support an exportable reviewer workflow.
 
 Outputs:
   docs/medical-review-packet.md
@@ -29,20 +30,21 @@ ANATOMY_CONFIG = ROOT / "configs" / "anatomy.json"
 ANATOMY_EDUCATION = ROOT / "frontend" / "lib" / "anatomyEducation.json"
 LESSONS_TS = ROOT / "frontend" / "lib" / "lessons.data.ts"
 DOCS_OUT = ROOT / "docs" / "medical-review-packet.md"
+SUMMARY_OUT = ROOT / "frontend" / "lib" / "reviewRegisterSummary.json"
 PUBLIC_DIR = ROOT / "frontend" / "public" / "review"
 PUBLIC_MD = PUBLIC_DIR / "orthoscope-medical-review-packet.md"
 PUBLIC_CSV = PUBLIC_DIR / "orthoscope-review-register.csv"
 
 CONTENT_VERSION = "2.0.0"
 CONTENT_DATE = "2026-12-29"
-EXPECTED_LESSONS = 18
+EXPECTED_LESSONS = 24
 CSV_COLUMNS = [
     "item_type",
     "item_id",
     "title",
     "content_version",
     "source_or_route",
-    "licence_or_status",
+    "license_or_status",
     "review_status",
     "reviewer_name",
     "reviewer_qualifications",
@@ -50,8 +52,10 @@ CSV_COLUMNS = [
     "decision",
     "corrections",
     "notes",
+    "review_history",
 ]
-REVIEW_STATUS = "not_reviewed"
+REVIEW_STATUS = "unreviewed"
+WORKFLOW_STATES = ["unreviewed", "awaiting_review", "changes_requested", "revised", "reviewed", "superseded"]
 
 
 def load_lessons() -> list[dict[str, str]]:
@@ -90,7 +94,7 @@ def _row(
         "title": title,
         "content_version": CONTENT_VERSION,
         "source_or_route": source_or_route,
-        "licence_or_status": licence_or_status,
+        "license_or_status": licence_or_status,
         "review_status": REVIEW_STATUS,
         "reviewer_name": "",
         "reviewer_qualifications": "",
@@ -98,6 +102,7 @@ def _row(
         "decision": "",
         "corrections": "",
         "notes": notes,
+        "review_history": "",
     }
 
 
@@ -135,16 +140,31 @@ def build_rows() -> tuple[list[dict[str, str]], dict[str, int]]:
             )
         )
 
+    ref_by_id = {image["id"]: image for image in reference["images"]}
     for image_id, image_annotations in annotations["images"].items():
         structures = image_annotations.get("structures", [])
+        outlines = [item for item in structures if item.get("kind", "outline") != "landmark"]
+        landmarks = [item for item in structures if item.get("kind") == "landmark"]
+        ref_image = ref_by_id.get(image_id, {})
+        region_slug = re.sub(r"[^a-z0-9]+", "-", str(ref_image.get("region", "")).lower()).strip("-")
+        route = f"/explore?region={region_slug}&image={image_id}" if region_slug else f"/explore?image={image_id}"
+        if landmarks and outlines:
+            kind_label = f"{len(outlines)} draft outlines and {len(landmarks)} draft landmark points"
+            check = "Check every outline boundary, landmark point position, structure name, display side and registry link. Both outlines and point landmarks are draft, unreviewed teaching aids."
+        elif landmarks:
+            kind_label = f"{len(landmarks)} draft landmark points"
+            check = "Check every landmark point position, structure name, display side (left/right where stated) and registry link. Landmark points mark one location, not an anatomical boundary. Draft and unreviewed."
+        else:
+            kind_label = f"{len(outlines)} draft outlines"
+            check = "Check every outline boundary, structure name and registry link. Outlines are AI-assisted or manual traces, not expert annotations. Draft and unreviewed."
         rows.append(
             _row(
                 "draft_annotation",
-                f"outline:{image_id}",
-                f'{image_annotations.get("title", image_id)} — {len(structures)} draft outlines',
-                f"/explore?image={image_id} | frontend/lib/annotations.json",
-                "Project draft outlines; unreviewed; not medically reviewed",
-                "Check every outline name, boundary and registry link. Outlines are AI-assisted or manual traces, not expert annotations. Marked as draft in the UI.",
+                f"annotation:{image_id}",
+                f'{image_annotations.get("sourceLabel") or image_annotations.get("title", image_id)} — {kind_label}',
+                f"{route} | frontend/lib/annotations.json",
+                "Project draft outlines / landmark points; unreviewed; not medically reviewed",
+                check,
             )
         )
 
@@ -158,7 +178,7 @@ def build_rows() -> tuple[list[dict[str, str]], dict[str, int]]:
                 f'{volume["title"]} ({volume["modality"]}, {labels} dataset labels{extra})',
                 f'/explore?volume={volume["id"]} | {volume["sourceUrl"]}',
                 f'{volume["license"]} | {volume["author"]} | automatic dataset segmentation',
-                "Check structure names, label grouping, colours, default window and that the 'automatic dataset segmentation, not medically reviewed' text stays visible. Labels are not expert annotations.",
+                "Check structure names, label grouping, colors, default window and that the 'automatic dataset segmentation, not medically reviewed' text stays visible. Labels are not expert annotations.",
             )
         )
 
@@ -201,12 +221,39 @@ def build_rows() -> tuple[list[dict[str, str]], dict[str, int]]:
             )
         )
 
+    viewable_ids = set()
+    for image in reference["images"]:
+        viewable_ids.update(image.get("structures", []))
+    for stack in reference["stacks"]:
+        viewable_ids.update(stack.get("structures", []))
+    for image_annotations in annotations["images"].values():
+        viewable_ids.update(item.get("registryId", "") for item in image_annotations.get("structures", []))
+    for volume in volumes["volumes"]:
+        for item in volume.get("structures", []):
+            key = item.get("key", "")
+            viewable_ids.add(key)
+            viewable_ids.add(re.sub(r"_(left|right)$", "", key))
+            viewable_ids.add(re.sub(r"_(left|right)(?=_)", "", key))
+    for item in anatomy["structures"]:
+        if item.get("example_cases"):
+            viewable_ids.add(item.get("id", ""))
+    anatomy_viewable = sum(1 for structure_id in names if structure_id in viewable_ids)
     counts = {
+        "anatomy_viewable": anatomy_viewable,
         "reference_images": len(reference["images"]),
         "reference_stacks": len(reference["stacks"]),
         "draft_annotations": len(annotations["images"]),
+        "draft_outline_instances": sum(
+            1 for image in annotations["images"].values() for item in image.get("structures", []) if item.get("kind", "outline") != "landmark"
+        ),
+        "draft_landmark_instances": sum(
+            1 for image in annotations["images"].values() for item in image.get("structures", []) if item.get("kind") == "landmark"
+        ),
         "volumes": len(volumes["volumes"]),
+        "volume_labels": sum(len(volume["structures"]) for volume in volumes["volumes"]),
+        "volume_meshes": sum(len(volume.get("meshKeys", [])) for volume in volumes["volumes"]),
         "cases": len(cases["cases"]),
+        "case_images": sum(len(case["imageIds"]) for case in cases["cases"]),
         "anatomy_entries": len(names),
         "lessons": len(lessons),
         "total": len(rows),
@@ -223,12 +270,13 @@ def build_markdown(rows: list[dict[str, str]], counts: dict[str, int]) -> str:
     lesson_rows = [r for r in rows if r["item_type"] == "lesson"]
 
     ref_images = [r for r in rows if r["item_type"] == "reference_image"]
+    anatomy_viewable = counts.get("anatomy_viewable", 0)
     xrays = [r for r in ref_images if "(X-ray," in r["title"]]
     mris = [r for r in ref_images if "(MRI," in r["title"]]
     cts = [r for r in ref_images if "(CT," in r["title"]]
-    licences = collections.Counter(r["licence_or_status"].split(" | ")[0] for r in ref_images)
-    xray_licences = collections.Counter(r["licence_or_status"].split(" | ")[0] for r in xrays)
-    mri_licences = collections.Counter(r["licence_or_status"].split(" | ")[0] for r in mris)
+    licences = collections.Counter(r["license_or_status"].split(" | ")[0] for r in ref_images)
+    xray_licences = collections.Counter(r["license_or_status"].split(" | ")[0] for r in xrays)
+    mri_licences = collections.Counter(r["license_or_status"].split(" | ")[0] for r in mris)
     levels = collections.Counter()
     for row in lesson_rows:
         match = re.search(r" \((Beginner|Intermediate|Advanced),", row["title"])
@@ -243,37 +291,55 @@ def build_markdown(rows: list[dict[str, str]], counts: dict[str, int]) -> str:
     add("")
     add("## Current review status")
     add("")
-    add("**No content has qualified medical review yet.** Every item in the register has `review_status = not_reviewed`. No reviewer, qualification, endorsement or affiliation is invented.")
+    add("**No content has qualified medical review yet.** Every item in the register has `review_status = unreviewed`. No reviewer, qualification, endorsement or affiliation is invented. Only an authorized qualified reviewer can change a row to `reviewed`.")
     add("")
     add("| Content | Items | Review status |")
     add("| --- | ---: | --- |")
     add(f"| Public reference single images ({len(xrays)} X-rays, {len(mris)} MRI slices, {len(cts)} CT slices) | {len(ref_images)} | Not reviewed |")
     add(f"| Sampled CT stacks (40 slices each) | {sum(1 for r in reference_rows if r['item_type'] == 'reference_stack')} | Not reviewed |")
-    add(f"| Labelled volumes (automatic dataset segmentations) | {counts['volumes']} | Not reviewed |")
+    add(f"| Labeled volumes (automatic dataset segmentations) | {counts['volumes']} | Not reviewed |")
     add(f"| Documented pathology cases | {counts['cases']} | Not reviewed |")
-    add(f"| Draft outline sets on X-rays | {counts['draft_annotations']} | Not reviewed |")
+    add(f"| Draft annotation sets on images (outlines and landmark points) | {counts['draft_annotations']} | Not reviewed |")
     add(f"| Anatomy Explorer entries and education notes | {counts['anatomy_entries']} | Not reviewed |")
     add(f"| Interactive lessons | {counts['lessons']} | Not reviewed |")
     add(f"| **Total** | **{counts['total']}** | **Not reviewed** |")
     add("")
     add("Download the editable register: [`orthoscope-review-register.csv`](/review/orthoscope-review-register.csv).")
     add("")
+    add("Grouping rule: one register row is one reviewable item, not one image pixel or one label instance. A single draft annotation row therefore covers every outline or landmark point on that image (for example, 10 landmark points on the lateral cervical spine X-ray are one reviewable item). A lesson row covers its explanation, activity, quiz and references. A volume row covers all dataset labels and surfaces in that volume. The count in the register is therefore smaller than the total number of label instances; both numbers are reported separately.")
+    add("")
+    add("## Medical review workflow")
+    add("")
+    add("| State | Meaning | Who can set it |")
+    add("| --- | --- | --- |")
+    add("| `unreviewed` | No review has been recorded for this content version. | Default state |")
+    add("| `awaiting_review` | The owner has sent the item to a qualified reviewer and is waiting for a decision. | Owner or coordinator |")
+    add("| `changes_requested` | A reviewer requested corrections and listed them in `corrections`. | Authorized reviewer |")
+    add("| `revised` | The owner or author changed the content in response; it needs re-review. | Owner or author |")
+    add("| `reviewed` | A qualified, authorized reviewer checked this content version and recorded a decision in `decision`, `review_date` and `reviewer_qualifications`. | Authorized qualified reviewer only |")
+    add("| `superseded` | A newer content version replaced this item; the earlier record is kept, not deleted. | Owner or coordinator |")
+    add("")
+    add("- Changing content creates a new `content_version`. Copy the old row into `review_history` (date, version, state, reviewer, decision) and reset `review_status` to `revised` or `unreviewed`; never silently overwrite a review.")
+    add("- `decision` values are `approved`, `corrections_required`, `rejected` or blank. `reviewed` requires a non-empty reviewer name or initials, qualifications and review date; the project owner will verify these before any content changes state.")
+    add("- Names and qualifications are private in the working register unless the reviewer gives written permission to publish them. No review is automatic, inferred from source licenses, or conferred by feedback.")
+    add("- The register can be completed in a spreadsheet and returned through the channel that sent the packet. No reviewer account or login is required, and no patient data belongs in the register.")
+    add("")
     add("## What OrthoScope is and is not")
     add("")
     add("- Independent education and research initiative created by Cole Kim.")
     add("- Not a medical device, not a diagnostic system and not clinical decision support.")
-    add("- The 3 model exams are computer-generated synthetic knee MRI phantoms. Their heatmaps and metrics check software behaviour only and are not clinical evidence.")
+    add("- The 3 model exams are computer-generated synthetic knee MRI phantoms. Their heatmaps and metrics check software behavior only and are not clinical evidence.")
     add("- Public reference images are normal-anatomy examples from Wikimedia Commons. They are not DICOM, have no measurements, no model output and no disease labels.")
     add("- Documented pathology cases are public Commons files whose source pages describe the finding. They are teaching examples, kept apart from normal-anatomy references, not a diagnostic case library.")
     add("- Volume labels are the source dataset's automatic segmentations (TotalSegmentator). They are not expert annotations and have not been checked by a clinician for this release. 3D surfaces are simplified teaching aids.")
-    add("- Draft outlines on X-rays are AI-assisted or manual traces by the project. They are unreviewed and may be incomplete or offset.")
+    add("- Draft outlines are AI-assisted or manual traces by the project. Draft landmark points are manually placed single-location markers using the source image and standard anatomy. Both are unreviewed and may be incomplete or offset from the true anatomy.")
     add("- The private atlas is excluded from the public build and is not part of this packet.")
     add("")
     add("## Coverage at this version")
     add("")
     add(f"- {len(ref_images) + counts['reference_stacks']} public reference selections: {len(ref_images)} single images and {counts['reference_stacks']} sampled CT stacks (80 axial slices total).")
     add(
-        f"- X-rays: {len(xrays)} (CC0 1.0: {xray_licences.get('CC0 1.0', 0)}; CC BY-SA 4.0: {xray_licences.get('CC BY-SA 4.0', 0)}; "
+        f"- X-rays: {len(xrays)} (CC0 1.0: {xray_licences.get('CC0 1.0', 0)}; CC BY-SA 4.0: {xray_licences.get('CC BY-SA 4.0', 0)}; CC BY-SA 3.0: {xray_licences.get('CC BY-SA 3.0', 0)}; "
         f"public domain US medical imaging: {xray_licences.get('Public domain (US medical imaging)', 0) + xray_licences.get('Public domain (US medical imaging, VRT permission)', 0)}; "
         f"public domain historical print: {xray_licences.get('Public domain', 0)}; CC BY 4.0: {xray_licences.get('CC BY 4.0', 0)}). "
         "The 3 public-domain US medical-imaging views are from UC San Diego Health (Wikimedia VRT ticket 2018030210000886)."
@@ -284,12 +350,16 @@ def build_markdown(rows: list[dict[str, str]], counts: dict[str, int]) -> str:
     add(f"- CT slices: {len(cts)} single head CT slices, CC0 1.0.")
     add("- CT stacks: 2 by Mikael Häggström, M.D., CC0 1.0 (chest 40 of 118 slices; abdomen/pelvis 40 of 320 slices).")
     add(
-        "- Labelled volumes: 2 from TotalSegmentator, CC BY 4.0: CT torso (case s0147, 70 dataset labels, 12 simplified 3D surfaces) and spine MRI (case s0666, 10 dataset labels, 15 sagittal slices, exact sequence weighting not stated by the source)."
+        "- Labeled volumes: 2 from TotalSegmentator, CC BY 4.0: CT torso (case s0147, 70 dataset labels, 12 simplified 3D surfaces) and spine MRI (case s0666, 10 dataset labels, 15 sagittal slices, exact sequence weighting not stated by the source)."
     )
-    add(f"- Documented cases: {counts['cases']} cases with 21 images from Wikimedia Commons (CC0 1.0, CC BY-SA 3.0 or CC BY-SA 4.0).")
-    add(f"- Draft outlines: {sum(int(re.search(r'(\d+) draft outlines', r['title']).group(1)) for r in draft_rows)} outlines on {counts['draft_annotations']} X-rays (knee AP, knee lateral, hand dorsoplantar).")
-    add("- Anatomy: 54 entries; 41 have a viewable example; 13 are reference only.")
-    add("- Regions: 15 of 15 prioritized regions have at least one viewable image, labelled volume or documented case. No region is reference only.")
+    add(f"- Documented cases: {counts['cases']} cases with {counts['case_images']} images from Wikimedia Commons (CC0 1.0, CC BY-SA 3.0 or CC BY-SA 4.0, plus any public-domain items listed in the register).")
+    add(
+        f"- Draft annotations: {counts['draft_outline_instances']} outlines and {counts['draft_landmark_instances']} landmark points on {counts['draft_annotations']} images "
+        f"({counts['draft_outline_instances'] + counts['draft_landmark_instances']} annotation instances). Every outline and landmark is unreviewed."
+    )
+    add(f"- Labeled volumes: {counts['volume_labels']} dataset label instances and {counts['volume_meshes']} simplified 3D surfaces.")
+    add(f"- Anatomy: {counts['anatomy_entries']} entries; {anatomy_viewable} have a viewable example (reference image, annotated landmark/outline, documented case, volume label or simulated exercise); {counts['anatomy_entries'] - anatomy_viewable} {'is' if counts['anatomy_entries'] - anatomy_viewable == 1 else 'are'} reference only.")
+    add("- Regions: 15 of 15 prioritized regions have at least one viewable image, labeled volume or documented case. No region is reference only.")
     add(
         f"- Lessons: {counts['lessons']} ({levels.get('Beginner', 0)} beginner, {levels.get('Intermediate', 0)} intermediate, {levels.get('Advanced', 0)} advanced), each with an interactive activity and a knowledge check."
     )
@@ -297,29 +367,30 @@ def build_markdown(rows: list[dict[str, str]], counts: dict[str, int]) -> str:
     add("## How to review")
     add("")
     add("1. Open the item through the route in the register or the table below.")
-    add("2. Check the caption, view label, licence, description, caveat and broad structure links against the source page and standard anatomy references.")
-    add("3. Do not treat broad structure links, dataset labels or draft outlines as verified radiological annotations, measurements or findings.")
-    add("4. For volumes, check structure names, grouping, colours and default window; do not mark automatic dataset labels as expert annotations without independent verification.")
-    add("5. Record your name, qualifications, review date and one decision per item in the CSV: `approved`, `corrections_required`, or `reject`.")
-    add("6. Write concrete corrections in `corrections`. Keep the content version and note the date.")
-    add("7. Do not edit the public build directly. Send the completed CSV back through the channel where you received this packet, or use the feedback page and say that a review register is available.")
+    add("2. Check the caption, view label, license, description, caveat and structure links against the source page and standard anatomy references.")
+    add("3. For draft annotations, check the outline boundary or landmark point position, the structure name, left/right laterality where given, and whether a landmark point is on the intended structure. Do not treat landmarks as anatomical boundaries.")
+    add("4. For volumes, check structure names, grouping, colors and default window; do not mark automatic dataset labels as expert annotations without independent verification.")
+    add("5. For lessons, check explanations, activity steps, quiz wording, the correct answer, feedback, success note and references.")
+    add("6. Record your initials or name, qualifications, review date, content version and one decision per row in the CSV: `approved`, `corrections_required`, `rejected`, or leave blank if still unreviewed. Set `review_status` to `reviewed` only when you have completed the check, or to `changes_requested` when corrections are needed.")
+    add("7. Write concrete corrections in `corrections`. Keep the content version and note the date. If a row already has a review record, append to `review_history` instead of overwriting it.")
+    add("8. Do not edit the public build directly. Send the completed CSV back through the channel where you received this packet, or use the feedback page and say that a review register is available.")
     add("")
     add("Recommended reviewer background: a qualified radiologist, radiology educator, anatomist or licensed clinician with relevant musculoskeletal imaging experience. OrthoScope does not claim any reviewer until one has agreed in writing and completed a review.")
     add("")
     add("## Reference images and CT stacks")
     add("")
-    add("| ID | Item | Source and licence | Status |")
+    add("| ID | Item | Source and license | Status |")
     add("| --- | --- | --- | --- |")
     for row in reference_rows:
-        licence = row["licence_or_status"].split(" | ")[0]
+        licence = row["license_or_status"].split(" | ")[0]
         add(f"| `{row['item_id']}` | {row['title']} | Wikimedia Commons; {licence} | Not reviewed |")
     add("")
-    add("## Labelled volumes")
+    add("## Labeled volumes")
     add("")
-    add("| ID | Volume | Source and licence | Status |")
+    add("| ID | Volume | Source and license | Status |")
     add("| --- | --- | --- | --- |")
     for row in volume_rows:
-        licence = row["licence_or_status"].split(" | ")[0]
+        licence = row["license_or_status"].split(" | ")[0]
         source = row["source_or_route"].split(" | ")[-1]
         add(f"| `{row['item_id']}` | {row['title']} | {source}; {licence}; automatic dataset segmentation | Not reviewed |")
     add("")
@@ -332,15 +403,15 @@ def build_markdown(rows: list[dict[str, str]], counts: dict[str, int]) -> str:
         title = row["title"].rsplit(" (", 1)[0]
         add(f"| `{row['item_id']}` | {title} | {region} | Not reviewed |")
     add("")
-    add("## Draft outline sets")
+    add("## Draft annotation sets")
     add("")
-    add("| ID | Image | Outlines | Status |")
-    add("| --- | --- | ---: | --- |")
+    add("| ID | Image | Draft annotations | Status |")
+    add("| --- | --- | --- | --- |")
     for row in draft_rows:
         image_ref = row["item_id"].split(":", 1)[1]
         title = row["title"].rsplit(" — ", 1)[0]
-        count = re.search(r"(\d+) draft outlines", row["title"]).group(1)
-        add(f"| `{image_ref}` | {title} | {count} | Not reviewed |")
+        detail = row["title"].rsplit(" — ", 1)[1]
+        add(f"| `{image_ref}` | {title} | {detail} | Not reviewed |")
     add("")
     add("## Anatomy entries")
     add("")
@@ -363,7 +434,7 @@ def build_markdown(rows: list[dict[str, str]], counts: dict[str, int]) -> str:
     add("## Out of scope for this packet")
     add("")
     add("- Diagnostic interpretation, clinical validation, reader-study performance and treatment advice.")
-    add("- Treating automatic dataset labels, draft outlines or 3D surfaces as reviewed annotations or measurements.")
+    add("- Treating automatic dataset labels, draft outlines, draft landmark points or 3D surfaces as reviewed annotations or measurements.")
     add("- The private owner-preview atlas, restricted datasets (MRNet, MURA, VerSe, FracAtlas, GRAZPEDWRI-DX and others) and any real patient records.")
     add("- Synthetic model metrics and heatmaps: these are explained in `/about#methods` and `/compare` and are not clinical claims.")
     add("- Endorsement or marketing use of a reviewer's name. Written permission is required before naming any reviewer publicly.")
@@ -395,9 +466,25 @@ def main() -> int:
     DOCS_OUT.write_text(markdown, encoding="utf-8")
     PUBLIC_MD.write_text(markdown, encoding="utf-8")
     PUBLIC_CSV.write_text(csv_text, encoding="utf-8")
+    summary = {
+        "contentVersion": CONTENT_VERSION,
+        "prepared": CONTENT_DATE,
+        "total": counts["total"],
+        "groups": {
+            "referenceImages": counts["reference_images"],
+            "referenceStacks": counts["reference_stacks"],
+            "draftAnnotationSets": counts["draft_annotations"],
+            "volumes": counts["volumes"],
+            "cases": counts["cases"],
+            "anatomyEntries": counts["anatomy_entries"],
+            "lessons": counts["lessons"],
+        },
+        "workflowStates": WORKFLOW_STATES,
+    }
+    SUMMARY_OUT.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(
         f"review packet rows={counts['total']} reference={counts['reference_images']}+{counts['reference_stacks']} "
-        f"volumes={counts['volumes']} cases={counts['cases']} drafts={counts['draft_annotations']} "
+        f"volumes={counts['volumes']} cases={counts['cases']} annotations={counts['draft_annotations']} "
         f"anatomy={counts['anatomy_entries']} lessons={counts['lessons']}"
     )
     return 0

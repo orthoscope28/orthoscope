@@ -4,10 +4,16 @@ from __future__ import annotations
 import re
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
-FeedbackCategory = Literal["feature", "scientific", "usability", "evaluation", "application", "other"]
-FeedbackStatus = Literal["received", "under_review", "implemented", "declined"]
+# New contextual categories (2.0) plus legacy values kept so old submissions and API clients still work.
+FeedbackCategory = Literal[
+    "incorrect_label", "confusing_explanation", "missing_region", "incorrect_imaging",
+    "technical", "educational_suggestion", "general",
+    "feature", "scientific", "usability", "evaluation", "application", "other",
+]
+FeedbackStatus = Literal["received", "under_review", "resolved", "implemented", "declined", "duplicate"]
+FeedbackPriority = Literal["low", "normal", "high", "urgent"]
 
 EVENT_TYPES = [
     "page_view", "docs_view", "workspace_interaction", "demo_interaction", "download",
@@ -23,14 +29,19 @@ EVENT_TYPES = [
     "session_end", "app_error",
     # OrthoScope 2.0 educational interactions (anonymous aggregate counts only).
     "structure_selected", "first_structure_identified", "onboarding_started", "onboarding_completed",
-    "daily_challenge_started", "daily_challenge_completed", "compare_preset_changed",
+    "daily_challenge_started", "daily_challenge_completed", "compare_preset_changed", "usefulness_answered",
 ]
 SURFACES = [
     "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
     "anatomy", "registry", "feedback", "glossary", "admin", "learn", "reference", "search", "educators", "atlas", "explore",
 ]
-FEEDBACK_CATEGORIES = ["feature", "scientific", "usability", "evaluation", "application", "other"]
-FEEDBACK_STATUSES = ["received", "under_review", "implemented", "declined"]
+FEEDBACK_CATEGORIES = [
+    "incorrect_label", "confusing_explanation", "missing_region", "incorrect_imaging",
+    "technical", "educational_suggestion", "general",
+    "feature", "scientific", "usability", "evaluation", "application", "other",
+]
+FEEDBACK_STATUSES = ["received", "under_review", "resolved", "implemented", "declined", "duplicate"]
+FEEDBACK_PRIORITIES = ["low", "normal", "high", "urgent"]
 
 EventType = Literal[
     "page_view", "docs_view", "workspace_interaction", "demo_interaction", "download",
@@ -44,7 +55,7 @@ EventType = Literal[
     "session_end", "app_error",
     # OrthoScope 2.0 educational interactions (anonymous aggregate counts only).
     "structure_selected", "first_structure_identified", "onboarding_started", "onboarding_completed",
-    "daily_challenge_started", "daily_challenge_completed", "compare_preset_changed",
+    "daily_challenge_started", "daily_challenge_completed", "compare_preset_changed", "usefulness_answered",
 ]
 EventSurface = Literal[
     "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
@@ -56,7 +67,7 @@ _SAFE_LESSON = re.compile(r"^[a-z_]{1,40}$")
 _DEVICE_VALUES = ("desktop", "tablet", "mobile", "other")
 # Public analytics must never store answer keys, correctness, case identifiers, raw queries, referrers or credentials.
 _PRIVATE_META_KEYS = {
-    "correct", "answer", "answer_id", "answer_index", "case", "case_id", "exam_id", "patient",
+    "answer", "answer_id", "answer_index", "case", "case_id", "exam_id", "patient",
     "query", "q", "referrer", "referer", "ip", "token", "research_token", "owner_token", "email",
 }
 
@@ -82,6 +93,7 @@ class FeedbackCreate(BaseModel):
     again: Literal["yes", "maybe", "no"] | None = None
     technical_issue: bool = False
     page_path: str | None = Field(default=None, max_length=120)
+    client_version: str | None = Field(default=None, max_length=60)
     website: str | None = Field(default=None, max_length=200)
     elapsed_ms: int | None = Field(default=None, ge=0, le=86_400_000)
 
@@ -93,7 +105,7 @@ class FeedbackCreate(BaseModel):
             raise ValueError("message must contain at least 10 non-whitespace characters")
         return v
 
-    @field_validator("role", "contact", "background", "goal", "helpful", "confusing", "want_added")
+    @field_validator("role", "contact", "background", "goal", "helpful", "confusing", "want_added", "client_version")
     @classmethod
     def _clean_optional(cls, v: str | None) -> str | None:
         if v is None:
@@ -115,6 +127,19 @@ class FeedbackCreate(BaseModel):
 
 class FeedbackStatusUpdate(BaseModel):
     status: FeedbackStatus
+
+
+class FeedbackUpdate(BaseModel):
+    """Owner-side update. At least one of status or priority is required."""
+
+    status: FeedbackStatus | None = None
+    priority: FeedbackPriority | None = None
+
+    @model_validator(mode="after")
+    def _require_change(self) -> "FeedbackUpdate":
+        if self.status is None and self.priority is None:
+            raise ValueError("provide a status or a priority")
+        return self
 
 
 class AnalyticsEventCreate(BaseModel):
@@ -143,7 +168,11 @@ class AnalyticsEventCreate(BaseModel):
             if i >= 8:
                 break
             key = str(k)[:40]
-            if key.strip().lower() in _PRIVATE_META_KEYS:
+            lower_key = key.strip().lower()
+            if lower_key in _PRIVATE_META_KEYS:
+                continue
+            # Only a boolean correctness flag is retained for aggregate quiz accuracy; no answer text.
+            if lower_key == "correct" and not isinstance(val, bool):
                 continue
             if isinstance(val, str):
                 out[key] = val[:200]
@@ -206,10 +235,12 @@ class ExperimentCreate(BaseModel):
 __all__ = [
     "FeedbackCreate",
     "FeedbackStatusUpdate",
+    "FeedbackUpdate",
     "AnalyticsEventCreate",
     "ExperimentCreate",
     "EVENT_TYPES",
     "SURFACES",
     "FEEDBACK_CATEGORIES",
     "FEEDBACK_STATUSES",
+    "FEEDBACK_PRIORITIES",
 ]

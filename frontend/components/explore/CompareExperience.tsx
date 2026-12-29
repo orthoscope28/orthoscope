@@ -45,7 +45,7 @@ function CreditLine({ side }: { side: CompareSide }) {
       </a>{" "}
       ·{" "}
       <a href={licenseTextHref(item.licenseUrl)} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-accent">
-        licence
+        license
       </a>
       {isStack ? ` · ${item.sliceCount}-slice sample of ${item.sourceSlicesTotal} source slices` : ""} · {item.changes}
     </p>
@@ -55,10 +55,10 @@ function CreditLine({ side }: { side: CompareSide }) {
 function StackPane({ stackId }: { stackId: string }) {
   const stack = referenceStackById(stackId);
   const [slice, setSlice] = useState(0);
-  const initialised = useRef(false);
+  const initialized = useRef(false);
   useEffect(() => {
-    if (!stack || initialised.current) return;
-    initialised.current = true;
+    if (!stack || initialized.current) return;
+    initialized.current = true;
     setSlice(Math.floor(stack.sliceCount / 2));
   }, [stack]);
   if (!stack) return null;
@@ -216,7 +216,7 @@ export function CompareExperience() {
       </header>
 
       {/* Preset picker */}
-      <div className="mt-5 flex gap-1.5 overflow-x-auto pb-1 scroll-thin" role="group" aria-label="Choose a comparison">
+      <div className="no-scrollbar mt-5 flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Choose a comparison">
         {COMPARE_PRESETS.map((p) => (
           <button
             key={p.id}

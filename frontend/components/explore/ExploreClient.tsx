@@ -20,6 +20,7 @@ import {
   type ExploreRegion,
 } from "@/lib/explore";
 import { caseById } from "@/lib/cases";
+import { COUNTS } from "@/lib/contentCounts";
 import { referenceImageById, referenceStackById } from "@/lib/referenceImages";
 import { volumeById, VOLUME_COUNT, VOLUME_LABEL_COUNT, VOLUME_MESH_COUNT } from "@/lib/volumes";
 import { VolumeViewer } from "@/components/explore/VolumeViewer";
@@ -459,7 +460,6 @@ export function ExploreClient() {
   };
 
   const comparePreset = COMPARE_PRESETS.find((p) => p.regionName === region.name);
-  const interactiveCount = INTERACTIVE_IMAGE_IDS.length;
 
   const tourSteps = [
     {
@@ -489,7 +489,7 @@ export function ExploreClient() {
             Pick a body part. See what you are looking at.
           </h1>
           <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">
-            Real public X-rays, CT and MRI. Hover or tap to identify structures: draft outlines cover {interactiveCount} X-rays, and {VOLUME_COUNT} real volumes carry {VOLUME_LABEL_COUNT} dataset labels across three planes. Every image without labels is shown as published, without invented boundaries.
+            Real public X-rays, CT and MRI. Hover or tap to identify structures: {COUNTS.labelledImages} images carry draft annotations ({COUNTS.draftOutlines} outlines on {COUNTS.outlineImages} X-rays and {COUNTS.landmarkPoints} landmark points on {COUNTS.landmarkImages} images), and {VOLUME_COUNT} real volumes carry {VOLUME_LABEL_COUNT} dataset labels across three planes. Images without labels are shown as published, without invented boundaries.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -563,7 +563,7 @@ export function ExploreClient() {
                 active ? "border-teal bg-teal-soft text-ink" : "border-line bg-surface text-muted hover:border-line-strong hover:text-ink",
               )}
             >
-              <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-faint">{img.modality}</span>
+              <span className={clsx("font-mono text-[9.5px] uppercase tracking-[0.08em]", active ? "text-muted" : "text-faint")}>{img.modality}</span>
               {img.title} · {img.subtitle}
               {hasLabels ? <span className="inline-block h-1.5 w-1.5 rounded-full bg-teal" aria-label="Interactive draft outlines" /> : null}
             </button>
@@ -584,7 +584,7 @@ export function ExploreClient() {
                 active ? "border-teal bg-teal-soft text-ink" : "border-line bg-surface text-muted hover:border-line-strong hover:text-ink",
               )}
             >
-              <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-faint">{vol.modality}</span>
+              <span className={clsx("font-mono text-[9.5px] uppercase tracking-[0.08em]", active ? "text-muted" : "text-faint")}>{vol.modality}</span>
               {vol.shortTitle} · {vol.structures.length} labels · 3 planes
             </button>
           );
@@ -604,7 +604,7 @@ export function ExploreClient() {
                 active ? "border-teal bg-teal-soft text-ink" : "border-line bg-surface text-muted hover:border-line-strong hover:text-ink",
               )}
             >
-              <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-faint">{stack.modality}</span>
+              <span className={clsx("font-mono text-[9.5px] uppercase tracking-[0.08em]", active ? "text-muted" : "text-faint")}>{stack.modality}</span>
               {stack.title} · {stack.sliceCount}-slice stack
             </button>
           );
@@ -682,7 +682,7 @@ export function ExploreClient() {
             <li>• {VOLUME_COUNT} real volumes carry {VOLUME_LABEL_COUNT} labels from the source dataset&apos;s automatic segmentation (CT: {volumeById("ct-torso")?.structures.length ?? 0} structures; MRI: {volumeById("mri-spine")?.structures.length ?? 0} structures), plus {VOLUME_MESH_COUNT} simplified 3D surfaces derived from the CT labels. They are unreviewed dataset output, not expert annotations.</li>
             <li>• Methods used: {Array.from(new Set(ANNOTATED_IMAGES.map((i) => annotationMethodLabel(i.annotationMethod)))).join("; ")}.</li>
             <li>• Dashed outlines mark a structure that overlaps another on that view (for example the patella over the femur on the knee AP view).</li>
-            <li>• Adjacent unlabelled images and CT stacks stay available without outlines. No boundaries are invented for them.</li>
+            <li>• Adjacent unlabeled images and CT stacks stay available without outlines. No boundaries are invented for them.</li>
             <li>• Spotted a label that looks wrong? Tell us on the <Link href={`/feedback?from=explore${imageId ? `&image=${encodeURIComponent(imageId)}` : volumeId ? `&volume=${encodeURIComponent(volumeId)}` : stackId ? `&stack=${encodeURIComponent(stackId)}` : ""}${structureId ? `&structure=${encodeURIComponent(structureId)}` : ""}`} className="font-medium text-accent hover:underline">feedback page</Link> and name the image and structure.</li>
           </ul>
         </div>

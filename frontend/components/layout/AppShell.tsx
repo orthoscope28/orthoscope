@@ -24,7 +24,7 @@ const INSTAGRAM_URL = "https://www.instagram.com/orthoscopeai/";
 type PrimaryLink = { href: string; label: string; match: string[] };
 
 const PRIMARY: PrimaryLink[] = [
-  { href: "/explore", label: "Explore", match: ["/explore", "/reference", "/anatomy", "/atlas"] },
+  { href: "/explore", label: "Explore", match: ATLAS_ENABLED ? ["/explore", "/reference", "/anatomy", "/atlas"] : ["/explore", "/reference", "/anatomy"] },
   { href: "/compare", label: "Compare", match: ["/compare"] },
   { href: "/cases", label: "Cases", match: ["/cases"] },
   { href: "/learn", label: "Learn", match: ["/learn", "/educators"] },
@@ -43,7 +43,6 @@ function footerGroups(staticMode: boolean): FooterGroup[] {
       { href: "/reference", label: "Reference gallery" },
       { href: "/cases", label: "Documented cases" },
       { href: "/anatomy", label: "Anatomy Explorer" },
-      ...(ATLAS_ENABLED && !staticMode ? [{ href: "/atlas", label: "Slice atlas (owner preview)" }] : []),
     ],
   };
   const learn: FooterGroup = {
@@ -69,9 +68,6 @@ function footerGroups(staticMode: boolean): FooterGroup[] {
           { href: "/research", label: "Research hub" },
           { href: "/research/model-comparison", label: "Model comparison" },
           { href: "/datasets", label: "Datasets" },
-          { href: "/experiments", label: "Experiments" },
-          { href: "/registry", label: "Model registry" },
-          { href: "/validation", label: "Validation" },
           { href: "/docs", label: "Documentation" },
         ],
       };
@@ -361,7 +357,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="mt-7 border-t border-line pt-3">
               <p className="max-w-4xl text-[11.5px] leading-relaxed text-muted">
-                <span className="font-semibold text-ink">{staticMode ? "Educational edition · Not a medical device." : "Research prototype · Not a medical device."}</span> {DISCLAIMER}
+                <span className="font-semibold text-ink">Educational resource · Not a medical device.</span> {DISCLAIMER}
               </p>
               <details className="mt-1.5 max-w-3xl">
                 <summary className="inline-flex min-h-8 cursor-pointer items-center font-mono text-[10.5px] text-faint hover:text-ink">

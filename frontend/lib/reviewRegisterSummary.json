@@ -1,0 +1,22 @@
+{
+  "contentVersion": "2.0.0",
+  "prepared": "2026-12-29",
+  "total": 156,
+  "groups": {
+    "referenceImages": 42,
+    "referenceStacks": 2,
+    "draftAnnotationSets": 13,
+    "volumes": 2,
+    "cases": 19,
+    "anatomyEntries": 54,
+    "lessons": 24
+  },
+  "workflowStates": [
+    "unreviewed",
+    "awaiting_review",
+    "changes_requested",
+    "revised",
+    "reviewed",
+    "superseded"
+  ]
+}

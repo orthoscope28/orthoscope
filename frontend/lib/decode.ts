@@ -4,7 +4,7 @@ export interface DecodedVolume {
   nSlices: number;
   height: number;
   width: number;
-  /** Normalised intensities in [0, 1], slice-major layout (S * H * W). */
+  /** Normalized intensities in [0, 1], slice-major layout (S * H * W). */
   data: Float32Array;
 }
 

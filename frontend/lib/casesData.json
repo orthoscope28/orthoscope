@@ -406,7 +406,7 @@
       "id": "ankle-fracture-weber",
       "caseId": "ankle-fracture",
       "title": "Ankle fracture — Danis-Weber classification",
-      "modality": "X-ray, frontal with coloured overlay",
+      "modality": "X-ray, frontal with colored overlay",
       "file": "/reference-images/cases/ankle-fracture-weber.jpg",
       "width": 875,
       "height": 1000,
@@ -419,7 +419,7 @@
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "attribution": "Mikael Häggström, M.D. (Wikimedia Commons), CC0 1.0",
       "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
-      "description": "Ankle radiograph with coloured areas showing the Danis-Weber classes A, B and C. These classes describe how high the fibula fracture sits in relation to the ankle joint line.",
+      "description": "Ankle radiograph with colored areas showing the Danis-Weber classes A, B and C. These classes describe how high the fibula fracture sits in relation to the ankle joint line.",
       "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
       "sourceDescription": "Danis–Weber classification on X-ray."
     },
@@ -443,6 +443,132 @@
       "description": "Radiograph of midshaft fractures of the radius and ulna.",
       "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
       "sourceDescription": "Midshaft fracture of the radius and ulna"
+    },
+    {
+      "id": "mcl-triad-mri",
+      "caseId": "mcl-unhappy-triad",
+      "title": "Unhappy triad — knee MRI, four panels",
+      "modality": "MRI",
+      "file": "/reference-images/cases/mcl-triad-mri.jpg",
+      "width": 1100,
+      "height": 942,
+      "bytes": 133910,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Unhappy_Triad_des_Kniegelenks_53M_-_MR_-_001.jpg",
+      "sourceFile": "Unhappy Triad des Kniegelenks 53M - MR - 001.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/35/Unhappy_Triad_des_Kniegelenks_53M_-_MR_-_001.jpg",
+      "author": "Hellerhoff",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "Hellerhoff (Wikimedia Commons), CC BY-SA 4.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Four-panel knee MRI of a 53-year-old. The source describes a tear of the anterior cruciate ligament (top left), a tear of the posterior horn of the medial meniscus (top right), a tear of the medial collateral ligament (bottom right) and a typical bone contusion at the back and outer side of the tibia (bottom left). The source description is in German; it is translated here.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Unhappy Triad des Kniegelenks mit Ruptur des vorderen Kreuzbandes (links oben), Meniskusriss im Hinterhorn des Innenmeniskus (rechts oben) und Ruptur des medialen Kollateralbandes (rechts unten). Zusätzlich typische Kontusion dorsolateral in der Tibia (links unten)."
+    },
+    {
+      "id": "scaphoid-fracture-xray",
+      "caseId": "scaphoid-fracture",
+      "title": "Scaphoid waist fracture — X-ray",
+      "modality": "X-ray",
+      "file": "/reference-images/cases/scaphoid-fracture-xray.jpg",
+      "width": 747,
+      "height": 1000,
+      "bytes": 55489,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:X-ray_of_scaphoid_fracture.png",
+      "sourceFile": "X-ray of scaphoid fracture.png",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a4/X-ray_of_scaphoid_fracture.png",
+      "author": "Gilo1969",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "attribution": "Gilo1969 (Wikimedia Commons), CC BY 3.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Wrist radiograph showing a fracture across the waist of the scaphoid bone. The red arrow was drawn by the source author to point to the fracture line.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Fracture across waist of scaphoid bone (indicated by arrow)."
+    },
+    {
+      "id": "scapholunate-instability-xray",
+      "caseId": "scapholunate-instability",
+      "title": "Dynamic scapholunate instability — two views",
+      "modality": "X-ray",
+      "file": "/reference-images/cases/scapholunate-instability-xray.jpg",
+      "width": 847,
+      "height": 690,
+      "bytes": 98531,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:X-ray_of_dynamic_scapholunate_instability.jpg",
+      "sourceFile": "X-ray of dynamic scapholunate instability.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/94/X-ray_of_dynamic_scapholunate_instability.jpg",
+      "author": "Mikael Häggström, M.D.",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Mikael Häggström, M.D. (Wikimedia Commons), CC0 1.0",
+      "changes": "Converted to grayscale JPEG, metadata removed.",
+      "description": "Two wrist radiographs of a 39-year-old woman with dynamic scapholunate instability. The gap between the scaphoid and lunate is wider on ulnar deviation (left panel) and normal on radial deviation (right panel).",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Two X-rays of the right wrist of a 39 year old woman with dynamic scapholunate instability. There is an increased scapholunate distance when the wrist upon ulnar deviation of the wrist (left image), a normal distance upon radial deviation (right image)."
+    },
+    {
+      "id": "ocd-ankle-xray-ct",
+      "caseId": "ocd-ankle",
+      "title": "Osteochondritis dissecans of the ankle — CT and X-ray",
+      "modality": "CT and X-ray",
+      "file": "/reference-images/cases/ocd-ankle-xray-ct.jpg",
+      "width": 1000,
+      "height": 997,
+      "bytes": 100795,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:CT_and_projectional_radiography_of_osteochondritis_dissecans.jpg",
+      "sourceFile": "CT and projectional radiography of osteochondritis dissecans.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c4/CT_and_projectional_radiography_of_osteochondritis_dissecans.jpg",
+      "author": "Mikael Häggström",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Mikael Häggström (Wikimedia Commons), CC0 1.0",
+      "changes": "Resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Four-panel image of the ankle of a 42-year-old soccer player with weight-bearing pain for nine months. The panels show transverse, coronal and sagittal CT reformats and an anteroposterior radiograph. They show osteochondritis dissecans of the upper inner talus, with dead subchondral bone, loose fragments and gas in the joint space.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Radiographic images of the ankle of a 42 year old soccer player with weight-bearing pain for 9 months, showing osteochondritis dissecans of parts of the superio-medial talus. There is necrosis of subchondral bone, formation of loose fragments, as well as gas formation in the joint space. The projections are: Transverse plane by CT scan Coronal plane CT Sagittal plane CT Anteroposterior Projectional radiography"
+    },
+    {
+      "id": "ocd-knee-xray",
+      "caseId": "ocd-knee",
+      "title": "Osteochondritis dissecans of the medial femoral condyle — X-ray",
+      "modality": "X-ray",
+      "file": "/reference-images/cases/ocd-knee-xray.jpg",
+      "width": 497,
+      "height": 684,
+      "bytes": 27036,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Osteochondritis_Dissecans_lat.-medial-fem.-condyle.jpg",
+      "sourceFile": "Osteochondritis Dissecans lat.-medial-fem.-condyle.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/71/Osteochondritis_Dissecans_lat.-medial-fem.-condyle.jpg",
+      "author": "Author: Kenneth T Blackner, Affiliation: Naval Medical Center Portsmouth Editor: Stephanie A Bernard, Affiliation: Naval Medical Center Portsmouth",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Licensing#Material_in_the_public_domain",
+      "attribution": "Author: Kenneth T Blackner, Affiliation: Naval Medical Center Portsmouth Editor: Stephanie A Bernard, Affiliation: Naval Medical Center Portsmouth (Wikimedia Commons), Public domain",
+      "changes": "Cropped, converted to grayscale JPEG, metadata removed.",
+      "description": "Knee radiograph described by the source as showing fragmentation at the outer side of the medial femoral condyle, with two bone fragments measuring 0.9 cm and 0.4 cm and no effusion or loose body in the joint.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "\"There is fragmentation of the lateral aspect of the medial femoral condyle consistent with osteochondritis dissecans. There are two ossific fragments present. The largest measuring 0.9 cm, the smaller measuring 0.4 cm. No evidence of intra-articular body. No evidence of effusion.\""
+    },
+    {
+      "id": "thoracic-scoliosis-xray",
+      "caseId": "thoracic-scoliosis",
+      "title": "Thoracic scoliosis (about 20 degrees) — dedicated thoracic spine X-ray",
+      "modality": "X-ray",
+      "file": "/reference-images/cases/thoracic-scoliosis-xray.jpg",
+      "width": 474,
+      "height": 1000,
+      "bytes": 30192,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:20_degrees_right_convex_idiopathic_thoracic_scoliosis.PNG",
+      "sourceFile": "20 degrees right convex idiopathic thoracic scoliosis.PNG",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3b/20_degrees_right_convex_idiopathic_thoracic_scoliosis.PNG",
+      "author": "Vicarious",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Vicarious (Wikimedia Commons), CC BY-SA 3.0",
+      "changes": "Cropped, resized to fit the web viewer, converted to grayscale JPEG, metadata removed.",
+      "description": "Dedicated thoracic spine radiograph of a person with a right-sided curve of about 20 degrees, apex at T9, and a smaller compensating left-sided curve in the mid lumbar spine. The source reports no compression fractures and a poorly shown neck-to-chest junction. The top of the film was cropped to remove the patient's initials and the examination date.",
+      "note": "Documented example from the source's own description. Not medically reviewed by OrthoScope.",
+      "sourceDescription": "Right convex scoliosis measures approximately 20 degrees, apex T9 with the spinous processes projected over the concavity of the curve. A compensatory left convex mid lumbar scoliosis present. No compression deformities are appreciated. The cervicothoracic junction is not well demonstrated."
     }
   ],
   "cases": [
@@ -493,7 +619,7 @@
         "knee-mri-t1",
         "knee-mri-pd-fs"
       ],
-      "disclosure": "T1, PD and the side-by-side panel are by Hellerhoff (Wikimedia Commons, CC BY-SA 3.0) and come from the same case as described by the source. No PCL, MCL or LCL tear image with a suitable open licence was found for this release.",
+      "disclosure": "T1, PD and the side-by-side panel are by Hellerhoff (Wikimedia Commons, CC BY-SA 3.0) and come from the same case as described by the source. No PCL, MCL or LCL tear image with a suitable open license was found for this release.",
       "imageIds": [
         "acl-t1",
         "acl-pd",
@@ -510,7 +636,7 @@
         "A Baker cyst sits between the tendon of the semimembranosus muscle and the medial head of the gastrocnemius muscle.",
         "On fluid-sensitive sequences (such as T2 or PD fat-suppressed) a cyst is bright, because it contains fluid.",
         "On T1-weighted images fluid is dark and fat is bright. A cyst can then be hard to separate from the surrounding tissue without a fluid-sensitive sequence.",
-        "The source image is a four-panel MRI of a large lobulated Baker cyst. The source page does not state the exact sequence of each panel, so no image here is labelled T1 or T2."
+        "The source image is a four-panel MRI of a large lobulated Baker cyst. The source page does not state the exact sequence of each panel, so no image here is labeled T1 or T2."
       ],
       "pointsToNotice": [
         "Look at the multilobulated bright structure at the back of the knee on the panel where it stands out best.",
@@ -559,7 +685,7 @@
         "After reduction, the Y view shows the humeral head centred over the glenoid.",
         "The labrum is a ring of cartilage around the socket. A Bankart lesion is a tear of its front (anterior) part; the axial MRI shows the arrow at the front of the glenoid.",
         "A Hill-Sachs lesion is a dent in the back of the humeral head that appears when the head presses against the front edge of the socket during dislocation.",
-        "A normal sublabral recess or a Buford complex can look like a tear at the front of the labrum. Radiologists learn to recognise these normal variants."
+        "A normal sublabral recess or a Buford complex can look like a tear at the front of the labrum. Radiologists learn to recognize these normal variants."
       ],
       "pointsToNotice": [
         "Compare the AP view before reduction with the AP views after reduction: find the humeral head and the glenoid in each.",
@@ -732,7 +858,7 @@
       "title": "Ankle fracture and the Danis-Weber classification",
       "shortTitle": "Ankle fracture",
       "region": "Ankle",
-      "summary": "The Danis-Weber classification groups ankle fractures by how high the fibula is broken relative to the ankle joint. The coloured areas on this X-ray show the three classes.",
+      "summary": "The Danis-Weber classification groups ankle fractures by how high the fibula is broken relative to the ankle joint. The colored areas on this X-ray show the three classes.",
       "findings": [
         "Weber A: the fibula is broken below the level of the ankle joint line. The syndesmosis (the band between tibia and fibula) is usually intact.",
         "Weber B: the break is at the level of the joint line. The syndesmosis may be partly injured.",
@@ -740,13 +866,13 @@
         "The higher the fracture, the more likely the ankle needs surgery."
       ],
       "pointsToNotice": [
-        "Find the ankle joint line, then compare it with the coloured zones on the fibula."
+        "Find the ankle joint line, then compare it with the colored zones on the fibula."
       ],
       "normalImageIds": [
         "ankle-frontal",
         "ankle-lateral"
       ],
-      "disclosure": "Image by Mikael Häggström, M.D. (Wikimedia Commons, CC0 1.0). The coloured zones are drawn by the author to explain the classification.",
+      "disclosure": "Image by Mikael Häggström, M.D. (Wikimedia Commons, CC0 1.0). The colored zones are drawn by the author to explain the classification.",
       "imageIds": [
         "ankle-fracture-weber"
       ]
@@ -772,6 +898,154 @@
       "disclosure": "Image by James Heilman, MD (Wikimedia Commons, CC BY-SA 4.0): midshaft fractures of the radius and ulna. The source gives no patient details.",
       "imageIds": [
         "forearm-fracture-xray"
+      ]
+    },
+    {
+      "id": "mcl-unhappy-triad",
+      "title": "Unhappy triad: ACL, medial meniscus and MCL tears",
+      "shortTitle": "MCL and ACL tears",
+      "region": "Knee",
+      "summary": "The unhappy triad is a combined knee injury: the anterior cruciate ligament (ACL), the medial collateral ligament (MCL) and the medial meniscus are torn in the same knee. This four-panel MRI shows all three, plus bone bruising in the tibia.",
+      "findings": [
+        "The ACL and MCL are two of the main ligaments that steady the knee. The meniscus is a rubbery pad that spreads load inside the joint.",
+        "Fluid looks bright on the fluid-sensitive MRI sequences used here, so a tear appears as bright signal inside a structure that should be dark.",
+        "Bone bruising (contusion) is swelling inside bone. It shows as a pale area in the tibia on fluid-sensitive images.",
+        "A knee MRI is read slice by slice, and a combined injury is often easiest to see on more than one sequence."
+      ],
+      "pointsToNotice": [
+        "Top left panel: look for bright signal and a disrupted dark band in the ACL, in the middle of the knee joint.",
+        "Top right panel: look at the back horn of the medial meniscus for a bright line reaching the joint surface.",
+        "Bottom right panel: follow the MCL along the inner side of the knee for fluid and fiber disruption.",
+        "Bottom left panel: look for the pale area of bone bruising at the back-outer side of the tibia."
+      ],
+      "normalImageIds": [
+        "knee-mri-t1",
+        "knee-ap"
+      ],
+      "disclosure": "Image by Hellerhoff (Wikimedia Commons, CC BY-SA 4.0), a 53-year-old, composite of four MRI panels. The source description is in German and was translated for this teaching text. Not medically reviewed by OrthoScope.",
+      "imageIds": [
+        "mcl-triad-mri"
+      ]
+    },
+    {
+      "id": "scaphoid-fracture",
+      "title": "Scaphoid waist fracture",
+      "shortTitle": "Scaphoid fracture",
+      "region": "Wrist",
+      "summary": "The scaphoid is a small bone at the base of the thumb, on the thumb side of the wrist. It is the most commonly broken carpal bone, often after a fall onto an outstretched hand. This X-ray shows a fracture across its middle (the waist).",
+      "findings": [
+        "The scaphoid sits between the radius and the thumb-side bones of the palm, so it takes much of the load across the wrist.",
+        "Pain in the hollow at the base of the thumb after a fall is a common clue, but X-ray changes can be subtle at first.",
+        "Doctors often repeat the X-ray or use CT or MRI if the first film is normal and the wrist is still tender.",
+        "The blood supply enters near the far end of the scaphoid, so some waist fractures heal slowly and need careful follow-up."
+      ],
+      "pointsToNotice": [
+        "Find the red arrow added by the source author. It points to the dark line across the middle of the scaphoid.",
+        "Compare the normal smooth outline of the other carpal bones with the break in the scaphoid."
+      ],
+      "normalImageIds": [
+        "wrist-dorsoplantar",
+        "hand-dorsoplantar"
+      ],
+      "disclosure": "Image by Gilo1969 (Wikimedia Commons, CC BY 3.0). The red arrow is part of the source image. The source gives no patient details. Not medically reviewed by OrthoScope.",
+      "imageIds": [
+        "scaphoid-fracture-xray"
+      ]
+    },
+    {
+      "id": "scapholunate-instability",
+      "title": "Dynamic scapholunate instability: two wrist views",
+      "shortTitle": "Scapholunate instability",
+      "region": "Wrist",
+      "summary": "The scaphoid and lunate are two carpal bones that sit side by side. A ligament links them. If that ligament is torn, the gap between the bones can widen in some wrist positions. This composite X-ray compares the wrist in ulnar and radial deviation.",
+      "findings": [
+        "On a normal wrist X-ray the gap between the scaphoid and lunate is small (usually under 3 mm) and roughly even.",
+        "Dynamic instability means the gap changes with wrist position; a single neutral X-ray can look almost normal.",
+        "Widening on the left panel (ulnar deviation) with a normal gap on the right (radial deviation) is the source's described finding.",
+        "Doctors may compare both wrists and use stress views or MRI to check the ligament."
+      ],
+      "pointsToNotice": [
+        "Find the scaphoid and lunate at the center of each wrist panel, just above the radius.",
+        "Compare the dark gap between them in the left and right panels."
+      ],
+      "normalImageIds": [
+        "wrist-dorsoplantar"
+      ],
+      "disclosure": "Image by Mikael Häggström, M.D. (Wikimedia Commons, CC0 1.0), two X-rays of the right wrist of a 39-year-old woman, shown side by side. Not medically reviewed by OrthoScope.",
+      "imageIds": [
+        "scapholunate-instability-xray"
+      ]
+    },
+    {
+      "id": "ocd-ankle",
+      "title": "Osteochondritis dissecans of the ankle: CT and X-ray",
+      "shortTitle": "Ankle OCD",
+      "region": "Ankle",
+      "summary": "Osteochondritis dissecans (OCD) is a condition where a piece of joint surface and the bone under it loses its blood supply and can loosen. In this ankle it affects the upper inner talus. CT shows the bone detail and loose fragments; the X-ray shows the joint from the front.",
+      "findings": [
+        "The talus is the ankle bone that sits in the socket formed by the tibia and fibula. Its upper surface carries load from the leg.",
+        "In OCD the affected bone can separate from the surrounding bone, and small fragments may break loose into the joint.",
+        "CT reformats show the exact position of the fragment and the condition of the bone around it. X-ray gives an overview of the joint.",
+        "Gas inside the joint space (a dark line or bubble) is noted in the source description; it can occur with advanced joint surface damage."
+      ],
+      "pointsToNotice": [
+        "Bottom right panel: the front-to-back X-ray shows the ankle joint line. Look closely at the inner top corner of the talus.",
+        "The top and bottom left panels are CT reformats. Look for the small separated bone pieces along the upper surface of the talus."
+      ],
+      "normalImageIds": [
+        "ankle-frontal",
+        "ankle-lateral"
+      ],
+      "disclosure": "Image by Mikael Häggström, M.D. (Wikimedia Commons, CC0 1.0), a four-panel composite of CT reformats and an anteroposterior ankle radiograph of a 42-year-old soccer player. Not medically reviewed by OrthoScope.",
+      "imageIds": [
+        "ocd-ankle-xray-ct"
+      ]
+    },
+    {
+      "id": "ocd-knee",
+      "title": "Osteochondritis dissecans of the medial femoral condyle",
+      "shortTitle": "Knee OCD",
+      "region": "Knee",
+      "summary": "This knee X-ray shows osteochondritis dissecans at the outer edge of the medial femoral condyle, the inner rounded end of the thigh bone. The source describes two small separated bone fragments.",
+      "findings": [
+        "The femoral condyles are the rounded ends of the femur that roll on the tibia at the knee joint.",
+        "OCD can affect the medial femoral condyle of the knee, most often in children and teenagers, and sometimes in adults.",
+        "The source describes two bone fragments (0.9 cm and 0.4 cm) but no loose body in the joint and no joint effusion.",
+        "Treatment depends on whether the fragment is stable and on the patient's symptoms; this image alone cannot show stability."
+      ],
+      "pointsToNotice": [
+        "Find the inner rounded end of the femur (on the viewer's side toward the midline of the body) and look at its outer edge.",
+        "Look for the small separate pieces of bone near that edge, compared with the smooth rounded surface of the other condyle."
+      ],
+      "normalImageIds": [
+        "knee-ap"
+      ],
+      "disclosure": "Public-domain image from MedPix, author Kenneth T Blackner, Naval Medical Center Portsmouth (editor Stephanie A Bernard). The source is a 497 x 704 pixel radiograph; the archive footer was cropped and the image was resized. Not medically reviewed by OrthoScope.",
+      "imageIds": [
+        "ocd-knee-xray"
+      ]
+    },
+    {
+      "id": "thoracic-scoliosis",
+      "title": "Thoracic scoliosis (about 20 degrees)",
+      "shortTitle": "Thoracic scoliosis",
+      "region": "Thoracic spine",
+      "summary": "Scoliosis is a side-to-side curve of the spine. This dedicated thoracic spine X-ray shows a right-sided curve of about 20 degrees with its apex at T9, and a smaller compensating curve in the mid lumbar spine below it.",
+      "findings": [
+        "The thoracic spine is the part of the back spine that carries the ribs. Its normal curve is gentle when seen from the side; it should be straight when seen from the front or back.",
+        "Scoliosis is measured by the angle between the most tilted vertebrae at the top and bottom of the curve (the Cobb angle). About 20 degrees is a mild curve.",
+        "The source notes that the spinous processes project over the inside of the curve, no vertebral compression fractures are seen, and the neck-to-chest junction is poorly shown.",
+        "A dedicated standing spine film lets doctors measure the curve; treatment decisions also use growth remaining, symptoms and repeated measurements."
+      ],
+      "pointsToNotice": [
+        "Follow the line of the vertebral bodies down the middle of the chest and see where it bends toward the viewer's right.",
+        "Look at the spinous processes (the small oval bone shadows in the midline) and see how they shift relative to the vertebral bodies.",
+        "Compare the rib spacing on the two sides of the curve."
+      ],
+      "normalImageIds": [],
+      "disclosure": "Image by Vicarious (Wikimedia Commons, CC BY-SA 3.0), a dedicated standing thoracic spine X-ray. The top of the film was cropped to remove the patient's initials and the examination date. Not medically reviewed by OrthoScope.",
+      "imageIds": [
+        "thoracic-scoliosis-xray"
       ]
     }
   ]

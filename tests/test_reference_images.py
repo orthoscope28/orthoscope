@@ -1,10 +1,11 @@
 """Validate the public reference-image, case and volume assets, metadata and counts.
 
-Second development pass (OrthoScope 2.0): 41 reference images (32 X-ray, 6 MRI
-slice, 3 CT slice), 2 sampled CT stacks, 13 documented cases (21 images) and
-2 labelled volumes (CT torso with 70 labels and 3D meshes, spine MRI with 10
-labels). Every number here must match frontend/lib/contentCounts.ts, which is
-the single runtime source of truth for counts shown in the UI.
+Release-candidate content (OrthoScope 2.0): 42 reference images (33 X-ray, 6 MRI
+slice, 3 CT slice), 2 sampled CT stacks, 19 documented cases (27 images), 13
+annotated images (22 draft outlines, 92 draft landmark points) and 2 labeled
+volumes (CT torso with 70 labels and 3D meshes, spine MRI with 10 labels).
+Every number here must match frontend/lib/contentCounts.ts, which is the single
+runtime source of truth for counts shown in the UI.
 """
 from __future__ import annotations
 
@@ -47,8 +48,8 @@ def test_reference_metadata_licences_and_counts() -> None:
     cts = [item for item in images if item["modality"] == "CT"]
 
     assert data["schema"] == "orthoscope-reference-images/1"
-    assert len(images) == 41
-    assert len(xrays) == 32
+    assert len(images) == 42
+    assert len(xrays) == 33
     assert len(mris) == 6
     assert len(cts) == 3
     assert len(stacks) == 2
@@ -60,7 +61,7 @@ def test_reference_metadata_licences_and_counts() -> None:
     assert {key: len(value) for key, value in by_license.items()} == {
         "CC0 1.0": 24,
         "CC BY-SA 4.0": 10,
-        "CC BY-SA 3.0": 2,
+        "CC BY-SA 3.0": 3,
         "Public domain (US medical imaging)": 2,
         "Public domain (US medical imaging, VRT permission)": 1,
         "Public domain": 1,
@@ -130,8 +131,8 @@ def test_reference_assets_exist_and_match_metadata() -> None:
 
     actual_files = {path for path in (PUBLIC / "reference-images").rglob("*") if path.is_file()}
     assert actual_files == referenced_files
-    assert len(actual_files) == 144
-    assert sum(path.stat().st_size for path in actual_files) == 7_195_984
+    assert len(actual_files) == 151
+    assert sum(path.stat().st_size for path in actual_files) == 7_765_161
 
 
 def test_licence_urls_match_licence_names() -> None:
@@ -155,10 +156,10 @@ def test_licence_urls_match_licence_names() -> None:
 def test_case_metadata_and_assets() -> None:
     cases = load(CASES_PATH)
     assert cases["schema"] == "orthoscope-cases/1"
-    assert len(cases["cases"]) == 13
-    assert len(cases["images"]) == 21
-    assert len({case["id"] for case in cases["cases"]}) == 13
-    assert len({image["id"] for image in cases["images"]}) == 21
+    assert len(cases["cases"]) == 19
+    assert len(cases["images"]) == 27
+    assert len({case["id"] for case in cases["cases"]}) == 19
+    assert len({image["id"] for image in cases["images"]}) == 27
 
     images_by_id = {image["id"]: image for image in cases["images"]}
     used: set[str] = set()
@@ -189,7 +190,7 @@ def test_case_metadata_and_assets() -> None:
         assert "not medically reviewed" in image["note"].lower(), image["id"]
     actual = {path for path in (PUBLIC / "reference-images" / "cases").rglob("*") if path.is_file()}
     assert actual == referenced
-    assert len(actual) == 21
+    assert len(actual) == 27
 
 
 def by_license_names() -> set[str]:
@@ -321,9 +322,29 @@ def test_reference_structure_mapping_and_region_counts() -> None:
         assert item["structures"], item["id"]
         mapped.update(item["structures"])
 
-    assert len(mapped) == 41
+    # Reference structures plus valid annotated registry ids after landmark additions.
+    assert len(mapped) == 53
 
-    for structure_id in sorted(mapped):
+    annotations = load(LIB / "annotations.json")
+    # Annotation registry ids either resolve to one of the 54 musculoskeletal registry entries
+    # or are concept-only ids for structures outside that registry (heart, lungs, brain regions, etc.).
+    concept_only_ids = {
+        "aorta", "cerebral_cortex", "cerebral_white_matter", "diaphragm", "falx_cerebri", "frontal_lobe",
+        "heart", "lateral_ventricle", "lungs", "occipital_lobe", "scalp", "thalamus", "trachea",
+    }
+    annotated_registry_ids: set[str] = set()
+    for image in annotations["images"].values():
+        for item in image["structures"]:
+            rid = item["registryId"]
+            assert rid and (rid in structure_ids or rid in concept_only_ids), f"unknown annotation registryId {rid}"
+            if rid in structure_ids:
+                annotated_registry_ids.add(rid)
+    anchor = [item["registryId"] for item in annotations["images"]["cervical-spine-lateral"]["structures"]]
+    assert "intervertebral_discs" in anchor and "cervical_spine" in anchor
+    assert sum(1 for item in annotations["images"].values() for s in item["structures"] if s.get("kind") == "landmark") == 92
+    assert sum(1 for item in annotations["images"].values() for s in item["structures"] if s.get("kind", "outline") != "landmark") == 22
+
+    for structure_id in sorted(mapped | annotated_registry_ids):
         note = education[structure_id]["imaging_examples"].lower()
         assert "no viewable" not in note and "reference only" not in note, f"stale imaging note for viewable structure {structure_id}"
 

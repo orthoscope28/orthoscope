@@ -11,6 +11,7 @@
  * sent. Automated browsers (navigator.webdriver) and opted-out browsers never send.
  */
 import { analyticsEndpointUrl } from "@/lib/contact";
+import { SITE_VERSION } from "@/lib/site";
 
 export type AnalyticsEvent =
   | "page_view"
@@ -55,7 +56,8 @@ export type AnalyticsEvent =
   | "onboarding_completed"
   | "daily_challenge_started"
   | "daily_challenge_completed"
-  | "compare_preset_changed";
+  | "compare_preset_changed"
+  | "usefulness_answered";
 
 export type AnalyticsSurface =
   | "overview"
@@ -238,11 +240,17 @@ function send(event: AnalyticsEvent, surface: AnalyticsSurface, meta?: Record<st
   if (event !== "page_view" && event !== "session_end" && event !== "app_error") sessionInteracted = true;
   try {
     // Keep meta flat, short and free of identifiers.
-    const privateKeys = new Set(["correct", "answer", "answer_id", "answer_index", "case_id", "case", "case_key", "exam_id", "query", "referrer", "ip", "token", "email"]);
-    const cleanMeta: Record<string, string | number | boolean> = {};
+    const privateKeys = new Set(["answer", "answer_id", "answer_index", "case_id", "case", "case_key", "exam_id", "query", "referrer", "ip", "token", "email"]);
+    const cleanMeta: Record<string, string | number | boolean> = { v: SITE_VERSION };
     if (meta) {
-      for (const [k, v] of Object.entries(meta).slice(0, 8)) {
-        if (privateKeys.has(k.toLowerCase())) continue;
+      for (const [k, v] of Object.entries(meta).slice(0, 7)) {
+        const lower = k.toLowerCase();
+        if (privateKeys.has(lower) || lower === "v") continue;
+        // Keep only a boolean correctness flag for aggregate quiz accuracy; never answer text.
+        if (lower === "correct") {
+          if (typeof v === "boolean") cleanMeta.correct = v;
+          continue;
+        }
         if (typeof v === "string") cleanMeta[k] = v.slice(0, 80);
         else if (typeof v === "number" || typeof v === "boolean") cleanMeta[k] = v;
       }

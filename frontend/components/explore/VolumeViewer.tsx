@@ -303,7 +303,7 @@ function PlaneCanvas({ vol, plane, img, lab, colors, pos, win, overlayMode, opac
           height={h}
           tabIndex={0}
           role="img"
-          aria-label={`${vol.shortTitle}, ${plane} plane, slice ${pos[PLANES.find((p) => p.id === plane)!.axis] + 1} of ${vol.dims[PLANES.find((p) => p.id === plane)!.axis]}. Click to move the crosshair and select a labelled structure. Arrow keys move the crosshair, PageUp and PageDown move the slice, Shift moves faster.`}
+          aria-label={`${vol.shortTitle}, ${plane} plane, slice ${pos[PLANES.find((p) => p.id === plane)!.axis] + 1} of ${vol.dims[PLANES.find((p) => p.id === plane)!.axis]}. Click to move the crosshair and select a labeled structure. Arrow keys move the crosshair, PageUp and PageDown move the slice, Shift moves faster.`}
           className="block h-full w-full cursor-crosshair touch-manipulation rounded-sm bg-black object-contain focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5eead4]"
           onClick={handleClick}
           onPointerMove={handleMove}
@@ -358,7 +358,7 @@ export function VolumeViewer({ volumeId, initialStructureId, onStructureChange }
 
   useEffect(() => {
     if (!vol) return;
-    let cancelled = false;
+    let canceled = false;
     setStatus("loading");
     const imagePromise = fetch(vol.image).then((r) => {
       if (!r.ok) throw new Error(`image ${r.status}`);
@@ -370,7 +370,7 @@ export function VolumeViewer({ volumeId, initialStructureId, onStructureChange }
     });
     Promise.all([imagePromise, labelsPromise])
       .then(([imageBuf, labelBuf]) => {
-        if (cancelled) return;
+        if (canceled) return;
         const dims = vol.dims;
         const nextImg = new Int16Array(imageBuf);
         const nextLab = new Uint8Array(labelBuf);
@@ -381,10 +381,10 @@ export function VolumeViewer({ volumeId, initialStructureId, onStructureChange }
         trackOnce(`volume-opened-${vol.id}`, "image_rendered", "explore", { image: vol.id });
       })
       .catch(() => {
-        if (!cancelled) setStatus("error");
+        if (!canceled) setStatus("error");
       });
     return () => {
-      cancelled = true;
+      canceled = true;
     };
   }, [vol, loadNonce]);
 
@@ -411,7 +411,7 @@ export function VolumeViewer({ volumeId, initialStructureId, onStructureChange }
     }
     // A centroid can fall outside a curved or hollow structure (for example the
     // liver around the portal vessels). For "jump to structure", snap to the
-    // labelled voxel nearest to the centroid so the crosshair always lands on
+    // labeled voxel nearest to the centroid so the crosshair always lands on
     // the selected label.
     const out: Record<number, [number, number, number]> = {};
     const best = new Float64Array(256);
@@ -434,9 +434,9 @@ export function VolumeViewer({ volumeId, initialStructureId, onStructureChange }
       }
     }
     setCentroids(out);
-    // First look: if the starting crosshair is not on a labelled voxel, move it
-    // to the nearest labelled structure (or to the requested structure), so the
-    // opening view shows real labelled anatomy instead of an empty readout.
+    // First look: if the starting crosshair is not on a labeled voxel, move it
+    // to the nearest labeled structure (or to the requested structure), so the
+    // opening view shows real labeled anatomy instead of an empty readout.
     setPos((cur) => {
       if (lab[voxelIndex(vol, cur[0], cur[1], cur[2])] > 0) return cur;
       const requested = initialStructureId ? out[Number(initialStructureId)] : undefined;
@@ -638,7 +638,7 @@ export function VolumeViewer({ volumeId, initialStructureId, onStructureChange }
                 </p>
               ) : null}
 
-              {/* Slice sliders: real voxel position and millimetres from the volume edge */}
+              {/* Slice sliders: real voxel position and millimeters from the volume edge */}
               <div className="grid gap-2 border-t border-white/10 bg-[#0a0f0e] px-3 py-2.5 sm:grid-cols-3">
                 {PLANES.map((p) => (
                   <label key={p.id} className="block min-w-0">
@@ -666,7 +666,7 @@ export function VolumeViewer({ volumeId, initialStructureId, onStructureChange }
         <p className="mt-2 text-[10.5px] leading-relaxed text-faint">
           <span className="font-medium text-muted">{vol.author}</span> · {vol.license} ·{" "}
           <a href={vol.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-accent">dataset source</a> ·{" "}
-          <a href={licenseTextHref(vol.licenseUrl)} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-accent">licence</a> · {vol.changes}{" "}
+          <a href={licenseTextHref(vol.licenseUrl)} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-accent">license</a> · {vol.changes}{" "}
           {tab === "3d" ? "Surface models: marching cubes on the label masks, simplified, not medically reviewed." : vol.review}
         </p>
       </div>
@@ -678,7 +678,7 @@ export function VolumeViewer({ volumeId, initialStructureId, onStructureChange }
           <p className="mt-2 text-[13px] leading-relaxed text-muted">{vol.description}</p>
           <p className="mt-2 flex items-start gap-1.5 rounded-md border border-warn/30 bg-warn-soft/60 px-2.5 py-2 text-[11.5px] leading-relaxed text-ink/85">
             <Info size={13} className="mt-0.5 shrink-0 text-warn" aria-hidden />
-            <span>{vol.structures.length} structures are labelled by the dataset&apos;s automatic segmentation. OrthoScope has not had these labels reviewed by a clinician. They are for learning only.</span>
+            <span>{vol.structures.length} structures are labeled by the dataset&apos;s automatic segmentation. OrthoScope has not had these labels reviewed by a clinician. They are for learning only.</span>
           </p>
         </div>
 
@@ -692,7 +692,7 @@ export function VolumeViewer({ volumeId, initialStructureId, onStructureChange }
                 {focusAtCrosshair.name}
               </span>
             ) : (
-              <span className="font-normal text-muted">No labelled structure</span>
+              <span className="font-normal text-muted">No labeled structure</span>
             )}
           </p>
           {hoverStructure && hoverStructure.id !== selectedId ? (
@@ -713,14 +713,14 @@ export function VolumeViewer({ volumeId, initialStructureId, onStructureChange }
                 </button>
               </div>
               <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-                Estimated volume: <span className="font-medium text-ink">{Math.round(selected.voxels * voxelVolumeCm3).toLocaleString("en-US")} cm³</span> ({selected.voxels.toLocaleString("en-US")} labelled voxels).
+                Estimated volume: <span className="font-medium text-ink">{Math.round(selected.voxels * voxelVolumeCm3).toLocaleString("en-US")} cm³</span> ({selected.voxels.toLocaleString("en-US")} labeled voxels).
               </p>
               <Link href="/anatomy" className="mt-1 inline-flex min-h-8 items-center gap-1 text-[12px] font-medium text-accent hover:underline">
                 Open Anatomy Explorer <ArrowUpRight size={11} aria-hidden />
               </Link>
             </div>
           ) : (
-            <p className="mt-1 text-[11.5px] leading-relaxed text-faint">Click a labelled area on any plane, or pick a structure from the list, to lock it and dim the other labels.</p>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-faint">Click a labeled area on any plane, or pick a structure from the list, to lock it and dim the other labels.</p>
           )}
         </div>
 
@@ -818,7 +818,7 @@ export function VolumeViewer({ volumeId, initialStructureId, onStructureChange }
                 />
               </label>
               <p className="mt-1.5 text-[11px] leading-relaxed text-faint">
-                {vol.modality === "CT" ? "CT values are Hounsfield units (HU). The window sets the range of HU shown from black to white." : "MRI signal units are not standardised. The window sets the range of signal shown from black to white."}
+                {vol.modality === "CT" ? "CT values are Hounsfield units (HU). The window sets the range of HU shown from black to white." : "MRI signal units are not standardized. The window sets the range of signal shown from black to white."}
               </p>
             </div>
 
@@ -833,7 +833,7 @@ export function VolumeViewer({ volumeId, initialStructureId, onStructureChange }
         {/* Structure list */}
         <div className="rounded-lg border border-line bg-surface p-4">
           <div className="flex items-center justify-between gap-2">
-            <div className="eyebrow">Labelled structures ({vol.structures.length})</div>
+            <div className="eyebrow">Labeled structures ({vol.structures.length})</div>
           </div>
           <label className="mt-2 flex items-center gap-2 rounded-md border border-line bg-surface2 px-2.5">
             <Search size={13} className="shrink-0 text-faint" aria-hidden />
@@ -882,7 +882,7 @@ export function VolumeViewer({ volumeId, initialStructureId, onStructureChange }
               );
             })}
             {needle && vol.structures.filter((s) => s.name.toLowerCase().includes(needle)).length === 0 ? (
-              <p className="py-2 text-[12px] text-muted">No labelled structure matches &ldquo;{filter}&rdquo; in this volume.</p>
+              <p className="py-2 text-[12px] text-muted">No labeled structure matches &ldquo;{filter}&rdquo; in this volume.</p>
             ) : null}
           </div>
           <p className="mt-2.5 text-[11px] leading-relaxed text-faint">

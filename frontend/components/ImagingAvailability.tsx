@@ -35,11 +35,11 @@ export function ImagingAvailability({ compact = false }: { compact?: boolean }) 
           </span>{" "}
           The model exercise has 3 simulated knee MRI exams. Separate public material adds {COUNTS.referenceImages} reference images
           ({COUNTS.xrayImages} X-rays, {COUNTS.mriImages} MRI slices, {COUNTS.ctSliceImages} CT slices), {REFERENCE_STACKS.length} scrollable CT slice stacks,{" "}
-          {COUNTS.volumes} real labelled volumes ({COUNTS.volumeLabels} dataset labels, {COUNTS.threeDModels} simplified 3D surfaces) and {COUNTS.cases} documented
-          pathology cases. Reference images and volumes are public normal-anatomy examples or labelled datasets, not a diagnostic case library, and are not
+          {COUNTS.volumes} real labeled volumes ({COUNTS.volumeLabels} dataset labels, {COUNTS.threeDModels} simplified 3D surfaces) and {COUNTS.cases} documented
+          pathology cases. Reference images and volumes are public normal-anatomy examples or labeled datasets, not a diagnostic case library, and are not
           medically reviewed here.{" "}
           {REFERENCE_ONLY_REGIONS.length === 0
-            ? "Every prioritized region has at least one viewable normal image, labelled volume or documented case."
+            ? "Every prioritized region has at least one viewable normal image, labeled volume or documented case."
             : `${REFERENCE_ONLY_REGIONS.length} prioritized regions remain reference only.`}
         </p>
       </div>

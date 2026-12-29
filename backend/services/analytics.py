@@ -28,9 +28,11 @@ EVENT_EXPORT_COLUMNS = [
     "engaged", "duration_ms", "case_key", "device", "created_at",
 ]
 FEEDBACK_EXPORT_COLUMNS = [
-    "id", "category", "status", "role", "background", "goal", "ease", "helpful", "confusing",
-    "want_added", "again", "technical_issue", "page_path", "message", "contact", "created_at", "updated_at",
+    "id", "category", "status", "priority", "client_version", "role", "background", "goal", "ease", "helpful",
+    "confusing", "want_added", "again", "technical_issue", "page_path", "message", "contact", "created_at", "updated_at",
 ]
+FEEDBACK_STATUSES = ["received", "under_review", "resolved", "implemented", "declined", "duplicate"]
+FEEDBACK_PRIORITIES = ["low", "normal", "high", "urgent"]
 
 
 LOCAL_PEERS = {"127.0.0.1", "::1", "testclient"}
@@ -136,6 +138,7 @@ class AnalyticsService:
             technical_issue=bool(body.technical_issue),
             page_path=body.page_path,
             elapsed_ms=body.elapsed_ms,
+            client_version=body.client_version,
         )
         return {
             "ok": True,
@@ -208,6 +211,12 @@ class AnalyticsService:
             w.writerow(["top_case", sanitize_csv_cell(row["case_key"]), sanitize_csv_cell(row["events"])])
         for row in data["top_devices"]:
             w.writerow(["top_device", sanitize_csv_cell(row["device"]), sanitize_csv_cell(row["events"])])
+        for row in data.get("top_structures", []):
+            w.writerow(["top_structure", sanitize_csv_cell(row["structure"]), sanitize_csv_cell(row["events"])])
+        for row in data.get("top_lessons", []):
+            w.writerow(["top_lesson", sanitize_csv_cell(row["lesson"]), f"viewed={row['viewed']}; completed={row['completed']}; completion_rate={row['completion_rate']}"])
+        for row in data.get("versions", []):
+            w.writerow(["version", sanitize_csv_cell(row["version"]), f"events={row['events']}; sessions={row['sessions']}; page_views={row['page_views']}; feedback={row['feedback']}"])
         for row in data["referral_sources"]:
             w.writerow(["referral_source", sanitize_csv_cell(row["campaign"]), sanitize_csv_cell(row["events"])])
         for row in data["top_datasets"]:
@@ -242,22 +251,58 @@ class AnalyticsService:
             w.writerow({k: sanitize_csv_cell(r.get(k)) for k in EVENT_EXPORT_COLUMNS})
         return buf.getvalue(), "orthoscope_events.csv", "text/csv; charset=utf-8"
 
-    def owner_feedback(self, status: str | None, category: str | None, limit: int, offset: int) -> dict:
-        if status and status not in ("received", "under_review", "implemented", "declined"):
-            raise APIError(400, "validation_error", f"Unknown feedback status '{status}'.", {"allowed": ["received", "under_review", "implemented", "declined"]})
-        data = self.db.list_feedback(status=status, category=category, limit=limit, offset=offset)
+    def owner_feedback(
+        self,
+        status: str | None,
+        category: str | None,
+        limit: int,
+        offset: int,
+        priority: str | None = None,
+        q: str | None = None,
+    ) -> dict:
+        if status and status not in FEEDBACK_STATUSES:
+            raise APIError(400, "validation_error", f"Unknown feedback status '{status}'.", {"allowed": FEEDBACK_STATUSES})
+        if priority and priority not in FEEDBACK_PRIORITIES:
+            raise APIError(400, "validation_error", f"Unknown feedback priority '{priority}'.", {"allowed": FEEDBACK_PRIORITIES})
+        if q and len(q) > 120:
+            raise APIError(400, "validation_error", "Search text must be 120 characters or fewer.")
+        data = self.db.list_feedback(status=status, category=category, limit=limit, offset=offset, priority=priority, q=q)
         data["note"] = "Individual feedback is private to the platform owner. Do not publish or quote reviewers without their permission."
         return data
 
-    def owner_feedback_update(self, feedback_id: int, status: str) -> dict:
-        row = self.db.update_feedback_status(feedback_id, status)
+    def owner_feedback_update(
+        self,
+        feedback_id: int,
+        status: str | None = None,
+        priority: str | None = None,
+    ) -> dict:
+        if status is None and priority is None:
+            raise APIError(400, "validation_error", "Provide a status or a priority to update.")
+        if status is not None and status not in FEEDBACK_STATUSES:
+            raise APIError(400, "validation_error", f"Unknown feedback status '{status}'.", {"allowed": FEEDBACK_STATUSES})
+        if priority is not None and priority not in FEEDBACK_PRIORITIES:
+            raise APIError(400, "validation_error", f"Unknown feedback priority '{priority}'.", {"allowed": FEEDBACK_PRIORITIES})
+        row = self.db.update_feedback(feedback_id, status=status, priority=priority)
         if row is None:
             raise APIError(404, "not_found", f"Feedback entry {feedback_id} was not found.")
         return {"ok": True, "item": row}
 
-    def owner_feedback_export(self, fmt: str, status: str | None = None) -> tuple[str, str, str]:
+    def owner_feedback_export(
+        self,
+        fmt: str,
+        status: str | None = None,
+        category: str | None = None,
+        priority: str | None = None,
+        q: str | None = None,
+    ) -> tuple[str, str, str]:
         fmt = (fmt or "csv").lower()
-        items = self.db.list_feedback(status=status, limit=100000, offset=0)["items"]
+        if status and status not in FEEDBACK_STATUSES:
+            raise APIError(400, "validation_error", f"Unknown feedback status '{status}'.", {"allowed": FEEDBACK_STATUSES})
+        if priority and priority not in FEEDBACK_PRIORITIES:
+            raise APIError(400, "validation_error", f"Unknown feedback priority '{priority}'.", {"allowed": FEEDBACK_PRIORITIES})
+        if q and len(q) > 120:
+            raise APIError(400, "validation_error", "Search text must be 120 characters or fewer.")
+        items = self.db.list_feedback(status=status, category=category, priority=priority, q=q, limit=100000, offset=0)["items"]
         if fmt == "json":
             import json
 

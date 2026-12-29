@@ -71,6 +71,9 @@ KEEP_APP_ENTRIES = {
     "anatomy",
     "reference",
     "compare",
+    "explore",
+    "cases",
+    "research",
     "search",
     "educators",
     "about",
@@ -85,13 +88,18 @@ EXPECTED_ROUTES = [
     "/anatomy/",
     "/reference/",
     "/compare/",
+    "/explore/",
+    "/cases/",
+    "/research/",
+    "/research/model-comparison/",
     "/search/",
     "/educators/",
+    "/educators/assignment/",
     "/about/",
     "/feedback/",
 ]
 REQUIRED_ROOT_FILES = ("sitemap.xml", "robots.txt", "version.json")
-ALLOWED_ROUTE_PREFIXES = ("/workspace/", "/learn/", "/anatomy/", "/reference/", "/compare/", "/search/", "/educators/", "/about/", "/feedback/")
+ALLOWED_ROUTE_PREFIXES = ("/workspace/", "/learn/", "/anatomy/", "/reference/", "/compare/", "/explore/", "/cases/", "/research/", "/search/", "/educators/", "/about/", "/feedback/")
 FORBIDDEN_OUT_PATHS = (
     "api",
     "admin",
@@ -382,7 +390,7 @@ def inventory_routes(
         if private not in robots_text:
             fail(f"robots.txt does not disallow {private}")
     sitemap_text = (out_dir / "sitemap.xml").read_text(encoding="utf-8", errors="ignore")
-    for route in ("/workspace", "/learn", "/anatomy", "/reference", "/compare", "/search", "/educators", "/about", "/feedback"):
+    for route in ("/workspace", "/learn", "/anatomy", "/reference", "/compare", "/explore", "/cases", "/research", "/search", "/educators", "/about", "/feedback"):
         if route not in sitemap_text:
             fail(f"sitemap.xml is missing {route}")
     extra_routes = sorted(found - set(expected_routes) - {"/404.html", "/404/"})
