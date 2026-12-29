@@ -260,7 +260,7 @@ Status legend: **Integrated** = files shipped in the public build; **Evaluated,
 not integrated** = licence/access read, no files shipped; **Not re-verified** =
 listed in the project dataset registry only, terms not re-checked in this pass.
 
-| Resource | URL | Licence documented | Suitability for this project | Access | Status in 2.0 (second pass) |
+| Resource | URL | Licence documented | Suitability for this project | Access | Status in 2.0 (release-candidate pass) |
 | --- | --- | --- | --- | --- | --- |
 | Wikimedia Commons — medical imaging | https://commons.wikimedia.org/wiki/Category:Medical_imaging | Per file (CC0 1.0, CC BY 4.0, CC BY-SA 3.0/4.0, public domain) | Real 2D X-ray, MRI and CT teaching images; single images and documented cases | Public API and file pages; VRT ticket recorded where needed | **Integrated.** Source of all 42 reference images (33 X-ray, 6 MRI, 3 CT), 2 CT stacks (80 sampled slices) and 27 case images for 19 documented cases. Current per-asset rows are in `docs/release-2.0-licence-register.csv`. |
 | TotalSegmentator CT-Lite (Hugging Face redistribution of the CT dataset) | https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite | CC BY 4.0 | Real CT volumes with multi-organ, bone, vessel and muscle labels; basis for MPR and derived 3D surfaces | Public download without registration | **Integrated.** Case s0147 used for the CT torso volume: 125×95×176 voxels, 2.64 mm isotropic, 70 labels, 12 simplified surfaces. Label names from the official TotalSegmentator `total` class map; labels renumbered, not reviewed. |
@@ -343,9 +343,9 @@ listed in the project dataset registry only, terms not re-checked in this pass.
 - Honest content and counts: one counts module (`frontend/lib/contentCounts.ts`)
   drives About, Home, Educators, Search and the review packet; fixed misleading
   “no analytics installed” server-rendered text and outdated “synthetic phantom
-  only” wording in lessons; review register now covers all 133 public items
-  (41 images, 2 stacks, 3 draft outline sets, 2 volumes, 13 cases, 54 anatomy
-  entries, 18 lessons) and every row stays `not_reviewed`.
+  only” wording in lessons. Those 133 rows were the **second-pass** state; the
+  release-candidate register has 156 rows (see the third-pass section above),
+  and every row stays unreviewed.
 - Not implemented / still blocked: expert-reviewed annotations (0), PCL / MCL /
   LCL / osteochondral / scaphoid-tear cases, a same-patient T1/T2 Baker cyst
   pair, a normal forearm X-ray, a modern skull radiograph, a dedicated thoracic

@@ -15,6 +15,7 @@ Production (`main` at `e2a12e5`, the live 1.0 app on Render) is untouched. No pr
 | Public preview (API) | **https://orthoscope-2-api-preview.onrender.com** — Render free web service `orthoscope-2-api-preview` (`srv-dcpjo2vlk1mc73a7l3h0`), same branch, mode `demo`, `ORTHOSCOPE_AUTO_SYNTHETIC=0`, ephemeral SQLite in `/app/data` (no disk), separate from production. |
 | Preview limits | Free services sleep after about 15 minutes idle; the first request can take up to about a minute. Preview analytics and feedback reset when the API restarts. Preview pages allow search-engine indexing. |
 | Git state | All work is committed and pushed to `origin/orthoscope-2.0` only. Preview deploys are manual through the Render API. |
+| Preview deploy record | Commit `5c197f5` is live on both preview services: web deploy `dep-dcpofnqvcj2c73c9u9e0` went live 2026-12-29T10:15:03Z; API deploy `dep-dcpofo5ckfvc73ceut60` went live 2026-12-29T10:14:54Z. `GET https://orthoscope-2-web-preview.onrender.com/about` returns 200 and contains "42 reference images" and "114"; `GET https://orthoscope-2-api-preview.onrender.com/api/health` returns 200 with version `2.0.0`, mode `demo`. `main` and `origin/main` remain `e2a12e5`. A docs-only follow-up commit does not change the deployed behavior. |
 
 ## 2. Summary of changes in the third release-candidate pass
 
@@ -52,7 +53,7 @@ Production (`main` at `e2a12e5`, the live 1.0 app on Render) is untouched. No pr
 ### Static education build and copy consistency
 - Generated the real static education bundle prerequisite: **17 exported routes, 332 files, 25,195,185 bytes (~24 MB)**, largest file `volumes/ct-torso-image.bin` (4,180,000 bytes). The builder checks the route allowlist, excludes runtime/private routes and verifies the atlas is absent.
 - `test_public_copy_is_shipped_in_static_build` passes without deleting or skipping the test.
-- Added `frontend/lib/contentConsistency.test.ts` (8 tests): pinned counts and annotation validity, pathways cover all 24 lessons, assignment roundtrip/validation, QR budget and matrix, stale-copy source scan, homepage 7 working demos/no carousel, and review summary/CSV/packet agreement.
+- Added `frontend/lib/contentConsistency.test.ts` (9 tests): pinned counts and annotation validity, pathways cover all 24 lessons, assignment roundtrip/validation, QR budget and matrix, stale-copy source scan, homepage 7 working demos/no carousel, and review summary/CSV/packet agreement.
 
 ## 3. Counts before and after (required table)
 
@@ -84,7 +85,7 @@ Counting rules: a **reference image** is one single normal-anatomy image (X-ray,
 
 | Requirement | Status | Evidence |
 | --- | --- | --- |
-| Resolve or document every earlier limitation | Done | `LIMITATION_RESOLUTION.md` has all seven required columns and 14 limitation rows; unresolved items are explicit. |
+| Resolve or document every earlier limitation | Done | `LIMITATION_RESOLUTION.md` has all seven required columns and 16 limitation rows; unresolved items are explicit. |
 | Expand annotations toward 150+ structures / 500+ instances | Partial | 13 annotated images, 114 draft annotations, 80 volume labels, 194 instances, 80 unique concepts; target gap documented. |
 | Distinguish draft outlines vs landmark points; align under zoom/pan/fullscreen/resize | Done | Separate methods in data and UI, visible draft badges, zoom-alignment browser check (image and SVG boxes identical), fullscreen/resize toolbar retained. |
 | Expand imaging and cases | Done with gaps | 42 refs, 2 stacks, 19 cases/27 images, 2 volumes; isolated PCL/LCL, T1/T2 cyst pair, normal forearm and normal dedicated thoracic spine still blocked. |
@@ -112,7 +113,7 @@ Counting rules: a **reference image** is one single normal-anatomy image (X-ray,
 Run on the final code state (before the docs-only commit; docs changes do not affect code tests):
 
 - `cd frontend && ./node_modules/.bin/tsc --noEmit` — exit 0.
-- `cd frontend && bun test` — **95 pass, 0 fail, 824 expect() calls across 11 files**.
+- `cd frontend && bun test` — **96 pass, 0 fail, 874 expect() calls across 11 files**.
 - `/tmp/imgenv/bin/pytest -ra tests/test_reference_images.py tests/test_medical_review_packet.py tests/test_v3_analytics.py tests/test_release_rc.py tests/test_v2_analytics.py tests/test_api.py tests/test_v2_anatomy.py tests/test_public_demo_bundle.py tests/test_atlas.py` — **61 passed, 9 skipped** in 73.96 s. Skips: full-suite synthetic artifacts absent (1) and 8 private atlas packs absent. All skips are environment-gated, none are newly skipped tests.
 - `/tmp/imgenv/bin/pytest -ra tests` — **122 passed, 16 skipped** in 80.81 s, exit 0. All 16 skips are pre-existing environment requirements (private atlas packs, full synthetic suite artifacts, alignment quick/full fixture).
 - `pytest tests/test_medical_review_packet.py -k static_build` — **1 passed** after rebuilding the static bundle (the test itself was not deleted, skipped or weakened).

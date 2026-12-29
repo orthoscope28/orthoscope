@@ -213,4 +213,62 @@ describe("content counts and cross-file consistency", () => {
     ]);
     expect(csv.slice(1).every((line) => line.includes("unreviewed"))).toBe(true);
   });
+
+  test("release documentation matches the shipped counts and required report shape", () => {
+    const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
+    const readme = read("README.md");
+    const refsDoc = read("docs/reference-images.md");
+    const releaseDoc = read("docs/release-2.0.md");
+    const limitations = read("LIMITATION_RESOLUTION.md");
+
+    // README no longer describes the first 2.0 preview draft.
+    expect(readme).toContain("13 annotated images");
+    expect(readme).toContain("22 draft outlines on 3 X-rays");
+    expect(readme).toContain("92 draft landmark points on 10 images");
+    expect(readme).toContain("42 public reference images");
+    expect(readme).toContain("19 documented pathology cases (27 images)");
+    expect(readme).toContain("24 lessons in 4 learning pathways");
+    expect(readme).toContain("156-row review workflow");
+    expect(readme).toContain("six destinations");
+    expect(readme).not.toMatch(/3 real X-rays \(22 draft/);
+    expect(readme).not.toMatch(/five destinations/);
+
+    // The current docs must carry the pinned counts.
+    for (const needle of [
+      "**42**",
+      "**19 cases / 27 images**",
+      "**114 on 13 images**",
+      "**156**",
+      "**80 labels**",
+      "acquire_commons_pass3.py",
+      "build_landmarks.py",
+      "156 rows",
+    ]) {
+      expect(refsDoc).toContain(needle);
+    }
+    for (const stale of [
+      /\b41 (reference images|public reference images|of 54)/,
+      /13 cases \/ 21 images/,
+      /133 rows/,
+      /no modern skull radiograph/,
+      /13 documented pathology cases/,
+    ]) {
+      expect(refsDoc).not.toMatch(stale);
+    }
+    for (const needle of ["16 limitation rows", "**57**", "194", "80", "156", "13 annotated images", "dep-dcpofnqvcj2c73c9u9e0"]) {
+      expect(releaseDoc).toContain(needle);
+    }
+    expect(releaseDoc).not.toContain("14 limitation rows");
+
+    // LIMITATION_RESOLUTION.md must keep the seven required columns for every row.
+    const expectedHeader = "| Original limitation | Root cause | Alternative approaches investigated | Solution implemented | Verification performed | Remaining limitations | External action required |";
+    const tableLines = limitations.split("\n").filter((line) => line.startsWith("|"));
+    expect(tableLines[0]).toBe(expectedHeader);
+    expect(tableLines[1]).toMatch(/^\|( --- \|){7}$/);
+    const dataRows = tableLines.slice(2);
+    expect(dataRows.length).toBe(16);
+    for (const row of dataRows) {
+      expect(row.split("|").length).toBe(9);
+    }
+  });
 });
