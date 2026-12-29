@@ -1,6 +1,6 @@
 # OrthoScope 2.0 — Limitation Resolution Log
 
-Release-candidate pass, 2026-12-29. Branch: `orthoscope-2.0`. Production (`main` at `e2a12e5`) is untouched.
+Release-candidate pass, 2026-12-29. Branch: `orthoscope-2.0`. Production (`main` at `e2a12e5`) was untouched during this pass; the owner approved the production launch of 2.0 the same day (`main` at `e558bd6`) — see [docs/release-2.0.md](docs/release-2.0.md) §11 and [docs/option-a-host-app.md](docs/option-a-host-app.md).
 Every row records one limitation raised in review, what was investigated, what changed, what was actually checked, and what is still open. Counts come from `frontend/lib/contentCounts.ts` and the generated review packet; no review, reviewer or score is invented.
 
 | Original limitation | Root cause | Alternative approaches investigated | Solution implemented | Verification performed | Remaining limitations | External action required |

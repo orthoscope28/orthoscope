@@ -1,6 +1,6 @@
 # Option A — where the full app is and how it is hosted
 
-Status: the owner chose **Option A** (host the full app for visitor counts, stored feedback and the owner dashboard) and deployed it on **2026-12-24**. The full app is now live on Render:
+Status: the owner chose **Option A** (host the full app for visitor counts, stored feedback and the owner dashboard) and deployed it on **2026-12-24**. **On 2026-12-29 the owner approved the production launch of OrthoScope 2.0 with OrthoScope Classroom:** `main` moved from `e2a12e5` to `e558bd6` (runtime commit), the web service rebuilt automatically, and the API was redeployed manually. The full app is live on Render:
 
 | Service | URL | Source |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Freebuff Sites can only serve static files and a small Worker. It cannot run Pyt
 
 ## Current Render setup
 
-Git repository: `https://github.com/orthoscope28/orthoscope` (public, branch `main`, currently commit `4807436`). The owner created the Render account, connected the repository and paid for the API service. Nothing was purchased or created by the assistant; the assistant pushed the source to the owner's repository with the owner's token.
+Git repository: `https://github.com/orthoscope28/orthoscope` (public, branch `main`, runtime commit `e558bd6` for 2.0 + OrthoScope Classroom since 2026-12-29, plus docs-only follow-up commits). The owner created the Render account, connected the repository and paid for the API service. Nothing was purchased or created by the assistant; the assistant pushed the source to the owner's repository with the owner's token.
 
 1. **API service — `OrthoScope - IMI`** (https://orthoscope-imi.onrender.com), Docker, repository root, paid 0.5 CPU / 512 MB
    - `ORTHOSCOPE_MODE=demo`
@@ -35,12 +35,23 @@ Git repository: `https://github.com/orthoscope28/orthoscope` (public, branch `ma
    - Persistent disk mounted at `/app/data` (required so counts and feedback survive restarts and deploys)
    - Health check path: `/api/health`
    - Optional: `ORTHOSCOPE_GITHUB_URL=https://github.com/orthoscope28/orthoscope` (fixes the placeholder repository link in the public summary)
-2. **Web service — `orthoscope-web`** (https://orthoscope-web.onrender.com), Docker, root directory `frontend`, Free plan (sleeps when idle) unless upgraded
+2. **Web service — `orthoscope-web`** (https://orthoscope-web.onrender.com), Docker, root directory `frontend`, plan `0.5c-512mb`. It auto-deploys on every push to `main`. The API service below has auto-deploy off and needs a manual deploy after backend changes.
    - `BACKEND_URL=https://orthoscope-imi.onrender.com` (runtime)
    - `SITE_URL=https://orthoscope-web.onrender.com` (needed at build time too: Render passes service environment variables to Docker builds as build args; `frontend/Dockerfile` declares `ARG SITE_URL` so `robots.txt` and `sitemap.xml` get the public origin instead of `http://localhost:3000`)
    - `NEXT_PUBLIC_CONTACT_EMAIL=orthoscope28@gmail.com` is a **build-time** value: `frontend/Dockerfile` accepts `ARG NEXT_PUBLIC_CONTACT_EMAIL` and defaults to the public project email, and `docker-compose.yml` passes it as a build arg. Setting it only as a runtime environment variable will not change the already-built browser bundle. The same applies to `NEXT_PUBLIC_ANALYTICS_ENDPOINT` and `NEXT_PUBLIC_FEEDBACK_ENDPOINT` if Option B is used later.
    - No disk is needed.
 3. **Demo content:** Git builds skip the gitignored `public-demo/experiments`, `public-demo/models` and private atlas, so those pages show honest empty states. The synthetic knee MRI fixture is generated on first API start (`synthetic: true`, `datasets_available: 1`). For the full experiment bundle, use a Docker build from this machine or run `python scripts/prepare_public_demo.py` before building.
+
+## Production launch of 2.0 and OrthoScope Classroom (2026-12-29)
+
+- Approval: the owner asked to launch the site publicly and open it. `main` fast-forwarded from `e2a12e5` to `e558bd6` and was pushed to `origin/main`; `orthoscope-2.0` is at the same commit.
+- Deploys: `orthoscope-web` auto-deployed (`dep-dcpvpqs9v7es73csn2e0`, live 2026-12-29T18:34:25Z); `OrthoScope - IMI` was deployed manually (`dep-dcpvpumtlv9c73fubbb0`, live 2026-12-29T18:34:16Z). No environment variable, disk or plan was changed.
+- Pages: 19 public routes return 200, including `/classroom` (title "OrthoScope Classroom | OrthoScope"), `/educators` (shows the classroom card and `/classroom?role=teacher` link), `/explore`, `/cases`, `/compare`, `/learn`, `/research`, `/admin` and `/atlas`.
+- API: `/api/health` through the web proxy and directly returns 200 with `version: 2.0.0` and `mode: demo`.
+- Classroom through the public web origin: create (201), join (200), state (200), class answer (200), teacher report (participants 1, class accuracy 100%), live start and end (200), practice after live end (200), delete (200), and a deleted join code rejected with 404. A public-browser run passed: teacher create, QR code, live round, student join and answer, teacher stats update, live lock after the round, delete, and the student returned home with a clear message. The test classroom was deleted.
+- Tests before launch: full `pytest` 154 passed, 16 skipped; `bun test` 106 passed; `tsc --noEmit` and `next build` exit 0.
+- Rollback candidates (previous live deploys at `e2a12e5`): web `dep-dcmccfnlk1mc7387di5g`, API `dep-dcpf1irtqb8s73al20h0`.
+- The static education site on Freebuff Sites stays on release 1.0.0 and does not include Classroom.
 
 ## Checks done on the live deployment (2026-12-24)
 

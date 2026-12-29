@@ -4,6 +4,8 @@ OrthoScope Classroom is an optional feature under **Educators** (`/educators` â†
 
 The classroom route exists only in the full app (`/classroom`). The static education build (`scripts/build_static_education.py`) does not export `/classroom` and hides the Educators launch card.
 
+**Live:** OrthoScope Classroom is available on the production full app at https://orthoscope-web.onrender.com/classroom since 2026-12-29 (runtime commit `e558bd6`).
+
 ## What teachers can do
 
 - Create a classroom with a title and a six-digit join code (`100000`â€“`999999`, unique).
@@ -77,6 +79,7 @@ The Next.js API proxy forwards `X-Classroom-Key` and `X-Participant-Token` to th
 - `tests/test_classroom.py` (32 tests, including 6 parameterized expiry-route cases): API tests for creation, validation, limits, joins, anonymous identity, credential hashing, closed classrooms, class/practice/adaptive behavior, live rounds and the post-live class lock, leaderboard ordering (correct, time, then answered), settings, report statistics, misconceptions, teacher deletion, retention expiry on every classroom route, per-credential and proxy-aware rate limiting, and CORS headers/methods.
 - `frontend/lib/classroom.test.ts` (10 tests): question-bank reuse and counts, option validity including same-image decoys, deterministic ordering, assignment builder limits, report CSV/Markdown helpers including closed timestamps, escaping and formula-injection guards.
 - Browser QA covers teacher creation, live round, student join and answering, adaptive and practice modes, leaderboard visibility, classroom close and delete, switch student, live-lock after the live round, reports, QR display and 390 px mobile layout.
+- Production check (2026-12-29): `/classroom` returns 200 on https://orthoscope-web.onrender.com and `/educators` shows the classroom card. Creation, join, state, class answer, teacher report, live start/end, practice after live end and deletion passed through the public web origin; a public-browser run passed create, live round, join, answer, lock and delete. The test classroom was deleted.
 
 ## Limitations
 

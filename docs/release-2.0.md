@@ -1,7 +1,7 @@
 # OrthoScope 2.0 — Final Release-Candidate Report and Runbook
 
-Date: 2026-12-29 (third release-candidate pass) · Branch: `orthoscope-2.0` · Status: **release candidate on preview, not deployed to production**
-Production (`main` at `e2a12e5`, the live 1.0 app on Render) is untouched. No production data, environment variable, disk or service was changed.
+Date: 2026-12-29 (third release-candidate pass; production launch added 2026-12-29) · Branch: `orthoscope-2.0` · Status: **deployed to production on 2026-12-29**
+The sections below record the release-candidate pass as it stood before launch. **Production launch (2026-12-29):** with the owner's approval, `main` was fast-forwarded from `e2a12e5` to `e558bd6` ("Add optional OrthoScope Classroom for educators"); `orthoscope-web` auto-deployed and the API `OrthoScope - IMI` was deployed manually. Both deploys are live and the public site serves 2.0 and OrthoScope Classroom at `/classroom`. Before launch, production (`main` at `e2a12e5`, the live 1.0 app on Render) was untouched during the release-candidate pass; no production environment variable, disk or service was deleted or recreated.
 
 ## 1. Release state and backup
 
@@ -9,13 +9,13 @@ Production (`main` at `e2a12e5`, the live 1.0 app on Render) is untouched. No pr
 | --- | --- |
 | Working branch | `orthoscope-2.0` (based on 1.0 `e2a12e5`; earlier 2.0 commits `bc2f6ac`, `16805ec`, `fb945d6`, `5b1ccad`, `8d77a38`, then the final release-candidate commit at the branch tip — see `git log -1 orthoscope-2.0`) |
 | Backup branch / tag | `backup/1.0-pre-2.0` / annotated tag `v1.0.0-backup` |
-| Production | **Not changed.** `main` and `origin/main` remain at `e2a12e5`. Live 1.0 services keep their existing deploys. |
-| Database and analytics | Production API `OrthoScope - IMI` (`srv-dcmbpie1egvs73dul700`) keeps disk `/app/data/orthoscope.db` and `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500`. No migration, reset or deletion was run. |
+| Production (live since 2026-12-29) | Runtime commit `e558bd6` on `main` (plus a docs-only follow-up commit that records this launch). Web deploy `dep-dcpvpqs9v7es73csn2e0` live 2026-12-29T18:34:25Z; API deploy `dep-dcpvpumtlv9c73fubbb0` live 2026-12-29T18:34:16Z. Before this launch, production was at `e2a12e5` (live deploys web `dep-dcmccfnlk1mc7387di5g`, API `dep-dcpf1irtqb8s73al20h0`). |
+| Database and analytics | Production API `OrthoScope - IMI` (`srv-dcmbpie1egvs73dul700`) keeps disk `/app/data/orthoscope.db` and `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500`. The classroom tables were added on startup beside the existing tables (main schema version stays 4); no reset or deletion was run. |
 | Public preview (web) | **https://orthoscope-2-web-preview.onrender.com/** — Render free web service `orthoscope-2-web-preview` (`srv-dcpjo6lckfvc73c14ltg`), branch `orthoscope-2.0`, region oregon, auto-deploy off. |
 | Public preview (API) | **https://orthoscope-2-api-preview.onrender.com** — Render free web service `orthoscope-2-api-preview` (`srv-dcpjo2vlk1mc73a7l3h0`), same branch, mode `demo`, `ORTHOSCOPE_AUTO_SYNTHETIC=0`, ephemeral SQLite in `/app/data` (no disk), separate from production. |
 | Preview limits | Free services sleep after about 15 minutes idle; the first request can take up to about a minute. Preview analytics and feedback reset when the API restarts. Preview pages allow search-engine indexing. |
-| Git state | All work is committed and pushed to `origin/orthoscope-2.0` only. Preview deploys are manual through the Render API. |
-| Preview deploy record | Commit `5c197f5` is live on both preview services: web deploy `dep-dcpofnqvcj2c73c9u9e0` went live 2026-12-29T10:15:03Z; API deploy `dep-dcpofo5ckfvc73ceut60` went live 2026-12-29T10:14:54Z. `GET https://orthoscope-2-web-preview.onrender.com/about` returns 200 and contains "42 reference images" and "114"; `GET https://orthoscope-2-api-preview.onrender.com/api/health` returns 200 with version `2.0.0`, mode `demo`. `main` and `origin/main` remain `e2a12e5`. A docs-only follow-up commit does not change the deployed behavior. |
+| Git state | `main`, `origin/main` and `orthoscope-2.0` are at `e558bd6` (plus a docs-only follow-up commit). Preview deploys are manual through the Render API; production `orthoscope-web` auto-deploys on `main`, and the production API deploys manually. |
+| Preview deploy record | Commit `5c197f5` is live on both preview services: web deploy `dep-dcpofnqvcj2c73c9u9e0` went live 2026-12-29T10:15:03Z; API deploy `dep-dcpofo5ckfvc73ceut60` went live 2026-12-29T10:14:54Z. `GET https://orthoscope-2-web-preview.onrender.com/about` returns 200 and contains "42 reference images" and "114"; `GET https://orthoscope-2-api-preview.onrender.com/api/health` returns 200 with version `2.0.0`, mode `demo`. At the time of the release-candidate pass `main` and `origin/main` were `e2a12e5`; they are now at `e558bd6` (production launch). A docs-only follow-up commit does not change the deployed behavior. |
 
 ## 2. Summary of changes in the third release-candidate pass
 
@@ -98,7 +98,7 @@ Counting rules: a **reference image** is one single normal-anatomy image (X-ray,
 | QA passes A/B/C | Done (internal) | See §9; learner, educator/scientific-review-perspective and software/design passes. No external clinical review. |
 | Light and dark desktop and mobile screenshots; before/after comparison | Done | 61 `after-*` screenshots in `screenshots/`, plus `before-*` baseline set; key pages inspected. |
 | Static-build test passes with real prerequisite | Done | Static bundle rebuilt (332 files, ~24 MB); `pytest -k static_build` passes. |
-| Production untouched; preview available; rollback documented | Done | `main` at `e2a12e5`; preview services separate; rollback in §11. |
+| Production safety at the release-candidate pass; preview available; rollback documented | Done, then launched | The release-candidate pass kept `main` at `e2a12e5`; the owner approved the launch on 2026-12-29 and `main` moved to `e558bd6`. Rollback in §11. |
 
 ## 5. Metrics summary
 
@@ -185,7 +185,16 @@ curl -s -X POST -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: app
 ```
 Poll the returned deploy IDs with `GET https://api.render.com/v1/services/<service>/deploys/<deploy>` until `status` is `live`. Preview free services sleep when idle.
 
-### Deploy 2.0 to production (only after owner approval)
+### Production launch completed (2026-12-29)
+1. Owner approval: the owner asked to launch the site publicly and open it.
+2. Push: `main` fast-forwarded from `e2a12e5` to `e558bd6` (same tree as `orthoscope-2.0`); both branches were pushed to `origin`.
+3. Deploys: `orthoscope-web` auto-deployed (`dep-dcpvpqs9v7es73csn2e0`, live 2026-12-29T18:34:25Z); `OrthoScope - IMI` was deployed manually (`dep-dcpvpumtlv9c73fubbb0`, live 2026-12-29T18:34:16Z). No environment variable, disk or plan was changed.
+4. Live checks: 19 public routes including `/classroom` (title "OrthoScope Classroom | OrthoScope") return 200; `/educators` shows the classroom card and `/classroom?role=teacher` link; `/api/health` through the web proxy and directly returns 200 (`version: 2.0.0`, `mode: demo`).
+5. Classroom checks on the public web origin: create (201), join (200), state, class answer, teacher report (participants 1, class accuracy 100%), live start/end, practice after live end, delete (200), and a deleted code rejected with 404. A public-browser run passed: teacher create, QR code, live round, student join and answer, teacher stats update, live lock, delete, and the student returned home with a clear message. The test classroom was deleted.
+6. Tests before launch: full `pytest` 154 passed, 16 skipped; `bun test` 106 passed; `tsc --noEmit` and `next build` exit 0.
+7. Previous live deploys (rollback candidates): web `dep-dcmccfnlk1mc7387di5g`, API `dep-dcpf1irtqb8s73al20h0`, both at `e2a12e5`.
+
+### Production redeploy steps (kept for future deploys)
 1. Owner reviews the preview, `RESOURCE_REVIEW.md`, `LIMITATION_RESOLUTION.md`, the draft outlines and volume labels, the licensing register and About text.
 2. Merge `orthoscope-2.0` into `main` (or open a pull request) and push `main`. Preview services have auto-deploy off.
 3. `orthoscope-web` (rootDir `frontend`, autoDeploy ON for `main`) rebuilds automatically.
@@ -221,7 +230,7 @@ See `LIMITATION_RESOLUTION.md` for the full root-cause/alternative/verification/
 5. Run Lighthouse and real-device/cross-browser/screen-reader QA on the deployed preview or production.
 6. Approve privacy wording, retention and licensing register; set production `SITE_URL`; approve production merge/deploy and rollback plan; decide whether to keep or delete the preview services.
 
-## 14. Optional OrthoScope Classroom (feature branch, not deployed)
+## 14. Optional OrthoScope Classroom (live on production since 2026-12-29)
 
 - Added a discreet optional **OrthoScope Classroom** card inside Educators (not in primary navigation, homepage or the static education build). The existing URL-only assignment builder, classroom presenter, teaching collections and medical-review packet are unchanged.
 - Teachers create classrooms with unique six-digit join codes and a one-time teacher key (stored only as a SHA-256 hash). Students join with a code and an auto-generated anonymous handle; no student accounts, names, emails, phone numbers, free-text answers or IP addresses are stored.
@@ -229,4 +238,4 @@ See `LIMITATION_RESOLUTION.md` for the full root-cause/alternative/verification/
 - Includes class/live mode, individual practice, adaptive review of missed questions, optional anonymous leaderboard, one live round per classroom, teacher overview (participation, completion rate, average completion, class accuracy, per-question/activity accuracy, commonly misunderstood concepts below 70%), CSV and Markdown report downloads, close-classroom control and resume by classroom ID + teacher key.
 - Independent review fixes: the leaderboard now ranks by class answers correct, then total time, then questions answered (matching the UI copy); class answers lock when the live round ends so final standings stay final while practice and adaptive review remain open; teachers can delete a classroom and its anonymous data with two-step confirmation, and closed classrooms are purged after 30 days by default (`ORTHOSCOPE_CLASSROOM_CLOSED_RETENTION_DAYS`); rate limits use per-credential hashes for student and teacher calls and the visitor address behind the web proxy for create/join; **Switch student** clears a shared-device seat; the UI labels class scoring as browser-scored and not proctored.
 - Backend: `backend/services/classrooms.py`, `backend/api/classroom_routes.py`, schemas in `backend/schemas/__init__.py`, wiring and CORS in `backend/main.py`; separate SQLite tables on the existing database path; main schema version stays 4. Next.js proxy forwards `X-Classroom-Key` and `X-Participant-Token`.
-- Docs: [classroom.md](classroom.md) and the classroom section in [privacy.md](privacy.md). No production deployment, no push of `main`, and production remains at `e2a12e5`.
+- Docs: [classroom.md](classroom.md) and the classroom section in [privacy.md](privacy.md). Deployed to production on 2026-12-29 with 2.0 (`main` at `e558bd6`); live at https://orthoscope-web.onrender.com/classroom. The static education build still excludes Classroom.
