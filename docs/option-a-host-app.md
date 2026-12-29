@@ -34,8 +34,8 @@ Git repository: `https://github.com/orthoscope28/orthoscope` (public, branch `ma
    - `ORTHOSCOPE_DB_PATH=/app/data/orthoscope.db`
    - Persistent disk mounted at `/app/data` (required so counts and feedback survive restarts and deploys)
    - Health check path: `/api/health`
-   - Optional: `ORTHOSCOPE_GITHUB_URL=https://github.com/orthoscope28/orthoscope` (fixes the placeholder repository link in the public summary)
-2. **Web service — `orthoscope-web`** (https://orthoscope-web.onrender.com), Docker, root directory `frontend`, plan `0.5c-512mb`. It auto-deploys on every push to `main`. The API service below has auto-deploy off and needs a manual deploy after backend changes.
+2. **Web service — `orthoscope-web`** (https://orthoscope-web.onrender.com), Docker, root directory `frontend`, plan `0.5c-512mb`. It auto-deploys when a commit on `main` changes the build (the docs-only commit `e30518f` created no new deploy). The API service (item 1 above) has auto-deploy off and needs a manual deploy after backend changes.
+   - `ORTHOSCOPE_GITHUB_URL=https://github.com/orthoscope28/orthoscope` (set on the web service; the production API does not have it)
    - `BACKEND_URL=https://orthoscope-imi.onrender.com` (runtime)
    - `SITE_URL=https://orthoscope-web.onrender.com` (needed at build time too: Render passes service environment variables to Docker builds as build args; `frontend/Dockerfile` declares `ARG SITE_URL` so `robots.txt` and `sitemap.xml` get the public origin instead of `http://localhost:3000`)
    - `NEXT_PUBLIC_CONTACT_EMAIL=orthoscope28@gmail.com` is a **build-time** value: `frontend/Dockerfile` accepts `ARG NEXT_PUBLIC_CONTACT_EMAIL` and defaults to the public project email, and `docker-compose.yml` passes it as a build arg. Setting it only as a runtime environment variable will not change the already-built browser bundle. The same applies to `NEXT_PUBLIC_ANALYTICS_ENDPOINT` and `NEXT_PUBLIC_FEEDBACK_ENDPOINT` if Option B is used later.
@@ -44,7 +44,7 @@ Git repository: `https://github.com/orthoscope28/orthoscope` (public, branch `ma
 
 ## Production launch of 2.0 and OrthoScope Classroom (2026-12-29)
 
-- Approval: the owner asked to launch the site publicly and open it. `main` fast-forwarded from `e2a12e5` to `e558bd6` and was pushed to `origin/main`; `orthoscope-2.0` is at the same commit.
+- Approval: the owner asked to launch the site publicly and open it. `main` fast-forwarded from `e2a12e5` to `e558bd6` and was pushed to `origin/main`; `orthoscope-2.0` is at the same commit. A docs-only commit `e30518f` records this launch on `main` and `orthoscope-2.0`; it created no new web deploy.
 - Deploys: `orthoscope-web` auto-deployed (`dep-dcpvpqs9v7es73csn2e0`, live 2026-12-29T18:34:25Z); `OrthoScope - IMI` was deployed manually (`dep-dcpvpumtlv9c73fubbb0`, live 2026-12-29T18:34:16Z). No environment variable, disk or plan was changed.
 - Pages: 19 public routes return 200, including `/classroom` (title "OrthoScope Classroom | OrthoScope"), `/educators` (shows the classroom card and `/classroom?role=teacher` link), `/explore`, `/cases`, `/compare`, `/learn`, `/research`, `/admin` and `/atlas`.
 - API: `/api/health` through the web proxy and directly returns 200 with `version: 2.0.0` and `mode: demo`.
@@ -67,7 +67,7 @@ Not yet verified by the assistant: signing in to `/admin` with the owner token, 
 Known gaps at the time of this record:
 
 - `robots.txt` and `sitemap.xml` still showed `http://localhost:3000` because `SITE_URL` was not set at build time. `frontend/Dockerfile` now declares `ARG SITE_URL`; set `SITE_URL` on the web service and redeploy to fix it.
-- The public summary shows the placeholder GitHub URL until `ORTHOSCOPE_GITHUB_URL` is set on the API service.
+- The public summary can show a placeholder GitHub URL: `ORTHOSCOPE_GITHUB_URL` is set on the web service, not the API, and the live `/about` page shows no GitHub repository link.
 - The full app does not send the static Worker's Content-Security-Policy and other security headers. Pages are served over HTTPS by Render. No CSP has been added to the Next.js app.
 - `scripts/uptime_check.py --full-app` was written for the static Freebuff site; its CSP, `/version` and `/admin` 404 checks do not apply to the full app. Its `api-health`, `robots` and `sitemap` checks pass.
 

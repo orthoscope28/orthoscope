@@ -9,12 +9,12 @@ The sections below record the release-candidate pass as it stood before launch. 
 | --- | --- |
 | Working branch | `orthoscope-2.0` (based on 1.0 `e2a12e5`; earlier 2.0 commits `bc2f6ac`, `16805ec`, `fb945d6`, `5b1ccad`, `8d77a38`, then the final release-candidate commit at the branch tip — see `git log -1 orthoscope-2.0`) |
 | Backup branch / tag | `backup/1.0-pre-2.0` / annotated tag `v1.0.0-backup` |
-| Production (live since 2026-12-29) | Runtime commit `e558bd6` on `main` (plus a docs-only follow-up commit that records this launch). Web deploy `dep-dcpvpqs9v7es73csn2e0` live 2026-12-29T18:34:25Z; API deploy `dep-dcpvpumtlv9c73fubbb0` live 2026-12-29T18:34:16Z. Before this launch, production was at `e2a12e5` (live deploys web `dep-dcmccfnlk1mc7387di5g`, API `dep-dcpf1irtqb8s73al20h0`). |
+| Production (live since 2026-12-29) | Runtime commit `e558bd6` on `main`, followed by docs-only launch-record commits. Web deploy `dep-dcpvpqs9v7es73csn2e0` live 2026-12-29T18:34:25Z (commit `e558bd60`); API deploy `dep-dcpvpumtlv9c73fubbb0` live 2026-12-29T18:34:16Z (commit `e558bd60`). Before this launch, production was at `e2a12e5` (live deploys web `dep-dcmccfnlk1mc7387di5g`, API `dep-dcpf1irtqb8s73al20h0`). |
 | Database and analytics | Production API `OrthoScope - IMI` (`srv-dcmbpie1egvs73dul700`) keeps disk `/app/data/orthoscope.db` and `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500`. The classroom tables were added on startup beside the existing tables (main schema version stays 4); no reset or deletion was run. |
 | Public preview (web) | **https://orthoscope-2-web-preview.onrender.com/** — Render free web service `orthoscope-2-web-preview` (`srv-dcpjo6lckfvc73c14ltg`), branch `orthoscope-2.0`, region oregon, auto-deploy off. |
 | Public preview (API) | **https://orthoscope-2-api-preview.onrender.com** — Render free web service `orthoscope-2-api-preview` (`srv-dcpjo2vlk1mc73a7l3h0`), same branch, mode `demo`, `ORTHOSCOPE_AUTO_SYNTHETIC=0`, ephemeral SQLite in `/app/data` (no disk), separate from production. |
 | Preview limits | Free services sleep after about 15 minutes idle; the first request can take up to about a minute. Preview analytics and feedback reset when the API restarts. Preview pages allow search-engine indexing. |
-| Git state | `main`, `origin/main` and `orthoscope-2.0` are at `e558bd6` (plus a docs-only follow-up commit). Preview deploys are manual through the Render API; production `orthoscope-web` auto-deploys on `main`, and the production API deploys manually. |
+| Git state | `main`, `origin/main` and `orthoscope-2.0` carry runtime commit `e558bd6`, followed by docs-only launch-record commits (`e30518f` and later docs-only corrections). Preview deploys are manual through the Render API; production `orthoscope-web` auto-deploys on `main` when the build changes (docs-only commits create no new deploy), and the production API deploys manually. |
 | Preview deploy record | Commit `5c197f5` is live on both preview services: web deploy `dep-dcpofnqvcj2c73c9u9e0` went live 2026-12-29T10:15:03Z; API deploy `dep-dcpofo5ckfvc73ceut60` went live 2026-12-29T10:14:54Z. `GET https://orthoscope-2-web-preview.onrender.com/about` returns 200 and contains "42 reference images" and "114"; `GET https://orthoscope-2-api-preview.onrender.com/api/health` returns 200 with version `2.0.0`, mode `demo`. At the time of the release-candidate pass `main` and `origin/main` were `e2a12e5`; they are now at `e558bd6` (production launch). A docs-only follow-up commit does not change the deployed behavior. |
 
 ## 2. Summary of changes in the third release-candidate pass
@@ -110,12 +110,12 @@ Counting rules: a **reference image** is one single normal-anatomy image (X-ray,
 
 ## 6. Test and build results
 
-Run on the final code state (before the docs-only commit; docs changes do not affect code tests):
+Run on the final pre-launch code state (`main` at `e558bd6`, including OrthoScope Classroom; docs changes after launch do not affect code tests). The third-pass numbers before OrthoScope Classroom are noted where they differ.
 
 - `cd frontend && ./node_modules/.bin/tsc --noEmit` — exit 0.
-- `cd frontend && bun test` — **96 pass, 0 fail, 874 expect() calls across 11 files**.
-- `/tmp/imgenv/bin/pytest -ra tests/test_reference_images.py tests/test_medical_review_packet.py tests/test_v3_analytics.py tests/test_release_rc.py tests/test_v2_analytics.py tests/test_api.py tests/test_v2_anatomy.py tests/test_public_demo_bundle.py tests/test_atlas.py` — **61 passed, 9 skipped** in 73.96 s. Skips: full-suite synthetic artifacts absent (1) and 8 private atlas packs absent. All skips are environment-gated, none are newly skipped tests.
-- `/tmp/imgenv/bin/pytest -ra tests` — **122 passed, 16 skipped** in 80.81 s, exit 0. All 16 skips are pre-existing environment requirements (private atlas packs, full synthetic suite artifacts, alignment quick/full fixture).
+- `cd frontend && bun test` — **106 pass, 0 fail, 4,718 expect() calls across 12 files** (third pass before OrthoScope Classroom: 96 pass across 11 files).
+- `/tmp/imgenv/bin/pytest -ra tests/test_reference_images.py tests/test_medical_review_packet.py tests/test_v3_analytics.py tests/test_release_rc.py tests/test_v2_analytics.py tests/test_api.py tests/test_v2_anatomy.py tests/test_public_demo_bundle.py tests/test_atlas.py` — **61 passed, 9 skipped** in 73.96 s at the third pass (before OrthoScope Classroom). Skips: full-suite synthetic artifacts absent (1) and 8 private atlas packs absent. All skips are environment-gated, none are newly skipped tests.
+- `.venv/bin/python -m pytest tests` — **154 passed, 16 skipped** in 104.00 s, exit 0 at the final pre-launch state (`tests/test_classroom.py` adds 32 tests; third pass before OrthoScope Classroom: 122 passed, 16 skipped in 80.81 s). All 16 skips are pre-existing environment requirements (private atlas packs, full synthetic suite artifacts, alignment quick/full fixture).
 - `pytest tests/test_medical_review_packet.py -k static_build` — **1 passed** after rebuilding the static bundle (the test itself was not deleted, skipped or weakened).
 - `/tmp/imgenv/bin/python scripts/build_static_education.py --site-url https://orthoscope-education-y65uyy.freebuff.site --skip-export` — exit 0; 17 exported routes; route allowlist check pass; runtime/private reference scan pass; atlas check `absent_verified`.
 - `NEXT_TELEMETRY_DISABLED=1 next build` — exit 0; production server restarted and `/` returned HTTP 200.
@@ -187,7 +187,7 @@ Poll the returned deploy IDs with `GET https://api.render.com/v1/services/<servi
 
 ### Production launch completed (2026-12-29)
 1. Owner approval: the owner asked to launch the site publicly and open it.
-2. Push: `main` fast-forwarded from `e2a12e5` to `e558bd6` (same tree as `orthoscope-2.0`); both branches were pushed to `origin`.
+2. Push: `main` fast-forwarded from `e2a12e5` to `e558bd6` (same tree as `orthoscope-2.0`); both branches were pushed to `origin`. Docs-only follow-up commit `e30518f` (and later docs-only corrections) record this launch on `main`, `origin/main` and `orthoscope-2.0`; docs-only commits created no new web deploy, so the latest web deploy stays `dep-dcpvpqs9v7es73csn2e0` at `e558bd60`.
 3. Deploys: `orthoscope-web` auto-deployed (`dep-dcpvpqs9v7es73csn2e0`, live 2026-12-29T18:34:25Z); `OrthoScope - IMI` was deployed manually (`dep-dcpvpumtlv9c73fubbb0`, live 2026-12-29T18:34:16Z). No environment variable, disk or plan was changed.
 4. Live checks: 19 public routes including `/classroom` (title "OrthoScope Classroom | OrthoScope") return 200; `/educators` shows the classroom card and `/classroom?role=teacher` link; `/api/health` through the web proxy and directly returns 200 (`version: 2.0.0`, `mode: demo`).
 5. Classroom checks on the public web origin: create (201), join (200), state, class answer, teacher report (participants 1, class accuracy 100%), live start/end, practice after live end, delete (200), and a deleted code rejected with 404. A public-browser run passed: teacher create, QR code, live round, student join and answer, teacher stats update, live lock, delete, and the student returned home with a clear message. The test classroom was deleted.
@@ -222,6 +222,8 @@ See `LIMITATION_RESOLUTION.md` for the full root-cause/alternative/verification/
 - **Static bundle limits:** exported education routes only; runtime routes (admin, API, datasets, validation, glossary, registry, experiments, docs, atlas) are excluded and the output is not committed.
 
 ## 13. Recommended next steps (owner actions)
+
+Status at the release-candidate pass. The owner approved the production launch on 2026-12-29 (see §11); the approval items below are kept as the pre-launch record.
 
 1. Review the preview and open key pages (home, Explore volumes and hand X-ray labels, Cases, Learn pathways, Educators assignment builder) on desktop and a phone.
 2. Approve or return the release candidate; approve homepage copy and the seven featured regions.
