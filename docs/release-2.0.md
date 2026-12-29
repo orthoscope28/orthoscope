@@ -1,7 +1,7 @@
 # OrthoScope 2.0 — Release Notes, Status and Runbook
 
 Date: 2026-12-29 · Branch: `orthoscope-2.0` · Status: **preview candidate, not deployed**
-Production (`main`, commit `4807436`-era 1.0 app on Render) is untouched.
+Production (`main` at commit `e2a12e5`, the live 1.0 app on Render) is untouched.
 
 ## 1. Release state and backup
 
@@ -12,10 +12,10 @@ Production (`main`, commit `4807436`-era 1.0 app on Render) is untouched.
 | Backup tag | `v1.0.0-backup` (annotated, same commit) |
 | Production | Not changed. `main` is untouched; the live 1.0 services keep their existing deploys (`OrthoScope - IMI` deploy `dep-dcpf1irtqb8s73al20h0`, commit `e2a12e5`; `orthoscope-web` on `main`). |
 | Database and analytics | Same API service `OrthoScope - IMI`, same disk `/app/data/orthoscope.db`, `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500` already set on Render. No migration, no delete. |
-| **Public preview (web)** | **https://orthoscope-2-web-preview.onrender.com/** — free Render web service `orthoscope-2-web-preview` (`srv-dcpjo6lckfvc73c14ltg`), branch `orthoscope-2.0`, commit `bc2f6ac`, plan `free`, region oregon, auto-deploy off. Builds `frontend/Dockerfile` with `BACKEND_URL=https://orthoscope-2-api-preview.onrender.com` and `SITE_URL=https://orthoscope-2-web-preview.onrender.com`. |
+| **Public preview (web)** | **https://orthoscope-2-web-preview.onrender.com/** — free Render web service `orthoscope-2-web-preview` (`srv-dcpjo6lckfvc73c14ltg`), branch `orthoscope-2.0`, deployed at commit `bc2f6ac`, plan `free`, region oregon, auto-deploy off. Builds `frontend/Dockerfile` with `BACKEND_URL=https://orthoscope-2-api-preview.onrender.com` and `SITE_URL=https://orthoscope-2-web-preview.onrender.com`. |
 | **Public preview (API)** | **https://orthoscope-2-api-preview.onrender.com** — free Render web service `orthoscope-2-api-preview` (`srv-dcpjo2vlk1mc73a7l3h0`), same branch and commit, plan `free`, region oregon, auto-deploy off. Mode `demo`, `ORTHOSCOPE_AUTO_SYNTHETIC=0`, `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500`, ephemeral SQLite in `/app/data` (no disk). Completely separate from production data. |
-| Preview limits | Free Render web services sleep after about 15 minutes idle. The first request after sleep can take up to about a minute. Preview analytics and feedback live only in the preview API and reset when it restarts. |
-| Git state | All 2.0 work is committed as `bc2f6ac` on `orthoscope-2.0` and pushed to `origin/orthoscope-2.0`. `main` and production are untouched. |
+| Preview limits | Free Render web services sleep after about 15 minutes idle. The first request after sleep can take up to about a minute (Render's documented free-tier behaviour; not observed in the warm checks). Preview analytics and feedback live only in the preview API and reset when it restarts. Preview pages currently allow search-engine indexing (`robots.txt` allows `/` and the sitemap lists the preview URL); add `noindex` before sharing the link widely. |
+| Git state | Committed on `orthoscope-2.0` and pushed to `origin/orthoscope-2.0`: code at `bc2f6ac`, docs at `16805ec` (no code changes after `bc2f6ac`). The preview services have auto-deploy off and run `bc2f6ac`. `main` and production are untouched. |
 
 ## 2. What 2.0 adds
 
@@ -97,7 +97,7 @@ Against the prompt's expansion targets (25+ regions, 150+ structures, 100+ image
 | Accessibility (WCAG 2.2 AA) | Partially verified | Keyboard path, focus rings, text labels, reduced-motion support; no axe/screen-reader audit run |
 | SEO | Partially implemented | Titles, descriptions, sitemap updated for new routes; `SITE_URL` remains to be set on Render (pre-existing) |
 | QA across Chrome/Safari/Firefox/mobile | Partially verified | Chromium-based preview: routes, console, interactions, desktop + 390 px. Safari, Firefox, real phones, Instagram in-app browser not tested |
-| Preview without overwriting production | Completed | Local preview on chat port 3017; production untouched |
+| Preview without overwriting production | Completed | Public preview at https://orthoscope-2-web-preview.onrender.com/ (see §1); production untouched |
 | Deploy and rollback instructions | Completed | §6 below |
 
 ## 5. Verification actually run
@@ -124,10 +124,10 @@ Against the prompt's expansion targets (25+ regions, 150+ structures, 100+ image
   - Scan wrapper `touch-action` is `pan-y` at 100% and `none` after Zoom in.
   - Console: 0 page errors. One handled 404 in local demo mode: `/api/research-cases?limit=24` (no research dataset in this environment; 1.0 behaviour, UI shows its empty state).
   - Public Render preview (`https://orthoscope-2-web-preview.onrender.com`, Chromium, desktop and 390 px): home 200 with hover/click lock on the knee X-ray (image 614×1100 loaded); hand deep link → “Second metacarpal” with 14 chips; abdomen default → CT stack with slice slider; MRI preset question → “Correct.”; daily challenge answers work; search “ACL” returns lesson results through the preview API; About loads; 390 px home has no horizontal overflow. 0 page errors; only the same handled `/api/research-cases?limit=24` 404 (preview API has no dataset mounted).
-  - Public preview API: `POST /api/analytics/events` with `structure_selected` returned 202 and the event appeared in the preview summary (`events_total: 1`). `robots.txt`, `sitemap.xml`, canonical and `og:url` use `https://orthoscope-2-web-preview.onrender.com`.
+  - Public preview API: `POST /api/analytics/events` with `structure_selected` returned 202 and the preview summary rose from 0 to 1 event for that smoke event (24 events after the later browser tests). `robots.txt`, `sitemap.xml`, canonical and `og:url` use `https://orthoscope-2-web-preview.onrender.com`.
   - Production untouched check: `orthoscope-imi.onrender.com/api/health` 200, `orthoscope-web.onrender.com` 200, production API deploy list still shows only the previous 1.0 deploy. (The string `2.0.0` in `/api/health` was already in the 1.0 backend.)
   - Mobile 390 px Home, Explore and Compare: no horizontal overflow. Screenshots reviewed.
-- Not run: Lighthouse, axe, Safari/WebKit, Firefox, real iOS/Android, Instagram in-app browser, pinch gestures on a device, Docker build, Render preview deploy, production smoke, load test.
+- Not run: Lighthouse, axe, Safari/WebKit, Firefox, real iOS/Android, Instagram in-app browser, pinch gestures on a device, local Docker build, load test. The two Render preview Docker builds did run and are live; a cold start after sleep was not observed.
 
 Screenshots in the chat workspace `screenshots/` folder: `after-home-desktop.png`, `after-home-hover.png`, `after-home-dark.png`, `after-home-mobile.png`, `after-home-mobile-menu.png`, `after-explore-knee.png`, `after-explore-hand.png`, `after-explore-tour.png`, `after-explore-mobile.png`, `after-compare.png`, `after-compare-mri.png`, `after-compare-mobile.png`, `after-learn-challenge.png`, `after-learn-result.png`, `after-about.png`.
 Before screenshots: no new captures of 1.0 were taken; the 1.0 UI is recoverable from `backup/1.0-pre-2.0` or `v1.0.0-backup` (production itself still shows 1.0).
@@ -163,7 +163,7 @@ cd frontend && BACKEND_URL=http://127.0.0.1:8000 PORT=3017 bun run build && PORT
 
 ### Deploy 2.0 to production (when approved)
 1. Review `RESOURCE_REVIEW.md`, `docs/release-2.0.md`, draft outlines and About text.
-2. Merge `orthoscope-2.0` (commit `bc2f6ac`, already pushed to `origin/orthoscope-2.0`) into `main` (or open a PR on GitHub), then push `main`. The two preview services have auto-deploy off, so they stay on `bc2f6ac`.
+2. Merge `orthoscope-2.0` (HEAD `16805ec`: 2.0 code at `bc2f6ac` plus docs; already pushed to `origin/orthoscope-2.0`) into `main` (or open a PR on GitHub), then push `main`. The two preview services have auto-deploy off, so they stay on `bc2f6ac`.
 3. `orthoscope-web` (rootDir `frontend`, autoDeploy ON for `main`) rebuilds and deploys the new web app automatically.
 4. The API service `OrthoScope - IMI` has autoDeploy OFF. Trigger one deploy so the backend accepts the new event types and surface:
    - Render dashboard → `OrthoScope - IMI` → Manual Deploy → Deploy latest commit, **or**
@@ -190,7 +190,7 @@ cd frontend && BACKEND_URL=http://127.0.0.1:8000 PORT=3017 bun run build && PORT
 
 ## 8. Prioritized list needing the owner's personal involvement
 
-1. **Decide on the preview**: review the chat preview and the draft outlines; approve moving to `main` or request changes.
+1. **Decide on the preview**: review the public preview at https://orthoscope-2-web-preview.onrender.com/ and the draft outlines; approve moving to `main` or request changes.
 2. **Recruit qualified reviewers** (e.g. the professors who offered to help) through a simple review sheet: 3 annotated X-rays first, then explanations. Record reviewer name and date only with their consent.
 3. **Approve open datasets** and storage budget: TotalSegmentator (CC BY 4.0) or NCI IDC series for CT/MRI, NLM Visible Human or licensed Korean Visible Human sections for anatomical comparison, Open Anatomy per-atlas check for 3D.
 4. **Request permission** where no licence exists (Visible Korean Human/Ajou, Atlas X-Ray, ImagingNestAI), or confirm we will not use them.
