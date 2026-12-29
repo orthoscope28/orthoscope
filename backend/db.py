@@ -27,10 +27,13 @@ EVENT_TYPES = [
     "comparison_opened", "tour_started", "step_performed", "step_skipped", "tour_exited", "tour_completed",
     "feedback_view", "lesson_bookmarked", "practice_answered", "worksheet_printed", "mode_changed",
     "session_end", "app_error",
+    # OrthoScope 2.0
+    "structure_selected", "first_structure_identified", "onboarding_started", "onboarding_completed",
+    "daily_challenge_started", "daily_challenge_completed", "compare_preset_changed",
 ]
 SURFACES = [
     "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
-    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "atlas",
+    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "atlas", "explore",
 ]
 FEEDBACK_CATEGORIES = ["feature", "scientific", "usability", "evaluation", "application", "other"]
 FEEDBACK_STATUSES = ["received", "under_review", "implemented", "declined"]
@@ -547,13 +550,16 @@ class Database:
             "lessons_completed": "Sessions with at least one lesson_completed or exercise_completed event.",
             "quiz_participation": "Sessions with at least one lesson knowledge check or randomized practice answer.",
             "first_image_rendered": "First decoded image frame drawn in the browser.",
+            "structures_selected": "Times a visitor locked a draft anatomical outline on an annotated image (hover alone is not counted).",
+            "first_structure_identified": "Anonymous sessions that locked their first structure (sent once per tab).",
+            "daily_challenges_completed": "Completed five-question daily challenge rounds. Scores are stored only as counts, never linked to a person.",
             "first_slice_changed": "First intentional user slice change (slider, arrow button or keyboard).",
             "verified_overlay_viewed": "An overlay was drawn only after the image, transform and map passed verification.",
             "top_cases": "Synthetic exam identifiers sent with imaging events. These are fixture ids, never patient data.",
             "device": "Coarse category from viewport width only (mobile below 640 px, tablet below 1024 px). Not a fingerprint.",
             "referral_sources": "Campaign tag from ?ref= or ?utm_source=, otherwise a coarse category derived from the referring page type (direct, internal, search, social, external). The full referrer URL is never stored.",
             "tests_excluded": "Automated browsers (navigator.webdriver), opted-out browsers and browsers marked as owner are never counted.",
-            "retention": "Anonymous usage events are deleted after 180 days. Feedback is kept until the owner deletes it.",
+            "retention": "Anonymous usage events are kept so historical totals do not drop over time. The owner sets the retention window on the server (ORTHOSCOPE_ANALYTICS_RETENTION_DAYS; production uses 36500 days). Feedback is kept until the owner deletes it.",
             "missing_data": "No events means the page was not instrumented, a collector endpoint is not configured, the visitor opted out, a script blocked the request or nobody visited in the date range.",
             "counts_note": "Counts are events unless labelled sessions. One visitor can create several sessions.",
         }
@@ -617,6 +623,14 @@ class Database:
                 "downloads": by_event.get("download", 0),
                 "feedback_count": fb_total,
                 "events_total": len(rows),
+                # OrthoScope 2.0 educational engagement (anonymous event counts).
+                "structures_selected": by_event.get("structure_selected", 0),
+                "first_structure_identified": by_event.get("first_structure_identified", 0),
+                "daily_challenges_started": by_event.get("daily_challenge_started", 0),
+                "daily_challenges_completed": by_event.get("daily_challenge_completed", 0),
+                "onboarding_started": by_event.get("onboarding_started", 0),
+                "onboarding_completed": by_event.get("onboarding_completed", 0),
+                "compare_preset_changes": by_event.get("compare_preset_changed", 0),
             },
             "daily": daily_out,
             "weekly": [weekly[k] for k in sorted(weekly)],

@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "About",
-  description: "About OrthoScope 1.0, an independent musculoskeletal imaging education and research project by Cole Kim: purpose, capabilities, methods, limitations, accessibility, image credits, privacy, AI disclosure and contact.",
+  title: "About, sources and review",
+  description:
+    "About OrthoScope 2.0: why it exists, how the interactive outlines are made, what is real and what is draft, full image credits and licences, medical review status, privacy, accessibility, version history and contact.",
   path: "/about",
 });
 

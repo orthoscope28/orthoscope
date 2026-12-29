@@ -22,9 +22,9 @@ async function siteUrlForMetadata(): Promise<string | null> {
 const atlasEnabledForMetadata = process.env.NEXT_PUBLIC_ATLAS_PREVIEW === "1" || !staticEducationBuild;
 
 const DESCRIPTION_STATIC =
-  "An interactive platform for exploring musculoskeletal imaging, learning anatomy and understanding the science behind medical imaging AI. Includes 17 public reference X-ray and MRI images, 2 sampled CT stacks, a 54-entry anatomy explorer, 12 interactive lessons and 3 synthetic knee MRI research demonstrations. Education only; not a medical device.";
+  "Explore anatomy through interactive X-rays, CT scans and MRI images. Identify structures on real public images, compare views and methods, and test your understanding. Includes public reference images, draft anatomical outlines, a daily anatomy challenge and 12 lessons. Education only; not a medical device.";
 const DESCRIPTION_FULL =
-  "An interactive platform for exploring musculoskeletal imaging, learning anatomy and understanding the science behind medical imaging AI. Research tools, dataset and model registries, public reference images and an owner-preview atlas; education and research only, not a medical device.";
+  "Explore anatomy through interactive X-rays, CT scans and MRI images. Identify structures on real public images, compare views and methods, test your understanding, and use clearly separated research tools, datasets and a model comparison. Education and research only; not a medical device.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = await siteUrlForMetadata();
@@ -38,14 +38,19 @@ export async function generateMetadata(): Promise<Metadata> {
     authors: [{ name: SITE_CREATOR }],
     creator: SITE_CREATOR,
     keywords: [
-      "musculoskeletal imaging",
-      "anatomy explorer",
+      "interactive anatomy atlas",
+      "learn to read X-rays",
+      "interactive MRI anatomy",
+      "medical imaging for beginners",
+      "interactive skeletal anatomy",
+      "sports medicine anatomy",
+      "CT anatomy viewer",
+      "musculoskeletal anatomy quiz",
       "medical imaging education",
-      "MRI",
-      "CT",
       "X-ray",
+      "CT",
+      "MRI",
       "radiology education",
-      "interactive anatomy",
       ...(atlasEnabledForMetadata ? ["slice atlas", "CT atlas"] : []),
       "model evaluation",
       "open education",
@@ -121,7 +126,7 @@ function structuredData(siteUrl: string, atlasEnabled: boolean) {
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         creator: { "@type": "Person", name: SITE_CREATOR },
-        description: `${SITE_TAGLINE} ${SITE_DESCRIPTION} Public reference images and synthetic research demonstrations; for education and research, not diagnosis.` +
+        description: `${SITE_TAGLINE} ${SITE_DESCRIPTION} Real public reference images, draft anatomical outlines and clearly separated synthetic research demonstrations; for education and research, not diagnosis.` +
           (atlasEnabled ? " Includes a separate owner-preview slice atlas." : ""),
       },
     ],
@@ -138,9 +143,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />}
       </head>
       <body>
-        <a href="#main" className="skip-link">
-          Skip to main content
-        </a>
         <AppShell>{children}</AppShell>
       </body>
     </html>

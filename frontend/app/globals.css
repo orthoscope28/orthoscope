@@ -8,19 +8,19 @@
  * The imaging canvas is always dark, in both themes.
  */
 :root {
-  --bg: #f2f0ea;
-  --surface: #fbfaf7;
-  --surface-2: #f5f3ee;
-  --surface-3: #eae7df;
-  --border: #d9d5cb;
-  --border-strong: #b9b4a8;
-  --text: #1b1e1d;
-  --text-muted: #4c5350;
-  --text-faint: #626964;
-  --accent: #0f5f58;
-  --accent-soft: #e2eeeb;
-  --teal: #0d6b62;
-  --teal-soft: #e1efec;
+  --bg: #f3f1eb;
+  --surface: #fbfaf6;
+  --surface-2: #f4f2ec;
+  --surface-3: #e8e5dc;
+  --border: #d8d3c8;
+  --border-strong: #b4aea1;
+  --text: #141918;
+  --text-muted: #47514e;
+  --text-faint: #5f6965;
+  --accent: #0b6159;
+  --accent-soft: #e0eeea;
+  --teal: #0b6a61;
+  --teal-soft: #e0eeea;
   --warn: #8a5a12;
   --warn-soft: #f6ecd8;
   --danger: #9b2c2c;
@@ -45,19 +45,19 @@
 }
 
 .dark {
-  --bg: #0f1211;
-  --surface: #161a18;
-  --surface-2: #1c211f;
-  --surface-3: #242a27;
-  --border: #2c3330;
-  --border-strong: #3e4743;
-  --text: #e7e9e6;
-  --text-muted: #a8b0ab;
-  --text-faint: #7f8983;
-  --accent: #63bdb0;
-  --accent-soft: #17322e;
-  --teal: #63bdb0;
-  --teal-soft: #16302c;
+  --bg: #0b0e0e;
+  --surface: #111615;
+  --surface-2: #171d1b;
+  --surface-3: #202725;
+  --border: #2a3230;
+  --border-strong: #3d4845;
+  --text: #ecece6;
+  --text-muted: #a9b2ad;
+  --text-faint: #818b86;
+  --accent: #63c7b9;
+  --accent-soft: #14302c;
+  --teal: #63c7b9;
+  --teal-soft: #14302c;
   --warn: #d7a04a;
   --warn-soft: #2f2511;
   --danger: #e07b73;
@@ -223,6 +223,24 @@
   .threshold-marker {
     accent-color: var(--teal);
   }
+}
+
+
+/* OrthoScope 2.0 — fullscreen annotated viewer */
+.annotated-viewer:fullscreen {
+  background: #05080a;
+  border-radius: 0;
+  border: 0;
+  width: 100vw;
+  height: 100vh;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.annotated-viewer:fullscreen .annotated-stage-wrap {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

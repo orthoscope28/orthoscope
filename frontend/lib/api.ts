@@ -1338,6 +1338,14 @@ export interface OwnerAnalyticsTotals {
   downloads: number;
   feedback_count: number;
   events_total: number;
+  // OrthoScope 2.0 anonymous education counters (optional for older servers).
+  structures_selected?: number;
+  first_structure_identified?: number;
+  daily_challenges_started?: number;
+  daily_challenges_completed?: number;
+  onboarding_started?: number;
+  onboarding_completed?: number;
+  compare_preset_changes?: number;
 }
 
 export interface OwnerFunnelStep {

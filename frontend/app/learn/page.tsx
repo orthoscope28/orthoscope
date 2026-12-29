@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, CheckCircle2, Printer, RotateCcw, TriangleAlert } from "lucide-react";
 import { clsx } from "clsx";
 import { Button } from "@/components/ui/Button";
+import { AnatomyChallenge } from "@/components/learn/AnatomyChallenge";
 import { ErrorPanel, LoadingBlock } from "@/components/ui/States";
 import {
   AggregationActivity,
@@ -544,6 +545,10 @@ export default function LearnPage() {
         </div>
       </div>
 
+      <div className="mb-5">
+        <AnatomyChallenge />
+      </div>
+
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div role="tablist" aria-label="Learn view" className="inline-flex rounded border border-line bg-surface p-0.5">
           {(
@@ -569,7 +574,7 @@ export default function LearnPage() {
           ))}
         </div>
         <span className="text-[11.5px] text-muted">
-          Mode: <span className="font-medium text-ink">{technical ? "Research" : "Explore"}</span>
+          Mode: <span className="font-medium text-ink">{technical ? "Advanced" : "Simple"}</span>
           {technical ? " — extra dimensions and metadata are shown." : " — simple labels and short hints are shown."} Switch mode in the top bar.
         </span>
       </div>

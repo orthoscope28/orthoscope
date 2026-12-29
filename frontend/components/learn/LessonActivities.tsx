@@ -932,7 +932,7 @@ export function ModelBasicsActivity({ caps, lessonId, technical }: ActivityProps
               injury is present.
             </p>
           )}
-          <Link href="/compare" className="inline-flex items-center gap-1 text-[12px] font-medium text-accent hover:underline">
+          <Link href="/research/model-comparison" className="inline-flex items-center gap-1 text-[12px] font-medium text-accent hover:underline">
             See both matched models side by side <ArrowRight size={12} aria-hidden />
           </Link>
         </div>
@@ -1026,7 +1026,7 @@ export function AggregationActivity({ caps, lessonId }: ActivityProps) {
       ) : (
         <p className="mt-2 text-[12.5px] text-muted">The stored comparison does not contain two rows for this deployment.</p>
       )}
-      <Link href="/compare" className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-medium text-accent hover:underline">
+      <Link href="/research/model-comparison" className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-medium text-accent hover:underline">
         Open Model Comparison <ArrowRight size={12} aria-hidden />
       </Link>
     </div>

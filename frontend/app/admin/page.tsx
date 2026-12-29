@@ -532,6 +532,9 @@ export default function OwnerConsolePage() {
                         <Stat label="Lessons started" value={analytics.totals.lessons_started_sessions ?? 0} hint="Sessions that opened or answered a lesson." />
                         <Stat label="Lessons completed" value={analytics.totals.lessons_completed_sessions ?? 0} hint="Sessions with a completed knowledge check." />
                         <Stat label="Quiz participation" value={analytics.totals.quiz_participation_sessions ?? 0} hint="Sessions with a knowledge-check or practice answer." />
+                        <Stat label="Structures identified (2.0)" value={analytics.totals.structures_selected ?? 0} hint="Times a visitor locked a structure on an annotated image. Hover alone is not counted." />
+                        <Stat label="Visitors who identified a structure" value={analytics.totals.first_structure_identified ?? 0} hint="Sessions that locked their first structure (once per tab)." />
+                        <Stat label="Daily challenge completions" value={analytics.totals.daily_challenges_completed ?? 0} hint={`Started: ${fmtInt(analytics.totals.daily_challenges_started ?? 0)} rounds. Answers are not stored.`} />
                         <Stat label="Tutorial completion rate" value={fmtRate(analytics.totals.tutorial_completion_rate)} hint={`${analytics.totals.tour_sessions_completed} completed of ${analytics.totals.tour_sessions_started} started sessions.`} />
                         <Stat label="Feedback received" value={analytics.totals.feedback_count} hint={`Technical issue reports: ${fmtInt(analytics.totals.feedback_technical_reports ?? 0)}.`} />
                         <Stat label="Application errors" value={analytics.totals.application_errors ?? 0} hint="Privacy-safe error-family events (no messages or stacks)." />

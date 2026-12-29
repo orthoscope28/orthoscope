@@ -1612,8 +1612,8 @@ function WorkspaceInner() {
           </h1>
         </div>
         <p className="text-[11.5px] text-muted">
-          Mode: <span className="font-medium text-ink">{technical ? "Research" : "Explore"}</span>
-          {technical ? " — model, preprocessing and dataset details are shown." : " — switch to Research mode for model versions, opacity and metadata."}
+          Mode: <span className="font-medium text-ink">{technical ? "Advanced" : "Simple"}</span>
+          {technical ? " — model, preprocessing and dataset details are shown." : " — switch to Advanced mode for model versions, opacity and metadata."}
         </p>
       </div>
       <div className="grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)] xl:items-start">

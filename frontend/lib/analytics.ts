@@ -47,7 +47,15 @@ export type AnalyticsEvent =
   | "tour_exited"
   | "tour_completed"
   | "session_end"
-  | "app_error";
+  | "app_error"
+  // OrthoScope 2.0 educational interactions (anonymous aggregate counts only).
+  | "structure_selected"
+  | "first_structure_identified"
+  | "onboarding_started"
+  | "onboarding_completed"
+  | "daily_challenge_started"
+  | "daily_challenge_completed"
+  | "compare_preset_changed";
 
 export type AnalyticsSurface =
   | "overview"
@@ -68,7 +76,8 @@ export type AnalyticsSurface =
   | "reference"
   | "search"
   | "educators"
-  | "atlas";
+  | "atlas"
+  | "explore";
 
 const SESSION_KEY = "orthoscope-analytics-session";
 const CAMPAIGN_KEY = "orthoscope-analytics-campaign";

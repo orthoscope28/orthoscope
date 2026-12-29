@@ -82,7 +82,7 @@ const COLLECTIONS = [
       { href: "/learn#aggregation", label: "Lesson: Aggregation and attention" },
       { href: "/learn#overlay", label: "Lesson: Heatmaps" },
       { href: "/learn#validation", label: "Lesson: Validation and bias" },
-      { href: "/compare", label: "Matched model comparison" },
+      { href: "/research/model-comparison", label: "Matched model comparison" },
       { href: "/about#methods", label: "Methods and limitations" },
     ],
     prompt: "Ask learners to list three reasons synthetic AUROC does not prove clinical performance.",
@@ -129,7 +129,7 @@ const ACTIVITIES = [
     ],
     links: [
       { href: "/workspace?tour=1", label: "Guided workspace walkthrough" },
-      { href: "/compare", label: "Matched comparison" },
+      { href: "/research/model-comparison", label: "Matched comparison" },
       { href: "/about#methods", label: "Methods and limitations" },
     ],
   },
@@ -426,7 +426,7 @@ export default function EducatorsPage() {
           aggregation affect a synthetic experiment. See the{" "}
           <Link href="/about#methods" className="font-medium text-accent hover:underline">methods</Link>,{" "}
           <Link href="/about#limitations" className="font-medium text-accent hover:underline">limitations</Link> and{" "}
-          <Link href="/compare" className="font-medium text-accent hover:underline">matched comparison</Link>.
+          <Link href="/research/model-comparison" className="font-medium text-accent hover:underline">matched comparison</Link>.
         </p>
         <p className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.08em] text-faint">
           OrthoScope {SITE_VERSION} · content updated {SITE_LAST_UPDATED} · no diagnosis · no patient uploads

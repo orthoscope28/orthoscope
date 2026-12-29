@@ -6,7 +6,7 @@ import { useUiMode, type UiMode } from "@/lib/uiMode";
 import { track } from "@/lib/analytics";
 
 /**
- * Switches between Explore mode (plain wording, guided help) and Research mode
+ * Switches between Simple mode (plain wording, guided help) and Advanced mode
  * (dataset, preprocessing, model and provenance detail). The current case, slice,
  * plane and view are not changed.
  */
@@ -18,8 +18,8 @@ export function ModeToggle({ variant = "sidebar", surface = "overview" }: { vari
     track("mode_changed", surface as never, { mode: next });
   };
   const options: Array<{ id: UiMode; label: string; icon: typeof BookOpen; title: string }> = [
-    { id: "explore", label: "Explore", icon: BookOpen, title: "Explore mode: simple wording, guided explanations, fewer technical details" },
-    { id: "research", label: "Research", icon: Microscope, title: "Research mode: dataset, preprocessing, model and provenance details" },
+    { id: "explore", label: "Simple", icon: BookOpen, title: "Simple mode: plain wording, guided explanations, fewer technical details" },
+    { id: "research", label: "Advanced", icon: Microscope, title: "Advanced mode: dataset, preprocessing, model and provenance details" },
   ];
   const dark = variant === "sidebar";
   return (

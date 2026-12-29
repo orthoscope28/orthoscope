@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ChevronLeft, ChevronRight, Copy, Send } from "lucide-react";
 import { clsx } from "clsx";
@@ -86,6 +86,7 @@ function composeSummary(payload: FeedbackPayload): string {
   if (payload.want_added) lines.push(`Would like added: ${payload.want_added}`);
   if (payload.again) lines.push(`Would use again: ${AGAIN.find((a) => a.value === payload.again)?.label ?? payload.again}`);
   if (payload.technical_issue) lines.push(`Technical problem reported on page: ${payload.page_path || "not given"}`);
+  else if (payload.page_path) lines.push(`Page context: ${payload.page_path}`);
   lines.push("", "Comments:", payload.message);
   if (payload.contact) lines.push("", `Contact (optional, private): ${payload.contact}`);
   lines.push("", "Sent from the OrthoScope feedback page. No patient information is included.");
@@ -112,6 +113,19 @@ export default function FeedbackPage() {
   const [stored, setStored] = useState<{ id?: number | null; message: string; at: string } | null>(null);
   const [emailFallback, setEmailFallback] = useState<{ summary: string; mailto: string | null } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [context, setContext] = useState<{ from: string; image: string; structure: string } | null>(null);
+
+  // Non-sensitive context from links such as "Report this outline" in Explore.
+  useEffect(() => {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      const clean = (v: string | null) => (v ?? "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 60);
+      const next = { from: clean(p.get("from")), image: clean(p.get("image")), structure: clean(p.get("structure")) };
+      if (next.from || next.image || next.structure) setContext(next);
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   const collector = useMemo(() => feedbackCollectorUrl(), []);
   const emailReady = useMemo(() => feedbackEmailConfigured(), []);
@@ -130,7 +144,16 @@ export default function FeedbackPage() {
     want_added: wantAdded.trim() || null,
     again: again || null,
     technical_issue: technical,
-    page_path: technical && typeof window !== "undefined" ? window.location.pathname : null,
+    page_path: (() => {
+      const path = typeof window !== "undefined" ? window.location.pathname : "";
+      const parts = [
+        context?.from ? `from=${context.from}` : "",
+        context?.image ? `image=${context.image}` : "",
+        context?.structure ? `structure=${context.structure}` : "",
+      ].filter(Boolean);
+      if (parts.length) return `${path}?${parts.join("&")}`;
+      return technical && path ? path : null;
+    })(),
     website,
     elapsed_ms: Math.max(0, Date.now() - startedAt.current),
   });
@@ -234,6 +257,13 @@ export default function FeedbackPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <Panel title="Feedback form" subtitle="This form is for comments about the platform only. It is not clinical validation or a medical endorsement.">
+            {context ? (
+              <p className="mb-4 rounded-md border border-line bg-surface2 px-3 py-2 text-[12px] leading-relaxed text-muted">
+                Attached context: {context.from === "explore" ? "Explore" : context.from || "page"}
+                {context.image ? ` · image ${context.image}` : ""}
+                {context.structure ? ` · structure ${context.structure}` : ""}. No personal data is attached.
+              </p>
+            ) : null}
             {stored && (
               <Callout tone="success" title="Feedback received">
                 <p>{stored.message}</p>

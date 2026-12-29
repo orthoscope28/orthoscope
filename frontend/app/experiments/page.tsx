@@ -236,7 +236,7 @@ export default function ExperimentsPage() {
         title="Experiments"
         subtitle="Every training run is saved with a unique ID, its full configuration, measured evaluation results, limitations and exported artifacts. Nothing on this page is simulated."
         actions={
-          <Link href="/compare">
+          <Link href="/research/model-comparison">
             <Button variant="secondary" size="md">
               Compare completed runs
             </Button>

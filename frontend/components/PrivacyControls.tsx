@@ -21,7 +21,7 @@ export function PrivacyControls({ showToggle = true }: { showToggle?: boolean })
     <div className="space-y-3 text-[13px] leading-relaxed text-muted">
       <p>
         <span className="font-medium text-ink">No cookies. No accounts. No patient uploads.</span> Learning progress, bookmarks, the
-        default body-map view and the Explore/Research preference stay in this browser only (localStorage). Nothing in them is sent
+        default body-map view and the Simple/Advanced preference stay in this browser only (localStorage). Nothing in them is sent
         to a server.
       </p>
       <p>

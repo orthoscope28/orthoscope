@@ -1,0 +1,2526 @@
+{
+  "schema": "orthoscope-annotations/1",
+  "generated": "2026-12-29",
+  "reviewStatus": "not_medically_reviewed",
+  "notice": "Experimental draft outlines for education. OrthoScope has not medically reviewed these boundaries. They are not for diagnosis and may be incomplete or slightly offset from the true bone edge.",
+  "coordinateSpace": "source-image-pixels",
+  "allowedMethods": [
+    "expert-annotated",
+    "manual-trace-ai-assisted",
+    "computer-assisted-contour"
+  ],
+  "images": {
+    "knee-ap": {
+      "imageId": "knee-ap",
+      "file": "/reference-images/xrays/knee-ap.jpg",
+      "width": 614,
+      "height": 1100,
+      "annotationMethod": "manual-trace-ai-assisted",
+      "sourceLabel": "Traced by OrthoScope with AI assistance over the public X-ray. Not medically reviewed.",
+      "structures": [
+        {
+          "id": "femur",
+          "name": "Femur",
+          "commonName": "Thigh bone",
+          "registryId": "femur",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-trace-ai-assisted",
+          "note": "Shares the joint with the tibia and the patella.",
+          "labelAnchor": [
+            440,
+            150
+          ],
+          "points": [
+            [
+              186.0,
+              0.0
+            ],
+            [
+              191.0,
+              110.0
+            ],
+            [
+              196.0,
+              225.0
+            ],
+            [
+              178.0,
+              285.0
+            ],
+            [
+              132.0,
+              350.0
+            ],
+            [
+              105.0,
+              405.0
+            ],
+            [
+              100.0,
+              462.0
+            ],
+            [
+              111.0,
+              508.0
+            ],
+            [
+              140.0,
+              531.0
+            ],
+            [
+              205.0,
+              539.0
+            ],
+            [
+              275.0,
+              514.0
+            ],
+            [
+              305.0,
+              490.0
+            ],
+            [
+              320.0,
+              490.0
+            ],
+            [
+              345.0,
+              514.0
+            ],
+            [
+              405.0,
+              533.0
+            ],
+            [
+              470.0,
+              532.0
+            ],
+            [
+              512.0,
+              512.0
+            ],
+            [
+              534.0,
+              472.0
+            ],
+            [
+              542.0,
+              430.0
+            ],
+            [
+              538.0,
+              388.0
+            ],
+            [
+              518.0,
+              340.0
+            ],
+            [
+              486.0,
+              296.0
+            ],
+            [
+              448.0,
+              250.0
+            ],
+            [
+              428.0,
+              200.0
+            ],
+            [
+              418.0,
+              100.0
+            ],
+            [
+              406.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "tibia",
+          "name": "Tibia",
+          "commonName": "Shin bone",
+          "registryId": "tibia",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-trace-ai-assisted",
+          "note": "The larger weight-bearing bone of the lower leg.",
+          "labelAnchor": [
+            300,
+            830
+          ],
+          "points": [
+            [
+              110.0,
+              560.0
+            ],
+            [
+              160.0,
+              549.0
+            ],
+            [
+              220.0,
+              544.0
+            ],
+            [
+              275.0,
+              546.0
+            ],
+            [
+              300.0,
+              528.0
+            ],
+            [
+              318.0,
+              521.0
+            ],
+            [
+              336.0,
+              533.0
+            ],
+            [
+              352.0,
+              546.0
+            ],
+            [
+              410.0,
+              546.0
+            ],
+            [
+              468.0,
+              556.0
+            ],
+            [
+              492.0,
+              574.0
+            ],
+            [
+              497.0,
+              640.0
+            ],
+            [
+              488.0,
+              700.0
+            ],
+            [
+              468.0,
+              760.0
+            ],
+            [
+              446.0,
+              820.0
+            ],
+            [
+              428.0,
+              880.0
+            ],
+            [
+              410.0,
+              950.0
+            ],
+            [
+              396.0,
+              1020.0
+            ],
+            [
+              386.0,
+              1100.0
+            ],
+            [
+              250.0,
+              1100.0
+            ],
+            [
+              242.0,
+              1000.0
+            ],
+            [
+              228.0,
+              900.0
+            ],
+            [
+              205.0,
+              820.0
+            ],
+            [
+              176.0,
+              760.0
+            ],
+            [
+              150.0,
+              700.0
+            ],
+            [
+              128.0,
+              650.0
+            ],
+            [
+              116.0,
+              600.0
+            ]
+          ]
+        },
+        {
+          "id": "fibula",
+          "name": "Fibula",
+          "commonName": "Calf bone",
+          "registryId": "fibula",
+          "certainty": "draft",
+          "overlap": true,
+          "method": "manual-trace-ai-assisted",
+          "note": "The slender bone on the outer side of the lower leg. Its head overlaps the tibia on this view.",
+          "labelAnchor": [
+            120,
+            950
+          ],
+          "points": [
+            [
+              62.0,
+              728.0
+            ],
+            [
+              78.0,
+              700.0
+            ],
+            [
+              110.0,
+              688.0
+            ],
+            [
+              140.0,
+              698.0
+            ],
+            [
+              146.0,
+              728.0
+            ],
+            [
+              132.0,
+              768.0
+            ],
+            [
+              118.0,
+              800.0
+            ],
+            [
+              112.0,
+              850.0
+            ],
+            [
+              118.0,
+              900.0
+            ],
+            [
+              130.0,
+              1000.0
+            ],
+            [
+              140.0,
+              1100.0
+            ],
+            [
+              104.0,
+              1100.0
+            ],
+            [
+              96.0,
+              1000.0
+            ],
+            [
+              84.0,
+              900.0
+            ],
+            [
+              72.0,
+              820.0
+            ],
+            [
+              62.0,
+              768.0
+            ]
+          ]
+        },
+        {
+          "id": "patella",
+          "name": "Patella",
+          "commonName": "Kneecap",
+          "registryId": "patella",
+          "certainty": "draft",
+          "overlap": true,
+          "method": "manual-trace-ai-assisted",
+          "note": "The kneecap sits in front of the knee joint, so it appears superimposed on the distal femur in this view.",
+          "labelAnchor": [
+            318,
+            330
+          ],
+          "points": [
+            [
+              402.0,
+              330.0
+            ],
+            [
+              396.9,
+              352.6
+            ],
+            [
+              382.3,
+              372.4
+            ],
+            [
+              360.0,
+              387.2
+            ],
+            [
+              332.6,
+              395.0
+            ],
+            [
+              303.4,
+              395.0
+            ],
+            [
+              276.0,
+              387.2
+            ],
+            [
+              253.7,
+              372.4
+            ],
+            [
+              239.1,
+              352.6
+            ],
+            [
+              234.0,
+              330.0
+            ],
+            [
+              239.1,
+              307.4
+            ],
+            [
+              253.7,
+              287.6
+            ],
+            [
+              276.0,
+              272.8
+            ],
+            [
+              303.4,
+              265.0
+            ],
+            [
+              332.6,
+              265.0
+            ],
+            [
+              360.0,
+              272.8
+            ],
+            [
+              382.3,
+              287.6
+            ],
+            [
+              396.9,
+              307.4
+            ]
+          ]
+        }
+      ]
+    },
+    "knee-lateral": {
+      "imageId": "knee-lateral",
+      "file": "/reference-images/xrays/knee-lateral.jpg",
+      "width": 643,
+      "height": 1100,
+      "annotationMethod": "manual-trace-ai-assisted",
+      "sourceLabel": "Traced by OrthoScope with AI assistance over the public X-ray. Not medically reviewed.",
+      "structures": [
+        {
+          "id": "femur",
+          "name": "Femur",
+          "commonName": "Thigh bone",
+          "registryId": "femur",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-trace-ai-assisted",
+          "note": "The rounded lower end (condyle) forms the upper part of the knee joint.",
+          "labelAnchor": [
+            330,
+            150
+          ],
+          "points": [
+            [
+              300.0,
+              0.0
+            ],
+            [
+              255.0,
+              120.0
+            ],
+            [
+              215.0,
+              230.0
+            ],
+            [
+              176.0,
+              300.0
+            ],
+            [
+              160.0,
+              360.0
+            ],
+            [
+              165.0,
+              420.0
+            ],
+            [
+              190.0,
+              466.0
+            ],
+            [
+              240.0,
+              500.0
+            ],
+            [
+              310.0,
+              512.0
+            ],
+            [
+              370.0,
+              500.0
+            ],
+            [
+              415.0,
+              466.0
+            ],
+            [
+              445.0,
+              420.0
+            ],
+            [
+              450.0,
+              370.0
+            ],
+            [
+              436.0,
+              320.0
+            ],
+            [
+              422.0,
+              270.0
+            ],
+            [
+              452.0,
+              200.0
+            ],
+            [
+              484.0,
+              110.0
+            ],
+            [
+              522.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "id": "patella",
+          "name": "Patella",
+          "commonName": "Kneecap",
+          "registryId": "patella",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-trace-ai-assisted",
+          "note": "The kneecap sits in front of the joint in this side view.",
+          "labelAnchor": [
+            115,
+            400
+          ],
+          "points": [
+            [
+              75.0,
+              380.0
+            ],
+            [
+              100.0,
+              340.0
+            ],
+            [
+              130.0,
+              320.0
+            ],
+            [
+              152.0,
+              345.0
+            ],
+            [
+              162.0,
+              395.0
+            ],
+            [
+              155.0,
+              445.0
+            ],
+            [
+              128.0,
+              480.0
+            ],
+            [
+              98.0,
+              475.0
+            ],
+            [
+              72.0,
+              440.0
+            ],
+            [
+              62.0,
+              400.0
+            ]
+          ]
+        },
+        {
+          "id": "tibia",
+          "name": "Tibia",
+          "commonName": "Shin bone",
+          "registryId": "tibia",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "manual-trace-ai-assisted",
+          "note": "The flat upper surface (plateau) supports the femur.",
+          "labelAnchor": [
+            380,
+            800
+          ],
+          "points": [
+            [
+              240.0,
+              575.0
+            ],
+            [
+              300.0,
+              550.0
+            ],
+            [
+              380.0,
+              528.0
+            ],
+            [
+              460.0,
+              522.0
+            ],
+            [
+              520.0,
+              535.0
+            ],
+            [
+              548.0,
+              560.0
+            ],
+            [
+              538.0,
+              620.0
+            ],
+            [
+              520.0,
+              690.0
+            ],
+            [
+              530.0,
+              760.0
+            ],
+            [
+              558.0,
+              830.0
+            ],
+            [
+              590.0,
+              900.0
+            ],
+            [
+              622.0,
+              980.0
+            ],
+            [
+              642.0,
+              1060.0
+            ],
+            [
+              642.0,
+              1100.0
+            ],
+            [
+              410.0,
+              1100.0
+            ],
+            [
+              386.0,
+              1010.0
+            ],
+            [
+              355.0,
+              920.0
+            ],
+            [
+              320.0,
+              840.0
+            ],
+            [
+              282.0,
+              760.0
+            ],
+            [
+              252.0,
+              690.0
+            ],
+            [
+              235.0,
+              630.0
+            ]
+          ]
+        },
+        {
+          "id": "fibula",
+          "name": "Fibula",
+          "commonName": "Calf bone",
+          "registryId": "fibula",
+          "certainty": "draft",
+          "overlap": true,
+          "method": "manual-trace-ai-assisted",
+          "note": "The fibula lies behind and beside the tibia on this view, so the outlines partly overlap.",
+          "labelAnchor": [
+            560,
+            900
+          ],
+          "points": [
+            [
+              470.0,
+              540.0
+            ],
+            [
+              510.0,
+              530.0
+            ],
+            [
+              540.0,
+              550.0
+            ],
+            [
+              548.0,
+              590.0
+            ],
+            [
+              532.0,
+              650.0
+            ],
+            [
+              520.0,
+              720.0
+            ],
+            [
+              530.0,
+              790.0
+            ],
+            [
+              556.0,
+              860.0
+            ],
+            [
+              590.0,
+              930.0
+            ],
+            [
+              622.0,
+              1010.0
+            ],
+            [
+              642.0,
+              1100.0
+            ],
+            [
+              610.0,
+              1100.0
+            ],
+            [
+              588.0,
+              1020.0
+            ],
+            [
+              560.0,
+              950.0
+            ],
+            [
+              530.0,
+              890.0
+            ],
+            [
+              500.0,
+              840.0
+            ],
+            [
+              478.0,
+              780.0
+            ],
+            [
+              468.0,
+              720.0
+            ],
+            [
+              458.0,
+              660.0
+            ],
+            [
+              452.0,
+              600.0
+            ]
+          ]
+        }
+      ]
+    },
+    "hand-dorsoplantar": {
+      "imageId": "hand-dorsoplantar",
+      "file": "/reference-images/xrays/hand-dorsoplantar.jpg",
+      "width": 775,
+      "height": 1100,
+      "annotationMethod": "computer-assisted-contour",
+      "sourceLabel": "Computer-assisted outlines of the brightest bone contours, reviewed by eye for placement. Not medically reviewed. The outlines are partial: some small bones and bone ends are not outlined.",
+      "structures": [
+        {
+          "id": "metacarpal_1",
+          "name": "First metacarpal",
+          "commonName": "Thumb metacarpal",
+          "registryId": "metacarpals",
+          "region": "Thumb",
+          "note": "The long bone of the thumb in the palm. It sits between the trapezium and the thumb's proximal phalanx.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              590.0,
+              694.0
+            ],
+            [
+              569.2,
+              682.2
+            ],
+            [
+              558.5,
+              680.5
+            ],
+            [
+              549.5,
+              683.5
+            ],
+            [
+              544.5,
+              688.8
+            ],
+            [
+              543.5,
+              696.2
+            ],
+            [
+              538.0,
+              705.0
+            ],
+            [
+              502.0,
+              747.2
+            ],
+            [
+              482.0,
+              765.8
+            ],
+            [
+              433.5,
+              801.0
+            ],
+            [
+              434.5,
+              805.0
+            ],
+            [
+              443.2,
+              809.2
+            ],
+            [
+              464.8,
+              803.2
+            ],
+            [
+              477.0,
+              795.0
+            ],
+            [
+              484.2,
+              793.8
+            ],
+            [
+              487.5,
+              805.2
+            ],
+            [
+              484.5,
+              811.8
+            ],
+            [
+              471.8,
+              825.2
+            ],
+            [
+              463.2,
+              841.0
+            ],
+            [
+              459.8,
+              841.0
+            ],
+            [
+              450.5,
+              835.0
+            ],
+            [
+              433.8,
+              833.8
+            ],
+            [
+              425.0,
+              830.2
+            ],
+            [
+              417.0,
+              822.8
+            ],
+            [
+              409.5,
+              821.5
+            ],
+            [
+              402.5,
+              826.5
+            ],
+            [
+              399.0,
+              833.5
+            ],
+            [
+              412.5,
+              848.5
+            ],
+            [
+              427.0,
+              873.2
+            ],
+            [
+              444.2,
+              877.0
+            ],
+            [
+              466.5,
+              866.5
+            ],
+            [
+              583.8,
+              750.2
+            ],
+            [
+              595.0,
+              736.8
+            ],
+            [
+              601.0,
+              718.8
+            ],
+            [
+              597.2,
+              703.0
+            ]
+          ]
+        },
+        {
+          "id": "metacarpal_2",
+          "name": "Second metacarpal",
+          "commonName": "Index metacarpal",
+          "registryId": "metacarpals",
+          "region": "Palm, index finger",
+          "note": "The long bone of the palm below the index finger. Its base meets the trapezoid and its head meets the proximal phalanx.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              443.0,
+              478.8
+            ],
+            [
+              437.0,
+              478.2
+            ],
+            [
+              422.8,
+              483.2
+            ],
+            [
+              401.8,
+              516.5
+            ],
+            [
+              402.2,
+              533.0
+            ],
+            [
+              393.8,
+              590.0
+            ],
+            [
+              375.0,
+              687.8
+            ],
+            [
+              369.0,
+              709.2
+            ],
+            [
+              342.2,
+              774.5
+            ],
+            [
+              342.8,
+              781.5
+            ],
+            [
+              348.2,
+              788.0
+            ],
+            [
+              379.2,
+              769.0
+            ],
+            [
+              377.2,
+              760.0
+            ],
+            [
+              379.8,
+              758.0
+            ],
+            [
+              384.8,
+              760.0
+            ],
+            [
+              383.8,
+              766.2
+            ],
+            [
+              389.0,
+              773.2
+            ],
+            [
+              395.0,
+              790.2
+            ],
+            [
+              399.0,
+              790.8
+            ],
+            [
+              409.2,
+              785.0
+            ],
+            [
+              411.5,
+              775.2
+            ],
+            [
+              410.5,
+              759.8
+            ],
+            [
+              415.8,
+              727.0
+            ],
+            [
+              438.2,
+              636.0
+            ],
+            [
+              459.5,
+              578.5
+            ],
+            [
+              476.0,
+              546.8
+            ],
+            [
+              476.0,
+              540.2
+            ],
+            [
+              470.8,
+              529.5
+            ],
+            [
+              466.0,
+              510.2
+            ],
+            [
+              465.0,
+              496.2
+            ],
+            [
+              460.2,
+              488.8
+            ]
+          ]
+        },
+        {
+          "id": "metacarpal_3",
+          "name": "Third metacarpal",
+          "commonName": "Middle metacarpal",
+          "registryId": "metacarpals",
+          "region": "Palm, middle finger",
+          "note": "The long bone of the palm below the middle finger. Its base meets the capitate.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              349.8,
+              534.0
+            ],
+            [
+              343.5,
+              534.5
+            ],
+            [
+              328.0,
+              552.2
+            ],
+            [
+              321.0,
+              555.5
+            ],
+            [
+              314.0,
+              541.8
+            ],
+            [
+              301.8,
+              539.5
+            ],
+            [
+              292.0,
+              542.8
+            ],
+            [
+              288.2,
+              687.8
+            ],
+            [
+              284.8,
+              725.2
+            ],
+            [
+              285.8,
+              746.0
+            ],
+            [
+              291.2,
+              750.0
+            ],
+            [
+              296.2,
+              751.0
+            ],
+            [
+              300.8,
+              749.0
+            ],
+            [
+              307.5,
+              731.2
+            ],
+            [
+              312.0,
+              726.5
+            ],
+            [
+              317.5,
+              729.8
+            ],
+            [
+              318.2,
+              740.0
+            ],
+            [
+              322.2,
+              746.0
+            ],
+            [
+              330.8,
+              752.0
+            ],
+            [
+              336.8,
+              754.0
+            ],
+            [
+              340.2,
+              752.0
+            ],
+            [
+              335.0,
+              674.2
+            ],
+            [
+              343.5,
+              585.2
+            ],
+            [
+              355.8,
+              549.8
+            ],
+            [
+              355.2,
+              541.2
+            ],
+            [
+              353.2,
+              536.0
+            ]
+          ]
+        },
+        {
+          "id": "metacarpal_4",
+          "name": "Fourth metacarpal",
+          "commonName": "Ring metacarpal",
+          "registryId": "metacarpals",
+          "region": "Palm, ring finger",
+          "note": "The long bone of the palm below the ring finger. Its base meets the hamate.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              219.5,
+              525.0
+            ],
+            [
+              214.5,
+              529.0
+            ],
+            [
+              212.0,
+              535.5
+            ],
+            [
+              218.0,
+              550.5
+            ],
+            [
+              219.0,
+              560.5
+            ],
+            [
+              217.0,
+              571.5
+            ],
+            [
+              219.8,
+              604.8
+            ],
+            [
+              231.2,
+              693.5
+            ],
+            [
+              229.0,
+              730.2
+            ],
+            [
+              229.8,
+              738.0
+            ],
+            [
+              233.2,
+              740.0
+            ],
+            [
+              245.5,
+              733.5
+            ],
+            [
+              250.5,
+              723.5
+            ],
+            [
+              254.8,
+              721.8
+            ],
+            [
+              268.0,
+              722.8
+            ],
+            [
+              272.0,
+              720.2
+            ],
+            [
+              266.0,
+              619.5
+            ],
+            [
+              267.2,
+              545.0
+            ],
+            [
+              263.8,
+              543.0
+            ],
+            [
+              256.8,
+              543.5
+            ],
+            [
+              248.0,
+              566.2
+            ],
+            [
+              241.0,
+              565.8
+            ],
+            [
+              239.0,
+              563.2
+            ],
+            [
+              237.8,
+              539.5
+            ],
+            [
+              225.8,
+              526.5
+            ]
+          ]
+        },
+        {
+          "id": "metacarpal_5",
+          "name": "Fifth metacarpal",
+          "commonName": "Little metacarpal",
+          "registryId": "metacarpals",
+          "region": "Palm, little finger",
+          "note": "The long bone of the palm below the little finger. Its base meets the hamate.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              167.0,
+              525.2
+            ],
+            [
+              158.8,
+              525.8
+            ],
+            [
+              146.0,
+              532.5
+            ],
+            [
+              139.2,
+              546.8
+            ],
+            [
+              134.8,
+              573.2
+            ],
+            [
+              162.0,
+              732.5
+            ],
+            [
+              162.0,
+              755.5
+            ],
+            [
+              164.5,
+              773.0
+            ],
+            [
+              169.5,
+              785.0
+            ],
+            [
+              177.2,
+              794.0
+            ],
+            [
+              188.0,
+              786.0
+            ],
+            [
+              189.0,
+              773.0
+            ],
+            [
+              184.2,
+              736.8
+            ],
+            [
+              186.8,
+              724.2
+            ],
+            [
+              184.8,
+              697.8
+            ],
+            [
+              186.2,
+              691.2
+            ],
+            [
+              179.8,
+              679.0
+            ],
+            [
+              175.2,
+              663.2
+            ],
+            [
+              171.8,
+              628.0
+            ],
+            [
+              165.8,
+              619.5
+            ],
+            [
+              166.5,
+              600.8
+            ],
+            [
+              159.0,
+              571.5
+            ],
+            [
+              160.0,
+              563.8
+            ],
+            [
+              164.0,
+              561.2
+            ],
+            [
+              185.8,
+              571.0
+            ],
+            [
+              189.2,
+              569.0
+            ],
+            [
+              191.0,
+              562.0
+            ],
+            [
+              184.2,
+              549.5
+            ],
+            [
+              179.8,
+              533.2
+            ],
+            [
+              175.0,
+              527.8
+            ]
+          ]
+        },
+        {
+          "id": "proximal_phalanx_1",
+          "name": "Proximal phalanx of the thumb",
+          "commonName": "Thumb proximal phalanx",
+          "registryId": "hand_phalanges",
+          "region": "Thumb",
+          "note": "The first finger bone of the thumb, between the first metacarpal and the distal phalanx.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              675.0,
+              564.8
+            ],
+            [
+              663.2,
+              566.8
+            ],
+            [
+              651.8,
+              572.2
+            ],
+            [
+              639.0,
+              582.5
+            ],
+            [
+              633.0,
+              583.5
+            ],
+            [
+              622.5,
+              596.8
+            ],
+            [
+              580.5,
+              636.0
+            ],
+            [
+              579.5,
+              642.0
+            ],
+            [
+              580.8,
+              646.0
+            ],
+            [
+              584.2,
+              648.0
+            ],
+            [
+              608.8,
+              637.0
+            ],
+            [
+              617.8,
+              640.0
+            ],
+            [
+              613.8,
+              656.8
+            ],
+            [
+              610.5,
+              663.8
+            ],
+            [
+              604.2,
+              669.5
+            ],
+            [
+              600.8,
+              670.5
+            ],
+            [
+              577.2,
+              662.2
+            ],
+            [
+              572.0,
+              664.5
+            ],
+            [
+              563.0,
+              674.0
+            ],
+            [
+              563.0,
+              678.0
+            ],
+            [
+              566.0,
+              681.5
+            ],
+            [
+              572.0,
+              684.5
+            ],
+            [
+              596.8,
+              708.2
+            ],
+            [
+              602.2,
+              708.8
+            ],
+            [
+              614.8,
+              703.0
+            ],
+            [
+              620.8,
+              689.8
+            ],
+            [
+              624.2,
+              687.2
+            ],
+            [
+              645.5,
+              651.5
+            ],
+            [
+              690.8,
+              593.8
+            ],
+            [
+              692.2,
+              585.2
+            ],
+            [
+              689.0,
+              577.0
+            ]
+          ]
+        },
+        {
+          "id": "proximal_phalanx_2",
+          "name": "Proximal phalanx of the index finger",
+          "commonName": "Index proximal phalanx",
+          "registryId": "hand_phalanges",
+          "region": "Index finger",
+          "note": "The finger bone nearest the palm in the index finger.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              241.8,
+              289.0
+            ],
+            [
+              207.5,
+              291.2
+            ],
+            [
+              200.5,
+              295.8
+            ],
+            [
+              197.0,
+              304.2
+            ],
+            [
+              206.0,
+              407.2
+            ],
+            [
+              203.0,
+              463.5
+            ],
+            [
+              205.0,
+              471.8
+            ],
+            [
+              215.8,
+              476.0
+            ],
+            [
+              219.2,
+              474.0
+            ],
+            [
+              228.2,
+              446.5
+            ],
+            [
+              237.0,
+              444.2
+            ],
+            [
+              259.8,
+              447.0
+            ],
+            [
+              263.2,
+              445.0
+            ],
+            [
+              253.8,
+              369.2
+            ],
+            [
+              249.2,
+              301.0
+            ],
+            [
+              247.8,
+              295.0
+            ]
+          ]
+        },
+        {
+          "id": "proximal_phalanx_3",
+          "name": "Proximal phalanx of the middle finger",
+          "commonName": "Middle proximal phalanx",
+          "registryId": "hand_phalanges",
+          "region": "Middle finger",
+          "note": "The finger bone nearest the palm in the middle finger.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              332.5,
+              249.0
+            ],
+            [
+              325.8,
+              250.5
+            ],
+            [
+              319.2,
+              255.5
+            ],
+            [
+              315.0,
+              263.0
+            ],
+            [
+              313.0,
+              273.0
+            ],
+            [
+              310.5,
+              343.2
+            ],
+            [
+              300.8,
+              445.0
+            ],
+            [
+              304.2,
+              447.0
+            ],
+            [
+              311.2,
+              445.0
+            ],
+            [
+              316.5,
+              430.0
+            ],
+            [
+              323.5,
+              418.0
+            ],
+            [
+              330.8,
+              412.5
+            ],
+            [
+              343.5,
+              415.2
+            ],
+            [
+              354.8,
+              433.2
+            ],
+            [
+              354.5,
+              463.5
+            ],
+            [
+              357.2,
+              470.0
+            ],
+            [
+              365.8,
+              475.0
+            ],
+            [
+              372.5,
+              469.2
+            ],
+            [
+              377.0,
+              457.8
+            ],
+            [
+              365.8,
+              406.2
+            ],
+            [
+              366.5,
+              339.5
+            ],
+            [
+              371.5,
+              285.5
+            ],
+            [
+              370.5,
+              268.5
+            ],
+            [
+              368.2,
+              259.0
+            ],
+            [
+              364.8,
+              257.0
+            ],
+            [
+              350.0,
+              264.5
+            ],
+            [
+              344.0,
+              254.8
+            ]
+          ]
+        },
+        {
+          "id": "proximal_phalanx_4",
+          "name": "Proximal phalanx of the ring finger",
+          "commonName": "Ring proximal phalanx",
+          "registryId": "hand_phalanges",
+          "region": "Ring finger",
+          "note": "The finger bone nearest the palm in the ring finger.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              480.8,
+              290.0
+            ],
+            [
+              470.0,
+              293.5
+            ],
+            [
+              460.8,
+              308.0
+            ],
+            [
+              458.2,
+              329.5
+            ],
+            [
+              449.8,
+              365.8
+            ],
+            [
+              435.8,
+              406.8
+            ],
+            [
+              423.0,
+              434.8
+            ],
+            [
+              424.8,
+              441.0
+            ],
+            [
+              428.2,
+              443.0
+            ],
+            [
+              434.2,
+              441.2
+            ],
+            [
+              442.8,
+              435.8
+            ],
+            [
+              450.0,
+              426.2
+            ],
+            [
+              460.0,
+              423.2
+            ],
+            [
+              465.0,
+              427.5
+            ],
+            [
+              471.2,
+              445.0
+            ],
+            [
+              471.8,
+              453.0
+            ],
+            [
+              469.5,
+              459.5
+            ],
+            [
+              464.5,
+              464.5
+            ],
+            [
+              459.2,
+              464.2
+            ],
+            [
+              447.5,
+              456.0
+            ],
+            [
+              417.2,
+              450.0
+            ],
+            [
+              413.8,
+              452.0
+            ],
+            [
+              411.2,
+              459.8
+            ],
+            [
+              414.0,
+              473.2
+            ],
+            [
+              421.0,
+              477.2
+            ],
+            [
+              433.0,
+              477.8
+            ],
+            [
+              472.0,
+              490.2
+            ],
+            [
+              482.0,
+              488.8
+            ],
+            [
+              489.0,
+              484.5
+            ],
+            [
+              493.0,
+              477.5
+            ],
+            [
+              494.8,
+              401.8
+            ],
+            [
+              505.2,
+              358.8
+            ],
+            [
+              517.2,
+              333.2
+            ],
+            [
+              518.5,
+              325.2
+            ],
+            [
+              515.0,
+              306.8
+            ],
+            [
+              511.0,
+              304.2
+            ],
+            [
+              506.5,
+              304.8
+            ],
+            [
+              501.5,
+              308.2
+            ],
+            [
+              492.2,
+              310.0
+            ],
+            [
+              484.2,
+              292.0
+            ]
+          ]
+        },
+        {
+          "id": "proximal_phalanx_5",
+          "name": "Proximal phalanx of the little finger",
+          "commonName": "Little proximal phalanx",
+          "registryId": "hand_phalanges",
+          "region": "Little finger",
+          "note": "The finger bone nearest the palm in the little finger.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              120.2,
+              369.2
+            ],
+            [
+              96.2,
+              378.5
+            ],
+            [
+              88.2,
+              384.8
+            ],
+            [
+              86.8,
+              390.2
+            ],
+            [
+              107.0,
+              457.5
+            ],
+            [
+              114.2,
+              491.5
+            ],
+            [
+              116.5,
+              531.0
+            ],
+            [
+              119.5,
+              535.0
+            ],
+            [
+              132.2,
+              539.2
+            ],
+            [
+              161.2,
+              526.8
+            ],
+            [
+              181.8,
+              521.5
+            ],
+            [
+              185.2,
+              518.5
+            ],
+            [
+              187.0,
+              507.2
+            ],
+            [
+              185.0,
+              502.8
+            ],
+            [
+              181.0,
+              500.2
+            ],
+            [
+              161.0,
+              510.2
+            ],
+            [
+              143.0,
+              506.5
+            ],
+            [
+              137.5,
+              502.2
+            ],
+            [
+              136.5,
+              496.8
+            ],
+            [
+              139.0,
+              488.0
+            ],
+            [
+              163.0,
+              486.2
+            ],
+            [
+              166.0,
+              478.0
+            ],
+            [
+              148.8,
+              439.2
+            ],
+            [
+              141.5,
+              417.8
+            ],
+            [
+              134.5,
+              385.8
+            ],
+            [
+              129.5,
+              377.2
+            ]
+          ]
+        },
+        {
+          "id": "middle_phalanx_3",
+          "name": "Middle phalanx of the middle finger",
+          "commonName": "Middle middle phalanx",
+          "registryId": "hand_phalanges",
+          "region": "Middle finger",
+          "note": "The second finger bone of the middle finger, between the proximal and distal phalanges.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              335.2,
+              114.0
+            ],
+            [
+              331.8,
+              116.0
+            ],
+            [
+              325.5,
+              129.8
+            ],
+            [
+              322.2,
+              185.2
+            ],
+            [
+              316.8,
+              209.8
+            ],
+            [
+              315.5,
+              231.0
+            ],
+            [
+              310.0,
+              244.5
+            ],
+            [
+              313.8,
+              249.8
+            ],
+            [
+              336.8,
+              256.2
+            ],
+            [
+              368.5,
+              254.8
+            ],
+            [
+              374.5,
+              252.5
+            ],
+            [
+              382.0,
+              243.5
+            ],
+            [
+              376.5,
+              228.2
+            ],
+            [
+              377.5,
+              218.8
+            ],
+            [
+              371.8,
+              169.0
+            ],
+            [
+              378.0,
+              128.5
+            ],
+            [
+              376.0,
+              123.5
+            ],
+            [
+              366.8,
+              115.8
+            ],
+            [
+              357.2,
+              113.8
+            ]
+          ]
+        },
+        {
+          "id": "middle_phalanx_4",
+          "name": "Middle phalanx of the ring finger",
+          "commonName": "Ring middle phalanx",
+          "registryId": "hand_phalanges",
+          "region": "Ring finger",
+          "note": "The second finger bone of the ring finger, between the proximal and distal phalanges.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              219.5,
+              156.0
+            ],
+            [
+              209.8,
+              155.0
+            ],
+            [
+              197.2,
+              157.0
+            ],
+            [
+              189.0,
+              160.8
+            ],
+            [
+              185.0,
+              166.2
+            ],
+            [
+              183.8,
+              187.0
+            ],
+            [
+              188.5,
+              211.8
+            ],
+            [
+              190.8,
+              274.0
+            ],
+            [
+              194.2,
+              276.0
+            ],
+            [
+              214.5,
+              265.2
+            ],
+            [
+              223.5,
+              265.8
+            ],
+            [
+              231.8,
+              263.5
+            ],
+            [
+              239.2,
+              258.5
+            ],
+            [
+              242.8,
+              252.0
+            ],
+            [
+              232.2,
+              196.5
+            ],
+            [
+              232.2,
+              168.8
+            ],
+            [
+              230.8,
+              164.2
+            ]
+          ]
+        },
+        {
+          "id": "radius",
+          "name": "Distal radius",
+          "commonName": "Outer forearm bone at the wrist",
+          "registryId": "radius",
+          "region": "Wrist, thumb side",
+          "note": "The wider bone at the wrist on the thumb side. Its lower end forms most of the wrist joint with the carpal bones.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              364.5,
+              929.5
+            ],
+            [
+              348.8,
+              933.0
+            ],
+            [
+              337.5,
+              948.0
+            ],
+            [
+              318.8,
+              960.0
+            ],
+            [
+              270.2,
+              973.5
+            ],
+            [
+              237.2,
+              976.0
+            ],
+            [
+              233.8,
+              978.0
+            ],
+            [
+              231.5,
+              983.5
+            ],
+            [
+              230.5,
+              992.5
+            ],
+            [
+              233.0,
+              999.5
+            ],
+            [
+              239.0,
+              1004.5
+            ],
+            [
+              245.5,
+              1004.2
+            ],
+            [
+              252.5,
+              998.8
+            ],
+            [
+              267.0,
+              993.5
+            ],
+            [
+              306.8,
+              986.8
+            ],
+            [
+              333.0,
+              976.5
+            ],
+            [
+              345.5,
+              975.2
+            ],
+            [
+              359.8,
+              983.8
+            ],
+            [
+              361.2,
+              987.2
+            ],
+            [
+              350.2,
+              1001.8
+            ],
+            [
+              350.8,
+              1007.2
+            ],
+            [
+              345.0,
+              1016.8
+            ],
+            [
+              342.2,
+              1034.0
+            ],
+            [
+              336.2,
+              1050.0
+            ],
+            [
+              339.2,
+              1068.0
+            ],
+            [
+              334.8,
+              1075.8
+            ],
+            [
+              333.8,
+              1083.2
+            ],
+            [
+              335.2,
+              1093.8
+            ],
+            [
+              341.8,
+              1099.0
+            ],
+            [
+              353.2,
+              1099.0
+            ],
+            [
+              365.0,
+              1078.2
+            ],
+            [
+              377.0,
+              1036.8
+            ],
+            [
+              384.8,
+              1000.5
+            ],
+            [
+              388.5,
+              948.0
+            ],
+            [
+              373.8,
+              933.2
+            ]
+          ]
+        },
+        {
+          "id": "ulna",
+          "name": "Distal ulna",
+          "commonName": "Inner forearm bone at the wrist",
+          "registryId": "ulna",
+          "region": "Wrist, little-finger side",
+          "note": "The narrower bone at the wrist on the little-finger side.",
+          "certainty": "draft",
+          "overlap": false,
+          "method": "computer-assisted-contour",
+          "points": [
+            [
+              172.8,
+              942.0
+            ],
+            [
+              156.8,
+              950.0
+            ],
+            [
+              151.2,
+              956.8
+            ],
+            [
+              149.8,
+              964.2
+            ],
+            [
+              141.0,
+              982.2
+            ],
+            [
+              141.0,
+              990.8
+            ],
+            [
+              146.2,
+              1004.0
+            ],
+            [
+              148.2,
+              1043.8
+            ],
+            [
+              150.8,
+              1051.2
+            ],
+            [
+              154.2,
+              1088.0
+            ],
+            [
+              161.5,
+              1099.0
+            ],
+            [
+              181.0,
+              1097.5
+            ],
+            [
+              182.5,
+              1091.5
+            ],
+            [
+              188.5,
+              1088.0
+            ],
+            [
+              191.5,
+              1090.0
+            ],
+            [
+              193.8,
+              1097.0
+            ],
+            [
+              207.5,
+              1099.0
+            ],
+            [
+              212.0,
+              1086.5
+            ],
+            [
+              212.0,
+              1061.5
+            ],
+            [
+              215.8,
+              1035.5
+            ],
+            [
+              214.8,
+              998.8
+            ],
+            [
+              216.5,
+              986.2
+            ],
+            [
+              221.5,
+              982.8
+            ],
+            [
+              224.0,
+              976.5
+            ],
+            [
+              220.2,
+              970.5
+            ],
+            [
+              211.5,
+              966.0
+            ],
+            [
+              191.8,
+              965.8
+            ],
+            [
+              184.0,
+              960.8
+            ],
+            [
+              180.0,
+              950.2
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

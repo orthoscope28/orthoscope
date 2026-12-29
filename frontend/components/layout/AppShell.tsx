@@ -4,294 +4,117 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
-import {
-  Bone,
-  BookMarked,
-  BookOpen,
-  Boxes,
-  Database,
-  FlaskConical,
-  GitCompareArrows,
-  GraduationCap,
-  Home,
-  Info,
-  Layers,
-  Menu,
-  MessageSquare,
-  PanelLeftClose,
-  PanelLeftOpen,
-  ScanLine,
-  Search,
-  ShieldCheck,
-  Users,
-  WifiOff,
-  X,
-} from "lucide-react";
-import { Logo, Wordmark } from "@/components/layout/Logo";
+import { ArrowUpRight, Menu, MessageSquare, Search, X } from "lucide-react";
+import { Logo } from "@/components/layout/Logo";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { ModeToggle } from "@/components/layout/ModeToggle";
 import { Reliability } from "@/components/layout/Reliability";
 import { PrivacyControls } from "@/components/PrivacyControls";
-import { useApi } from "@/lib/hooks";
-import { isStaticEducation, type HealthResponse } from "@/lib/api";
+import { isStaticEducation } from "@/lib/api";
 import { DISCLAIMER } from "@/lib/labels";
 import { SITE_LAST_UPDATED, SITE_VERSION } from "@/lib/site";
 
 // Compile-time switch: Next inlines both values, so a default public static build
-// folds this to false and drops the private atlas copy from its layout chunk.
+// folds this to false and drops the private atlas copy completely.
 const ATLAS_ENABLED =
   process.env.NEXT_PUBLIC_ATLAS_PREVIEW === "1" || process.env.NEXT_PUBLIC_EDUCATION_STATIC !== "1";
 
-type NavItem = { href: string; label: string; icon: typeof Bone; match?: string };
-type NavGroup = { label: string; items: NavItem[] };
+const INSTAGRAM_URL = "https://www.instagram.com/orthoscopeai/";
 
-const FULL_NAV: NavGroup[] = [
-  {
-    label: "Home",
-    items: [
-      { href: "/", label: "Home", icon: Home },
-      { href: "/search", label: "Search", icon: Search },
-    ],
-  },
-  {
-    label: "Explore",
-    items: [
-      { href: "/anatomy", label: "Anatomy Explorer", icon: Bone },
-      { href: "/reference", label: "Reference images", icon: Layers },
-      { href: "/workspace", label: "Imaging Workspace", icon: ScanLine },
-    ],
-  },
-  {
-    label: "Learn",
-    items: [
-      { href: "/learn", label: "Learn", icon: GraduationCap },
-      { href: "/educators", label: "For educators", icon: Users },
-    ],
-  },
-  {
-    label: "Research",
-    items: [
-      { href: "/datasets", label: "Dataset Library", icon: Database },
-      { href: "/experiments", label: "Experiments", icon: FlaskConical },
-      { href: "/registry", label: "Model Registry", icon: Boxes },
-      { href: "/compare", label: "Model Comparison", icon: GitCompareArrows },
-      { href: "/validation", label: "Validation", icon: ShieldCheck },
-    ],
-  },
-  {
-    label: "Reference",
-    items: [
-      { href: "/docs", label: "Research Documentation", icon: BookOpen },
-      { href: "/glossary", label: "Glossary", icon: BookMarked },
-      { href: "/about", label: "About", icon: Info },
-      { href: "/feedback", label: "Feedback", icon: MessageSquare },
-    ],
-  },
+type PrimaryLink = { href: string; label: string; match: string[] };
+
+const PRIMARY: PrimaryLink[] = [
+  { href: "/explore", label: "Explore", match: ["/explore", "/reference", "/anatomy", "/atlas"] },
+  { href: "/compare", label: "Compare", match: ["/compare"] },
+  { href: "/learn", label: "Learn", match: ["/learn", "/educators"] },
+  { href: "/research", label: "Research", match: ["/research", "/datasets", "/experiments", "/registry", "/validation", "/docs", "/glossary", "/workspace"] },
+  { href: "/about", label: "About", match: ["/about", "/feedback"] },
 ];
 
-/**
- * The static educational edition ships its self-contained public routes only.
- * Runtime research tools, documentation and the private owner console are not
- * part of that build and are removed from its navigation.
- */
-const STATIC_NAV: NavGroup[] = [
-  {
-    label: "Home",
-    items: [
-      { href: "/", label: "Home", icon: Home },
-      { href: "/search", label: "Search", icon: Search },
-    ],
-  },
-  {
-    label: "Explore",
-    items: [
-      { href: "/anatomy", label: "Anatomy Explorer", icon: Bone },
-      { href: "/reference", label: "Reference images", icon: Layers },
-      { href: "/workspace", label: "Imaging Workspace", icon: ScanLine },
-    ],
-  },
-  {
-    label: "Learn",
-    items: [
-      { href: "/learn", label: "Learn", icon: GraduationCap },
-      { href: "/educators", label: "For educators", icon: Users },
-    ],
-  },
-  {
-    label: "Research",
-    items: [
-      { href: "/compare", label: "Model Comparison", icon: GitCompareArrows },
-      { href: "/#methods", label: "Methods & limitations", icon: BookOpen, match: "/#methods" },
-      { href: "/#regions", label: "Imaging availability", icon: Layers, match: "/#regions" },
-    ],
-  },
-  {
-    label: "Project",
-    items: [
-      { href: "/about", label: "About & methods", icon: Info },
-      { href: "/feedback", label: "Feedback", icon: MessageSquare },
-      { href: "/about#accessibility", label: "Accessibility", icon: ShieldCheck, match: "/#accessibility" },
-      { href: "/about#privacy", label: "Privacy", icon: ShieldCheck, match: "/#privacy" },
-    ],
-  },
-];
+type FooterGroup = { label: string; links: Array<{ href: string; label: string; external?: boolean }> };
 
-function navGroupsFor(staticMode: boolean): NavGroup[] {
-  const base = staticMode ? STATIC_NAV : FULL_NAV;
-  if (!ATLAS_ENABLED) return base;
-  return base.map((group) => {
-    if (group.label !== "Explore") return group;
-    const items = [...group.items];
-    items.splice(Math.min(2, items.length), 0, { href: "/atlas", label: "Slice atlas", icon: Layers });
-    return { ...group, items };
-  });
+function footerGroups(staticMode: boolean): FooterGroup[] {
+  const explore: FooterGroup = {
+    label: "Explore",
+    links: [
+      { href: "/explore", label: "Explore images" },
+      { href: "/compare", label: "Compare views" },
+      { href: "/reference", label: "Reference gallery" },
+      { href: "/anatomy", label: "Anatomy Explorer" },
+      ...(ATLAS_ENABLED && !staticMode ? [{ href: "/atlas", label: "Slice atlas (owner preview)" }] : []),
+    ],
+  };
+  const learn: FooterGroup = {
+    label: "Learn",
+    links: [
+      { href: "/learn", label: "Lessons & daily challenge" },
+      { href: "/educators", label: "For educators" },
+      { href: "/workspace", label: "Imaging Workspace" },
+      { href: "/glossary", label: "Glossary" },
+    ],
+  };
+  const research: FooterGroup = staticMode
+    ? {
+        label: "Research",
+        links: [
+          { href: "/compare", label: "Compare views" },
+          { href: "/#methods", label: "Methods & limitations" },
+        ],
+      }
+    : {
+        label: "Research",
+        links: [
+          { href: "/research", label: "Research hub" },
+          { href: "/research/model-comparison", label: "Model comparison" },
+          { href: "/datasets", label: "Datasets" },
+          { href: "/experiments", label: "Experiments" },
+          { href: "/registry", label: "Model registry" },
+          { href: "/validation", label: "Validation" },
+          { href: "/docs", label: "Documentation" },
+        ],
+      };
+  const about: FooterGroup = {
+    label: "About",
+    links: [
+      { href: "/about", label: "About OrthoScope" },
+      { href: "/about#credits", label: "Sources & credits" },
+      { href: "/about#privacy", label: "Privacy" },
+      { href: "/about#accessibility", label: "Accessibility" },
+      { href: "/feedback", label: "Feedback" },
+      { href: INSTAGRAM_URL, label: "Instagram", external: true },
+    ],
+  };
+  return [explore, learn, research, about];
 }
 
-const COLLAPSE_KEY = "orthoscope-nav-collapsed";
-
-function isActive(pathname: string, item: NavItem): boolean {
-  if (item.href.includes("#")) return false;
+function isActive(pathname: string, item: PrimaryLink): boolean {
   if (item.href === "/") return pathname === "/";
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  return item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
 }
 
-function SidebarContent({
-  pathname,
-  onNavigate,
-  staticMode,
-  collapsed = false,
-  onToggleCollapse,
-}: {
-  pathname: string;
-  onNavigate?: () => void;
-  staticMode: boolean;
-  collapsed?: boolean;
-  onToggleCollapse?: () => void;
-}) {
-  const health = useApi<HealthResponse>("/api/health");
-  const online = Boolean(health.data) && !health.error;
-  const mode = health.data?.mode ?? "demo";
-  const navGroups = navGroupsFor(staticMode);
-  const staticStatus = staticMode ? "Static education edition" : online ? (mode === "research" ? "API · research mode" : "API · public demo") : "API offline";
-
+function NavLinks({ pathname, onNavigate, className }: { pathname: string; onNavigate?: () => void; className?: string }) {
   return (
-    <div className="flex h-full flex-col">
-      <div className={clsx("flex h-[52px] items-center border-b border-white/[0.08]", collapsed ? "justify-center px-2" : "gap-2.5 px-4")}>
-        <Link href="/" onClick={onNavigate} className="flex min-w-0 items-center gap-2.5" title="OrthoScope — Interactive Musculoskeletal Imaging">
-          <Logo size={collapsed ? 30 : 32} />
-          {!collapsed && <Wordmark />}
-        </Link>
-        {!collapsed && onToggleCollapse && (
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            aria-label="Collapse navigation"
-            title="Collapse navigation"
-            className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded text-sidebar-muted hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-          >
-            <PanelLeftClose size={15} aria-hidden />
-          </button>
-        )}
-      </div>
-
-      {collapsed && onToggleCollapse && (
-        <button
-          type="button"
-          onClick={onToggleCollapse}
-          aria-label="Expand navigation"
-          title="Expand navigation"
-          className="mx-auto mt-2 inline-flex h-9 w-9 items-center justify-center rounded text-sidebar-muted hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-        >
-          <PanelLeftOpen size={15} aria-hidden />
-        </button>
-      )}
-
-      <nav aria-label="Primary" className="scroll-thin flex-1 overflow-y-auto px-2 py-3">
-        {navGroups.map((group) => (
-          <div key={group.label} className="mb-3 last:mb-0">
-            {!collapsed && (
-              <div className="mb-1.5 px-2.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-sidebar-muted">{group.label}</div>
-            )}
-            <ul className="space-y-px">
-              {group.items.map((item) => {
-                const active = isActive(pathname, item);
-                const Icon = item.icon;
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={onNavigate}
-                      title={collapsed ? item.label : undefined}
-                      aria-current={active ? "page" : undefined}
-                      className={clsx(
-                        "relative flex items-center rounded text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal",
-                        collapsed ? "h-10 justify-center" : "gap-2.5 px-2.5 py-[7px]",
-                        active ? "bg-sidebar-active text-white" : "text-sidebar-text hover:bg-white/[0.05] hover:text-white",
-                      )}
-                    >
-                      {active && !collapsed && <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 bg-teal" aria-hidden />}
-                      <Icon size={16} className={clsx("shrink-0", active ? "text-teal" : "text-sidebar-muted")} aria-hidden />
-                      {!collapsed && <span className="truncate">{item.label}</span>}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </nav>
-
-      <div className={clsx("border-t border-white/[0.08] py-3", collapsed ? "px-2" : "px-3")}>
-        {collapsed ? (
-          <div className="flex flex-col items-center gap-2">
-            <ThemeToggle variant="rail" />
-            <span
-              title={staticMode ? "Static education edition" : online ? staticStatus : "API offline"}
-              className={clsx("mt-1 inline-block h-1.5 w-1.5 rounded-full", staticMode || online ? "bg-teal" : "bg-danger")}
-              aria-hidden
-            />
-          </div>
-        ) : (
-          <>
-            <div className="px-1.5 font-mono text-[10px] leading-relaxed text-sidebar-muted">
-              <div className="flex items-center gap-2">
-                <span className={clsx("inline-block h-1.5 w-1.5 rounded-full", staticMode || online ? "bg-teal" : "bg-danger")} aria-hidden />
-                <span className="font-semibold uppercase tracking-[0.08em] text-sidebar-text">{staticStatus}</span>
-              </div>
-              {staticMode ? (
-                <div className="mt-1 pl-3.5">No server · no accounts · education only</div>
-              ) : health.data ? (
-                <div className="mt-1 pl-3.5">
-                  v{health.data.version} · {health.data.datasets_available} dataset{health.data.datasets_available === 1 ? "" : "s"} · {health.data.experiments_completed} run{health.data.experiments_completed === 1 ? "" : "s"}
-                </div>
-              ) : (
-                <div className="mt-1 flex items-start gap-1.5 pl-3.5">
-                  <WifiOff size={11} className="mt-0.5 shrink-0" aria-hidden />
-                  <span>Demo API offline. Try again shortly.</span>
-                </div>
+    <ul className={clsx("flex items-center gap-0.5", className)}>
+      {PRIMARY.map((item) => {
+        const active = isActive(pathname, item);
+        return (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={clsx(
+                "relative inline-flex min-h-10 items-center rounded-md px-3 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                active ? "text-ink" : "text-muted hover:bg-surface2 hover:text-ink",
               )}
-            </div>
-            <div className="mt-3 px-1">
-              <div className="mb-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-sidebar-muted">Interface mode</div>
-              <ModeToggle variant="sidebar" />
-            </div>
-            <div className="mt-3 flex items-center gap-2">
-              <Link
-                href="/feedback"
-                onClick={onNavigate}
-                className="inline-flex min-h-9 flex-1 items-center gap-1.5 rounded border border-white/10 px-2.5 py-1.5 text-xs font-medium text-sidebar-text hover:border-white/25 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-              >
-                <MessageSquare size={13} aria-hidden /> Feedback
-              </Link>
-              <ThemeToggle variant="sidebar" />
-            </div>
-            <div className="mt-2.5 px-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-sidebar-muted">
-              {staticMode ? "Static educational edition · not a medical device" : "Research prototype · not a medical device"}
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+            >
+              {item.label}
+              {active ? <span className="absolute inset-x-3 -bottom-[15px] h-[2px] bg-teal lg:block" aria-hidden /> : null}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -299,7 +122,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
   const staticMode = isStaticEducation();
   const [open, setOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -312,26 +134,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    try {
-      if (window.localStorage.getItem(COLLAPSE_KEY) === "1") setCollapsed(true);
-    } catch {
-      /* storage unavailable */
-    }
-  }, []);
-
-  const toggleCollapse = useCallback(() => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
-      } catch {
-        /* storage unavailable */
-      }
-      return next;
-    });
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -348,7 +150,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [open, close]);
 
-  // Keep keyboard focus inside the open mobile drawer.
   const trapFocus = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "Tab") return;
     const root = drawerRef.current;
@@ -368,47 +169,62 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const asideWidth = collapsed ? "w-[60px]" : "w-[232px]";
-  const surfaceLabel = pathname === "/" ? "overview" : pathname.split("/")[1] || "overview";
+  const groups = footerGroups(staticMode);
 
   return (
     <div className="min-h-screen bg-bg">
-      {/* Desktop sidebar */}
-      <aside className={clsx("fixed inset-y-0 left-0 z-40 hidden bg-sidebar transition-[width] duration-150 lg:block", asideWidth)} aria-label="Sidebar">
-        <SidebarContent pathname={pathname} staticMode={staticMode} collapsed={collapsed} onToggleCollapse={toggleCollapse} />
-      </aside>
+      <a href="#main" className="skip-link">
+        Skip to main content
+      </a>
 
-      {/* Mobile / tablet top bar */}
-      <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur lg:hidden">
-        <button
-          ref={menuButtonRef}
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open navigation menu"
-          aria-expanded={open}
-          aria-controls="mobile-navigation"
-          className="inline-flex h-10 w-10 items-center justify-center rounded border border-line text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-        >
-          <Menu size={17} aria-hidden />
-        </button>
-        <Link href="/" className="flex min-w-0 items-center gap-2">
-          <Logo size={26} />
-          <span className="truncate font-display text-[15px] font-semibold text-ink">OrthoScope</span>
-        </Link>
-        <div className="ml-auto flex items-center gap-1">
-          <Link
-            href="/search"
-            aria-label="Search OrthoScope"
-            className="inline-flex h-10 w-10 items-center justify-center rounded border border-line text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-          >
-            <Search size={16} aria-hidden />
+      {/* Top bar */}
+      <header className="sticky top-0 z-40 border-b border-line bg-bg/92 backdrop-blur supports-[backdrop-filter]:bg-bg/85">
+        <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-2 px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal" title="OrthoScope — Interactive medical imaging">
+            <Logo size={28} />
+            <span className="font-display text-[17px] font-semibold tracking-tight text-ink">OrthoScope</span>
           </Link>
-          <ThemeToggle variant="topbar" />
+
+          <nav aria-label="Primary" className="ml-5 hidden lg:block">
+            <NavLinks pathname={pathname} />
+          </nav>
+
+          <div className="ml-auto flex items-center gap-1">
+            <Link
+              href="/search"
+              aria-label="Search OrthoScope"
+              title="Search"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              <Search size={16} aria-hidden />
+            </Link>
+            <div className="hidden lg:block">
+              <ModeToggle variant="topbar" />
+            </div>
+            <ThemeToggle variant="topbar" />
+            <Link
+              href="/feedback"
+              className="ml-1 hidden min-h-10 items-center gap-1.5 rounded-md border border-line px-3 text-[12px] font-medium text-muted transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:inline-flex"
+            >
+              <MessageSquare size={13} aria-hidden /> Feedback
+            </Link>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={open}
+              aria-controls="mobile-navigation"
+              className="ml-1 inline-flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-surface2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal lg:hidden"
+            >
+              <Menu size={18} aria-hidden />
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Mobile drawer */}
-      {open && (
+      {open ? (
         <div
           className="fixed inset-0 z-50 lg:hidden"
           role="dialog"
@@ -418,119 +234,145 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onKeyDown={trapFocus}
         >
           <button type="button" aria-label="Close navigation menu" onClick={close} className="absolute inset-0 h-full w-full cursor-default bg-black/55" tabIndex={-1} />
-          <div ref={drawerRef} className="absolute inset-y-0 left-0 flex w-[280px] max-w-[88vw] flex-col bg-sidebar shadow-2xl">
-            <button
-              ref={closeButtonRef}
-              type="button"
-              onClick={close}
-              aria-label="Close navigation menu"
-              className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded border border-white/15 text-sidebar-text hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-            >
-              <X size={15} aria-hidden />
-            </button>
-            <SidebarContent pathname={pathname} onNavigate={close} staticMode={staticMode} />
+          <div ref={drawerRef} className="absolute inset-y-0 right-0 flex w-[320px] max-w-[90vw] flex-col overflow-y-auto border-l border-line bg-surface shadow-2xl">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3">
+              <span className="flex items-center gap-2">
+                <Logo size={26} />
+                <span className="font-display text-[16px] font-semibold text-ink">OrthoScope</span>
+              </span>
+              <button
+                ref={closeButtonRef}
+                type="button"
+                onClick={close}
+                aria-label="Close navigation menu"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-surface2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              >
+                <X size={17} aria-hidden />
+              </button>
+            </div>
+
+            <nav aria-label="Mobile primary" className="px-3 py-3">
+              <ul className="space-y-0.5">
+                {PRIMARY.map((item) => {
+                  const active = isActive(pathname, item);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        onClick={close}
+                        aria-current={active ? "page" : undefined}
+                        className={clsx(
+                          "flex min-h-12 items-center justify-between rounded-md px-3 text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                          active ? "bg-ink text-bg" : "text-ink hover:bg-surface2",
+                        )}
+                      >
+                        {item.label}
+                        {active ? <span className="h-1.5 w-1.5 rounded-full bg-[#5eead4]" aria-hidden /> : null}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="mt-4 flex items-center gap-2">
+                <Link href="/feedback" onClick={close} className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-md border border-line px-3 text-[12.5px] font-medium text-ink">
+                  <MessageSquare size={13} aria-hidden /> Feedback
+                </Link>
+                <Link href="/search" onClick={close} className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-md border border-line px-3 text-[12.5px] font-medium text-ink">
+                  <Search size={13} aria-hidden /> Search
+                </Link>
+              </div>
+              <div className="mt-4 border-t border-line pt-3">
+                <div className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">Detail level</div>
+                <ModeToggle variant="topbar" />
+              </div>
+            </nav>
+
+            <div className="mt-auto border-t border-line px-4 py-3">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+                {groups.map((group) => (
+                  <div key={group.label}>
+                    <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-faint">{group.label}</div>
+                    <ul className="mt-1.5 space-y-0.5">
+                      {group.links.map((l) => (
+                        <li key={l.href}>
+                          {l.external ? (
+                            <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 text-[12px] text-muted hover:text-accent">
+                                {l.label} <ArrowUpRight size={10} aria-hidden />
+                              </a>
+                          ) : (
+                            <Link href={l.href} onClick={close} className="inline-flex min-h-8 items-center text-[12px] text-muted hover:text-accent">
+                              {l.label}
+                            </Link>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
-      )}
+      ) : null}
 
-      <div className={clsx("transition-[padding] duration-150", collapsed ? "lg:pl-[60px]" : "lg:pl-[232px]")}>
-        {/* py-3 on phones keeps the workspace scan near the top; roomier padding on larger screens. */}
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-4 py-3 focus:outline-none sm:px-6 sm:py-4 lg:px-8 lg:py-6">
+      {/* Main */}
+      <div>
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-4 py-5 focus:outline-none sm:px-6 sm:py-6 lg:px-8 lg:py-7">
           <Reliability />
           {children}
-          <footer className="mt-12 border-t border-line pb-2 pt-4 text-[11.5px] leading-relaxed text-muted">
-            <p className="max-w-4xl">
-              <span className="font-semibold text-ink">{staticMode ? "Educational edition · Not a medical device." : "Research prototype · Not a medical device."}</span>{" "}
-              {DISCLAIMER}
-            </p>
-            <nav aria-label="Footer" className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px]">
-              {staticMode ? (
-                <>
-                  <Link href="/workspace" className="font-medium text-ink hover:text-accent hover:underline">
-                    Imaging Workspace
-                  </Link>
-                  <Link href="/learn" className="hover:text-accent hover:underline">
-                    Learn
-                  </Link>
-                  <Link href="/anatomy" className="hover:text-accent hover:underline">
-                    Anatomy Explorer
-                  </Link>
-                  <Link href="/reference" className="hover:text-accent hover:underline">
-                    Reference images
-                  </Link>
-                  <Link href="/search" className="hover:text-accent hover:underline">
-                    Search
-                  </Link>
-                  <Link href="/educators" className="hover:text-accent hover:underline">
-                    For educators
-                  </Link>
-                  <Link href="/compare" className="hover:text-accent hover:underline">
-                    Model Comparison
-                  </Link>
-                  <Link href="/#regions" className="hover:text-accent hover:underline">
-                    Imaging availability
-                  </Link>
-                  <Link href="/#methods" className="hover:text-accent hover:underline">
-                    Methods &amp; limitations
-                  </Link>
-                  <Link href="/about" className="hover:text-accent hover:underline">
-                    About &amp; methods
-                  </Link>
-                  <Link href="/about#accessibility" className="hover:text-accent hover:underline">
-                    Accessibility
-                  </Link>
-                  <Link href="/about#credits" className="hover:text-accent hover:underline">
-                    Image credits
-                  </Link>
-                  <Link href="/feedback" className="hover:text-accent hover:underline">
-                    Feedback
-                  </Link>
-                  <Link href="/about#privacy" className="hover:text-accent hover:underline">
-                    Privacy
-                  </Link>
-                </>
-              ) : (
-                <>
-                  {ATLAS_ENABLED && (
-                    <Link href="/atlas" className="font-medium text-ink hover:text-accent hover:underline">
-                      Slice atlas (owner preview)
-                    </Link>
-                  )}
-                  <Link href="/reference" className="font-medium text-ink hover:text-accent hover:underline">
-                    Reference images
-                  </Link>
-                  <Link href="/about" className="font-medium text-ink hover:text-accent hover:underline">
-                    About this project
-                  </Link>
-                  <Link href="/docs?doc=methodology" className="hover:text-accent hover:underline">
-                    Methodology
-                  </Link>
-                  <Link href="/docs?doc=validation" className="hover:text-accent hover:underline">
-                    Limitations
-                  </Link>
-                  <Link href="/about#privacy" className="hover:text-accent hover:underline">
-                    Privacy
-                  </Link>
-                  <Link href="/glossary" className="hover:text-accent hover:underline">
-                    Glossary
-                  </Link>
-                  <Link href="/feedback" className="hover:text-accent hover:underline">
-                    Feedback
-                  </Link>
-                </>
-              )}
-            </nav>
-            <details className="mt-2 max-w-3xl">
-              <summary className="inline-flex min-h-8 cursor-pointer items-center font-mono text-[10.5px] text-faint hover:text-ink">
-                Privacy &amp; analytics
-              </summary>
-              <div className="mt-1.5 rounded border border-line bg-surface px-3 py-2.5">
-                <PrivacyControls showToggle />
+
+          <footer className="mt-14 border-t border-line pb-4 pt-6">
+            <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,minmax(0,1fr))]">
+              <div className="min-w-0">
+                <Link href="/" className="inline-flex items-center gap-2">
+                  <Logo size={26} />
+                  <span className="font-display text-[16px] font-semibold text-ink">OrthoScope</span>
+                </Link>
+                <p className="mt-2 max-w-xs text-[12px] leading-relaxed text-muted">
+                  Understand what you are looking at in a medical image. Real public images, clear explanations, honest limits.
+                </p>
+                <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.09em] text-faint">
+                  {staticMode ? "Educational edition" : "Education & research"} · not a medical device
+                </p>
               </div>
-            </details>
-            <p className="mt-2 font-mono text-[10.5px] leading-relaxed text-faint">
-              OrthoScope {SITE_VERSION} · updated {SITE_LAST_UPDATED} · interactive musculoskeletal imaging · public reference images and simulated knee MRI · no patient uploads · no diagnoses · no cookies or personal tracking
-            </p>
+              {groups.map((group) => (
+                <div key={group.label} className="min-w-0">
+                  <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-faint">{group.label}</div>
+                  <ul className="mt-2 space-y-0.5">
+                    {group.links.map((l) => (
+                      <li key={l.href}>
+                        {l.external ? (
+                          <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 text-[12px] text-muted hover:text-accent hover:underline">
+                            {l.label} <ArrowUpRight size={10} aria-hidden />
+                          </a>
+                        ) : (
+                          <Link href={l.href} className="inline-flex min-h-8 items-center text-[12px] text-muted hover:text-accent hover:underline">
+                            {l.label}
+                          </Link>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-7 border-t border-line pt-3">
+              <p className="max-w-4xl text-[11.5px] leading-relaxed text-muted">
+                <span className="font-semibold text-ink">{staticMode ? "Educational edition · Not a medical device." : "Research prototype · Not a medical device."}</span> {DISCLAIMER}
+              </p>
+              <details className="mt-1.5 max-w-3xl">
+                <summary className="inline-flex min-h-8 cursor-pointer items-center font-mono text-[10.5px] text-faint hover:text-ink">
+                  Privacy &amp; analytics
+                </summary>
+                <div className="mt-1.5 rounded-md border border-line bg-surface px-3 py-2.5">
+                  <PrivacyControls showToggle />
+                </div>
+              </details>
+              <p className="mt-1.5 font-mono text-[10px] leading-relaxed text-faint">
+                OrthoScope {SITE_VERSION} · updated {SITE_LAST_UPDATED} · no patient uploads · no diagnoses · no cookies or personal tracking
+              </p>
+            </div>
           </footer>
         </main>
       </div>

@@ -21,10 +21,13 @@ EVENT_TYPES = [
     # Public education edition events and privacy-safe reliability counters.
     "feedback_view", "lesson_bookmarked", "practice_answered", "worksheet_printed", "mode_changed",
     "session_end", "app_error",
+    # OrthoScope 2.0 educational interactions (anonymous aggregate counts only).
+    "structure_selected", "first_structure_identified", "onboarding_started", "onboarding_completed",
+    "daily_challenge_started", "daily_challenge_completed", "compare_preset_changed",
 ]
 SURFACES = [
     "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
-    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "reference", "search", "educators", "atlas",
+    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "reference", "search", "educators", "atlas", "explore",
 ]
 FEEDBACK_CATEGORIES = ["feature", "scientific", "usability", "evaluation", "application", "other"]
 FEEDBACK_STATUSES = ["received", "under_review", "implemented", "declined"]
@@ -39,10 +42,13 @@ EventType = Literal[
     "comparison_opened", "tour_started", "step_performed", "step_skipped", "tour_exited", "tour_completed",
     "feedback_view", "lesson_bookmarked", "practice_answered", "worksheet_printed", "mode_changed",
     "session_end", "app_error",
+    # OrthoScope 2.0 educational interactions (anonymous aggregate counts only).
+    "structure_selected", "first_structure_identified", "onboarding_started", "onboarding_completed",
+    "daily_challenge_started", "daily_challenge_completed", "compare_preset_changed",
 ]
 EventSurface = Literal[
     "overview", "workspace", "experiments", "compare", "datasets", "validation", "docs", "about", "download",
-    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "reference", "search", "educators", "atlas",
+    "anatomy", "registry", "feedback", "glossary", "admin", "learn", "reference", "search", "educators", "atlas", "explore",
 ]
 
 _SAFE_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
