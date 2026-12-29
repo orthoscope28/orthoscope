@@ -15,7 +15,7 @@ Production (`main` at commit `e2a12e5`, the live 1.0 app on Render) is untouched
 | **Public preview (web)** | **https://orthoscope-2-web-preview.onrender.com/** — free Render web service `orthoscope-2-web-preview` (`srv-dcpjo6lckfvc73c14ltg`), branch `orthoscope-2.0`, plan `free`, region oregon, auto-deploy off. Builds `frontend/Dockerfile` with `BACKEND_URL=https://orthoscope-2-api-preview.onrender.com` and `SITE_URL=https://orthoscope-2-web-preview.onrender.com`. |
 | **Public preview (API)** | **https://orthoscope-2-api-preview.onrender.com** — free Render web service `orthoscope-2-api-preview` (`srv-dcpjo2vlk1mc73a7l3h0`), same branch, plan `free`, region oregon, auto-deploy off. Mode `demo`, `ORTHOSCOPE_AUTO_SYNTHETIC=0`, `ORTHOSCOPE_ANALYTICS_RETENTION_DAYS=36500`, ephemeral SQLite in `/app/data` (no disk). Completely separate from production data. |
 | Preview limits | Free Render web services sleep after about 15 minutes idle; the first request after sleep can take up to about a minute. Preview analytics and feedback live only in the preview API and reset when it restarts. Preview pages allow search-engine indexing. |
-| Git state | Second-pass code and docs are committed on `orthoscope-2.0` and pushed to `origin/orthoscope-2.0`: `fb945d6` (first second-pass build) plus the audit-fix commits after it (see `git log --oneline -5`). `main` and production are untouched. |
+| Git state | Second-pass code and docs are committed on `orthoscope-2.0` and pushed to `origin/orthoscope-2.0`: `fb945d6` (first second-pass build), `5b1ccad` (audit fixes: official CT label map, radiological orientation, counts, copy) and a docs-only commit that records the public preview results in §5. `main` and production are untouched. |
 
 ## 2. What the second development pass adds
 
@@ -174,11 +174,11 @@ Against the 1.0 master-prompt expansion targets (25+ regions, 150+ structures, 1
 
 ### Public preview (second pass)
 
-(Filled in after the preview services are redeployed to the second-pass commit.)
+Verified on the deploy of commit `5b1ccad` (web deploy `dep-dcpm2at6e07s73ecl3fg`, API deploy `dep-dcpm2b0ae00c7394l4r0`); the docs-only commit after it changes no code.
 
-- Preview web `https://orthoscope-2-web-preview.onrender.com/`: pending.
-- Preview API `https://orthoscope-2-api-preview.onrender.com/api/health`: pending.
-- Production untouched check: pending.
+- Preview web `https://orthoscope-2-web-preview.onrender.com/`: HTTP 200 on `/`, `/cases`, `/about`, `/compare?preset=knee-oa-normal` and `/explore?region=abdomen-pelvis&volume=ct-torso`. `/about` server HTML contains "41 reference images", "12 simplified 3D surfaces" and "anonymous, aggregate usage events", and no "No analytics are installed" text. `/volumes/ct-torso-meshes.json` serves 12 meshes (ids 1, 2, 3, 5, 6, 7, 18, 25, 32, 33, 40, 43). In the browser, `/compare?preset=knee-oa-normal` shows the case footer ("This comparison contains documented pathology case images ..."). On `/explore?region=abdomen-pelvis&volume=ct-torso` the volume viewer rendered and a click on "Liver" selected it (the URL gained `structure=5`); deeper canvas checks (overlay side, filter, 3D) could not be repeated on the live URL because the cloud browser tab stalled on the live volume page, so they were run on the local production build of the same commit (see above).
+- Preview API `https://orthoscope-2-api-preview.onrender.com/api/health`: HTTP 200, `{"status":"ok","version":"2.0.0","mode":"demo",...}`.
+- Production untouched check: `main` (local and `origin/main`) is still `e2a12e5`; `https://orthoscope-imi.onrender.com/api/health` returns HTTP 200; production services were not redeployed.
 
 ### Not run
 
